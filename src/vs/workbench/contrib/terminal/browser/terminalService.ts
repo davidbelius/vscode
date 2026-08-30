@@ -846,6 +846,14 @@ export class TerminalService extends Disposable implements ITerminalService {
 	}
 
 	async moveToEditor(source: ITerminalInstance, group?: GroupIdentifier | SIDE_GROUP_TYPE | ACTIVE_GROUP_TYPE | AUX_WINDOW_GROUP_TYPE): Promise<void> {
+		const describeGroups = () => this._terminalGroupService.groups.map(candidateGroup =>
+			candidateGroup.terminalInstances.map(instance => ({ instanceId: instance.instanceId, persistentProcessId: instance.persistentProcessId, target: instance.target }))
+		);
+		this._logService.info('terminal restoration diagnosis: moveToEditor begin', {
+			sourceInstanceId: source.instanceId,
+			sourcePersistentProcessId: source.persistentProcessId,
+			groups: describeGroups()
+		});
 		if (source.target === TerminalLocation.Editor) {
 			return;
 		}
@@ -854,6 +862,10 @@ export class TerminalService extends Disposable implements ITerminalService {
 			return;
 		}
 		sourceGroup.removeInstance(source);
+		this._logService.info('terminal restoration diagnosis: moveToEditor after panel removal', {
+			sourceInstanceId: source.instanceId,
+			groups: describeGroups()
+		});
 
 		// Remove the old panel location durably before publishing the terminal as an
 		// editor. This is the inverse of the ordered editor-to-panel handoff below
@@ -863,6 +875,11 @@ export class TerminalService extends Disposable implements ITerminalService {
 
 		await this._terminalEditorService.openEditor(source, group ? { viewColumn: group } : undefined);
 		await this._storageService.flush();
+		this._logService.info('terminal restoration diagnosis: moveToEditor complete', {
+			sourceInstanceId: source.instanceId,
+			groups: describeGroups(),
+			editorInstances: this._terminalEditorService.instances.map(instance => ({ instanceId: instance.instanceId, persistentProcessId: instance.persistentProcessId }))
+		});
 
 	}
 
