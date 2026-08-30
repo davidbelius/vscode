@@ -500,6 +500,16 @@ export class TerminalService extends Disposable implements ITerminalService {
 		const groupPromises: Promise<ITerminalGroup | undefined>[] = [];
 		let activeGroup: Promise<ITerminalGroup | undefined> | undefined;
 		if (layoutInfo) {
+			const editorProcessIds = new Set(this._terminalEditorService.instances
+				.map(instance => instance.shellLaunchConfig.attachPersistentProcess?.id)
+				.filter((id): id is number => id !== undefined));
+			const panelProcessIds = layoutInfo.tabs.flatMap(tab => tab.terminals
+				.map(terminal => terminal.terminal?.id)
+				.filter((id): id is number => id !== undefined));
+			const overlaps = panelProcessIds.filter(id => editorProcessIds.has(id));
+			if (overlaps.length > 0) {
+				this._logService.warn(`Overlapping terminal revival claims: persistent process IDs ${overlaps.join(', ')} are present in both panel layout and terminal editors`);
+			}
 			for (const tabLayout of layoutInfo.tabs) {
 				const terminalLayouts = tabLayout.terminals.filter(t => t.terminal && t.terminal.isOrphan);
 				if (terminalLayouts.length) {
