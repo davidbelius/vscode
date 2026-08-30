@@ -1481,7 +1481,11 @@ export class EditorPart extends Part<IEditorPartMemento> implements IEditorPart,
 			if (this.isEmpty) {
 				delete this.workspaceMemento[EditorPart.EDITOR_PART_UI_STATE_STORAGE_KEY];
 			} else {
-				this.workspaceMemento[EditorPart.EDITOR_PART_UI_STATE_STORAGE_KEY] = this.createState();
+				const state = this.createState();
+				this.workspaceMemento[EditorPart.EDITOR_PART_UI_STATE_STORAGE_KEY] = state;
+				const serialized = JSON.stringify(state);
+				const terminalEditors = serialized.match(/workbench\.editors\.terminal/g)?.length ?? 0;
+				console.log(`[terminal-restore-debug ${Date.now()}] editorPart:saveState terminalEditors=${terminalEditors} bytes=${serialized.length}`);
 			}
 		}
 

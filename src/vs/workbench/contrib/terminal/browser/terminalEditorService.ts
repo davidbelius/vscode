@@ -246,11 +246,13 @@ export class TerminalEditorService extends Disposable implements ITerminalEditor
 	detachInstance(instance: ITerminalInstance) {
 		const inputKey = instance.resource.path;
 		const editorInput = this._editorInputs.get(inputKey);
+		console.log(`[terminal-restore-debug ${Date.now()}] detachInstance:start instance=${instance.instanceId} persistent=${instance.persistentProcessId} input=${!!editorInput} visible=${this._editorService.visibleEditors.includes(editorInput!)}`);
 		editorInput?.detachInstance();
 		this._removeInstance(instance);
 		// Don't dispose the input when shutting down to avoid layouts in the editor area
 		if (!this._isShuttingDown) {
 			editorInput?.dispose();
+			console.log(`[terminal-restore-debug ${Date.now()}] detachInstance:input-disposed instance=${instance.instanceId} disposed=${editorInput?.isDisposed()}`);
 		}
 	}
 

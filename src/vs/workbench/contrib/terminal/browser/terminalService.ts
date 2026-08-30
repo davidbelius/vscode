@@ -822,8 +822,10 @@ export class TerminalService extends Disposable implements ITerminalService {
 		if (!source) {
 			return;
 		}
+		console.log(`[terminal-restore-debug ${Date.now()}] moveToTerminalView:start instance=${source.instanceId} persistent=${source.persistentProcessId} target=${source.target}`);
 
 		this._terminalEditorService.detachInstance(source);
+		console.log(`[terminal-restore-debug ${Date.now()}] moveToTerminalView:detached instance=${source.instanceId} target=${source.target}`);
 
 		if (source.target !== TerminalLocation.Editor) {
 			await this._terminalGroupService.showPanel(true);
@@ -841,6 +843,7 @@ export class TerminalService extends Disposable implements ITerminalService {
 		}
 
 		group.addInstance(source);
+		console.log(`[terminal-restore-debug ${Date.now()}] moveToTerminalView:added-to-panel instance=${source.instanceId} persistent=${source.persistentProcessId}`);
 		this.setActiveInstance(source);
 		await this._terminalGroupService.showPanel(true);
 

@@ -782,6 +782,7 @@ export class EditorGroupView extends Themable implements IEditorGroupView {
 	}
 
 	private onWillDisposeEditor(editor: EditorInput): void {
+		console.log(`[terminal-restore-debug ${Date.now()}] editorGroup:onWillDispose group=${this.id} type=${editor.typeId} name=${editor.getName()} inModel=${!!this.model.findEditor(editor)}`);
 
 		// To prevent race conditions, we handle disposed editors in our worker with a timeout
 		// because it can happen that an input is being disposed with the intent to replace
@@ -790,6 +791,7 @@ export class EditorGroupView extends Themable implements IEditorGroupView {
 	}
 
 	private handleDisposedEditors(disposedEditors: EditorInput[]): void {
+		console.log(`[terminal-restore-debug ${Date.now()}] editorGroup:handleDisposed:start group=${this.id} count=${disposedEditors.length}`);
 
 		// Split between visible and hidden editors
 		let activeEditor: EditorInput | undefined;
@@ -821,6 +823,7 @@ export class EditorGroupView extends Themable implements IEditorGroupView {
 		if (activeEditor) {
 			this.doCloseEditor(activeEditor, true);
 		}
+		console.log(`[terminal-restore-debug ${Date.now()}] editorGroup:handleDisposed:end group=${this.id} remaining=${this.model.count}`);
 	}
 
 	private onDidChangeEditorPartOptions(event: IEditorPartOptionsChangeEvent): void {
