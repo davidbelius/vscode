@@ -237,6 +237,13 @@ export class TerminalEditorService extends Disposable implements ITerminalEditor
 	}
 
 	reviveInput(deserializedInput: IDeserializedTerminalEditorInput): EditorInput {
+		const { shellLaunchConfig: serializedShellLaunchConfig, ...persistentProcess } = deserializedInput;
+		const shellLaunchConfig: IShellLaunchConfig = serializedShellLaunchConfig ? {
+			...serializedShellLaunchConfig,
+			cwd: typeof serializedShellLaunchConfig.cwd === 'string'
+				? serializedShellLaunchConfig.cwd
+				: URI.revive(serializedShellLaunchConfig.cwd)
+		} : {};
 		// Panel groups and editor inputs restore independently. If stale durable
 		// state claims the same persistent process in both locations, panel revival
 		// runs first. Reuse and transfer that instance instead of attaching the PTY a
@@ -252,8 +259,10 @@ export class TerminalEditorService extends Disposable implements ITerminalEditor
 		if (instance) {
 			this._terminalGroupService.getGroupForInstance(instance)?.removeInstance(instance);
 		} else {
-			const newDeserializedInput = { ...deserializedInput, findRevivedId: true };
-			instance = this._terminalInstanceService.createInstance({ attachPersistentProcess: newDeserializedInput }, TerminalLocation.Editor);
+			instance = this._terminalInstanceService.createInstance({
+				...shellLaunchConfig,
+				attachPersistentProcess: { ...persistentProcess, findRevivedId: true }
+			}, TerminalLocation.Editor);
 			// createInstance can synchronously return a panel revival claim that has
 			// not been published into a group yet. Only that case needs a listener;
 			// a newly created editor must remain freely movable after startup.
