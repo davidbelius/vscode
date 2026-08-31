@@ -736,9 +736,28 @@ export class TerminalService extends Disposable implements ITerminalService {
 		this._primaryBackend?.setTerminalLayoutInfo(state);
 	}
 
-	@debounce(500)
 	private async _updateTitle(instance: ITerminalInstance | undefined): Promise<void> {
 		if (!this._terminalConfigurationService.config.enablePersistentSessions || !instance || instance.shellLaunchConfig.customPtyImplementation || !instance.persistentProcessId || !instance.title || instance.isDisposed) {
+			return;
+		}
+		// Explicit renames are durable user intent and must not share the global
+		// process-title debounce. A later title event from an unrelated terminal
+		// (for example a Remote SSH connection probe) would otherwise replace the
+		// pending rename before it reaches the pty host.
+		if (instance.staticTitle || instance.titleSource === TitleEventSource.Api) {
+			await this._updateTitleNow(instance, true);
+			return;
+		}
+		this._updateProcessTitle(instance);
+	}
+
+	@debounce(500)
+	private _updateProcessTitle(instance: ITerminalInstance): void {
+		void this._updateTitleNow(instance, false);
+	}
+
+	private async _updateTitleNow(instance: ITerminalInstance, persist: boolean): Promise<void> {
+		if (!instance.persistentProcessId || !instance.title || instance.isDisposed) {
 			return;
 		}
 		if (instance.staticTitle) {
@@ -751,7 +770,7 @@ export class TerminalService extends Disposable implements ITerminalService {
 		// serialized revival state, an abrupt restart can revive an older title.
 		// Process-derived title churn remains metadata-only to avoid serializing
 		// terminal buffers for every shell title sequence.
-		if (instance.staticTitle || instance.titleSource === TitleEventSource.Api) {
+		if (persist) {
 			await this._primaryBackend?.persistTerminalState();
 			await this._storageService.flush();
 		}
