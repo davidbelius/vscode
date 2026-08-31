@@ -228,6 +228,17 @@ suite('Workbench - TerminalService', () => {
 			strictEqual(backend.lastTitle, 'terminal title');
 			strictEqual(backend.lastIconUserInitiated, true);
 		});
+
+		test('should persist revival state after an explicit title update', async () => {
+			const instance = createTerminalInstance({ titleSource: TitleEventSource.Api });
+
+			await runWithFakedTimers({}, async () => {
+				updateTitle(terminalService, instance);
+			});
+
+			strictEqual(backend.titleUpdateCount, 1);
+			strictEqual(backend.persistTerminalStateCount, 1);
+		});
 	});
 });
 
@@ -242,6 +253,7 @@ async function setConfirmOnKill(configurationService: TestConfigurationService, 
 class TestPersistentTerminalBackend implements Partial<ITerminalBackend> {
 	titleUpdateCount = 0;
 	iconUpdateCount = 0;
+	persistTerminalStateCount = 0;
 	lastTitle: string | undefined;
 	lastIconUserInitiated: boolean | undefined;
 
@@ -254,14 +266,20 @@ class TestPersistentTerminalBackend implements Partial<ITerminalBackend> {
 		this.iconUpdateCount++;
 		this.lastIconUserInitiated = userInitiated;
 	}
+
+	async persistTerminalState(): Promise<void> {
+		this.persistTerminalStateCount++;
+	}
+
+	async setTerminalLayoutInfo(): Promise<void> {}
 }
 
-function createTerminalInstance(options?: { customPtyImplementation?: boolean }): ITerminalInstance {
+function createTerminalInstance(options?: { customPtyImplementation?: boolean; titleSource?: TitleEventSource }): ITerminalInstance {
 	return {
 		persistentProcessId: 13,
 		title: 'terminal title',
-		titleSource: TitleEventSource.Process,
-		staticTitle: undefined,
+		titleSource: options?.titleSource ?? TitleEventSource.Process,
+		staticTitle: options?.titleSource === TitleEventSource.Api ? 'terminal title' : undefined,
 		icon: { id: 'remote' },
 		color: undefined,
 		isDisposed: false,
