@@ -35,6 +35,7 @@ export class TerminalInputSerializer implements IEditorSerializer {
 	}
 
 	private _toJson(instance: ITerminalInstance): ISerializedTerminalEditorInput {
+		const shellLaunchConfig = instance.shellLaunchConfig;
 		return {
 			id: instance.persistentProcessId!,
 			pid: instance.processId || 0,
@@ -47,7 +48,23 @@ export class TerminalInputSerializer implements IEditorSerializer {
 			isFeatureTerminal: instance.shellLaunchConfig.isFeatureTerminal,
 			hideFromUser: instance.shellLaunchConfig.hideFromUser,
 			reconnectionProperties: instance.shellLaunchConfig.reconnectionProperties,
-			shellIntegrationNonce: instance.shellIntegrationNonce
+			shellIntegrationNonce: instance.shellIntegrationNonce,
+			shellLaunchConfig: {
+				name: shellLaunchConfig.name,
+				executable: shellLaunchConfig.executable,
+				args: shellLaunchConfig.args,
+				cwd: shellLaunchConfig.cwd,
+				env: shellLaunchConfig.env,
+				useShellEnvironment: shellLaunchConfig.useShellEnvironment,
+				hideFromUser: shellLaunchConfig.hideFromUser,
+				reconnectionProperties: shellLaunchConfig.reconnectionProperties,
+				type: shellLaunchConfig.type,
+				isFeatureTerminal: shellLaunchConfig.isFeatureTerminal,
+				forceShellIntegration: shellLaunchConfig.forceShellIntegration,
+				tabActions: shellLaunchConfig.tabActions,
+				shellIntegrationEnvironmentReporting: shellLaunchConfig.shellIntegrationEnvironmentReporting,
+				titleTemplate: shellLaunchConfig.titleTemplate
+			}
 		};
 	}
 }
