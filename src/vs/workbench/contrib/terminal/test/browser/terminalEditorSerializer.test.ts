@@ -1,0 +1,49 @@
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) Microsoft Corporation. All rights reserved.
+ *  Licensed under the MIT License. See License.txt in the project root for license information.
+ *--------------------------------------------------------------------------------------------*/
+
+import { deepStrictEqual, ok, strictEqual } from 'assert';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import { ITerminalInstance } from '../../browser/terminal.js';
+import { TerminalEditorInput } from '../../browser/terminalEditorInput.js';
+import { TerminalInputSerializer } from '../../browser/terminalEditorSerializer.js';
+
+suite('Workbench - TerminalEditorSerializer', () => {
+	ensureNoDisposablesAreLeakedInTestSuite();
+
+	test('preserves the original launch command when the persistent pty is unavailable', () => {
+		const instance = {
+			persistentProcessId: 73,
+			processId: 2988859,
+			shouldPersist: true,
+			title: 'tmux terminal',
+			titleSource: 0,
+			icon: undefined,
+			color: undefined,
+			hasChildProcesses: false,
+			shellIntegrationNonce: 'test-nonce',
+			shellLaunchConfig: {
+				executable: '/usr/bin/tmux',
+				args: ['attach-session', '-t', '=ts-test-1'],
+				cwd: '/workspace'
+			}
+		} as unknown as ITerminalInstance;
+		const editorInput = { terminalInstance: instance } as unknown as TerminalEditorInput;
+		const serializer = new TerminalInputSerializer(null!);
+
+		const serialized = serializer.serialize(editorInput);
+		ok(serialized);
+		const revived = JSON.parse(serialized) as {
+			shellLaunchConfig?: { executable?: string; args?: string[]; cwd?: string };
+		};
+
+		// If attachToRevivedProcess cannot find the saved pty, this launch config
+		// is the only way to recreate the original process instead of silently
+		// opening the user's default shell.
+		ok(revived.shellLaunchConfig);
+		strictEqual(revived.shellLaunchConfig.executable, '/usr/bin/tmux');
+		deepStrictEqual(revived.shellLaunchConfig.args, ['attach-session', '-t', '=ts-test-1']);
+		strictEqual(revived.shellLaunchConfig.cwd, '/workspace');
+	});
+});
