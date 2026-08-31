@@ -239,6 +239,19 @@ suite('Workbench - TerminalService', () => {
 			strictEqual(backend.titleUpdateCount, 1);
 			strictEqual(backend.persistTerminalStateCount, 1);
 		});
+
+		test('should not let another terminal title event replace a pending explicit rename', async () => {
+			const renamedInstance = createTerminalInstance({ id: 13, title: 'a', titleSource: TitleEventSource.Api });
+			const competingInstance = createTerminalInstance({ id: 14, title: 'Check remote' });
+
+			await runWithFakedTimers({}, async () => {
+				updateTitle(terminalService, renamedInstance);
+				updateTitle(terminalService, competingInstance);
+			});
+
+			strictEqual(backend.titleUpdates.get(13), 'a');
+			strictEqual(backend.titleUpdates.get(14), 'Check remote');
+		});
 	});
 });
 
@@ -255,11 +268,13 @@ class TestPersistentTerminalBackend implements Partial<ITerminalBackend> {
 	iconUpdateCount = 0;
 	persistTerminalStateCount = 0;
 	lastTitle: string | undefined;
+	readonly titleUpdates = new Map<number, string>();
 	lastIconUserInitiated: boolean | undefined;
 
-	async updateTitle(_id: number, title: string, _titleSource: TitleEventSource): Promise<void> {
+	async updateTitle(id: number, title: string, _titleSource: TitleEventSource): Promise<void> {
 		this.titleUpdateCount++;
 		this.lastTitle = title;
+		this.titleUpdates.set(id, title);
 	}
 
 	async updateIcon(_id: number, userInitiated: boolean, _icon: TerminalIcon, _color?: string): Promise<void> {
@@ -274,12 +289,12 @@ class TestPersistentTerminalBackend implements Partial<ITerminalBackend> {
 	async setTerminalLayoutInfo(): Promise<void> {}
 }
 
-function createTerminalInstance(options?: { customPtyImplementation?: boolean; titleSource?: TitleEventSource }): ITerminalInstance {
+function createTerminalInstance(options?: { customPtyImplementation?: boolean; id?: number; title?: string; titleSource?: TitleEventSource }): ITerminalInstance {
 	return {
-		persistentProcessId: 13,
-		title: 'terminal title',
+		persistentProcessId: options?.id ?? 13,
+		title: options?.title ?? 'terminal title',
 		titleSource: options?.titleSource ?? TitleEventSource.Process,
-		staticTitle: options?.titleSource === TitleEventSource.Api ? 'terminal title' : undefined,
+		staticTitle: options?.titleSource === TitleEventSource.Api ? (options?.title ?? 'terminal title') : undefined,
 		icon: { id: 'remote' },
 		color: undefined,
 		isDisposed: false,
