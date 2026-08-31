@@ -783,14 +783,23 @@ export class TerminalService extends Disposable implements ITerminalService {
 	}
 
 	@debounce(500)
-	private _updateTitle(instance: ITerminalInstance | undefined): void {
+	private async _updateTitle(instance: ITerminalInstance | undefined): Promise<void> {
 		if (!this._terminalConfigurationService.config.enablePersistentSessions || !instance || instance.shellLaunchConfig.customPtyImplementation || !instance.persistentProcessId || !instance.title || instance.isDisposed) {
 			return;
 		}
 		if (instance.staticTitle) {
-			this._primaryBackend?.updateTitle(instance.persistentProcessId, instance.staticTitle, TitleEventSource.Api);
+			await this._primaryBackend?.updateTitle(instance.persistentProcessId, instance.staticTitle, TitleEventSource.Api);
 		} else {
-			this._primaryBackend?.updateTitle(instance.persistentProcessId, instance.title, instance.titleSource);
+			await this._primaryBackend?.updateTitle(instance.persistentProcessId, instance.title, instance.titleSource);
+		}
+		// An explicit title is part of the user's restorable terminal identity. The
+		// pty host update above changes only live metadata; without refreshing the
+		// serialized revival state, an abrupt restart can revive an older title.
+		// Process-derived title churn remains metadata-only to avoid serializing
+		// terminal buffers for every shell title sequence.
+		if (instance.staticTitle || instance.titleSource === TitleEventSource.Api) {
+			await this._primaryBackend?.persistTerminalState();
+			await this._storageService.flush();
 		}
 	}
 
