@@ -17,13 +17,14 @@ suite('Workbench - TerminalEditorSerializer', () => {
 			persistentProcessId: 73,
 			processId: 2988859,
 			shouldPersist: true,
-			title: 'tmux terminal',
+			title: 'a',
 			titleSource: 0,
 			icon: undefined,
 			color: undefined,
 			hasChildProcesses: false,
 			shellIntegrationNonce: 'test-nonce',
 			shellLaunchConfig: {
+				name: 'workspace#5',
 				executable: '/usr/bin/tmux',
 				args: ['attach-session', '-t', '=ts-test-1'],
 				cwd: '/workspace'
@@ -35,7 +36,7 @@ suite('Workbench - TerminalEditorSerializer', () => {
 		const serialized = serializer.serialize(editorInput);
 		ok(serialized);
 		const revived = JSON.parse(serialized) as {
-			shellLaunchConfig?: { executable?: string; args?: string[]; cwd?: string };
+			shellLaunchConfig?: { name?: string; executable?: string; args?: string[]; cwd?: string };
 		};
 
 		// If attachToRevivedProcess cannot find the saved pty, this launch config
@@ -45,5 +46,8 @@ suite('Workbench - TerminalEditorSerializer', () => {
 		strictEqual(revived.shellLaunchConfig.executable, '/usr/bin/tmux');
 		deepStrictEqual(revived.shellLaunchConfig.args, ['attach-session', '-t', '=ts-test-1']);
 		strictEqual(revived.shellLaunchConfig.cwd, '/workspace');
+		// If the revived pty is missing, the fallback launch must retain the
+		// serialized explicit editor title rather than the original generated name.
+		strictEqual(revived.shellLaunchConfig.name, 'a');
 	});
 });
