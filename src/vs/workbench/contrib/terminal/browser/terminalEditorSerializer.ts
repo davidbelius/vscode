@@ -5,6 +5,7 @@
 
 import { isNumber, isObject } from '../../../../base/common/types.js';
 import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
+import { TitleEventSource } from '../../../../platform/terminal/common/terminal.js';
 import { IEditorSerializer } from '../../../common/editor.js';
 import { EditorInput } from '../../../common/editor/editorInput.js';
 import { ISerializedTerminalEditorInput, ITerminalEditorService, ITerminalInstance, type IDeserializedTerminalEditorInput } from './terminal.js';
@@ -50,7 +51,10 @@ export class TerminalInputSerializer implements IEditorSerializer {
 			reconnectionProperties: instance.shellLaunchConfig.reconnectionProperties,
 			shellIntegrationNonce: instance.shellIntegrationNonce,
 			shellLaunchConfig: {
-				name: shellLaunchConfig.name,
+				// When the revived pty is unavailable, this launch configuration is
+				// used to recreate the process. Preserve an explicit editor rename as
+				// its initial name instead of reverting to a generated profile name.
+				name: instance.titleSource === TitleEventSource.Api ? instance.title : shellLaunchConfig.name,
 				executable: shellLaunchConfig.executable,
 				args: shellLaunchConfig.args,
 				cwd: shellLaunchConfig.cwd,
