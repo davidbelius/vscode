@@ -18,7 +18,7 @@ import { ITelemetryService } from '../../../../platform/telemetry/common/telemet
 import { ISerializedCommandDetectionCapability, TerminalCapability } from '../../../../platform/terminal/common/capabilities/capabilities.js';
 import { NaiveCwdDetectionCapability } from '../../../../platform/terminal/common/capabilities/naiveCwdDetectionCapability.js';
 import { TerminalCapabilityStore } from '../../../../platform/terminal/common/capabilities/terminalCapabilityStore.js';
-import { FlowControlConstants, ITerminalLaunchResult, IProcessDataEvent, IProcessProperty, IProcessPropertyMap, IProcessReadyEvent, IReconnectionProperties, IShellLaunchConfig, ITerminalBackend, ITerminalChildProcess, ITerminalDimensions, ITerminalEnvironment, ITerminalLaunchError, ITerminalLogService, ITerminalProcessOptions, ProcessPropertyType, TerminalSettingId } from '../../../../platform/terminal/common/terminal.js';
+import { FlowControlConstants, ITerminalLaunchResult, IProcessDataEvent, IProcessProperty, IProcessPropertyMap, IProcessReadyEvent, IReconnectionProperties, IShellLaunchConfig, ITerminalBackend, ITerminalChildProcess, ITerminalDimensions, ITerminalEnvironment, ITerminalLaunchError, ITerminalLogService, ITerminalProcessOptions, ProcessPropertyType, TerminalSettingId, TitleEventSource } from '../../../../platform/terminal/common/terminal.js';
 import { TerminalRecorder } from '../../../../platform/terminal/common/terminalRecorder.js';
 import { IWorkspaceContextService, IWorkspaceFolder } from '../../../../platform/workspace/common/workspace.js';
 import { EnvironmentVariableInfoChangesActive, EnvironmentVariableInfoStale } from './environmentVariableInfo.js';
@@ -288,13 +288,14 @@ export class TerminalProcessManager extends Disposable implements ITerminalProce
 				const env = await this._resolveEnvironment(backend, variableResolver, shellLaunchConfig);
 				const shouldPersist = ((this._configurationService.getValue(TaskSettingId.Reconnection) && shellLaunchConfig.reconnectionProperties) || !shellLaunchConfig.isFeatureTerminal) && this._terminalConfigurationService.config.enablePersistentSessions && !shellLaunchConfig.isTransient;
 				if (shellLaunchConfig.attachPersistentProcess) {
-					const result = await backend.attachToProcess(shellLaunchConfig.attachPersistentProcess.id);
+					const attachTarget = shellLaunchConfig.attachPersistentProcess;
+					const result = await backend.attachToProcess(attachTarget.id);
 					if (result) {
 						newProcess = result;
 					} else {
 						// Warn and just create a new terminal if attach failed for some reason
-						this._logService.warn(`Attach to process failed for terminal`, shellLaunchConfig.attachPersistentProcess);
-						shellLaunchConfig.attachPersistentProcess = undefined;
+						this._logService.warn(`Attach to process failed for terminal`, attachTarget);
+						this._restoreShellLaunchConfigAfterFailedAttach(shellLaunchConfig, attachTarget);
 					}
 				}
 				if (!newProcess) {
@@ -337,13 +338,14 @@ export class TerminalProcessManager extends Disposable implements ITerminalProce
 				}
 			} else {
 				if (shellLaunchConfig.attachPersistentProcess) {
-					const result = shellLaunchConfig.attachPersistentProcess.findRevivedId ? await backend.attachToRevivedProcess(shellLaunchConfig.attachPersistentProcess.id) : await backend.attachToProcess(shellLaunchConfig.attachPersistentProcess.id);
+					const attachTarget = shellLaunchConfig.attachPersistentProcess;
+					const result = attachTarget.findRevivedId ? await backend.attachToRevivedProcess(attachTarget.id) : await backend.attachToProcess(attachTarget.id);
 					if (result) {
 						newProcess = result;
 					} else {
 						// Warn and just create a new terminal if attach failed for some reason
-						this._logService.warn(`Attach to process failed for terminal`, shellLaunchConfig.attachPersistentProcess);
-						shellLaunchConfig.attachPersistentProcess = undefined;
+						this._logService.warn(`Attach to process failed for terminal`, attachTarget);
+						this._restoreShellLaunchConfigAfterFailedAttach(shellLaunchConfig, attachTarget);
 					}
 				}
 				if (!newProcess) {
@@ -488,6 +490,19 @@ export class TerminalProcessManager extends Disposable implements ITerminalProce
 			}
 		}
 		return env;
+	}
+
+	private _restoreShellLaunchConfigAfterFailedAttach(shellLaunchConfig: IShellLaunchConfig, attachTarget: NonNullable<IShellLaunchConfig['attachPersistentProcess']>): void {
+		if (attachTarget.shellLaunchConfig) {
+			Object.assign(shellLaunchConfig, attachTarget.shellLaunchConfig);
+		}
+		shellLaunchConfig.attachPersistentProcess = undefined;
+		if (attachTarget.titleSource === TitleEventSource.Api) {
+			shellLaunchConfig.name = attachTarget.title;
+		}
+		shellLaunchConfig.cwd = attachTarget.cwd || shellLaunchConfig.cwd;
+		shellLaunchConfig.icon = attachTarget.icon ?? shellLaunchConfig.icon;
+		shellLaunchConfig.color = attachTarget.color ?? shellLaunchConfig.color;
 	}
 
 	private async _launchLocalProcess(
