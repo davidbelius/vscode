@@ -208,6 +208,7 @@ export interface IPtyHostAttachTarget {
 	hasChildProcesses: boolean;
 	shellIntegrationNonce: string;
 	tabActions?: ITerminalTabAction[];
+	shellLaunchConfig?: IShellLaunchConfig;
 }
 
 export interface IReconnectionProperties {
@@ -583,6 +584,7 @@ export interface IShellLaunchConfig {
 		isFeatureTerminal?: boolean;
 		shellIntegrationNonce: string;
 		tabActions?: ITerminalTabAction[];
+		shellLaunchConfig?: IShellLaunchConfig;
 	};
 
 	/**
