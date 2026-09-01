@@ -58,6 +58,7 @@ class TestTerminalChildProcess implements ITerminalChildProcess {
 
 class TestTerminalInstanceService implements Partial<ITerminalInstanceService> {
 	readonly ptyHostRestartEmitter = new Emitter<void>();
+	lastCreatedShellLaunchConfig: any;
 	async getBackend() {
 		return {
 			onPtyHostExit: Event.None,
@@ -75,7 +76,12 @@ class TestTerminalInstanceService implements Partial<ITerminalInstanceService> {
 				env: any,
 				options: any,
 				shouldPersist: boolean
-			) => new TestTerminalChildProcess(shouldPersist),
+			) => {
+				this.lastCreatedShellLaunchConfig = { ...shellLaunchConfig };
+				return new TestTerminalChildProcess(shouldPersist);
+			},
+			attachToProcess: () => Promise.resolve(undefined),
+			attachToRevivedProcess: () => Promise.resolve(undefined),
 			getLatency: () => Promise.resolve([]),
 			getShellEnvironment: () => Promise.resolve({})
 		} as unknown as ITerminalBackend;
@@ -125,6 +131,25 @@ suite('Workbench - TerminalProcessManager', () => {
 			await manager.relaunch({}, 80, 24, false);
 			strictEqual(listenerCount(changeCollectionsEmitter), initialListenerCount + 1);
 		}
+	});
+
+	test('missing restored panel process relaunches its resolved profile command', async () => {
+		await manager.createProcess({
+			attachPersistentProcess: {
+				id: 41,
+				findRevivedId: true,
+				shellLaunchConfig: {
+					name: 'kept-name',
+					executable: '/usr/bin/tmux',
+					args: ['attach-session', '-t', '=ts-test-41'],
+					cwd: '/workspace'
+				}
+			} as any
+		}, 80, 24, false);
+
+		strictEqual(terminalInstanceService.lastCreatedShellLaunchConfig.executable, '/usr/bin/tmux');
+		deepStrictEqual(terminalInstanceService.lastCreatedShellLaunchConfig.args, ['attach-session', '-t', '=ts-test-41']);
+		strictEqual(terminalInstanceService.lastCreatedShellLaunchConfig.name, 'kept-name');
 	});
 
 	suite('process persistence', () => {
