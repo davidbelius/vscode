@@ -660,7 +660,8 @@ export class PtyService extends Disposable implements IPtyService {
 			type: persistentProcess.shellLaunchConfig.type,
 			hasChildProcesses: persistentProcess.hasChildProcesses,
 			shellIntegrationNonce: persistentProcess.processLaunchOptions.options.shellIntegration.nonce,
-			tabActions: persistentProcess.shellLaunchConfig.tabActions
+			tabActions: persistentProcess.shellLaunchConfig.tabActions,
+			shellLaunchConfig: persistentProcess.shellLaunchConfig
 		};
 		performance.mark(`code/didBuildProcessDetails/${id}`);
 		return result;
