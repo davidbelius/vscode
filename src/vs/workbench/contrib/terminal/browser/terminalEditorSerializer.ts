@@ -32,7 +32,15 @@ export class TerminalInputSerializer implements IEditorSerializer {
 		if (!isDeserializedTerminalEditorInput(editorInput)) {
 			throw new Error(`Could not revive terminal editor input, ${editorInput}`);
 		}
-		return this._terminalEditorService.reviveInput(editorInput);
+		const revivedInput = this._terminalEditorService.reviveInput(editorInput);
+		// Reapply user/API titles after creating the revived instance. The process
+		// manager can replace a missing persistent pty with a fresh process before
+		// the instance finishes initializing; without restoring the static title
+		// here, that process's title can overwrite the persisted editor name.
+		if (editorInput.titleSource === TitleEventSource.Api) {
+			void (revivedInput as TerminalEditorInput).terminalInstance?.rename(editorInput.title);
+		}
+		return revivedInput;
 	}
 
 	private _toJson(instance: ITerminalInstance): ISerializedTerminalEditorInput {
