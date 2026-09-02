@@ -29,10 +29,16 @@ export class TerminalInputSerializer implements IEditorSerializer {
 
 	public deserialize(instantiationService: IInstantiationService, serializedEditorInput: string): EditorInput | undefined {
 		const editorInput = JSON.parse(serializedEditorInput) as unknown;
+		(globalThis as any).__terminalRestoreDiagnosis?.push({ stage: 'serializer-enter', editorInput });
+		document.documentElement.dataset.terminalRestoreDiagnosis = JSON.stringify((globalThis as any).__terminalRestoreDiagnosis);
+		console.warn('[terminal-restore-diagnosis] TerminalInputSerializer.deserialize', editorInput);
 		if (!isDeserializedTerminalEditorInput(editorInput)) {
 			throw new Error(`Could not revive terminal editor input, ${editorInput}`);
 		}
 		const revivedInput = this._terminalEditorService.reviveInput(editorInput);
+		(globalThis as any).__terminalRestoreDiagnosis?.push({ stage: 'revive-result', typeId: revivedInput?.typeId, terminalInstance: !!(revivedInput as TerminalEditorInput)?.terminalInstance });
+		document.documentElement.dataset.terminalRestoreDiagnosis = JSON.stringify((globalThis as any).__terminalRestoreDiagnosis);
+		console.warn('[terminal-restore-diagnosis] TerminalInputSerializer.reviveInput result', { typeId: revivedInput?.typeId, terminalInstance: !!(revivedInput as TerminalEditorInput)?.terminalInstance });
 		// Reapply user/API titles after creating the revived instance. The process
 		// manager can replace a missing persistent pty with a fresh process before
 		// the instance finishes initializing; without restoring the static title

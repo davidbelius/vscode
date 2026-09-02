@@ -1217,6 +1217,8 @@ export class EditorGroupModel extends Disposable implements IEditorGroupModel {
 
 	private deserialize(data: ISerializedEditorGroupModel): number {
 		const registry = Registry.as<IEditorFactoryRegistry>(EditorExtensions.EditorFactory);
+		(globalThis as any).__terminalRestoreDiagnosis = [...((globalThis as any).__terminalRestoreDiagnosis ?? []), { stage: 'group', editors: data.editors.map(e => e.id) }];
+		document.documentElement.dataset.terminalRestoreDiagnosis = JSON.stringify((globalThis as any).__terminalRestoreDiagnosis);
 
 		if (typeof data.id === 'number') {
 			this._id = data.id;
@@ -1234,8 +1236,18 @@ export class EditorGroupModel extends Disposable implements IEditorGroupModel {
 			let editor: EditorInput | undefined;
 
 			const editorSerializer = registry.getEditorSerializer(e.id);
+			if (e.id === 'workbench.editors.terminal') {
+				(globalThis as any).__terminalRestoreDiagnosis.push({ stage: 'serializer-lookup', found: !!editorSerializer, value: e.value });
+				document.documentElement.dataset.terminalRestoreDiagnosis = JSON.stringify((globalThis as any).__terminalRestoreDiagnosis);
+				console.warn('[terminal-restore-diagnosis] editor serializer lookup', { id: e.id, found: !!editorSerializer, value: e.value });
+			}
 			if (editorSerializer) {
 				const deserializedEditor = editorSerializer.deserialize(this.instantiationService, e.value);
+				if (e.id === 'workbench.editors.terminal') {
+					(globalThis as any).__terminalRestoreDiagnosis.push({ stage: 'deserialized', isEditorInput: deserializedEditor instanceof EditorInput, typeId: deserializedEditor?.typeId });
+					document.documentElement.dataset.terminalRestoreDiagnosis = JSON.stringify((globalThis as any).__terminalRestoreDiagnosis);
+					console.warn('[terminal-restore-diagnosis] editor deserialized', { isEditorInput: deserializedEditor instanceof EditorInput, typeId: deserializedEditor?.typeId });
+				}
 				if (deserializedEditor instanceof EditorInput) {
 					editor = deserializedEditor;
 					this.registerEditorListeners(editor);
