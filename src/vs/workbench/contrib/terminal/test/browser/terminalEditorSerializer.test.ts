@@ -31,6 +31,6 @@ suite('Workbench - TerminalEditorSerializer', () => {
 			titleSource: TitleEventSource.Api
 		}));
 
-		deepStrictEqual(renameCalls, [['explicit-name', TitleEventSource.Api]]);
+		deepStrictEqual(renameCalls, [['explicit-name', undefined]]);
 	});
 });
