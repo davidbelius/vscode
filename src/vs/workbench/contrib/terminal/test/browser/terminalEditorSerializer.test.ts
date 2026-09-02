@@ -56,6 +56,7 @@ suite('Workbench - TerminalEditorSerializer', () => {
 		const renameCalls: [string | undefined, TitleEventSource | undefined][] = [];
 		const revivedEditor = {
 			terminalInstance: {
+				shellLaunchConfig: {},
 				rename: (title?: string, source?: TitleEventSource) => renameCalls.push([title, source])
 			}
 		} as unknown as TerminalEditorInput;
@@ -71,5 +72,6 @@ suite('Workbench - TerminalEditorSerializer', () => {
 		}));
 
 		deepStrictEqual(renameCalls, [['explicit-name', undefined]]);
+		deepStrictEqual(revivedEditor.terminalInstance?.shellLaunchConfig, { name: 'explicit-name' });
 	});
 });
