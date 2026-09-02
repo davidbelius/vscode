@@ -37,7 +37,11 @@ export class TerminalInputSerializer implements IEditorSerializer {
 		// the instance finishes initializing; without restoring the static title
 		// here, that process's title can overwrite the persisted editor name.
 		if (editorInput.titleSource === TitleEventSource.Api) {
-			void (revivedInput as TerminalEditorInput).terminalInstance?.rename(editorInput.title);
+			const instance = (revivedInput as TerminalEditorInput).terminalInstance;
+			if (instance) {
+				instance.shellLaunchConfig.name = editorInput.title;
+				void instance.rename(editorInput.title);
+			}
 		}
 		return revivedInput;
 	}
