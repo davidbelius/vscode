@@ -5,6 +5,7 @@
 
 import { isNumber, isObject } from '../../../../base/common/types.js';
 import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
+import { TitleEventSource } from '../../../../platform/terminal/common/terminal.js';
 import { IEditorSerializer } from '../../../common/editor.js';
 import { EditorInput } from '../../../common/editor/editorInput.js';
 import { ISerializedTerminalEditorInput, ITerminalEditorService, ITerminalInstance, type IDeserializedTerminalEditorInput } from './terminal.js';
@@ -31,7 +32,19 @@ export class TerminalInputSerializer implements IEditorSerializer {
 		if (!isDeserializedTerminalEditorInput(editorInput)) {
 			throw new Error(`Could not revive terminal editor input, ${editorInput}`);
 		}
-		return this._terminalEditorService.reviveInput(editorInput);
+		const revivedInput = this._terminalEditorService.reviveInput(editorInput);
+		// Reapply user/API titles after creating the revived instance. The process
+		// manager can replace a missing persistent pty with a fresh process before
+		// the instance finishes initializing; without restoring the static title
+		// here, that process's title can overwrite the persisted editor name.
+		if (editorInput.titleSource === TitleEventSource.Api) {
+			const instance = (revivedInput as TerminalEditorInput).terminalInstance;
+			if (instance) {
+				instance.shellLaunchConfig.name = editorInput.title;
+				void instance.rename(editorInput.title);
+			}
+		}
+		return revivedInput;
 	}
 
 	private _toJson(instance: ITerminalInstance): ISerializedTerminalEditorInput {
