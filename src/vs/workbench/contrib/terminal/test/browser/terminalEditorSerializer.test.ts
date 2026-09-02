@@ -4,8 +4,9 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { deepStrictEqual, ok, strictEqual } from 'assert';
+import { TitleEventSource } from '../../../../../platform/terminal/common/terminal.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { ITerminalInstance } from '../../browser/terminal.js';
+import { ITerminalEditorService, ITerminalInstance } from '../../browser/terminal.js';
 import { TerminalEditorInput } from '../../browser/terminalEditorInput.js';
 import { TerminalInputSerializer } from '../../browser/terminalEditorSerializer.js';
 
@@ -49,5 +50,26 @@ suite('Workbench - TerminalEditorSerializer', () => {
 		// If the revived pty is missing, the fallback launch must retain the
 		// serialized explicit editor title rather than the original generated name.
 		strictEqual(revived.shellLaunchConfig.name, 'a');
+	});
+
+	test('reapplies an explicit title when reviving a terminal editor', () => {
+		const renameCalls: [string | undefined, TitleEventSource | undefined][] = [];
+		const revivedEditor = {
+			terminalInstance: {
+				rename: (title?: string, source?: TitleEventSource) => renameCalls.push([title, source])
+			}
+		} as unknown as TerminalEditorInput;
+		const serializer = new TerminalInputSerializer({
+			reviveInput: () => revivedEditor
+		} as unknown as ITerminalEditorService);
+
+		serializer.deserialize(null!, JSON.stringify({
+			id: 73,
+			pid: 2988859,
+			title: 'explicit-name',
+			titleSource: TitleEventSource.Api
+		}));
+
+		deepStrictEqual(renameCalls, [['explicit-name', TitleEventSource.Api]]);
 	});
 });
