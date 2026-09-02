@@ -288,7 +288,8 @@ export class TerminalProcessManager extends Disposable implements ITerminalProce
 				const env = await this._resolveEnvironment(backend, variableResolver, shellLaunchConfig);
 				const shouldPersist = ((this._configurationService.getValue(TaskSettingId.Reconnection) && shellLaunchConfig.reconnectionProperties) || !shellLaunchConfig.isFeatureTerminal) && this._terminalConfigurationService.config.enablePersistentSessions && !shellLaunchConfig.isTransient;
 				if (shellLaunchConfig.attachPersistentProcess) {
-					const result = await backend.attachToProcess(shellLaunchConfig.attachPersistentProcess.id);
+					const attachTarget = shellLaunchConfig.attachPersistentProcess;
+					const result = attachTarget.findRevivedId ? await backend.attachToRevivedProcess(attachTarget.id) : await backend.attachToProcess(attachTarget.id);
 					if (result) {
 						newProcess = result;
 					} else {
