@@ -16,6 +16,8 @@ import { ITerminalInstanceService, ITerminalService } from '../../browser/termin
 import { TerminalProcessManager } from '../../browser/terminalProcessManager.js';
 import { IEnvironmentVariableService } from '../../common/environmentVariable.js';
 import { workbenchInstantiationService } from '../../../../test/browser/workbenchTestServices.js';
+import { IRemoteAgentService } from '../../../../services/remote/common/remoteAgentService.js';
+import { IPathService } from '../../../../services/path/common/pathService.js';
 
 function listenerCount(emitter: Emitter<unknown>): number {
 	return (emitter as unknown as { _size: number })._size ?? 0;
@@ -58,6 +60,8 @@ class TestTerminalChildProcess implements ITerminalChildProcess {
 
 class TestTerminalInstanceService implements Partial<ITerminalInstanceService> {
 	readonly ptyHostRestartEmitter = new Emitter<void>();
+	readonly attachToProcessCalls: number[] = [];
+	readonly attachToRevivedProcessCalls: number[] = [];
 	async getBackend() {
 		return {
 			onPtyHostExit: Event.None,
@@ -76,6 +80,8 @@ class TestTerminalInstanceService implements Partial<ITerminalInstanceService> {
 				options: any,
 				shouldPersist: boolean
 			) => new TestTerminalChildProcess(shouldPersist),
+			attachToProcess: (id: number) => { this.attachToProcessCalls.push(id); return Promise.resolve(undefined); },
+			attachToRevivedProcess: (id: number) => { this.attachToRevivedProcessCalls.push(id); return Promise.resolve(undefined); },
 			getLatency: () => Promise.resolve([]),
 			getShellEnvironment: () => Promise.resolve({})
 		} as unknown as ITerminalBackend;
@@ -125,6 +131,25 @@ suite('Workbench - TerminalProcessManager', () => {
 			await manager.relaunch({}, 80, 24, false);
 			strictEqual(listenerCount(changeCollectionsEmitter), initialListenerCount + 1);
 		}
+	});
+
+	test('remote restored process resolves its revived id before falling back', async () => {
+		const instantiationService = workbenchInstantiationService(undefined, store);
+		instantiationService.stub(ITerminalInstanceService, terminalInstanceService);
+		instantiationService.stub(ITerminalService, { setNextCommandId: async () => { } } as Partial<ITerminalService>);
+		instantiationService.stub(IRemoteAgentService, {
+			getEnvironment: async () => ({ userHome: URI.file('/home/test'), os: OperatingSystem.Linux })
+		} as Partial<IRemoteAgentService>);
+		instantiationService.stub(IPathService, { userHome: async () => URI.file('/home/test') } as Partial<IPathService>);
+		const remoteManager = store.add(instantiationService.createInstance(
+			TerminalProcessManager, 2, URI.parse('vscode-remote://ssh-remote+test/workspace'), undefined, undefined));
+
+		await remoteManager.createProcess({
+			attachPersistentProcess: { id: 999999, findRevivedId: true }
+		} as any, 80, 24, false);
+
+		deepStrictEqual(terminalInstanceService.attachToRevivedProcessCalls, [999999]);
+		deepStrictEqual(terminalInstanceService.attachToProcessCalls, []);
 	});
 
 	suite('process persistence', () => {
