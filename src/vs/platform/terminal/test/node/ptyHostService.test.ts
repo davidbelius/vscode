@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { deepStrictEqual } from 'assert';
+import { deepStrictEqual, strictEqual } from 'assert';
 import { Event } from '../../../../base/common/event.js';
 import { DisposableStore, IDisposable } from '../../../../base/common/lifecycle.js';
 import { IChannel, IChannelClient } from '../../../../base/parts/ipc/common/ipc.js';
@@ -12,6 +12,7 @@ import { TestConfigurationService } from '../../../configuration/test/common/tes
 import { NullLogService, NullLoggerService } from '../../../log/common/log.js';
 import { IPtyHostConnection, IPtyHostStarter } from '../../node/ptyHost.js';
 import { PtyHostService } from '../../node/ptyHostService.js';
+import { PtyService } from '../../node/ptyService.js';
 
 suite('PtyHostService', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
@@ -63,5 +64,43 @@ suite('PtyHostService', () => {
 			[...baseline.entries()].sort(),
 			'listener counts should not grow across pty host restarts'
 		);
+	});
+});
+
+suite('PtyService process details', () => {
+	test('include the original shell launch configuration for remote recovery', async () => {
+		const shellLaunchConfig = {
+			executable: '/usr/bin/tmux',
+			args: ['attach-session', '-t', '=ts-remote-test'],
+			name: 'remote-name',
+			cwd: '/workspace'
+		};
+		const persistentProcess = {
+			getCwd: async () => '/workspace',
+			isOrphaned: async () => true,
+			title: 'remote-name',
+			titleSource: 0,
+			pid: 123,
+			workspaceId: 'workspace-id',
+			workspaceName: 'workspace-name',
+			icon: undefined,
+			color: undefined,
+			fixedDimensions: undefined,
+			processLaunchOptions: {
+				options: {
+					environmentVariableCollections: undefined,
+					shellIntegration: { nonce: '' }
+				}
+			},
+			shellLaunchConfig,
+			hasChildProcesses: true
+		};
+		const buildProcessDetails = (PtyService.prototype as unknown as {
+			_buildProcessDetails(id: number, process: unknown): Promise<{ shellLaunchConfig?: unknown }>;
+		})._buildProcessDetails;
+
+		const details = await buildProcessDetails.call({}, 41, persistentProcess);
+
+		strictEqual(details.shellLaunchConfig, shellLaunchConfig);
 	});
 });
