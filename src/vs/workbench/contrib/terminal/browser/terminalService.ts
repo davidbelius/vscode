@@ -720,8 +720,7 @@ export class TerminalService extends Disposable implements ITerminalService {
 		}
 	}
 
-	@debounce(500)
-	private _saveState(): void {
+	private async _saveState(): Promise<void> {
 		// Avoid saving state when shutting down as that would override process state to be revived
 		if (this._isShuttingDown) {
 			return;
@@ -729,9 +728,14 @@ export class TerminalService extends Disposable implements ITerminalService {
 		if (!this._terminalConfigurationService.config.enablePersistentSessions) {
 			return;
 		}
+		// A newly published terminal can be followed immediately by an abrupt
+		// renderer exit. Persist the process snapshot before exposing a topology
+		// that refers to it instead of leaving both behind a debounce window.
+		await this._primaryBackend?.persistTerminalState();
 		const tabs = this._terminalGroupService.groups.map(g => g.getLayoutInfo(g === this._terminalGroupService.activeGroup));
 		const state: ITerminalsLayoutInfoById = { tabs, background: this._backgroundedTerminalInstances.map(bg => bg.instance).filter(i => i.shellLaunchConfig.forcePersist).map(i => i.persistentProcessId).filter((e): e is number => e !== undefined) };
-		this._primaryBackend?.setTerminalLayoutInfo(state);
+		await this._primaryBackend?.setTerminalLayoutInfo(state);
+		await this._storageService.flush();
 	}
 
 	@debounce(500)
