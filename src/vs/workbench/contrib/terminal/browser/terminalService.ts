@@ -797,21 +797,34 @@ export class TerminalService extends Disposable implements ITerminalService {
 		return this.instances.some(term => term.processId === remoteTerm.pid);
 	}
 
-	moveToEditor(source: ITerminalInstance, group?: GroupIdentifier | SIDE_GROUP_TYPE | ACTIVE_GROUP_TYPE | AUX_WINDOW_GROUP_TYPE): void {
-		if (source.target === TerminalLocation.Editor) {
-			return;
-		}
+	async detachFromTerminalViewForEditor(source: ITerminalInstance): Promise<void> {
 		const sourceGroup = this._terminalGroupService.getGroupForInstance(source);
 		if (!sourceGroup) {
 			return;
 		}
 		sourceGroup.removeInstance(source);
-		this._terminalEditorService.openEditor(source, group ? { viewColumn: group } : undefined);
+		if (!this._terminalConfigurationService.config.enablePersistentSessions) {
+			return;
+		}
+		await this._primaryBackend?.persistTerminalState();
+		const tabs = this._terminalGroupService.groups.map(g => g.getLayoutInfo(g === this._terminalGroupService.activeGroup));
+		const state: ITerminalsLayoutInfoById = { tabs, background: this._backgroundedTerminalInstances.map(bg => bg.instance).filter(i => i.shellLaunchConfig.forcePersist).map(i => i.persistentProcessId).filter((e): e is number => e !== undefined) };
+		await this._primaryBackend?.setTerminalLayoutInfo(state);
+		await this._storageService.flush();
+	}
+
+	async moveToEditor(source: ITerminalInstance, group?: GroupIdentifier | SIDE_GROUP_TYPE | ACTIVE_GROUP_TYPE | AUX_WINDOW_GROUP_TYPE): Promise<void> {
+		if (source.target === TerminalLocation.Editor) {
+			return;
+		}
+		await this.detachFromTerminalViewForEditor(source);
+		await this._terminalEditorService.openEditor(source, group ? { viewColumn: group } : undefined);
+		await this._storageService.flush();
 
 	}
 
-	moveIntoNewEditor(source: ITerminalInstance): void {
-		this.moveToEditor(source, AUX_WINDOW_GROUP);
+	async moveIntoNewEditor(source: ITerminalInstance): Promise<void> {
+		await this.moveToEditor(source, AUX_WINDOW_GROUP);
 	}
 
 	async moveToTerminalView(source?: ITerminalInstance | URI, target?: ITerminalInstance, side?: 'before' | 'after'): Promise<void> {
