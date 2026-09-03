@@ -5,6 +5,7 @@
 
 import { isNumber, isObject } from '../../../../base/common/types.js';
 import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
+import { TitleEventSource } from '../../../../platform/terminal/common/terminal.js';
 import { IEditorSerializer } from '../../../common/editor.js';
 import { EditorInput } from '../../../common/editor/editorInput.js';
 import { ISerializedTerminalEditorInput, ITerminalEditorService, ITerminalInstance, type IDeserializedTerminalEditorInput } from './terminal.js';
@@ -35,11 +36,15 @@ export class TerminalInputSerializer implements IEditorSerializer {
 	}
 
 	private _toJson(instance: ITerminalInstance): ISerializedTerminalEditorInput {
+		const staticTitle = instance.staticTitle;
 		return {
 			id: instance.persistentProcessId!,
 			pid: instance.processId || 0,
-			title: instance.title,
-			titleSource: instance.titleSource,
+			// A later process/sequence title event can change titleSource while a
+			// user rename remains authoritative in staticTitle. Serialize that title
+			// as explicit so revival reapplies it to a replacement process.
+			title: staticTitle ?? instance.title,
+			titleSource: staticTitle !== undefined ? TitleEventSource.Api : instance.titleSource,
 			cwd: '',
 			icon: instance.icon,
 			color: instance.color,
