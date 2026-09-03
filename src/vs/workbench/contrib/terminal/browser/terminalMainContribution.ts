@@ -91,8 +91,10 @@ export class TerminalMainContribution extends Disposable implements IWorkbenchCo
 				createEditorInput: async ({ resource, options }) => {
 					let instance = terminalService.getInstanceFromResource(resource);
 					if (instance) {
-						const sourceGroup = terminalGroupService.getGroupForInstance(instance);
-						sourceGroup?.removeInstance(instance);
+						// Native editor drag/drop enters through the editor factory rather
+						// than TerminalService.moveToEditor. Use the same durable panel
+						// handoff so an abrupt restart cannot lose sibling panel terminals.
+						await terminalService.detachFromTerminalViewForEditor(instance);
 					} else { // Terminal from a different window
 						const terminalIdentifier = parseTerminalUri(resource);
 						if (!terminalIdentifier.instanceId) {

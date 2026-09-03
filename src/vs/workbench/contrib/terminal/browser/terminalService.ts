@@ -873,10 +873,7 @@ export class TerminalService extends Disposable implements ITerminalService {
 		return this.instances.some(term => term.processId === remoteTerm.pid);
 	}
 
-	async moveToEditor(source: ITerminalInstance, group?: GroupIdentifier | SIDE_GROUP_TYPE | ACTIVE_GROUP_TYPE | AUX_WINDOW_GROUP_TYPE): Promise<void> {
-		if (source.target === TerminalLocation.Editor) {
-			return;
-		}
+	async detachFromTerminalViewForEditor(source: ITerminalInstance): Promise<void> {
 		const sourceGroup = this._terminalGroupService.getGroupForInstance(source);
 		if (!sourceGroup) {
 			return;
@@ -888,7 +885,13 @@ export class TerminalService extends Disposable implements ITerminalService {
 		// and prevents a restart from reviving the same process in both locations.
 		await this._saveStateNow(true);
 		await this._storageService.flush();
+	}
 
+	async moveToEditor(source: ITerminalInstance, group?: GroupIdentifier | SIDE_GROUP_TYPE | ACTIVE_GROUP_TYPE | AUX_WINDOW_GROUP_TYPE): Promise<void> {
+		if (source.target === TerminalLocation.Editor) {
+			return;
+		}
+		await this.detachFromTerminalViewForEditor(source);
 		await this._terminalEditorService.openEditor(source, group ? { viewColumn: group } : undefined);
 		await this._storageService.flush();
 
