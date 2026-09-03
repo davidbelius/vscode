@@ -229,6 +229,36 @@ suite('Workbench - TerminalService', () => {
 			strictEqual(backend.lastIconUserInitiated, true);
 		});
 	});
+
+	test('dragging a panel terminal to an editor durably removes only that panel instance', async () => {
+		const backend = new TestPersistentTerminalBackend();
+		(terminalService as unknown as { _primaryBackend: Partial<ITerminalBackend> })._primaryBackend = backend;
+		const instance = createTerminalInstance();
+		let removed = false;
+		Reflect.set(terminalService, '_terminalGroupService', {
+			groups: [{ getLayoutInfo: () => ({ terminals: [{ terminal: 14 }] }) }],
+			activeGroup: undefined,
+			getGroupForInstance: () => ({ removeInstance: () => { removed = true; } })
+		});
+
+		await terminalService.detachFromTerminalViewForEditor(instance);
+		strictEqual(removed, true);
+		strictEqual(backend.persistTerminalStateCount, 1);
+		strictEqual(backend.layoutUpdateCount, 1);
+	});
+
+	test('dragging a panel terminal durably publishes the editor after the panel handoff', async () => {
+		const storageService = Reflect.get(terminalService, '_storageService') as IStorageService;
+		const originalFlush = storageService.flush.bind(storageService);
+		let flushCount = 0;
+		Reflect.set(storageService, 'flush', async (...args: Parameters<IStorageService['flush']>) => {
+			flushCount++;
+			await originalFlush(...args);
+		});
+
+		await terminalService.persistTerminalEditorState();
+		strictEqual(flushCount, 1, 'the visible editor topology must be flushed before the drag completes');
+	});
 });
 
 async function setConfirmOnKill(configurationService: TestConfigurationService, value: 'never' | 'always' | 'panel' | 'editor') {
@@ -242,6 +272,8 @@ async function setConfirmOnKill(configurationService: TestConfigurationService, 
 class TestPersistentTerminalBackend implements Partial<ITerminalBackend> {
 	titleUpdateCount = 0;
 	iconUpdateCount = 0;
+	persistTerminalStateCount = 0;
+	layoutUpdateCount = 0;
 	lastTitle: string | undefined;
 	lastIconUserInitiated: boolean | undefined;
 
@@ -253,6 +285,14 @@ class TestPersistentTerminalBackend implements Partial<ITerminalBackend> {
 	async updateIcon(_id: number, userInitiated: boolean, _icon: TerminalIcon, _color?: string): Promise<void> {
 		this.iconUpdateCount++;
 		this.lastIconUserInitiated = userInitiated;
+	}
+
+	async persistTerminalState(): Promise<void> {
+		this.persistTerminalStateCount++;
+	}
+
+	async setTerminalLayoutInfo(): Promise<void> {
+		this.layoutUpdateCount++;
 	}
 }
 
