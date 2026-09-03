@@ -49,11 +49,15 @@ export class TerminalInputSerializer implements IEditorSerializer {
 
 	private _toJson(instance: ITerminalInstance): ISerializedTerminalEditorInput {
 		const shellLaunchConfig = instance.shellLaunchConfig;
+		const staticTitle = instance.staticTitle;
 		return {
 			id: instance.persistentProcessId!,
 			pid: instance.processId || 0,
-			title: instance.title,
-			titleSource: instance.titleSource,
+			// A later process/sequence title event can change titleSource while a
+			// user rename remains authoritative in staticTitle. Serialize that title
+			// as explicit so revival reapplies it to a replacement process.
+			title: staticTitle ?? instance.title,
+			titleSource: staticTitle !== undefined ? TitleEventSource.Api : instance.titleSource,
 			cwd: '',
 			icon: instance.icon,
 			color: instance.color,
