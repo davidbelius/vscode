@@ -253,6 +253,26 @@ suite('Workbench - TerminalService', () => {
 			strictEqual(backend.titleUpdates.get(14), 'Check remote');
 		});
 	});
+
+	test('dragging a panel terminal to an editor durably removes only that panel instance', async () => {
+		const backend = new TestPersistentTerminalBackend();
+		(terminalService as unknown as { _primaryBackend: Partial<ITerminalBackend> })._primaryBackend = backend;
+		const instance = createTerminalInstance();
+		let removed = false;
+		Reflect.set(terminalService, '_terminalGroupService', {
+			groups: [{ getLayoutInfo: () => ({ terminals: [{ terminal: 14 }] }) }],
+			activeGroup: undefined,
+			getGroupForInstance: () => ({ removeInstance: () => { removed = true; } })
+		});
+		// Keep the constructor's deferred editor-style creation out of this
+		// service-only test; the real style is unrelated to the persistence handoff.
+		Reflect.set(terminalService, '_instantiationService', { createInstance: () => ({ dispose() {} }) });
+
+		await terminalService.detachFromTerminalViewForEditor(instance);
+		strictEqual(removed, true);
+		strictEqual(backend.persistTerminalStateCount, 1);
+		strictEqual(backend.layoutUpdateCount, 1);
+	});
 });
 
 async function setConfirmOnKill(configurationService: TestConfigurationService, value: 'never' | 'always' | 'panel' | 'editor') {
@@ -267,6 +287,7 @@ class TestPersistentTerminalBackend implements Partial<ITerminalBackend> {
 	titleUpdateCount = 0;
 	iconUpdateCount = 0;
 	persistTerminalStateCount = 0;
+	layoutUpdateCount = 0;
 	lastTitle: string | undefined;
 	readonly titleUpdates = new Map<number, string>();
 	lastIconUserInitiated: boolean | undefined;
@@ -286,7 +307,9 @@ class TestPersistentTerminalBackend implements Partial<ITerminalBackend> {
 		this.persistTerminalStateCount++;
 	}
 
-	async setTerminalLayoutInfo(): Promise<void> {}
+	async setTerminalLayoutInfo(): Promise<void> {
+		this.layoutUpdateCount++;
+	}
 }
 
 function createTerminalInstance(options?: { customPtyImplementation?: boolean; id?: number; title?: string; titleSource?: TitleEventSource }): ITerminalInstance {
