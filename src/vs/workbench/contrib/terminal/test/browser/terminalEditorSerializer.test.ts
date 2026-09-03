@@ -74,4 +74,24 @@ suite('Workbench - TerminalEditorSerializer', () => {
 		deepStrictEqual(renameCalls, [['explicit-name', undefined]]);
 		deepStrictEqual(revivedEditor.terminalInstance?.shellLaunchConfig, { name: 'explicit-name' });
 	});
+
+	test('serializes a static title as explicit after a later process title event', () => {
+		const instance = {
+			persistentProcessId: 73,
+			processId: 2988859,
+			shouldPersist: true,
+			title: 'renamed-terminal',
+			staticTitle: 'renamed-terminal',
+			titleSource: TitleEventSource.Process,
+			shellLaunchConfig: {}
+		} as unknown as ITerminalInstance;
+		const editorInput = { terminalInstance: instance } as unknown as TerminalEditorInput;
+		const serializer = new TerminalInputSerializer(null!);
+
+		const serialized = serializer.serialize(editorInput);
+		const revived = JSON.parse(serialized!) as { title: string; titleSource: TitleEventSource };
+
+		strictEqual(revived.title, 'renamed-terminal');
+		strictEqual(revived.titleSource, TitleEventSource.Api);
+	});
 });
