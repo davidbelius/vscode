@@ -329,6 +329,19 @@ suite('Workbench - TerminalService', () => {
 
 		strictEqual(backend.persistTerminalStateCount, 1);
 	});
+
+	test('dragging a panel terminal durably publishes the editor after the panel handoff', async () => {
+		const storageService = Reflect.get(terminalService, '_storageService') as IStorageService;
+		const originalFlush = storageService.flush.bind(storageService);
+		let flushCount = 0;
+		Reflect.set(storageService, 'flush', async (...args: Parameters<IStorageService['flush']>) => {
+			flushCount++;
+			await originalFlush(...args);
+		});
+
+		await terminalService.persistTerminalEditorState();
+		strictEqual(flushCount, 1, 'the visible editor topology must be flushed before the drag completes');
+	});
 });
 
 async function setConfirmOnKill(configurationService: TestConfigurationService, value: 'never' | 'always' | 'panel' | 'editor') {
@@ -362,7 +375,6 @@ class TestPersistentTerminalBackend implements Partial<ITerminalBackend> {
 	async persistTerminalState(): Promise<void> {
 		this.persistTerminalStateCount++;
 	}
-
 
 	async setTerminalLayoutInfo(): Promise<void> {
 		this.layoutUpdateCount++;
