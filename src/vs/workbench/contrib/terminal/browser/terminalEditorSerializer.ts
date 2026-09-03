@@ -49,11 +49,15 @@ export class TerminalInputSerializer implements IEditorSerializer {
 
 	private _toJson(instance: ITerminalInstance): ISerializedTerminalEditorInput {
 		const shellLaunchConfig = instance.shellLaunchConfig;
+		const staticTitle = instance.staticTitle;
 		return {
 			id: instance.persistentProcessId!,
 			pid: instance.processId || 0,
-			title: instance.title,
-			titleSource: instance.titleSource,
+			// A later process/sequence title event can change titleSource while a
+			// user rename remains authoritative in staticTitle. Serialize that title
+			// as explicit so revival reapplies it to a replacement process.
+			title: staticTitle ?? instance.title,
+			titleSource: staticTitle !== undefined ? TitleEventSource.Api : instance.titleSource,
 			cwd: '',
 			icon: instance.icon,
 			color: instance.color,
@@ -66,7 +70,7 @@ export class TerminalInputSerializer implements IEditorSerializer {
 				// When the revived pty is unavailable, this launch configuration is
 				// used to recreate the process. Preserve an explicit editor rename as
 				// its initial name instead of reverting to a generated profile name.
-				name: instance.titleSource === TitleEventSource.Api ? instance.title : shellLaunchConfig.name,
+				name: staticTitle ?? (instance.titleSource === TitleEventSource.Api ? instance.title : shellLaunchConfig.name),
 				executable: shellLaunchConfig.executable,
 				args: shellLaunchConfig.args,
 				cwd: shellLaunchConfig.cwd,
