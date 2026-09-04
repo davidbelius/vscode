@@ -18,6 +18,8 @@ import { IRemoteAgentService } from '../../../../services/remote/common/remoteAg
 import { workbenchInstantiationService } from '../../../../test/browser/workbenchTestServices.js';
 import type { IConfigurationChangeEvent } from '../../../../../platform/configuration/common/configuration.js';
 import { IDidEnterWorkspaceEvent, IWorkspaceEditingService } from '../../../../services/workspaces/common/workspaceEditing.js';
+import { IStorageService, StorageScope } from '../../../../../platform/storage/common/storage.js';
+import { TerminalStorageKeys } from '../../common/terminalStorageKeys.js';
 
 suite('Workbench - TerminalService', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
@@ -75,6 +77,12 @@ suite('Workbench - TerminalService', () => {
 		await joined;
 		strictEqual(persistCount, 1);
 		strictEqual(layoutCount, 1);
+		const storageService = Reflect.get(terminalService, '_storageService') as IStorageService;
+		strictEqual(
+			storageService.get(TerminalStorageKeys.TerminalLayoutInfo, StorageScope.WORKSPACE) !== undefined,
+			true,
+			'terminal topology must be staged in the new workspace storage for remote revival'
+		);
 	});
 
 	suite('background terminals', () => {
