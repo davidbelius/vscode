@@ -18,6 +18,8 @@ import { IRemoteAgentService } from '../../../../services/remote/common/remoteAg
 import { workbenchInstantiationService } from '../../../../test/browser/workbenchTestServices.js';
 import type { IConfigurationChangeEvent } from '../../../../../platform/configuration/common/configuration.js';
 import { IDidEnterWorkspaceEvent, IWorkspaceEditingService } from '../../../../services/workspaces/common/workspaceEditing.js';
+import { IStorageService, StorageScope } from '../../../../../platform/storage/common/storage.js';
+import { TerminalStorageKeys } from '../../common/terminalStorageKeys.js';
 
 suite('Workbench - TerminalService', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
@@ -59,6 +61,15 @@ suite('Workbench - TerminalService', () => {
 	test('persists terminal process state and topology after entering a saved workspace', async () => {
 		let persistCount = 0;
 		let layoutCount = 0;
+		let stagedLayoutRemovalCount = 0;
+		const storageService = Reflect.get(terminalService, '_storageService') as IStorageService;
+		const originalRemove = storageService.remove.bind(storageService);
+		Reflect.set(storageService, 'remove', (key: string, scope: StorageScope) => {
+			if (key === TerminalStorageKeys.TerminalLayoutInfo && scope === StorageScope.WORKSPACE) {
+				stagedLayoutRemovalCount++;
+			}
+			return originalRemove(key, scope);
+		});
 		Reflect.set(terminalService, '_primaryBackend', {
 			persistTerminalState: async () => { persistCount++; },
 			setTerminalLayoutInfo: async () => { layoutCount++; },
@@ -75,6 +86,12 @@ suite('Workbench - TerminalService', () => {
 		await joined;
 		strictEqual(persistCount, 1);
 		strictEqual(layoutCount, 1);
+		strictEqual(stagedLayoutRemovalCount, 1, 'the old cached topology must be invalidated before staging');
+		strictEqual(
+			storageService.get(TerminalStorageKeys.TerminalLayoutInfo, StorageScope.WORKSPACE) !== undefined,
+			true,
+			'terminal topology must be staged in the new workspace storage for remote revival'
+		);
 	});
 
 	suite('background terminals', () => {
