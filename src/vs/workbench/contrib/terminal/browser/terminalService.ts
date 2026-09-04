@@ -234,7 +234,7 @@ export class TerminalService extends Disposable implements ITerminalService {
 		// Machine-target workspace state is intentionally not copied by the
 		// generic storage switch. Persist the live terminal state under the new
 		// workspace identity before a remote reload or later window close.
-		this._register(workspaceEditingService.onDidEnterWorkspace(e => e.join(this._saveStateAfterWorkspaceEnter())));
+		this._register(workspaceEditingService.onDidEnterWorkspace(e => e.join(this._saveStateNow(true, true, e.newWorkspace.id))));
 
 		this._initializePrimaryBackend();
 
@@ -766,7 +766,7 @@ export class TerminalService extends Disposable implements ITerminalService {
 		void this._saveStateNow(true);
 	}
 
-	private async _saveStateNow(persistTerminalState: boolean = false): Promise<void> {
+	private async _saveStateNow(persistTerminalState: boolean = false, stageLayoutForRevival: boolean = false, workspaceId?: string): Promise<void> {
 		// Avoid saving state when shutting down as that would override process state to be revived
 		if (this._isShuttingDown) {
 			return;
@@ -782,16 +782,18 @@ export class TerminalService extends Disposable implements ITerminalService {
 		}
 		const tabs = this._terminalGroupService.groups.map(g => g.getLayoutInfo(g === this._terminalGroupService.activeGroup));
 		const state: ITerminalsLayoutInfoById = { tabs, background: this._backgroundedTerminalInstances.map(bg => bg.instance).filter(i => i.shellLaunchConfig.forcePersist).map(i => i.persistentProcessId).filter((e): e is number => e !== undefined) };
-		// The workspace storage service has already switched to the new workspace,
-		// while a remote terminal backend may still be scoped to the old workspace
-		// until the remote authority reloads. Stage the topology beside the process
-		// buffer so RemoteTerminalBackend can transfer both into the new pty host.
-		// Remove first because the storage switch can retain the old workspace's
-		// in-memory value even when the machine-target key was not migrated. Without
-		// invalidation, storing identical JSON may be treated as a no-op.
-		this._storageService.remove(TerminalStorageKeys.TerminalLayoutInfo, StorageScope.WORKSPACE);
-		this._storageService.store(TerminalStorageKeys.TerminalLayoutInfo, JSON.stringify(state), StorageScope.WORKSPACE, StorageTarget.MACHINE);
-		await this._primaryBackend?.setTerminalLayoutInfo(state);
+		if (stageLayoutForRevival) {
+			// Workspace storage already targets the newly entered workspace, but a
+			// remote terminal backend can remain scoped to the old workspace until
+			// the remote authority reloads. Store the topology with the transferred
+			// process buffer so the new backend can revive both atomically.
+			// Invalidate the old cached value first: the workspace storage switch can
+			// retain it in memory even though this machine-target key was not copied to
+			// the new database, making an identical store look like a no-op.
+			this._storageService.remove(TerminalStorageKeys.TerminalLayoutInfo, StorageScope.WORKSPACE);
+			this._storageService.store(TerminalStorageKeys.TerminalLayoutInfo, JSON.stringify(state), StorageScope.WORKSPACE, StorageTarget.MACHINE);
+		}
+		await this._primaryBackend?.setTerminalLayoutInfo(state, workspaceId);
 		if (persistTerminalState) {
 			await this._storageService.flush();
 		}
