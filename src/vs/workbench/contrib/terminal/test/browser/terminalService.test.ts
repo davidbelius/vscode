@@ -61,6 +61,15 @@ suite('Workbench - TerminalService', () => {
 	test('persists terminal process state and topology after entering a saved workspace', async () => {
 		let persistCount = 0;
 		let layoutCount = 0;
+		let stagedLayoutRemovalCount = 0;
+		const storageService = Reflect.get(terminalService, '_storageService') as IStorageService;
+		const originalRemove = storageService.remove.bind(storageService);
+		Reflect.set(storageService, 'remove', (key: string, scope: StorageScope) => {
+			if (key === TerminalStorageKeys.TerminalLayoutInfo && scope === StorageScope.WORKSPACE) {
+				stagedLayoutRemovalCount++;
+			}
+			return originalRemove(key, scope);
+		});
 		Reflect.set(terminalService, '_primaryBackend', {
 			persistTerminalState: async () => { persistCount++; },
 			setTerminalLayoutInfo: async () => { layoutCount++; },
@@ -77,7 +86,7 @@ suite('Workbench - TerminalService', () => {
 		await joined;
 		strictEqual(persistCount, 1);
 		strictEqual(layoutCount, 1);
-		const storageService = Reflect.get(terminalService, '_storageService') as IStorageService;
+		strictEqual(stagedLayoutRemovalCount, 1, 'the old cached topology must be invalidated before staging');
 		strictEqual(
 			storageService.get(TerminalStorageKeys.TerminalLayoutInfo, StorageScope.WORKSPACE) !== undefined,
 			true,

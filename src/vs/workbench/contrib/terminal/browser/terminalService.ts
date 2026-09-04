@@ -754,6 +754,10 @@ export class TerminalService extends Disposable implements ITerminalService {
 		// while a remote terminal backend may still be scoped to the old workspace
 		// until the remote authority reloads. Stage the topology beside the process
 		// buffer so RemoteTerminalBackend can transfer both into the new pty host.
+		// Remove first because the storage switch can retain the old workspace's
+		// in-memory value even when the machine-target key was not migrated. Without
+		// invalidation, storing identical JSON may be treated as a no-op.
+		this._storageService.remove(TerminalStorageKeys.TerminalLayoutInfo, StorageScope.WORKSPACE);
 		this._storageService.store(TerminalStorageKeys.TerminalLayoutInfo, JSON.stringify(state), StorageScope.WORKSPACE, StorageTarget.MACHINE);
 		await this._primaryBackend?.setTerminalLayoutInfo(state);
 		await this._storageService.flush();
