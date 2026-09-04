@@ -310,9 +310,9 @@ class LocalTerminalBackend extends BaseTerminalBackend implements ITerminalBacke
 		return this._proxy.getWslPath(original, direction);
 	}
 
-	async setTerminalLayoutInfo(layoutInfo?: ITerminalsLayoutInfoById): Promise<void> {
+	async setTerminalLayoutInfo(layoutInfo?: ITerminalsLayoutInfoById, workspaceId?: string): Promise<void> {
 		const args: ISetTerminalLayoutInfoArgs = {
-			workspaceId: this._getWorkspaceId(),
+			workspaceId: workspaceId ?? this._getWorkspaceId(),
 			tabs: layoutInfo ? layoutInfo.tabs : [],
 			background: layoutInfo ? layoutInfo.background : null
 		};

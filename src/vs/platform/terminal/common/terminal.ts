@@ -1173,7 +1173,7 @@ export interface ITerminalBackend extends ITerminalBackendPtyServiceContribution
 	getWslPath(original: string, direction: 'unix-to-win' | 'win-to-unix'): Promise<string>;
 	getEnvironment(): Promise<IProcessEnvironment>;
 	getShellEnvironment(): Promise<IProcessEnvironment | undefined>;
-	setTerminalLayoutInfo(layoutInfo?: ITerminalsLayoutInfoById): Promise<void>;
+	setTerminalLayoutInfo(layoutInfo?: ITerminalsLayoutInfoById, workspaceId?: string): Promise<void>;
 	updateTitle(id: number, title: string, titleSource: TitleEventSource): Promise<void>;
 	updateIcon(id: number, userInitiated: boolean, icon: TerminalIcon, color?: string): Promise<void>;
 	setNextCommandId(id: number, commandLine: string, commandId: string): Promise<void>;
