@@ -17,6 +17,7 @@ import { TERMINAL_CONFIG_SECTION } from '../../common/terminal.js';
 import { IRemoteAgentService } from '../../../../services/remote/common/remoteAgentService.js';
 import { workbenchInstantiationService } from '../../../../test/browser/workbenchTestServices.js';
 import type { IConfigurationChangeEvent } from '../../../../../platform/configuration/common/configuration.js';
+import { IDidEnterWorkspaceEvent, IWorkspaceEditingService } from '../../../../services/workspaces/common/workspaceEditing.js';
 
 suite('Workbench - TerminalService', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
@@ -25,6 +26,7 @@ suite('Workbench - TerminalService', () => {
 	let configurationService: TestConfigurationService;
 	let dialogService: TestDialogService;
 	let instantiationService: ReturnType<typeof workbenchInstantiationService>;
+	let didEnterWorkspaceEmitter: Emitter<IDidEnterWorkspaceEvent>;
 
 	setup(async () => {
 		dialogService = new TestDialogService();
@@ -45,9 +47,34 @@ suite('Workbench - TerminalService', () => {
 		instantiationService.stub(ITerminalInstanceService, 'getBackend', undefined);
 		instantiationService.stub(ITerminalInstanceService, 'getRegisteredBackends', []);
 		instantiationService.stub(IRemoteAgentService, 'getConnection', null);
+		didEnterWorkspaceEmitter = store.add(new Emitter<IDidEnterWorkspaceEvent>());
+		instantiationService.stub(IWorkspaceEditingService, {
+			onDidEnterWorkspace: didEnterWorkspaceEmitter.event,
+		} as IWorkspaceEditingService);
 
 		terminalService = store.add(instantiationService.createInstance(TerminalService));
 		instantiationService.stub(ITerminalService, terminalService);
+	});
+
+	test('persists terminal process state and topology after entering a saved workspace', async () => {
+		let persistCount = 0;
+		let layoutCount = 0;
+		Reflect.set(terminalService, '_primaryBackend', {
+			persistTerminalState: async () => { persistCount++; },
+			setTerminalLayoutInfo: async () => { layoutCount++; },
+		} satisfies Partial<ITerminalBackend>);
+
+		let joined: Promise<void> | undefined;
+		didEnterWorkspaceEmitter.fire({
+			oldWorkspace: { id: 'old' },
+			newWorkspace: { id: 'new' },
+			join: promise => { joined = promise; },
+		} as IDidEnterWorkspaceEvent);
+
+		strictEqual(joined !== undefined, true, 'terminal persistence must join workspace entry');
+		await joined;
+		strictEqual(persistCount, 1);
+		strictEqual(layoutCount, 1);
 	});
 
 	suite('background terminals', () => {
