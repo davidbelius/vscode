@@ -58,6 +58,7 @@ import { isAuxiliaryWindow, mainWindow } from '../../../../base/browser/window.j
 import { GroupIdentifier } from '../../../common/editor.js';
 import { getActiveWindow } from '../../../../base/browser/dom.js';
 import { hasKey, isString } from '../../../../base/common/types.js';
+import { IWorkspaceEditingService } from '../../../services/workspaces/common/workspaceEditing.js';
 
 interface IBackgroundTerminal {
 	instance: ITerminalInstance;
@@ -189,7 +190,8 @@ export class TerminalService extends Disposable implements ITerminalService {
 		@IKeybindingService private readonly _keybindingService: IKeybindingService,
 		@ITimerService private readonly _timerService: ITimerService,
 		@IThemeService private readonly _themeService: IThemeService,
-		@IStorageService private readonly _storageService: IStorageService
+		@IStorageService private readonly _storageService: IStorageService,
+		@IWorkspaceEditingService workspaceEditingService: IWorkspaceEditingService
 	) {
 		super();
 
@@ -228,6 +230,10 @@ export class TerminalService extends Disposable implements ITerminalService {
 
 		this._register(_lifecycleService.onBeforeShutdown(async e => e.veto(this._onBeforeShutdown(e.reason), 'veto.terminal')));
 		this._register(_lifecycleService.onWillShutdown(e => this._onWillShutdown(e)));
+		// Machine-target workspace state is intentionally not copied by the
+		// generic storage switch. Persist the live terminal state under the new
+		// workspace identity before a remote reload or later window close.
+		this._register(workspaceEditingService.onDidEnterWorkspace(e => e.join(this._saveStateNow(true))));
 
 		this._initializePrimaryBackend();
 
