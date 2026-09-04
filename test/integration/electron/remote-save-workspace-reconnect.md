@@ -43,7 +43,8 @@ the first research pass.
 
 ## Fix under test
 
-The vibe-coded bug fix keeps the explicit extension-host stop/start lifecycle
-for local workspace transitions. Remote workspace transitions already reload
-the whole window, so they no longer stop the local extension host—and therefore
-the Remote-SSH resolver and tunnel—before completing the transition.
+The vibe-coded bug fix preserves the existing extension-host lifecycle and
+classifies the brief absence of an authority-resolving extension host during a
+restart as `TemporarilyNotAvailable`. The persistent connection then follows
+its existing retry path instead of converting that expected race into a
+permanent connection failure.
