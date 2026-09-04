@@ -78,6 +78,10 @@ done
 "$driver" --port "$port" type "$workspace_file"
 "$driver" --port "$port" clicktext OK >/dev/null
 
+# Do not mistake the brief interval between closing the save dialog and the
+# ensuing window reload for a successful transition.
+sleep 3
+
 result=timeout
 for _ in $(seq 1 240); do
 	body=$("$driver" --port "$port" text 2>/dev/null || true)
@@ -85,7 +89,9 @@ for _ in $(seq 1 240); do
 		result=disconnected
 		break
 	fi
-	if grep -Fq "SSH: ${remote_authority#ssh-remote+}" <<<"$body" && ! grep -Fq 'Save Workspace' <<<"$body"; then
+	if grep -Fq "SSH: ${remote_authority#ssh-remote+}" <<<"$body" \
+		&& grep -Fq 'README.txt' <<<"$body" \
+		&& ! grep -Fq 'Save Workspace' <<<"$body"; then
 		result=connected
 		break
 	fi
