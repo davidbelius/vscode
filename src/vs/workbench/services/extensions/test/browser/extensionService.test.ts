@@ -22,7 +22,7 @@ import { TestNotificationService } from '../../../../../platform/notification/te
 import product from '../../../../../platform/product/common/product.js';
 import { IProductService } from '../../../../../platform/product/common/productService.js';
 import { RemoteAuthorityResolverService } from '../../../../../platform/remote/browser/remoteAuthorityResolverService.js';
-import { IRemoteAuthorityResolverService, ResolverResult } from '../../../../../platform/remote/common/remoteAuthorityResolver.js';
+import { IRemoteAuthorityResolverService, RemoteAuthorityResolverError, ResolverResult } from '../../../../../platform/remote/common/remoteAuthorityResolver.js';
 import { IRemoteExtensionsScannerService } from '../../../../../platform/remote/common/remoteExtensionsScanner.js';
 import { ITelemetryService } from '../../../../../platform/telemetry/common/telemetry.js';
 import { NullTelemetryService } from '../../../../../platform/telemetry/common/telemetryUtils.js';
@@ -242,6 +242,9 @@ suite('ExtensionService', () => {
 		protected _resolveAuthority(remoteAuthority: string): Promise<ResolverResult> {
 			throw new Error('Method not implemented.');
 		}
+		public resolveAuthorityOnExtensionHostsForTest(kind: ExtensionHostKind, remoteAuthority: string): Promise<ResolverResult> {
+			return this._resolveAuthorityOnExtensionHosts(kind, remoteAuthority);
+		}
 	}
 
 	let disposables: DisposableStore;
@@ -293,6 +296,15 @@ suite('ExtensionService', () => {
 	test('Extension host disposed when awaited', async () => {
 		await extService.stopExtensionHosts('foo');
 		assert.deepStrictEqual(extService.order, (['create 1', 'create 2', 'create 3', 'dispose 3', 'dispose 2', 'dispose 1']));
+	});
+
+	test('authority resolution is temporarily unavailable while extension hosts restart', async () => {
+		await extService.stopExtensionHosts('test restart');
+
+		await assert.rejects(
+			extService.resolveAuthorityOnExtensionHostsForTest(ExtensionHostKind.LocalProcess, 'ssh-remote+test'),
+			error => RemoteAuthorityResolverError.isTemporarilyNotAvailable(error)
+		);
 	});
 
 	test('Extension host not disposed when vetoed (sync)', async () => {
