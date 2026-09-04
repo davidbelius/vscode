@@ -5,6 +5,7 @@
 
 import { fail, strictEqual } from 'assert';
 import { Emitter } from '../../../../../base/common/event.js';
+import { timeout } from '../../../../../base/common/async.js';
 import { runWithFakedTimers } from '../../../../../base/test/common/timeTravelScheduler.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
 import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
@@ -56,6 +57,9 @@ suite('Workbench - TerminalService', () => {
 
 		terminalService = store.add(instantiationService.createInstance(TerminalService));
 		instantiationService.stub(ITerminalService, terminalService);
+		// TerminalService registers its editor stylesheet on the next turn. Let
+		// that registration complete so suite disposal owns it deterministically.
+		await timeout(0);
 	});
 
 	test('persists terminal process state and topology after entering a saved workspace', async () => {
