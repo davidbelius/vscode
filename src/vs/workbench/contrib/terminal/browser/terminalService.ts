@@ -234,7 +234,7 @@ export class TerminalService extends Disposable implements ITerminalService {
 		// Machine-target workspace state is intentionally not copied by the
 		// generic storage switch. Persist the live terminal state under the new
 		// workspace identity before a remote reload or later window close.
-		this._register(workspaceEditingService.onDidEnterWorkspace(e => e.join(this._saveStateNow(true, true))));
+		this._register(workspaceEditingService.onDidEnterWorkspace(e => e.join(this._saveStateNow(true, true, e.newWorkspace.id))));
 
 		this._initializePrimaryBackend();
 
@@ -766,7 +766,7 @@ export class TerminalService extends Disposable implements ITerminalService {
 		void this._saveStateNow(true);
 	}
 
-	private async _saveStateNow(persistTerminalState: boolean = false, stageLayoutForRevival: boolean = false): Promise<void> {
+	private async _saveStateNow(persistTerminalState: boolean = false, stageLayoutForRevival: boolean = false, workspaceId?: string): Promise<void> {
 		// Avoid saving state when shutting down as that would override process state to be revived
 		if (this._isShuttingDown) {
 			return;
@@ -793,7 +793,7 @@ export class TerminalService extends Disposable implements ITerminalService {
 			this._storageService.remove(TerminalStorageKeys.TerminalLayoutInfo, StorageScope.WORKSPACE);
 			this._storageService.store(TerminalStorageKeys.TerminalLayoutInfo, JSON.stringify(state), StorageScope.WORKSPACE, StorageTarget.MACHINE);
 		}
-		await this._primaryBackend?.setTerminalLayoutInfo(state);
+		await this._primaryBackend?.setTerminalLayoutInfo(state, workspaceId);
 		if (persistTerminalState) {
 			await this._storageService.flush();
 		}

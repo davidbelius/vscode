@@ -312,12 +312,12 @@ class RemoteTerminalBackend extends BaseTerminalBackend implements ITerminalBack
 		return this._remoteTerminalChannel.getWslPath(original, direction) || original;
 	}
 
-	async setTerminalLayoutInfo(layout?: ITerminalsLayoutInfoById): Promise<void> {
+	async setTerminalLayoutInfo(layout?: ITerminalsLayoutInfoById, workspaceId?: string): Promise<void> {
 		if (!this._remoteTerminalChannel) {
 			throw new Error(`Cannot call setActiveInstanceId when there is no remote`);
 		}
 
-		return this._remoteTerminalChannel.setTerminalLayoutInfo(layout);
+		return this._remoteTerminalChannel.setTerminalLayoutInfo(layout, workspaceId);
 	}
 
 	async reduceConnectionGraceTime(): Promise<void> {
