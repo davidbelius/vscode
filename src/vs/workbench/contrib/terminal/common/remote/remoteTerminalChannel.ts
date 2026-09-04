@@ -278,10 +278,10 @@ export class RemoteTerminalChannelClient implements IPtyHostController {
 		return this._channel.call(RemoteTerminalChannelRequest.GetWslPath, [original, direction]);
 	}
 
-	setTerminalLayoutInfo(layout?: ITerminalsLayoutInfoById): Promise<void> {
+	setTerminalLayoutInfo(layout?: ITerminalsLayoutInfoById, workspaceId?: string): Promise<void> {
 		const workspace = this._workspaceContextService.getWorkspace();
 		const args: ISetTerminalLayoutInfoArgs = {
-			workspaceId: workspace.id,
+			workspaceId: workspaceId ?? workspace.id,
 			tabs: layout ? layout.tabs : [],
 			background: layout ? layout.background : null
 		};
