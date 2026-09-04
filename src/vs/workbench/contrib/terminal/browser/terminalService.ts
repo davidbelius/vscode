@@ -755,7 +755,6 @@ export class TerminalService extends Disposable implements ITerminalService {
 		void this._saveStateNow();
 	}
 
-	@debounce(500)
 	private _saveTopologyState(): void {
 		void this._saveStateNow(true);
 	}
