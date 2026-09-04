@@ -708,8 +708,10 @@ export abstract class AbstractExtensionService extends Disposable implements IEx
 
 		const extensionHosts = this._getExtensionHostManagers(kind);
 		if (extensionHosts.length === 0) {
-			// no local process extension hosts
-			throw new Error(`Cannot resolve authority`);
+			// Extension hosts can be absent briefly while they are restarting. The
+			// reconnect loop must retry instead of turning this race into a
+			// permanent connection failure.
+			throw new RemoteAuthorityResolverError(`Cannot resolve authority while extension hosts are restarting`, RemoteAuthorityResolverErrorCode.TemporarilyNotAvailable);
 		}
 
 		this._resolveAuthorityAttempt++;
