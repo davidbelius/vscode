@@ -40,3 +40,11 @@ The issue is open and has no linked branch or pull request as of 2026-09-04.
 
 No upstream pull request claiming to fix this exact regression was found in
 the first research pass.
+
+## Fix under test
+
+The vibe-coded bug fix preserves the existing extension-host lifecycle and
+classifies the brief absence of an authority-resolving extension host during a
+restart as `TemporarilyNotAvailable`. The persistent connection then follows
+its existing retry path instead of converting that expected race into a
+permanent connection failure.
