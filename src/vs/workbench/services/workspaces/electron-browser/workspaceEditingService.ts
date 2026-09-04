@@ -176,9 +176,14 @@ export class NativeWorkspaceEditingService extends AbstractWorkspaceEditingServi
 	}
 
 	async enterWorkspace(workspaceUri: URI): Promise<void> {
-		const stopped = await this.extensionService.stopExtensionHosts(localize('restartExtensionHost.reason', "Opening a multi-root workspace"));
-		if (!stopped) {
-			return;
+		// A remote workspace transition reloads the whole window. Keep the local
+		// extension host alive until that reload so the Remote-SSH authority
+		// resolver and tunnel remain available while the transition completes.
+		if (!this.environmentService.remoteAuthority) {
+			const stopped = await this.extensionService.stopExtensionHosts(localize('restartExtensionHost.reason', "Opening a multi-root workspace"));
+			if (!stopped) {
+				return;
+			}
 		}
 
 		const oldWorkspace = toWorkspaceIdentifier(this.contextService.getWorkspace());
