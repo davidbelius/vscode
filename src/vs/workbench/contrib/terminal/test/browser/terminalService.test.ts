@@ -273,6 +273,16 @@ suite('Workbench - TerminalService', () => {
 		strictEqual(backend.persistTerminalStateCount, 1);
 		strictEqual(backend.layoutUpdateCount, 1);
 	});
+
+	test('starts persisting a changed terminal topology without a debounce window', () => {
+		const backend = new TestPersistentTerminalBackend();
+		(terminalService as unknown as { _primaryBackend: Partial<ITerminalBackend> })._primaryBackend = backend;
+		const saveTopologyState = Reflect.get(terminalService, '_saveTopologyState') as () => void;
+
+		saveTopologyState.call(terminalService);
+
+		strictEqual(backend.persistTerminalStateCount, 1);
+	});
 });
 
 async function setConfirmOnKill(configurationService: TestConfigurationService, value: 'never' | 'always' | 'panel' | 'editor') {
@@ -306,6 +316,7 @@ class TestPersistentTerminalBackend implements Partial<ITerminalBackend> {
 	async persistTerminalState(): Promise<void> {
 		this.persistTerminalStateCount++;
 	}
+
 
 	async setTerminalLayoutInfo(): Promise<void> {
 		this.layoutUpdateCount++;
