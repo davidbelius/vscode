@@ -40,3 +40,10 @@ The issue is open and has no linked branch or pull request as of 2026-09-04.
 
 No upstream pull request claiming to fix this exact regression was found in
 the first research pass.
+
+## Fix under test
+
+The vibe-coded bug fix keeps the explicit extension-host stop/start lifecycle
+for local workspace transitions. Remote workspace transitions already reload
+the whole window, so they no longer stop the local extension host—and therefore
+the Remote-SSH resolver and tunnel—before completing the transition.
