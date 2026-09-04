@@ -20,10 +20,24 @@ under the old workspace ID but has no participant in
 `IWorkspaceEditingService.onDidEnterWorkspace` to repersist that topology for
 the new ID.
 
-The fix should join that workspace-entry event and call the existing atomic
-terminal-state/topology persistence path after the storage switch. This keeps
-the workspace service generic and covers local and remote transitions before a
-reload or subsequent close.
+The first implementation joined that workspace-entry event and called the
+existing atomic terminal-state/topology persistence path after the storage
+switch. That fixes local restoration, but the required Remote-SSH matrix found
+the remaining boundary condition: `RemoteTerminalChannel#setTerminalLayoutInfo`
+derives its target from `workspaceContextService.getWorkspace().id`, which is
+still the old folder ID until the forced remote reload. The process buffer is
+correctly stored in the newly switched workspace storage, while topology is
+sent to the remote pty service under the old ID.
+
+The remote GUI evidence contains all three terminals in the old workspace's
+`terminal.integrated.bufferState`; after Save Workspace As, the new workspace
+database contains only Remote-SSH feature-probe processes and no restored panel
+layout. The old terminal instances are disposed during the forced remote
+reload. Therefore the workspace-entry participant must stage the topology in
+the new workspace's machine-target `terminal.integrated.layoutInfo` storage as
+well as persisting the process buffer. `RemoteTerminalBackend#getTerminalLayoutInfo`
+already consumes those two keys together and sends the staged layout using the
+new workspace ID after reload.
 
 ## Post-diagnosis upstream search
 
@@ -32,3 +46,9 @@ A second GitHub issue/PR search used the diagnosed symbols and mechanism:
 switching, and `onDidEnterWorkspace`. It found no matching VS Code issue and no
 pull request claiming to migrate terminal topology at this boundary. Therefore
 there is no upstream candidate patch to test before implementing the fix.
+
+The matrix-discovered remote mechanism was searched separately. The strongest
+older report remains `microsoft/vscode-remote-release#5731`, but it concerns
+terminal editors during Add Folder and contains no proposed patch. No issue or
+pull request was found that stages `terminal.integrated.layoutInfo` across a
+Remote-SSH workspace identity transition.
