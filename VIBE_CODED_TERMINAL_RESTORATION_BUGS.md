@@ -223,3 +223,44 @@ shutdown/restoration, not tmux attachment or restart alone.
     corruption.
   - verdict: not same bug (relevant only to extension workarounds).
 
+## Diagnosis: visible native drag editor is not yet durable
+
+This diagnosis was produced from the extension-free `drag-location-race` GUI
+regression. It is a second failure window in the panel-to-editor drag handoff,
+distinct from the already-fixed stale panel-layout write.
+
+Immediately before the hard kill, the GUI reported `panel=1 editor=1001`. The
+remote pty-host log showed two live persistent processes and a panel topology
+containing only the untouched panel process. That is the correct backend state
+after the first half of the handoff. During restart, both processes were revived
+in the pty host, and the untouched panel process was returned by
+`getTerminalLayoutInfo`. No `attachToRevivedProcess` request arrived for the
+dragged process, because the client workspace database did not yet contain its
+terminal-editor memento.
+
+The native drag path enters through
+`TerminalMainContribution.createEditorInput`. The existing drag fix awaits
+`TerminalService.detachFromTerminalViewForEditor`, which removes the instance
+from its panel group and flushes process plus panel-layout state. The factory
+then returns the editor input. The editor group is opened only after that return,
+so the factory cannot flush the new editor topology at the correct time.
+
+`TerminalService.moveToEditor` does not have this defect: it awaits
+`TerminalEditorService.openEditor` and then calls `IStorageService.flush()`.
+Native workbench drag-and-drop bypasses `moveToEditor`, leaving no corresponding
+post-open flush. The GUI can paint the editor before a later storage flush, and
+a hard kill in that interval loses the only durable client-side reference to
+the already-revived terminal process.
+
+An initial fix that flushed only from `TerminalEditor.setInput` passed locally
+but remained red under Linux Remote SSH: the untouched panel returned while the
+dragged editor was absent. The pre-kill remote database contained no
+`memento/workbench.parts.editor` key. A terminal dropped as an inactive editor
+can be inserted into the editor-group model without invoking its pane's
+`setInput`, so pane initialization is not a complete publication signal.
+
+Required invariant: persistence must start on the matching editor group's
+`EDITOR_OPEN` model event, which fires after insertion for both active and
+inactive editors. If a pane is initialized, `TerminalEditor.setInput` must await
+that same in-flight flush before completing. Persisting only the pty state and
+removal from the panel, or observing only the active pane, is insufficient.
