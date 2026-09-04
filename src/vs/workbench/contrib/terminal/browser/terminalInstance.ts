@@ -1305,7 +1305,7 @@ export class TerminalInstance extends Disposable implements ITerminalInstance {
 		if (this.isDisposed) {
 			return;
 		}
-		this._logService.trace(`terminalInstance#dispose (instanceId: ${this.instanceId})`);
+		this._logService.trace(`terminalInstance#dispose (instanceId: ${this.instanceId}, reason: ${reason})`, new Error('terminal dispose diagnosis').stack);
 		this._isDisposing = true;
 		dispose(this._widgetManager);
 
