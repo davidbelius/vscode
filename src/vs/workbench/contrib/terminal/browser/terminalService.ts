@@ -20,7 +20,7 @@ import { IContextKey, IContextKeyService } from '../../../../platform/contextkey
 import { IDialogService } from '../../../../platform/dialogs/common/dialogs.js';
 import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
 import { INotificationService } from '../../../../platform/notification/common/notification.js';
-import { IStorageService } from '../../../../platform/storage/common/storage.js';
+import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
 import { ICreateContributedTerminalProfileOptions, IExtensionTerminalProfile, IPtyHostAttachTarget, IRawTerminalInstanceLayoutInfo, IRawTerminalTabLayoutInfo, IShellLaunchConfig, ITerminalBackend, ITerminalLaunchError, ITerminalLogService, ITerminalsLayoutInfo, ITerminalsLayoutInfoById, TerminalExitReason, TerminalLocation, TerminalSettingId, TitleEventSource } from '../../../../platform/terminal/common/terminal.js';
 import { formatMessageForTerminal } from '../../../../platform/terminal/common/terminalStrings.js';
 import { iconForeground } from '../../../../platform/theme/common/colorRegistry.js';
@@ -38,6 +38,7 @@ import { TerminalProfileQuickpick } from './terminalProfileQuickpick.js';
 import { getInstanceFromResource, getTerminalUri, parseTerminalUri } from './terminalUri.js';
 import { IRemoteTerminalAttachTarget, IStartExtensionTerminalRequest, ITerminalProcessExtHostProxy, ITerminalProfileService } from '../common/terminal.js';
 import { TerminalContextKeys } from '../common/terminalContextKey.js';
+import { TerminalStorageKeys } from '../common/terminalStorageKeys.js';
 import { columnToEditorGroup } from '../../../services/editor/common/editorGroupColumn.js';
 import { IEditorGroupsService } from '../../../services/editor/common/editorGroupsService.js';
 import { ACTIVE_GROUP, ACTIVE_GROUP_TYPE, AUX_WINDOW_GROUP, AUX_WINDOW_GROUP_TYPE, IEditorService, SIDE_GROUP, SIDE_GROUP_TYPE } from '../../../services/editor/common/editorService.js';
@@ -233,7 +234,7 @@ export class TerminalService extends Disposable implements ITerminalService {
 		// Machine-target workspace state is intentionally not copied by the
 		// generic storage switch. Persist the live terminal state under the new
 		// workspace identity before a remote reload or later window close.
-		this._register(workspaceEditingService.onDidEnterWorkspace(e => e.join(this._saveStateNow(true))));
+		this._register(workspaceEditingService.onDidEnterWorkspace(e => e.join(this._saveStateNow(true, true))));
 
 		this._initializePrimaryBackend();
 
@@ -765,7 +766,7 @@ export class TerminalService extends Disposable implements ITerminalService {
 		void this._saveStateNow(true);
 	}
 
-	private async _saveStateNow(persistTerminalState: boolean = false): Promise<void> {
+	private async _saveStateNow(persistTerminalState: boolean = false, stageLayoutForRevival: boolean = false): Promise<void> {
 		// Avoid saving state when shutting down as that would override process state to be revived
 		if (this._isShuttingDown) {
 			return;
@@ -781,6 +782,13 @@ export class TerminalService extends Disposable implements ITerminalService {
 		}
 		const tabs = this._terminalGroupService.groups.map(g => g.getLayoutInfo(g === this._terminalGroupService.activeGroup));
 		const state: ITerminalsLayoutInfoById = { tabs, background: this._backgroundedTerminalInstances.map(bg => bg.instance).filter(i => i.shellLaunchConfig.forcePersist).map(i => i.persistentProcessId).filter((e): e is number => e !== undefined) };
+		if (stageLayoutForRevival) {
+			// Workspace storage already targets the newly entered workspace, but a
+			// remote terminal backend can remain scoped to the old workspace until
+			// the remote authority reloads. Store the topology with the transferred
+			// process buffer so the new backend can revive both atomically.
+			this._storageService.store(TerminalStorageKeys.TerminalLayoutInfo, JSON.stringify(state), StorageScope.WORKSPACE, StorageTarget.MACHINE);
+		}
 		await this._primaryBackend?.setTerminalLayoutInfo(state);
 		if (persistTerminalState) {
 			await this._storageService.flush();
