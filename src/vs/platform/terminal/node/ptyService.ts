@@ -229,6 +229,7 @@ export class PtyService extends Disposable implements IPtyService {
 	@traceRpc
 	async serializeTerminalState(ids: number[]): Promise<string> {
 		const promises: Promise<ISerializedTerminalState>[] = [];
+		this._logService.info(`[diagnose repeated revival] serializeTerminalState requested=${JSON.stringify(ids)} ptys=${JSON.stringify(Array.from(this._ptys, ([id, process]) => ({ id, hasWrittenData: process.hasWrittenData, workspaceId: process.workspaceId })))}`);
 		for (const [persistentProcessId, persistentProcess] of this._ptys.entries()) {
 			// Only serialize persistent processes that have had data written or performed a replay
 			if (persistentProcess.hasWrittenData && ids.indexOf(persistentProcessId) !== -1) {

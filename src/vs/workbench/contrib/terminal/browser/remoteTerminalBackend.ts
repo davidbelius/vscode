@@ -147,6 +147,7 @@ class RemoteTerminalBackend extends BaseTerminalBackend implements ITerminalBack
 			throw new Error(`Cannot persist terminal state when there is no remote!`);
 		}
 		const ids = Array.from(this._ptys.keys());
+		this._logService.info(`[diagnose repeated revival] persistTerminalState backend ids=${JSON.stringify(ids)}`);
 		const serialized = await this._remoteTerminalChannel.serializeTerminalState(ids);
 		this._storageService.store(TerminalStorageKeys.TerminalBufferState, serialized, StorageScope.WORKSPACE, StorageTarget.MACHINE);
 	}

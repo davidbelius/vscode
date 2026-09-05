@@ -667,6 +667,7 @@ export class TerminalService extends Disposable implements ITerminalService {
 	}
 
 	private async _onBeforeShutdownAsync(reason: ShutdownReason): Promise<boolean> {
+		this._logService.info(`[diagnose repeated revival] onBeforeShutdown reason=${reason} instances=${JSON.stringify(this.instances.map(instance => ({ id: instance.instanceId, persistentProcessId: instance.persistentProcessId, target: instance.target })))} groups=${JSON.stringify(this._terminalGroupService.groups.map(group => group.getLayoutInfo(group === this._terminalGroupService.activeGroup)))}`);
 		if (this.instances.length === 0) {
 			// No terminal instances, don't veto
 			return false;
