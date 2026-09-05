@@ -4,6 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { deepStrictEqual, notStrictEqual, strictEqual } from 'assert';
+import { DeferredPromise } from '../../../../base/common/async.js';
 import { Schemas } from '../../../../base/common/network.js';
 import { joinPath } from '../../../../base/common/resources.js';
 import { URI } from '../../../../base/common/uri.js';
@@ -151,6 +152,40 @@ suite('StorageMainService', function () {
 		const storageMainService = createStorageService();
 
 		return testStorage(storageMainService.workspaceStorage(workspace), StorageScope.WORKSPACE);
+	});
+
+	test('storage channel waits for workspace updates before resolving', async function () {
+		const storageMainService = createStorageService();
+		const channel = disposables.add(new StorageDatabaseChannel(new NullLogService(), storageMainService));
+		const workspace = { id: generateUuid() };
+		const workspaceStorage = disposables.add(storageMainService.workspaceStorage(workspace));
+		await workspaceStorage.init();
+
+		const originalSet = workspaceStorage.storage.set.bind(workspaceStorage.storage);
+		const setStarted = new DeferredPromise<void>();
+		const releaseSet = new DeferredPromise<void>();
+		workspaceStorage.storage.set = async (key, value, external) => {
+			setStarted.complete();
+			await releaseSet.p;
+			return originalSet(key, value, external);
+		};
+
+		let resolved = false;
+		const request: ISerializableUpdateRequest = {
+			profile: undefined,
+			workspace,
+			insert: [['terminal.editor.memento', 'persistent-process-7']],
+		};
+		const update = channel.call(undefined, 'updateItems', request).then(() => resolved = true);
+
+		await setStarted.p;
+		await Promise.resolve();
+		strictEqual(resolved, false);
+
+		releaseSet.complete();
+		await update;
+		strictEqual(workspaceStorage.get('terminal.editor.memento'), 'persistent-process-7');
+		await workspaceStorage.close();
 	});
 
 	test('storage channel compareAndSwap isolates keys and storage scopes', async function () {
