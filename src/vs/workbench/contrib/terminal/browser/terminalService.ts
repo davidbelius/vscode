@@ -20,6 +20,7 @@ import { IContextKey, IContextKeyService } from '../../../../platform/contextkey
 import { IDialogService } from '../../../../platform/dialogs/common/dialogs.js';
 import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
 import { INotificationService } from '../../../../platform/notification/common/notification.js';
+import { IStorageService, WillSaveStateReason } from '../../../../platform/storage/common/storage.js';
 import { ICreateContributedTerminalProfileOptions, IExtensionTerminalProfile, IPtyHostAttachTarget, IRawTerminalInstanceLayoutInfo, IRawTerminalTabLayoutInfo, IShellLaunchConfig, ITerminalBackend, ITerminalLaunchError, ITerminalLogService, ITerminalsLayoutInfo, ITerminalsLayoutInfoById, TerminalExitReason, TerminalLocation, TerminalSettingId, TitleEventSource } from '../../../../platform/terminal/common/terminal.js';
 import { formatMessageForTerminal } from '../../../../platform/terminal/common/terminalStrings.js';
 import { iconForeground } from '../../../../platform/theme/common/colorRegistry.js';
@@ -82,6 +83,8 @@ export class TerminalService extends Disposable implements ITerminalService {
 	private _terminalCountContextKey: IContextKey<number>;
 	private _nativeDelegate?: ITerminalServiceNativeDelegate;
 	private _shutdownWindowCount?: number;
+	private readonly _pendingEditorHandoffs = new WeakSet<ITerminalInstance>();
+	private readonly _editorHandoffFlushes = new WeakMap<ITerminalInstance, Promise<void>>();
 
 	get isProcessSupportRegistered(): boolean { return !!this._processSupportContextKey.get(); }
 
@@ -187,7 +190,8 @@ export class TerminalService extends Disposable implements ITerminalService {
 		@ICommandService private readonly _commandService: ICommandService,
 		@IKeybindingService private readonly _keybindingService: IKeybindingService,
 		@ITimerService private readonly _timerService: ITimerService,
-		@IThemeService private readonly _themeService: IThemeService
+		@IThemeService private readonly _themeService: IThemeService,
+		@IStorageService private readonly _storageService: IStorageService
 	) {
 		super();
 
@@ -797,21 +801,53 @@ export class TerminalService extends Disposable implements ITerminalService {
 		return this.instances.some(term => term.processId === remoteTerm.pid);
 	}
 
-	moveToEditor(source: ITerminalInstance, group?: GroupIdentifier | SIDE_GROUP_TYPE | ACTIVE_GROUP_TYPE | AUX_WINDOW_GROUP_TYPE): void {
-		if (source.target === TerminalLocation.Editor) {
-			return;
-		}
+	async detachFromTerminalViewForEditor(source: ITerminalInstance): Promise<void> {
 		const sourceGroup = this._terminalGroupService.getGroupForInstance(source);
 		if (!sourceGroup) {
 			return;
 		}
 		sourceGroup.removeInstance(source);
-		this._terminalEditorService.openEditor(source, group ? { viewColumn: group } : undefined);
+		this._pendingEditorHandoffs.add(source);
+		if (!this._terminalConfigurationService.config.enablePersistentSessions) {
+			return;
+		}
+		await this._primaryBackend?.persistTerminalState();
+		const tabs = this._terminalGroupService.groups.map(g => g.getLayoutInfo(g === this._terminalGroupService.activeGroup));
+		const state: ITerminalsLayoutInfoById = { tabs, background: this._backgroundedTerminalInstances.map(bg => bg.instance).filter(i => i.shellLaunchConfig.forcePersist).map(i => i.persistentProcessId).filter((e): e is number => e !== undefined) };
+		await this._primaryBackend?.setTerminalLayoutInfo(state);
+		await this._storageService.flush();
+	}
+
+	async persistTerminalEditorState(source: ITerminalInstance): Promise<void> {
+		const existingFlush = this._editorHandoffFlushes.get(source);
+		if (existingFlush) {
+			await existingFlush;
+			return;
+		}
+		if (!this._pendingEditorHandoffs.delete(source)) {
+			return;
+		}
+		// TerminalEditor.setInput runs after the editor group model contains the
+		// new input. Flushing here publishes that memento as the second half of
+		// the panel-to-editor handoff before the open operation completes.
+		const flush = this._storageService.flush(WillSaveStateReason.SHUTDOWN)
+			.finally(() => this._editorHandoffFlushes.delete(source));
+		this._editorHandoffFlushes.set(source, flush);
+		await flush;
+	}
+
+	async moveToEditor(source: ITerminalInstance, group?: GroupIdentifier | SIDE_GROUP_TYPE | ACTIVE_GROUP_TYPE | AUX_WINDOW_GROUP_TYPE): Promise<void> {
+		if (source.target === TerminalLocation.Editor) {
+			return;
+		}
+		await this.detachFromTerminalViewForEditor(source);
+		await this._terminalEditorService.openEditor(source, group ? { viewColumn: group } : undefined);
+		await this.persistTerminalEditorState(source);
 
 	}
 
-	moveIntoNewEditor(source: ITerminalInstance): void {
-		this.moveToEditor(source, AUX_WINDOW_GROUP);
+	async moveIntoNewEditor(source: ITerminalInstance): Promise<void> {
+		await this.moveToEditor(source, AUX_WINDOW_GROUP);
 	}
 
 	async moveToTerminalView(source?: ITerminalInstance | URI, target?: ITerminalInstance, side?: 'before' | 'after'): Promise<void> {
