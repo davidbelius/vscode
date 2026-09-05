@@ -30,3 +30,26 @@
   - difference: It reproduced after an orderly close, affected terminal editors specifically, and was fixed and verified in 2022; our result requires an immediate hard kill and affects consistency between independently persisted state.
   - verdict: not same bug.
 
+## Reused PTY ID during panel/editor revival
+
+- [#327326 — Stable terminal session ID API](https://github.com/microsoft/vscode/issues/327326)
+  - problem: Extensions cannot obtain a terminal identity that remains stable through process revival.
+  - similarity: The report explicitly notes that process IDs can change on revival, confirming that generation-scoped IDs are not logical terminal identity.
+  - difference: It requests a public API and does not report panel/editor arbitration dropping a terminal.
+  - verdict: not same bug (same identity invariant).
+
+- [#140429 — Terminal editor not restored after restart](https://github.com/microsoft/vscode/issues/140429)
+  - problem: Terminal editors disappeared after restart while panel terminals restored.
+  - similarity: Both produce a missing terminal during mixed panel/editor restoration.
+  - difference: The 2022 issue predates our overlap arbitration and contains no reused-ID evidence.
+  - verdict: not same bug.
+
+- [#319200 — Restored terminal uses another workspace's directory](https://github.com/microsoft/vscode/issues/319200)
+  - problem: A terminal editor intermittently restores a working directory from another workspace.
+  - similarity: It may associate revived state with the wrong logical terminal or workspace.
+  - difference: It reports wrong cwd and no panel/editor numeric-ID collision.
+  - verdict: not same bug.
+
+No issue or pull request found in either the symptom-based or mechanism-based
+research claims to fix this specific revived-ID collision, so there was no
+candidate upstream patch to test before implementing the correction.
