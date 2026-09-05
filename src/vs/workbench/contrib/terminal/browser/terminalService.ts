@@ -481,6 +481,10 @@ export class TerminalService extends Disposable implements ITerminalService {
 		// now that terminals have been restored,
 		// attach listeners to update remote when terminals are changed
 		this._attachProcessLayoutListeners();
+		// Process revival can replace persistent process IDs while recreating the
+		// groups. Rewrite the layout immediately, before the old-to-new ID mapping
+		// is no longer available to a subsequent workbench reload.
+		await this._saveStateNow();
 
 		this._logService.trace('Reconnected to remote terminals');
 	}
