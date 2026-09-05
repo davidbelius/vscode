@@ -5,6 +5,7 @@
 
 import { fail, strictEqual } from 'assert';
 import { Emitter } from '../../../../../base/common/event.js';
+import { DeferredPromise, timeout } from '../../../../../base/common/async.js';
 import { runWithFakedTimers } from '../../../../../base/test/common/timeTravelScheduler.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
 import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
@@ -20,6 +21,7 @@ import type { IConfigurationChangeEvent } from '../../../../../platform/configur
 import { IDidEnterWorkspaceEvent, IWorkspaceEditingService } from '../../../../services/workspaces/common/workspaceEditing.js';
 import { IStorageService, StorageScope } from '../../../../../platform/storage/common/storage.js';
 import { TerminalStorageKeys } from '../../common/terminalStorageKeys.js';
+import { ShutdownReason } from '../../../../services/lifecycle/common/lifecycle.js';
 
 suite('Workbench - TerminalService', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
@@ -352,6 +354,41 @@ suite('Workbench - TerminalService', () => {
 		strictEqual(flushCount, 1, 'the removed panel topology must be flushed first');
 		await terminalService.persistTerminalEditorState(instance);
 		strictEqual(flushCount, 2, 'the visible editor topology must then be flushed before the drag completes');
+	});
+
+	test('does not overwrite the terminal layout while remote shutdown persistence is pending', async () => {
+		await configurationService.setUserConfiguration(TERMINAL_CONFIG_SECTION, {
+			enablePersistentSessions: true,
+			persistentSessionReviveProcess: 'onExitAndWindowClose',
+		});
+		configurationService.onDidChangeConfigurationEmitter.fire({
+			affectsConfiguration: () => true,
+			affectedKeys: ['terminal.integrated.persistentSessionReviveProcess']
+		} as unknown as IConfigurationChangeEvent);
+		const shutdownPersist = new DeferredPromise<void>();
+		let persistCount = 0;
+		let layoutUpdateCount = 0;
+		Reflect.set(terminalService, '_primaryBackend', {
+			persistTerminalState: () => ++persistCount === 1 ? shutdownPersist.p : Promise.resolve(),
+			setTerminalLayoutInfo: async () => { layoutUpdateCount++; },
+		} satisfies Partial<ITerminalBackend>);
+		Reflect.set(terminalService, '_terminalGroupService', {
+			instances: [createTerminalInstance()],
+			groups: [{ getLayoutInfo: () => ({ terminals: [] }) }],
+			activeGroup: undefined,
+		});
+		terminalService.setNativeDelegate({ getWindowCount: async () => 1 } as never);
+
+		const shutdown = Reflect.apply(Reflect.get(terminalService, '_onBeforeShutdownAsync'), terminalService, [ShutdownReason.CLOSE]) as Promise<boolean>;
+		await timeout(0);
+		strictEqual(persistCount, 1, 'shutdown must be waiting for its process snapshot');
+
+		await runWithFakedTimers({}, async () => {
+			Reflect.apply(Reflect.get(terminalService, '_saveState'), terminalService, []);
+		});
+		strictEqual(layoutUpdateCount, 0, 'instance disposal during shutdown must not replace the live topology with an empty layout');
+
+		strictEqual(await shutdown, false);
 	});
 });
 
