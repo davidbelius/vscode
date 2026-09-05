@@ -88,6 +88,7 @@ export class TerminalEditor extends EditorPane {
 			// when focus changes between them.
 			this._sessionDisposables.add(this._editorInput.terminalInstance.onDidFocus(() => this._setActiveInstance()));
 			this._editorInput.setCopyLaunchConfig(this._editorInput.terminalInstance.shellLaunchConfig);
+			await this._terminalService.persistTerminalEditorState(this._editorInput.terminalInstance);
 		}
 	}
 

@@ -321,6 +321,29 @@ suite('Workbench - TerminalService', () => {
 		strictEqual(backend.layoutUpdateCount, 1);
 	});
 
+	test('dragging a panel terminal durably publishes the editor after the panel handoff', async () => {
+		const storageService = Reflect.get(terminalService, '_storageService') as IStorageService;
+		const originalFlush = storageService.flush.bind(storageService);
+		let flushCount = 0;
+		Reflect.set(storageService, 'flush', async (...args: Parameters<IStorageService['flush']>) => {
+			flushCount++;
+			await originalFlush(...args);
+		});
+		const backend = new TestPersistentTerminalBackend();
+		Reflect.set(terminalService, '_primaryBackend', backend);
+		const instance = createTerminalInstance();
+		Reflect.set(terminalService, '_terminalGroupService', {
+			groups: [{ getLayoutInfo: () => ({ terminals: [] }) }],
+			activeGroup: undefined,
+			getGroupForInstance: () => ({ removeInstance: () => undefined })
+		});
+
+		await terminalService.detachFromTerminalViewForEditor(instance);
+		strictEqual(flushCount, 1, 'the removed panel topology must be flushed first');
+		await terminalService.persistTerminalEditorState(instance);
+		strictEqual(flushCount, 2, 'the visible editor topology must then be flushed before the drag completes');
+	});
+
 	test('starts persisting a changed terminal topology without a debounce window', () => {
 		const backend = new TestPersistentTerminalBackend();
 		(terminalService as unknown as { _primaryBackend: Partial<ITerminalBackend> })._primaryBackend = backend;
