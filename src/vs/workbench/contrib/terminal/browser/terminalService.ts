@@ -505,6 +505,7 @@ export class TerminalService extends Disposable implements ITerminalService {
 		// and panel groups has completed. This removes stale duplicate claims from
 		// durable layout state even when they were discarded before listeners were
 		// attached.
+		this._logService.warn(`[overlap-durable-diagnosis] reconnect scheduling save groups=${this._terminalGroupService.groups.length} panelInstances=${this._terminalGroupService.instances.length} editorInstances=${this._terminalEditorService.instances.length}`);
 		this._saveState();
 
 		this._logService.trace('Reconnected to local terminals');
@@ -579,6 +580,7 @@ export class TerminalService extends Disposable implements ITerminalService {
 				// while createTerminal is still publishing its panel group. Resolve that
 				// ordering after publication, when the owning group can be removed safely.
 				if (instance.target === TerminalLocation.Editor) {
+					this._logService.warn(`[overlap-durable-diagnosis] late panel publication belongs to editor process=${instance.persistentProcessId} group=${!!this._terminalGroupService.getGroupForInstance(instance)}`);
 					this._terminalGroupService.getGroupForInstance(instance)?.removeInstance(instance);
 					this._saveState();
 				}
@@ -761,6 +763,7 @@ export class TerminalService extends Disposable implements ITerminalService {
 
 	@debounce(500)
 	private _saveState(): void {
+		this._logService.warn(`[overlap-durable-diagnosis] debounced save fired groups=${this._terminalGroupService.groups.length} panelInstances=${this._terminalGroupService.instances.length} editorInstances=${this._terminalEditorService.instances.length}`);
 		void this._saveStateNow();
 	}
 
@@ -784,6 +787,7 @@ export class TerminalService extends Disposable implements ITerminalService {
 		}
 		const tabs = this._terminalGroupService.groups.map(g => g.getLayoutInfo(g === this._terminalGroupService.activeGroup));
 		const state: ITerminalsLayoutInfoById = { tabs, background: this._backgroundedTerminalInstances.map(bg => bg.instance).filter(i => i.shellLaunchConfig.forcePersist).map(i => i.persistentProcessId).filter((e): e is number => e !== undefined) };
+		this._logService.warn(`[overlap-durable-diagnosis] publishing layout persist=${persistTerminalState} tabs=${JSON.stringify(state.tabs)}`);
 		if (stageLayoutForRevival) {
 			// Workspace storage already targets the newly entered workspace, but a
 			// remote terminal backend can remain scoped to the old workspace until
@@ -796,6 +800,7 @@ export class TerminalService extends Disposable implements ITerminalService {
 			this._storageService.store(TerminalStorageKeys.TerminalLayoutInfo, JSON.stringify(state), StorageScope.WORKSPACE, StorageTarget.MACHINE);
 		}
 		await this._primaryBackend?.setTerminalLayoutInfo(state, workspaceId);
+		this._logService.warn('[overlap-durable-diagnosis] backend layout publication completed');
 		if (persistTerminalState) {
 			await this._storageService.flush();
 		}
