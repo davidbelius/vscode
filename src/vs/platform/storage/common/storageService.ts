@@ -200,10 +200,20 @@ export class RemoteStorageService extends AbstractStorageService {
 
 		// Create new workspace storage & init
 		this.workspaceStorage = this.createWorkspaceStorage(toWorkspace);
-		await this.workspaceStorage.init();
+		const newWorkspaceStorage = this.workspaceStorage;
+		await newWorkspaceStorage.init();
+
+		// A preserving workspace switch is used when a folder or untitled
+		// workspace is saved as a workspace file. The switch must not resolve
+		// while the new backing store is still empty: callers can immediately
+		// reload the window after this promise settles.
+		if (preserveData) {
+			await Promise.all(Array.from(oldItems, ([key, value]) => newWorkspaceStorage.set(key, value)));
+			await newWorkspaceStorage.flush(0);
+		}
 
 		// Handle data switch and eventing
-		this.switchData(oldItems, this.workspaceStorage, StorageScope.WORKSPACE);
+		this.switchData(oldItems, newWorkspaceStorage, StorageScope.WORKSPACE);
 	}
 
 	hasScope(scope: IAnyWorkspaceIdentifier | IUserDataProfile): boolean {
