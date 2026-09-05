@@ -665,6 +665,7 @@ export class TerminalService extends Disposable implements ITerminalService {
 	}
 
 	private async _onBeforeShutdownAsync(reason: ShutdownReason): Promise<boolean> {
+		this._logService.info('[terminal-shutdown-layout-race] before-shutdown entered', { reason, instanceCount: this.instances.length, isShuttingDown: this._isShuttingDown });
 		if (this.instances.length === 0) {
 			// No terminal instances, don't veto
 			return false;
@@ -676,6 +677,7 @@ export class TerminalService extends Disposable implements ITerminalService {
 			this._shutdownWindowCount = await this._nativeDelegate?.getWindowCount();
 			const shouldReviveProcesses = this._shouldReviveProcesses(reason);
 			if (shouldReviveProcesses) {
+				this._logService.info('[terminal-shutdown-layout-race] process-state persistence started', { reason, isShuttingDown: this._isShuttingDown });
 				// Attempt to persist the terminal state but only allow 2000ms as we can't block
 				// shutdown. This can happen when in a remote workspace but the other side has been
 				// suspended and is in the process of reconnecting, the message will be put in a
@@ -685,6 +687,7 @@ export class TerminalService extends Disposable implements ITerminalService {
 					this._primaryBackend?.persistTerminalState(),
 					timeout(2000)
 				]);
+				this._logService.info('[terminal-shutdown-layout-race] process-state persistence finished', { reason, isShuttingDown: this._isShuttingDown });
 			}
 
 			// Persist terminal _processes_
@@ -704,6 +707,7 @@ export class TerminalService extends Disposable implements ITerminalService {
 		}
 
 		this._isShuttingDown = true;
+		this._logService.info('[terminal-shutdown-layout-race] shutdown guard enabled', { reason });
 
 		return false;
 	}
@@ -767,6 +771,7 @@ export class TerminalService extends Disposable implements ITerminalService {
 	}
 
 	private async _saveStateNow(persistTerminalState: boolean = false, stageLayoutForRevival: boolean = false, workspaceId?: string): Promise<void> {
+		this._logService.info('[terminal-shutdown-layout-race] save-state requested', { persistTerminalState, stageLayoutForRevival, workspaceId, isShuttingDown: this._isShuttingDown, instanceCount: this.instances.length, groupCount: this._terminalGroupService.groups.length });
 		// Avoid saving state when shutting down as that would override process state to be revived
 		if (this._isShuttingDown) {
 			return;
