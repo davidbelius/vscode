@@ -256,8 +256,19 @@ suite('Workbench - TerminalService', () => {
 			await originalFlush(...args);
 		});
 
-		await terminalService.persistTerminalEditorState();
-		strictEqual(flushCount, 1, 'the visible editor topology must be flushed before the drag completes');
+		const backend = new TestPersistentTerminalBackend();
+		Reflect.set(terminalService, '_primaryBackend', backend);
+		const instance = createTerminalInstance();
+		Reflect.set(terminalService, '_terminalGroupService', {
+			groups: [{ getLayoutInfo: () => ({ terminals: [] }) }],
+			activeGroup: undefined,
+			getGroupForInstance: () => ({ removeInstance: () => undefined })
+		});
+
+		await terminalService.detachFromTerminalViewForEditor(instance);
+		strictEqual(flushCount, 1, 'the removed panel topology must be flushed first');
+		await terminalService.persistTerminalEditorState(instance);
+		strictEqual(flushCount, 2, 'the visible editor topology must then be flushed before the drag completes');
 	});
 });
 
