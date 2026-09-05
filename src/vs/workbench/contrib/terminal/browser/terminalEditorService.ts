@@ -15,6 +15,7 @@ import { EditorInput } from '../../../common/editor/editorInput.js';
 import { IDeserializedTerminalEditorInput, ITerminalEditorService, ITerminalGroupService, ITerminalInstance, ITerminalInstanceService, TerminalEditorLocation } from './terminal.js';
 import { TerminalEditorInput } from './terminalEditorInput.js';
 import { getInstanceFromResource } from './terminalUri.js';
+import { areSamePersistentProcess } from './terminalProcessIdentity.js';
 import { TerminalContextKeys } from '../common/terminalContextKey.js';
 import { IEditorGroupsService } from '../../../services/editor/common/editorGroupsService.js';
 import { IEditorService, ACTIVE_GROUP, SIDE_GROUP } from '../../../services/editor/common/editorService.js';
@@ -243,10 +244,7 @@ export class TerminalEditorService extends Disposable implements ITerminalEditor
 		// second time and rendering duplicate panel/editor tabs.
 		let instance = this._terminalGroupService.instances.find(instance => {
 			const candidate = instance.shellLaunchConfig.attachPersistentProcess;
-			return instance.persistentProcessId === deserializedInput.id ||
-				candidate?.id === deserializedInput.id ||
-				(!!candidate?.pid && candidate.pid === deserializedInput.pid) ||
-				(!!candidate?.shellIntegrationNonce && candidate.shellIntegrationNonce === deserializedInput.shellIntegrationNonce);
+			return areSamePersistentProcess(candidate ?? { id: instance.persistentProcessId }, deserializedInput);
 		});
 		let removeLatePanelPlacement = false;
 		if (instance) {
