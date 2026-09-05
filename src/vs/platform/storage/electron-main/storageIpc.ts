@@ -135,14 +135,16 @@ export class StorageDatabaseChannel extends Disposable implements IServerChannel
 
 			case 'updateItems': {
 				const items: ISerializableUpdateRequest = arg;
+				const updates: Promise<void>[] = [];
 
 				if (items.insert) {
 					for (const [key, value] of items.insert) {
-						storage.set(key, value);
+						updates.push(storage.storage.set(key, value));
 					}
 				}
 
-				items.delete?.forEach(key => storage.delete(key));
+				items.delete?.forEach(key => updates.push(storage.storage.delete(key)));
+				await Promise.all(updates);
 
 				break;
 			}
