@@ -20,7 +20,7 @@ import { IContextKey, IContextKeyService } from '../../../../platform/contextkey
 import { IDialogService } from '../../../../platform/dialogs/common/dialogs.js';
 import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
 import { INotificationService } from '../../../../platform/notification/common/notification.js';
-import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
+import { IStorageService, StorageScope, StorageTarget, WillSaveStateReason } from '../../../../platform/storage/common/storage.js';
 import { ICreateContributedTerminalProfileOptions, IExtensionTerminalProfile, IPtyHostAttachTarget, IRawTerminalInstanceLayoutInfo, IRawTerminalTabLayoutInfo, IShellLaunchConfig, ITerminalBackend, ITerminalLaunchError, ITerminalLogService, ITerminalsLayoutInfo, ITerminalsLayoutInfoById, TerminalExitReason, TerminalLocation, TerminalSettingId, TitleEventSource } from '../../../../platform/terminal/common/terminal.js';
 import { formatMessageForTerminal } from '../../../../platform/terminal/common/terminalStrings.js';
 import { iconForeground } from '../../../../platform/theme/common/colorRegistry.js';
@@ -85,6 +85,8 @@ export class TerminalService extends Disposable implements ITerminalService {
 	private _terminalCountContextKey: IContextKey<number>;
 	private _nativeDelegate?: ITerminalServiceNativeDelegate;
 	private _shutdownWindowCount?: number;
+	private readonly _pendingEditorHandoffs = new WeakSet<ITerminalInstance>();
+	private readonly _editorHandoffFlushes = new WeakMap<ITerminalInstance, Promise<void>>();
 
 	get isProcessSupportRegistered(): boolean { return !!this._processSupportContextKey.get(); }
 
@@ -896,12 +898,31 @@ export class TerminalService extends Disposable implements ITerminalService {
 			return;
 		}
 		sourceGroup.removeInstance(source);
+		this._pendingEditorHandoffs.add(source);
 
 		// Remove the old panel location durably before publishing the terminal as an
 		// editor. This is the inverse of the ordered editor-to-panel handoff below
 		// and prevents a restart from reviving the same process in both locations.
 		await this._saveStateNow(true);
-		await this._storageService.flush();
+	}
+
+	async persistTerminalEditorState(source: ITerminalInstance): Promise<void> {
+		const existingFlush = this._editorHandoffFlushes.get(source);
+		if (existingFlush) {
+			await existingFlush;
+			return;
+		}
+		if (!this._pendingEditorHandoffs.delete(source)) {
+			return;
+		}
+		// TerminalEditor.setInput runs after the editor group model contains the
+		// new input. The model-open listener also enters here for inactive drops.
+		// Force the pending memento to the database instead of waiting for the
+		// normal delayed storage write.
+		const flush = this._storageService.flush(WillSaveStateReason.SHUTDOWN)
+			.finally(() => this._editorHandoffFlushes.delete(source));
+		this._editorHandoffFlushes.set(source, flush);
+		await flush;
 	}
 
 	async moveToEditor(source: ITerminalInstance, group?: GroupIdentifier | SIDE_GROUP_TYPE | ACTIVE_GROUP_TYPE | AUX_WINDOW_GROUP_TYPE): Promise<void> {
@@ -910,7 +931,7 @@ export class TerminalService extends Disposable implements ITerminalService {
 		}
 		await this.detachFromTerminalViewForEditor(source);
 		await this._terminalEditorService.openEditor(source, group ? { viewColumn: group } : undefined);
-		await this._storageService.flush();
+		await this.persistTerminalEditorState(source);
 
 	}
 
