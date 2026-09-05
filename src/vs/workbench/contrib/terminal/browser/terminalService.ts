@@ -468,6 +468,10 @@ export class TerminalService extends Disposable implements ITerminalService {
 		// now that terminals have been restored,
 		// attach listeners to update remote when terminals are changed
 		this._attachProcessLayoutListeners();
+		// Process revival can replace persistent process IDs while recreating the
+		// groups. Rewrite the layout immediately, before the old-to-new ID mapping
+		// is no longer available to a subsequent workbench reload.
+		await backend.setTerminalLayoutInfo(this._getTerminalLayoutInfo());
 
 		this._logService.trace('Reconnected to remote terminals');
 	}
@@ -729,9 +733,12 @@ export class TerminalService extends Disposable implements ITerminalService {
 		if (!this._terminalConfigurationService.config.enablePersistentSessions) {
 			return;
 		}
+		this._primaryBackend?.setTerminalLayoutInfo(this._getTerminalLayoutInfo());
+	}
+
+	private _getTerminalLayoutInfo(): ITerminalsLayoutInfoById {
 		const tabs = this._terminalGroupService.groups.map(g => g.getLayoutInfo(g === this._terminalGroupService.activeGroup));
-		const state: ITerminalsLayoutInfoById = { tabs, background: this._backgroundedTerminalInstances.map(bg => bg.instance).filter(i => i.shellLaunchConfig.forcePersist).map(i => i.persistentProcessId).filter((e): e is number => e !== undefined) };
-		this._primaryBackend?.setTerminalLayoutInfo(state);
+		return { tabs, background: this._backgroundedTerminalInstances.map(bg => bg.instance).filter(i => i.shellLaunchConfig.forcePersist).map(i => i.persistentProcessId).filter((e): e is number => e !== undefined) };
 	}
 
 	@debounce(500)
