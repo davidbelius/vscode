@@ -473,10 +473,14 @@ export class TerminalService extends Disposable implements ITerminalService {
 		}
 		mark('code/terminal/willGetTerminalLayoutInfo');
 		const layoutInfo = await backend.getTerminalLayoutInfo();
+		this._logService.trace('Remote terminal revival diagnosis: durable layout before recreation', layoutInfo);
 		mark('code/terminal/didGetTerminalLayoutInfo');
 		backend.reduceConnectionGraceTime();
 		mark('code/terminal/willRecreateTerminalGroups');
 		await this._recreateTerminalGroups(layoutInfo);
+		this._logService.trace('Remote terminal revival diagnosis: live layout after recreation', {
+			tabs: this._terminalGroupService.groups.map(group => group.getLayoutInfo(group === this._terminalGroupService.activeGroup))
+		});
 		mark('code/terminal/didRecreateTerminalGroups');
 		// now that terminals have been restored,
 		// attach listeners to update remote when terminals are changed
