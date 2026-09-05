@@ -11,7 +11,7 @@ import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/tes
 import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
 import { IDialogService } from '../../../../../platform/dialogs/common/dialogs.js';
 import { TestDialogService } from '../../../../../platform/dialogs/test/common/testDialogService.js';
-import { TerminalLocation, TitleEventSource, type ITerminalBackend, type TerminalIcon } from '../../../../../platform/terminal/common/terminal.js';
+import { TerminalLocation, TitleEventSource, type ITerminalBackend, type ITerminalsLayoutInfo, type TerminalIcon } from '../../../../../platform/terminal/common/terminal.js';
 import { ITerminalInstance, ITerminalInstanceService, ITerminalService } from '../../browser/terminal.js';
 import { TerminalService } from '../../browser/terminalService.js';
 import { TERMINAL_CONFIG_SECTION } from '../../common/terminal.js';
@@ -98,6 +98,51 @@ suite('Workbench - TerminalService', () => {
 			true,
 			'terminal topology must be staged in the new workspace storage for remote revival'
 		);
+	});
+
+	test('publishes reconciled local revival topology before reconnect resolves', async () => {
+		let layoutUpdateCount = 0;
+		const backend = {
+			getTerminalLayoutInfo: async () => ({
+				tabs: [{
+					isActive: true,
+					activePersistentProcessId: 7,
+					terminals: [{
+						relativeSize: 1,
+						terminal: {
+							id: 7,
+							pid: 77,
+							title: 'overlap-target',
+							titleSource: TitleEventSource.Process,
+							cwd: '/workspace',
+							workspaceId: 'workspace',
+							workspaceName: 'workspace',
+							isOrphan: true,
+							icon: undefined,
+							fixedDimensions: undefined,
+							environmentVariableCollections: undefined,
+							hasChildProcesses: false,
+							shellIntegrationNonce: 'overlap-target'
+						}
+					}]
+				}],
+				background: null
+			} satisfies ITerminalsLayoutInfo),
+			persistTerminalState: async () => undefined,
+			setTerminalLayoutInfo: async () => { layoutUpdateCount++; },
+		} satisfies Partial<ITerminalBackend>;
+		const instanceService = Reflect.get(terminalService, '_terminalInstanceService') as { getBackend: () => Promise<Partial<ITerminalBackend> | undefined> };
+		Reflect.set(instanceService, 'getBackend', async () => backend);
+		// Model the result of startup arbitration: the stale panel claim was
+		// discarded because the same persistent process belongs to an editor.
+		Reflect.set(terminalService, '_recreateTerminalGroups', async () => []);
+		Reflect.set(terminalService, '_reviveBackgroundTerminalInstances', async () => []);
+		Reflect.set(terminalService, '_attachProcessLayoutListeners', () => undefined);
+
+		const reconnect = Reflect.get(terminalService, '_reconnectToLocalTerminals') as () => Promise<void>;
+		await reconnect.call(terminalService);
+
+		strictEqual(layoutUpdateCount, 1, 'startup arbitration must replace stale duplicate claims durably before reconnect completes');
 	});
 
 	suite('background terminals', () => {
