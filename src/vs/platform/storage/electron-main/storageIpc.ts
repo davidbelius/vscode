@@ -136,6 +136,15 @@ export class StorageDatabaseChannel extends Disposable implements IServerChannel
 			case 'updateItems': {
 				const items: ISerializableUpdateRequest = arg;
 				const updates: Promise<void>[] = [];
+				const relevantInserts = items.insert?.filter(([key]) => key.includes('editor') || key.startsWith('terminal.integrated'));
+				const relevantDeletes = items.delete?.filter(key => key.includes('editor') || key.startsWith('terminal.integrated'));
+				if (relevantInserts?.length || relevantDeletes?.length) {
+					console.error('[workspace-storage-diagnose] update-items', JSON.stringify({
+						workspace: workspace?.id,
+						insert: relevantInserts?.map(([key, value]) => ({ key, length: value.length, value: key === 'memento/workbench.parts.editor' ? value : undefined })),
+						delete: relevantDeletes
+					}));
+				}
 
 				if (items.insert) {
 					for (const [key, value] of items.insert) {
@@ -145,6 +154,13 @@ export class StorageDatabaseChannel extends Disposable implements IServerChannel
 
 				items.delete?.forEach(key => updates.push(storage.storage.delete(key)));
 				await Promise.all(updates);
+				if (relevantInserts?.length || relevantDeletes?.length) {
+					console.error('[workspace-storage-diagnose] update-items-result', JSON.stringify({
+						workspace: workspace?.id,
+						values: [...(relevantInserts?.map(([key]) => key) ?? []), ...(relevantDeletes ?? [])]
+							.map(key => [key, storage.get(key)?.length])
+					}));
+				}
 
 				break;
 			}

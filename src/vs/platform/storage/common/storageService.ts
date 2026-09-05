@@ -194,14 +194,18 @@ export class RemoteStorageService extends AbstractStorageService {
 	protected async switchToWorkspace(toWorkspace: IAnyWorkspaceIdentifier, preserveData: boolean): Promise<void> {
 		const oldWorkspaceStorage = this.workspaceStorage;
 		const oldItems = oldWorkspaceStorage?.items ?? new Map();
+		const relevantOldKeys = Array.from(oldItems.keys()).filter(key => key.includes('editor') || key.startsWith('terminal.integrated'));
+		console.error('[workspace-storage-diagnose] before-close', JSON.stringify({ from: this.workspaceStorageId, to: toWorkspace.id, preserveData, oldItems: oldItems.size, relevantOldKeys }));
 
 		// Close old workspace storage
 		await oldWorkspaceStorage?.close();
+		console.error('[workspace-storage-diagnose] after-close', JSON.stringify({ from: this.workspaceStorageId, to: toWorkspace.id, preserveData, oldItems: oldItems.size }));
 
 		// Create new workspace storage & init
 		this.workspaceStorage = this.createWorkspaceStorage(toWorkspace);
 		const newWorkspaceStorage = this.workspaceStorage;
 		await newWorkspaceStorage.init();
+		console.error('[workspace-storage-diagnose] after-init', JSON.stringify({ from: this.workspaceStorageId, to: toWorkspace.id, preserveData, oldItems: oldItems.size, newItems: newWorkspaceStorage.items.size }));
 
 		// A preserving workspace switch is used when a folder or untitled
 		// workspace is saved as a workspace file. The switch must not resolve
@@ -210,6 +214,8 @@ export class RemoteStorageService extends AbstractStorageService {
 		if (preserveData) {
 			await Promise.all(Array.from(oldItems, ([key, value]) => newWorkspaceStorage.set(key, value)));
 			await newWorkspaceStorage.flush(0);
+			const relevantNewKeys = Array.from(newWorkspaceStorage.items.keys()).filter(key => key.includes('editor') || key.startsWith('terminal.integrated'));
+			console.error('[workspace-storage-diagnose] after-copy', JSON.stringify({ from: this.workspaceStorageId, to: toWorkspace.id, preserveData, oldItems: oldItems.size, newItems: newWorkspaceStorage.items.size, relevantNewKeys }));
 		}
 
 		// Handle data switch and eventing
