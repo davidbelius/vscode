@@ -17,6 +17,7 @@ import { Registry } from '../../../../platform/registry/common/platform.js';
 import { IWorkbenchEnvironmentService } from '../../../services/environment/common/environmentService.js';
 import { promiseWithResolvers } from '../../../../base/common/async.js';
 import { hasKey } from '../../../../base/common/types.js';
+import { areSamePersistentProcess } from './terminalProcessIdentity.js';
 
 export class TerminalInstanceService extends Disposable implements ITerminalInstanceService {
 	declare _serviceBrand: undefined;
@@ -55,9 +56,7 @@ export class TerminalInstanceService extends Disposable implements ITerminalInst
 					return false;
 				}
 				const candidate = instance.shellLaunchConfig.attachPersistentProcess;
-				return candidate?.id === attach.id ||
-					(!!candidate?.pid && candidate.pid === attach.pid) ||
-					(!!candidate?.shellIntegrationNonce && candidate.shellIntegrationNonce === attach.shellIntegrationNonce);
+				return areSamePersistentProcess(candidate, attach);
 			});
 			if (existing) {
 				return existing;

@@ -3,10 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import type { IPtyHostAttachTarget } from '../../../../platform/terminal/common/terminal.js';
+interface IPersistentProcessIdentity {
+	readonly id?: number;
+	readonly pid?: number;
+	readonly shellIntegrationNonce?: string;
+}
 
 /** Returns whether two persistent-process attachment targets identify the same process. */
-export function areSamePersistentProcess(first: Partial<IPtyHostAttachTarget> | undefined, second: Partial<IPtyHostAttachTarget> | undefined): boolean {
+export function areSamePersistentProcess(first: IPersistentProcessIdentity | undefined, second: IPersistentProcessIdentity | undefined): boolean {
 	if (!first || !second) {
 		return false;
 	}
