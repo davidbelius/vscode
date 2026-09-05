@@ -5,12 +5,13 @@
 
 import { fail, strictEqual } from 'assert';
 import { Emitter } from '../../../../../base/common/event.js';
+import { timeout } from '../../../../../base/common/async.js';
 import { runWithFakedTimers } from '../../../../../base/test/common/timeTravelScheduler.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
 import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
 import { IDialogService } from '../../../../../platform/dialogs/common/dialogs.js';
 import { TestDialogService } from '../../../../../platform/dialogs/test/common/testDialogService.js';
-import { TerminalLocation, TitleEventSource, type ITerminalBackend, type TerminalIcon } from '../../../../../platform/terminal/common/terminal.js';
+import { TerminalLocation, TitleEventSource, type ITerminalBackend, type ITerminalsLayoutInfo, type ITerminalsLayoutInfoById, type TerminalIcon } from '../../../../../platform/terminal/common/terminal.js';
 import { ITerminalInstance, ITerminalInstanceService, ITerminalService } from '../../browser/terminal.js';
 import { TerminalService } from '../../browser/terminalService.js';
 import { TERMINAL_CONFIG_SECTION } from '../../common/terminal.js';
@@ -48,6 +49,45 @@ suite('Workbench - TerminalService', () => {
 
 		terminalService = store.add(instantiationService.createInstance(TerminalService));
 		instantiationService.stub(ITerminalService, terminalService);
+		await timeout(0);
+	});
+
+	test('rewrites remote terminal layout after revived process ids change', async () => {
+		let persistedLayout: ITerminalsLayoutInfoById | undefined;
+		const backend = {
+			getTerminalLayoutInfo: async () => ({
+				tabs: [{
+					isActive: true,
+					activePersistentProcessId: 504,
+					terminals: [{ relativeSize: 1, terminal: { id: 504, isOrphan: true } }]
+				}],
+				background: []
+			}) as unknown as ITerminalsLayoutInfo,
+			reduceConnectionGraceTime: async () => undefined,
+			setTerminalLayoutInfo: async (layout: ITerminalsLayoutInfoById | undefined) => { persistedLayout = layout; },
+		} satisfies Partial<ITerminalBackend>;
+		Reflect.set(terminalService, '_environmentService', { remoteAuthority: 'ssh-remote+test' });
+		instantiationService.stub(ITerminalInstanceService, 'getBackend', async () => backend as unknown as ITerminalBackend);
+		Reflect.set(terminalService, '_primaryBackend', backend);
+		Reflect.set(terminalService, '_terminalGroupService', {
+			groups: [{
+				getLayoutInfo: () => ({
+					isActive: true,
+					activePersistentProcessId: 507,
+					terminals: [{ relativeSize: 1, terminal: 507 }]
+				})
+			}],
+			activeGroup: undefined,
+		});
+		Reflect.set(terminalService, '_recreateTerminalGroups', async () => []);
+		Reflect.set(terminalService, '_attachProcessLayoutListeners', () => undefined);
+
+		await runWithFakedTimers({}, async () => {
+			await Reflect.apply(Reflect.get(terminalService, '_reconnectToRemoteTerminals'), terminalService, []);
+		});
+
+		strictEqual(persistedLayout?.tabs[0].terminals[0].terminal, 507,
+			'the durable remote layout must be rewritten with the revived process id');
 	});
 
 	suite('background terminals', () => {
