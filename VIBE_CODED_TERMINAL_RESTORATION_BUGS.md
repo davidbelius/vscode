@@ -223,3 +223,19 @@ shutdown/restoration, not tmux attachment or restart alone.
     corruption.
   - verdict: not same bug (relevant only to extension workarounds).
 
+## Vibe-coded correction: reused PTY IDs across host generations
+
+This apparent VS Code terminal-restoration bug was exposed by a minimal
+Terminal-Sessions-independent `vscode.window.createTerminal` fixture. After
+**Save Workspace As**, reload, GUI close, and reopen, a panel terminal could be
+lost even though its tmux process survived. Diagnosis showed that a new pty-host
+generation assigned a panel process the same numeric ID stored by a different
+terminal editor. Our earlier overlap-arbitration patch treated that bare ID as
+logical identity and discarded the panel claim.
+
+The correction makes a shell-integration nonce authoritative when both claims
+provide one, then uses PID, and only uses numeric PTY ID as a legacy fallback.
+The deterministic regression is `test/revived-terminal-id-collision`; the
+current independent fix is `fix/overlapping-terminal-revival-claims-current`;
+and the combined candidate is
+`integration/terminal-restoration-fixes-revival-identity`.
