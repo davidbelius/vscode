@@ -236,7 +236,10 @@ export class TerminalService extends Disposable implements ITerminalService {
 		// Machine-target workspace state is intentionally not copied by the
 		// generic storage switch. Persist the live terminal state under the new
 		// workspace identity before a remote reload or later window close.
-		this._register(workspaceEditingService.onDidEnterWorkspace(e => e.join(this._saveStateNow(true, true, e.newWorkspace.id))));
+		this._register(workspaceEditingService.onDidEnterWorkspace(e => {
+			this._logService.warn(`[terminal-save-workspace-diagnosis] onDidEnterWorkspace old=${e.oldWorkspace.id} new=${e.newWorkspace.id} groups=${this._describeTerminalGroupsForDiagnosis()}`);
+			e.join(this._saveStateNow(true, true, e.newWorkspace.id));
+		}));
 
 		this._initializePrimaryBackend();
 
@@ -768,7 +771,22 @@ export class TerminalService extends Disposable implements ITerminalService {
 		void this._saveStateNow(true);
 	}
 
+	private _describeTerminalGroupsForDiagnosis(): string {
+		return JSON.stringify(this._terminalGroupService.groups.map((group, groupIndex) => ({
+			groupIndex,
+			terminals: group.terminalInstances.map(instance => ({
+				instanceId: instance.instanceId,
+				persistentProcessId: instance.persistentProcessId,
+				title: instance.title,
+				staticTitle: instance.staticTitle,
+				isDisposed: instance.isDisposed,
+				shouldPersist: instance.shouldPersist
+			}))
+		})));
+	}
+
 	private async _saveStateNow(persistTerminalState: boolean = false, stageLayoutForRevival: boolean = false, workspaceId?: string): Promise<void> {
+		this._logService.warn(`[terminal-save-workspace-diagnosis] save-start persist=${persistTerminalState} stage=${stageLayoutForRevival} requestedWorkspace=${workspaceId ?? '<current>'} currentWorkspace=${this._workspaceContextService.getWorkspace().id} groups=${this._describeTerminalGroupsForDiagnosis()}`);
 		// Avoid saving state when shutting down as that would override process state to be revived
 		if (this._isShuttingDown) {
 			return;
@@ -781,9 +799,11 @@ export class TerminalService extends Disposable implements ITerminalService {
 			// it. Otherwise an abrupt exit can leave durable panel/editor locations
 			// pointing at PTYs absent from the buffer state snapshot.
 			await this._primaryBackend?.persistTerminalState();
+			this._logService.warn(`[terminal-save-workspace-diagnosis] persist-complete requestedWorkspace=${workspaceId ?? '<current>'} groups=${this._describeTerminalGroupsForDiagnosis()}`);
 		}
 		const tabs = this._terminalGroupService.groups.map(g => g.getLayoutInfo(g === this._terminalGroupService.activeGroup));
 		const state: ITerminalsLayoutInfoById = { tabs, background: this._backgroundedTerminalInstances.map(bg => bg.instance).filter(i => i.shellLaunchConfig.forcePersist).map(i => i.persistentProcessId).filter((e): e is number => e !== undefined) };
+		this._logService.warn(`[terminal-save-workspace-diagnosis] layout-created requestedWorkspace=${workspaceId ?? '<current>'} state=${JSON.stringify(state)}`);
 		if (stageLayoutForRevival) {
 			// Workspace storage already targets the newly entered workspace, but a
 			// remote terminal backend can remain scoped to the old workspace until
@@ -796,6 +816,7 @@ export class TerminalService extends Disposable implements ITerminalService {
 			this._storageService.store(TerminalStorageKeys.TerminalLayoutInfo, JSON.stringify(state), StorageScope.WORKSPACE, StorageTarget.MACHINE);
 		}
 		await this._primaryBackend?.setTerminalLayoutInfo(state, workspaceId);
+		this._logService.warn(`[terminal-save-workspace-diagnosis] backend-layout-complete requestedWorkspace=${workspaceId ?? '<current>'} state=${JSON.stringify(state)}`);
 		if (persistTerminalState) {
 			await this._storageService.flush();
 		}

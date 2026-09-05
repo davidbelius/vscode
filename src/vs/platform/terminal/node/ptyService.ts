@@ -570,6 +570,7 @@ export class PtyService extends Disposable implements IPtyService {
 
 	@traceRpc
 	async setTerminalLayoutInfo(args: ISetTerminalLayoutInfoArgs): Promise<void> {
+		this._logService.warn(`[terminal-save-workspace-diagnosis] pty-set-layout workspace=${args.workspaceId} ptys=${JSON.stringify(Array.from(this._ptys.keys()))} state=${JSON.stringify(args)}`);
 		this._workspaceLayoutInfos.set(args.workspaceId, args);
 	}
 
@@ -577,13 +578,16 @@ export class PtyService extends Disposable implements IPtyService {
 	async getTerminalLayoutInfo(args: IGetTerminalLayoutInfoArgs): Promise<ITerminalsLayoutInfo | undefined> {
 		performance.mark('code/willGetTerminalLayoutInfo');
 		const layout = this._workspaceLayoutInfos.get(args.workspaceId);
+		this._logService.warn(`[terminal-save-workspace-diagnosis] pty-get-layout workspace=${args.workspaceId} ptys=${JSON.stringify(Array.from(this._ptys.keys()))} revived=${JSON.stringify(Array.from(this._revivedPtyIdMap.entries()))} state=${JSON.stringify(layout)}`);
 		if (layout) {
 			const doneSet: Set<number> = new Set();
 			const expandedTabs = await Promise.all(layout.tabs.map(async tab => this._expandTerminalTab(args.workspaceId, tab, doneSet)));
 			const tabs = expandedTabs.filter(t => t.terminals.length > 0);
 			const expandedBackground = (await Promise.all(layout.background?.map(b => this._expandTerminalInstance(args.workspaceId, b, doneSet)) ?? [])).filter(b => b.terminal !== null).map(b => b.terminal);
 			performance.mark('code/didGetTerminalLayoutInfo');
-			return { tabs, background: expandedBackground };
+			const expanded = { tabs, background: expandedBackground };
+			this._logService.warn(`[terminal-save-workspace-diagnosis] pty-get-layout-expanded workspace=${args.workspaceId} state=${JSON.stringify(expanded)}`);
+			return expanded;
 		}
 		performance.mark('code/didGetTerminalLayoutInfo');
 		return undefined;
