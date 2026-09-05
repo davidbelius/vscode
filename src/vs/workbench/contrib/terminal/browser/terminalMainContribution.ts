@@ -3,11 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { Event } from '../../../../base/common/event.js';
 import { Disposable } from '../../../../base/common/lifecycle.js';
 import { Schemas } from '../../../../base/common/network.js';
 import { ILabelService } from '../../../../platform/label/common/label.js';
 import { TerminalLocation } from '../../../../platform/terminal/common/terminal.js';
 import { IWorkbenchContribution } from '../../../common/contributions.js';
+import { GroupModelChangeKind } from '../../../common/editor.js';
 import { ITerminalEditorService, ITerminalGroupService, ITerminalInstanceService, ITerminalService, terminalEditorId } from './terminal.js';
 import { parseTerminalUri } from './terminalUri.js';
 import { terminalStrings } from '../common/terminalStrings.js';
@@ -15,6 +17,7 @@ import { IEditorResolverService, RegisteredEditorPriority } from '../../../servi
 import { IWorkbenchEnvironmentService } from '../../../services/environment/common/environmentService.js';
 import { ILifecycleService, LifecyclePhase } from '../../../services/lifecycle/common/lifecycle.js';
 import { IEmbedderTerminalService } from '../../../services/terminal/common/embedderTerminalService.js';
+import { IEditorService } from '../../../services/editor/common/editorService.js';
 
 /**
  * The main contribution for the terminal contrib. This contains calls to other components necessary
@@ -33,7 +36,8 @@ export class TerminalMainContribution extends Disposable implements IWorkbenchCo
 		@ITerminalService terminalService: ITerminalService,
 		@ITerminalEditorService terminalEditorService: ITerminalEditorService,
 		@ITerminalGroupService terminalGroupService: ITerminalGroupService,
-		@ITerminalInstanceService terminalInstanceService: ITerminalInstanceService
+		@ITerminalInstanceService terminalInstanceService: ITerminalInstanceService,
+		@IEditorService editorService: IEditorService
 	) {
 		super();
 
@@ -46,7 +50,8 @@ export class TerminalMainContribution extends Disposable implements IWorkbenchCo
 			terminalService,
 			terminalEditorService,
 			terminalGroupService,
-			terminalInstanceService
+			terminalInstanceService,
+			editorService
 		);
 	}
 
@@ -59,7 +64,8 @@ export class TerminalMainContribution extends Disposable implements IWorkbenchCo
 		terminalService: ITerminalService,
 		terminalEditorService: ITerminalEditorService,
 		terminalGroupService: ITerminalGroupService,
-		terminalInstanceService: ITerminalInstanceService
+		terminalInstanceService: ITerminalInstanceService,
+		editorService: IEditorService
 	) {
 		// IMPORTANT: This listener needs to be set up before the workbench is ready to support
 		// embedder terminals.
@@ -91,8 +97,14 @@ export class TerminalMainContribution extends Disposable implements IWorkbenchCo
 				createEditorInput: async ({ resource, options }) => {
 					let instance = terminalService.getInstanceFromResource(resource);
 					if (instance) {
-						const sourceGroup = terminalGroupService.getGroupForInstance(instance);
-						sourceGroup?.removeInstance(instance);
+						this._register(Event.once(Event.filter(editorService.onDidEditorsChange, e =>
+							e.event.kind === GroupModelChangeKind.EDITOR_OPEN &&
+							e.event.editor?.resource?.toString() === resource.toString()
+						))(() => void terminalService.persistTerminalEditorState(instance!)));
+						// Native editor drag/drop enters through the editor factory rather
+						// than TerminalService.moveToEditor. Start the same ordered,
+						// durable handoff before publishing the editor input.
+						await terminalService.detachFromTerminalViewForEditor(instance);
 					} else { // Terminal from a different window
 						const terminalIdentifier = parseTerminalUri(resource);
 						if (!terminalIdentifier.instanceId) {
