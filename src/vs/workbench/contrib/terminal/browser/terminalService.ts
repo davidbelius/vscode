@@ -57,6 +57,7 @@ import { isAuxiliaryWindow, mainWindow } from '../../../../base/browser/window.j
 import { GroupIdentifier } from '../../../common/editor.js';
 import { getActiveWindow } from '../../../../base/browser/dom.js';
 import { hasKey, isString } from '../../../../base/common/types.js';
+import { areSamePersistentProcess } from './terminalProcessIdentity.js';
 
 interface IBackgroundTerminal {
 	instance: ITerminalInstance;
@@ -548,10 +549,7 @@ export class TerminalService extends Disposable implements ITerminalService {
 			// transfers an already-created panel instance into the editor.
 			if (this._terminalEditorService.instances.some(instance => {
 				const candidate = instance.shellLaunchConfig.attachPersistentProcess;
-				return instance.persistentProcessId === attachPersistentProcess.id ||
-					candidate?.id === attachPersistentProcess.id ||
-					(!!candidate?.pid && candidate.pid === attachPersistentProcess.pid) ||
-					(!!candidate?.shellIntegrationNonce && candidate.shellIntegrationNonce === attachPersistentProcess.shellIntegrationNonce);
+				return areSamePersistentProcess(candidate ?? { id: instance.persistentProcessId }, attachPersistentProcess);
 			})) {
 				continue;
 			}
