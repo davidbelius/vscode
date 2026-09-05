@@ -73,6 +73,7 @@ export class TerminalService extends Disposable implements ITerminalService {
 	private readonly _terminalShellTypeContextKey: IContextKey<string>;
 
 	private _isShuttingDown: boolean = false;
+	private _isPreparingShutdown: boolean = false;
 	private _backgroundedTerminalInstances: IBackgroundTerminal[] = [];
 	private readonly _backgroundedTerminalDisposables = this._register(new DisposableMap<number>());
 	private _processSupportContextKey: IContextKey<boolean>;
@@ -632,6 +633,10 @@ export class TerminalService extends Disposable implements ITerminalService {
 			// No terminal instances, don't veto
 			return false;
 		}
+		// Stop topology updates before awaiting the backend. In a remote window the
+		// shutdown persistence request can remain in flight while terminal groups
+		// are being disposed, and those events must not overwrite the live layout.
+		this._isPreparingShutdown = true;
 
 		// Persist terminal _buffer state_, note that even if this happens the dirty terminal prompt
 		// still shows as that cannot be revived
@@ -658,7 +663,11 @@ export class TerminalService extends Disposable implements ITerminalService {
 					(this._terminalConfigurationService.config.confirmOnExit === 'hasChildProcesses' && this.foregroundInstances.some(e => e.hasChildProcesses))
 				);
 				if (hasDirtyInstances) {
-					return this._onBeforeShutdownConfirmation(reason);
+					const veto = await this._onBeforeShutdownConfirmation(reason);
+					if (veto) {
+						this._isPreparingShutdown = false;
+					}
+					return veto;
 				}
 			}
 		} catch (err: unknown) {
@@ -667,6 +676,7 @@ export class TerminalService extends Disposable implements ITerminalService {
 		}
 
 		this._isShuttingDown = true;
+		this._isPreparingShutdown = false;
 
 		return false;
 	}
@@ -723,7 +733,7 @@ export class TerminalService extends Disposable implements ITerminalService {
 	@debounce(500)
 	private _saveState(): void {
 		// Avoid saving state when shutting down as that would override process state to be revived
-		if (this._isShuttingDown) {
+		if (this._isShuttingDown || this._isPreparingShutdown) {
 			return;
 		}
 		if (!this._terminalConfigurationService.config.enablePersistentSessions) {
