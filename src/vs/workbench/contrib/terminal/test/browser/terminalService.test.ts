@@ -138,6 +138,7 @@ suite('Workbench - TerminalService', () => {
 
 	test('shutdown during initialization does not publish backend readiness afterward', async () => {
 		await terminalService.whenConnected;
+		Reflect.set(terminalService, '_timerService', { setPerformanceMarks: () => {} });
 		const requested = new DeferredPromise<void>();
 		const performanceMarks = new DeferredPromise<[]>();
 		let readyCalls = 0;
