@@ -46,6 +46,12 @@ def capture(executable, profile):
                 continue
             if not any(Path(p).resolve() == profile for p in profiles):
                 continue
+            # The packaged bin/code-oss launcher briefly runs out/cli.js in
+            # the same Electron executable with the same profile arguments.
+            # It is not the GUI desktop whose exit this observer must await.
+            environment = (entry / 'environ').read_bytes().split(b'\0')
+            if b'ELECTRON_RUN_AS_NODE=1' in environment:
+                continue
             token = identity(int(entry.name))
             if token and token['state'] != 'Z':
                 matches.append(token)
