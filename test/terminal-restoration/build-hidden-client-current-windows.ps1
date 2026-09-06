@@ -42,6 +42,8 @@ try {
         if ($RebuildCoreOnly) {
             # Call only after validating unchanged manifests, build tooling and
             # extension sources against the previously built source commit.
+            & (Join-Path $nodeRoot 'node.exe') 'node_modules\gulp\bin\gulp.js' copy-codicons compile-api-proposal-names compile-extension-point-names
+            if ($LASTEXITCODE) { throw "Core generated-resource preparation failed: $LASTEXITCODE" }
             & (Join-Path $nodeRoot 'node.exe') 'build\next\index.ts' bundle --nls --target desktop --out out-vscode
             if ($LASTEXITCODE) { throw "Core bundle failed: $LASTEXITCODE" }
         }
