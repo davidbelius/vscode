@@ -58,9 +58,42 @@ It changes only two client terminal files. The Windows staging script preserves
 the5c600 application as `VSCode-win32-x64-pending-editor-control-5c600f8a6f`;
 this diagnostic build is not an accepted fix or a personal installation update.
 
-The exact durable-write ordering and recovery strategy still require diagnosis.
-In particular, preserving layout alone may not preserve a process snapshot;
-in-flight persistence operations and the shutdown deadline must be considered.
+## Instrumented GUI RED — 20:55–21:00 UTC
+
+Client and server3c8330bd096, native Windows GUI test43002, exited1:
+`~/vscode-native-panel-reopen-close-windows-diagnosis-20260906-r1`.
+Full Windows logs, workspace storage, and GUI artifacts are preserved in
+`evidence/windows-panel-incomplete-revival-diagnosis-r1/`. The failed screenshot
+was visually inspected: one fresh `tmux - workspace` terminal, not the three
+named originals. The server payload was rebuilt and installed in a fresh root;
+its previous5c600 payload and Windows application were preserved separately.
+
+The terminal logs establish the destructive ordering for workspace
+`cd18d940c4215819caeb465e7a020ba7`:
+
+- 20:56:45.550: first normal close writes the complete snapshot IDs5,6,7.
+- 20:56:51.382: reopening reads those same three IDs.
+- 20:56:52.960: backend consumes/removes the saved buffer after revival.
+- 20:56:54.647: service writes three panel groups with empty terminal lists.
+- 20:56:54.921: shutdown sees three instances with attach IDs8,9,10 but no
+  persistent process IDs; its connection state is still Connecting.
+- 20:56:54.931: shutdown snapshots only background IDs11,12.
+- 20:56:55.170: that incomplete snapshot is written and shutdown proceeds.
+- 20:56:55.184: will-shutdown still has no persistent IDs for the three panels.
+- 20:57:00.403: next launch reads only11,12, proving which snapshot survived.
+
+`RemoteTerminalBackend` adds PTYs to its map only after the attach RPC returns.
+`TerminalService` serializes that map without coordinating with pending
+restoration. `TerminalGroup.getLayoutInfo` excludes terminals without a
+persistent ID. Finishing instance creation is therefore not sufficient to
+publish a complete restorable layout or process snapshot.
+
+The recovery design must cover both records, not merely add an arbitrary sleep:
+coordinate completion before publishing, retain recoverable state if the
+bounded shutdown deadline expires, and prevent a late pending write from
+replacing the final state. Include deadline/late-completion source tests before
+claiming that a wait-for-processReady change is sufficient. No production fix
+has yet been implemented.
 
 ## Post-GUI-RED upstream research — 2026-09-06
 
@@ -77,3 +110,22 @@ an attachment configuration on explicit relaunch, not this normal shutdown
 sequence. Keep the earlier concise comparisons rather than expanding a list
 of superficially related issues. Repeat the search after the actual mechanism
 is established; test any credible matching PR head before our own fix.
+
+## Post-diagnosis research — 2026-09-06
+
+Repeated GitHub issue/PR searches for `terminal persistTerminalState`,
+`terminal attachToProcess shutdown`, and `is:pr terminal revival shutdown`
+inside microsoft/vscode, plus web searches for processReady/shutdown and
+restoration/closing. The first two GitHub queries returned no issues. The PR
+query returned276420 (already inspected) and271983. Reviewed271983's patch:
+it introduces forcePersist background-terminal persistence and does not wait
+for panel attachment or preserve a complete snapshot during early close.
+No credible PR claiming to solve this demonstrated race was found, so there
+is no matching candidate head to test before our implementation.
+
+- [PR271983](https://github.com/microsoft/vscode/pull/271983)
+  - problem: Hidden forcePersist terminals were not restored across sessions.
+  - similarity: It changes terminal layout and process persistence paths.
+  - difference: It adds background-terminal support rather than coordinating
+    incomplete panel attachment with shutdown.
+  - verdict: not same bug (merged feature; not a candidate fix for this race).
