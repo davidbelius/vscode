@@ -5,6 +5,7 @@
 
 import assert from 'assert';
 import { DeferredPromise } from '../../../../../base/common/async.js';
+import { mockObject } from '../../../../../base/test/common/mock.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
 import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
 import { InMemoryStorageService, StorageScope, StorageTarget } from '../../../../../platform/storage/common/storage.js';
@@ -23,12 +24,13 @@ suite('Local terminal layout consumption', () => {
 		// another backend globally. Production sources remain unchanged.
 		const stop = new Error('captured backend constructor');
 		let prototype: ITerminalBackend | undefined;
-		const factory = {
-			createInstance: (ctor: { prototype: ITerminalBackend }) => {
-				prototype = ctor.prototype;
+		const factory = mockObject<IInstantiationService>()({
+			createInstance: (ctor: object): never => {
+				assert.ok('prototype' in ctor);
+				prototype = ctor.prototype as ITerminalBackend;
 				throw stop;
 			}
-		} as IInstantiationService;
+		});
 		assert.throws(() => new LocalTerminalBackendContribution(factory, {} as ITerminalInstanceService), error => error === stop);
 		assert.ok(prototype);
 		const storage = disposables.add(new InMemoryStorageService());
