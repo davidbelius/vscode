@@ -47,12 +47,14 @@ check_single_client() {
 
 rename_active_terminal hidden-client-marker
 check_single_client
-for cycle in 1 2 3; do
+for cycle in $(seq 1 "${VSCODE_HIDDEN_CLIENT_CYCLES:-3}"); do
   # Exercise both native placements; do not deliberately attach a second client.
-  command 'Terminal: Move Terminal into Editor Area'
-  wait_for 'panel=none editor=[0-9]*'
-  command 'Terminal: Move Terminal into Panel'
-  wait_for 'panel=[0-9]* editor=none'
+  if [[ ${VSCODE_HIDDEN_CLIENT_MOVE:-1} == 1 ]]; then
+    command 'Terminal: Move Terminal into Editor Area'
+    wait_for 'panel=none editor=[0-9]*'
+    command 'Terminal: Move Terminal into Panel'
+    wait_for 'panel=[0-9]* editor=none'
+  fi
   phase="hidden-client-$cycle-reload"
   old_generation=$("$driver" --port "$port" eval 'performance.timeOrigin' | jq -r '.result.result.value')
   command 'Developer: Reload Window' || true
@@ -86,4 +88,4 @@ for cycle in 1 2 3; do
   wait_for 'panel=[0-9]* editor=none'
   check_single_client
 done
-printf 'PASS: native terminal has exactly one tmux client through three reload and GUI close/reopen cycles\n' | tee -a "$artifacts/results.log"
+printf 'PASS: native terminal has exactly one tmux client through %s reload and GUI close/reopen cycles (move=%s)\n' "${VSCODE_HIDDEN_CLIENT_CYCLES:-3}" "${VSCODE_HIDDEN_CLIENT_MOVE:-1}" | tee -a "$artifacts/results.log"
