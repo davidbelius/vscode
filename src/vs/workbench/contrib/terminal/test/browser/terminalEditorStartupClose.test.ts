@@ -69,6 +69,22 @@ suite('Workbench - TerminalEditor startup close', () => {
 		deepStrictEqual([serializer.canSerialize(input), serializer.serialize(input)], [false, undefined]);
 	});
 
+	test('does not override disabled task reconnection during pending attachment', () => {
+		const input = {
+			isDisposed: () => false,
+			terminalInstance: {
+				processReady: new Promise<void>(() => { }),
+				reconnectionProperties: { ownerId: 'task' },
+				shouldPersist: false,
+				shellLaunchConfig: {}
+			}
+		} as unknown as TerminalEditorInput;
+		const serializer = new TerminalInputSerializer({ reviveInput: () => input } as unknown as ITerminalEditorService);
+		serializer.deserialize(null!, JSON.stringify({ id: 7, pid: 1234 }));
+
+		deepStrictEqual([serializer.canSerialize(input), serializer.serialize(input)], [false, undefined]);
+	});
+
 	test('uses the authoritative live identity as soon as attachment completes', () => {
 		const instance = {
 			processReady: new Promise<void>(() => { }),
