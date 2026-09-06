@@ -225,6 +225,11 @@ launch() {
       fi
       sleep .05
     done
+    if [[ $ready == true && ${VSCODE_LAUNCH_RETURN_AT_RENDERER:-0} == 1 ]]; then
+      # Diagnostic timing probe: caller owns readiness and early GUI close.
+      # Normal acceptance launches retain all remote-readiness checks below.
+      return 0
+    fi
     if [[ $ready == true && -n $remote_authority ]]; then
       remote_label=${remote_authority#ssh-remote+}
       remote_ready=false
@@ -850,10 +855,13 @@ fi
 
 if [[ ${VSCODE_TEST_MODE:-bidirectional} == save-workspace-panel-layout ]]; then
   create_terminal
+  if [[ ${VSCODE_SAVE_RENAME_TERMINALS:-0} == 1 ]]; then rename_active_terminal save-close-a; fi
   wait_for 'panel=[0-9]* editor=none'
   create_terminal
+  if [[ ${VSCODE_SAVE_RENAME_TERMINALS:-0} == 1 ]]; then rename_active_terminal save-close-b; fi
   wait_for 'panel=[0-9]*,[0-9]* editor=none'
   create_terminal
+  if [[ ${VSCODE_SAVE_RENAME_TERMINALS:-0} == 1 ]]; then rename_active_terminal save-close-c; fi
   wait_for 'panel=[0-9]*,[0-9]*,[0-9]* editor=none'
   workspace_file="$workspace/save-workspace-layout.code-workspace"
   before_save_time_origin=

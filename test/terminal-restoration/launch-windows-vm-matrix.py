@@ -65,6 +65,7 @@ if args.native_profile:
 settings_path.write_text(json.dumps(settings, indent=2), encoding="utf-8")
 
 arguments = [
+    "--log=trace",
     f"--user-data-dir={user_data}",
     f"--extensions-dir={extensions}",
     f"--remote-debugging-port={args.debug_port}",

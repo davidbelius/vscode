@@ -81,6 +81,39 @@ A further upstream reduction uses `reload-close-during-startup` with
 thus avoiding the earlier upstream remote-disconnection failure. The delay
 does not alter the default regression or mask its original failure.
 
+That two-second upstream reload delay passed (45333). The candidate control
+which explicitly renames all three terminals FAILED (53432): after Save As
+and normal close/reopen, only one fresh unnamed terminal was visible.
+Artifacts and trace logs are in `evidence/windows-save-early-close-renamed-r1/`.
+This rules out the simple explanation that only untouched terminals are
+intentionally excluded from persistence; it does not yet isolate the cause.
+
+The next upstream reduction uses `reopen-close-during-startup.sh`: create and
+rename three terminals, close normally, start the same workspace again, close
+that new window four seconds after DevTools becomes available, then reopen
+and assert three terminals. Unlike ordinary Reload Window, the first full
+close requires process revival rather than just attachment to live processes.
+This test uses native GUI input and no Save As or Terminal Sessions. The new
+early-return launch option applies only to this explicit timing probe; normal
+launch readiness checks remain unchanged.
+
+### Preliminary trace observations (not yet a completed diagnosis)
+
+Named candidate run, 2026-09-06:
+
+- 20:19:42.023: the server receives three empty terminal groups for the saved
+  workspace while restoration is still pending.
+- 20:19:42.633: attachment requests for the original three PTYs (438–440) arrive.
+- 20:19:42.671: the client receives normal window-close notification.
+- 20:19:43.326: normal shutdown proceeds; PTYs438–440 are subsequently disposed.
+- 20:19:49.801: the next startup revives background `Check remote` processes;
+  the expected named panel terminals do not return.
+
+These observations direct the reduction toward incomplete restoration state
+at shutdown. They do not yet prove which write caused the loss, whether our
+integration introduced it, or whether an existing upstream bug covers it.
+Do not number a new fix or implement a production change on this evidence alone.
+
 ## Preliminary upstream search — 2026-09-06
 
 Searched GitHub issues and PRs in `microsoft/vscode` for `"save workspace"
