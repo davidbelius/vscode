@@ -32,7 +32,8 @@ import { acquirePort } from '../../../../base/parts/ipc/electron-browser/ipc.mp.
 import { getDelayedChannel, ProxyChannel } from '../../../../base/parts/ipc/common/ipc.js';
 import { mark, PerformanceMark } from '../../../../base/common/performance.js';
 import { ILifecycleService, LifecyclePhase } from '../../../services/lifecycle/common/lifecycle.js';
-import { DeferredPromise } from '../../../../base/common/async.js';
+import { DeferredPromise, raceCancellation } from '../../../../base/common/async.js';
+import { CancellationToken } from '../../../../base/common/cancellation.js';
 import { IStatusbarService } from '../../../services/statusbar/browser/statusbar.js';
 import { memoize } from '../../../../base/common/decorators.js';
 import { StopWatch } from '../../../../base/common/stopwatch.js';
@@ -180,9 +181,16 @@ class LocalTerminalBackend extends BaseTerminalBackend implements ITerminalBacke
 		return this._proxy.acceptDetachInstanceReply(requestId, persistentProcessId);
 	}
 
-	async persistTerminalState(): Promise<void> {
+	async persistTerminalState(token: CancellationToken = CancellationToken.None): Promise<void> {
+		await raceCancellation(this.whenReady, token);
+		if (token.isCancellationRequested) {
+			return;
+		}
 		const ids = Array.from(this._ptys.keys());
 		const serialized = await this._proxy.serializeTerminalState(ids);
+		if (token.isCancellationRequested) {
+			return;
+		}
 		this._storageService.store(TerminalStorageKeys.TerminalBufferState, serialized, StorageScope.WORKSPACE, StorageTarget.MACHINE);
 	}
 
@@ -350,7 +358,7 @@ class LocalTerminalBackend extends BaseTerminalBackend implements ITerminalBacke
 				mark('code/terminal/willReviveTerminalProcesses');
 				await this._proxy.reviveTerminalProcesses(workspaceId, reviveBufferState, Intl.DateTimeFormat().resolvedOptions().locale);
 				mark('code/terminal/didReviveTerminalProcesses');
-				this._storageService.remove(TerminalStorageKeys.TerminalBufferState, StorageScope.WORKSPACE);
+				// Keep the recovery snapshot until attached processes can replace it.
 				// If reviving processes, send the terminal layout info back to the pty host as it
 				// will not have been persisted on application exit
 				const layoutInfo = this._storageService.get(TerminalStorageKeys.TerminalLayoutInfo, StorageScope.WORKSPACE);
@@ -358,7 +366,7 @@ class LocalTerminalBackend extends BaseTerminalBackend implements ITerminalBacke
 					mark('code/terminal/willSetTerminalLayoutInfo');
 					await this._proxy.setTerminalLayoutInfo(JSON.parse(layoutInfo));
 					mark('code/terminal/didSetTerminalLayoutInfo');
-					this._storageService.remove(TerminalStorageKeys.TerminalLayoutInfo, StorageScope.WORKSPACE);
+					// The old layout and buffer remain the fallback until restoration commits.
 				}
 			} catch (e: unknown) {
 				this._logService.warn('LocalTerminalBackend#getTerminalLayoutInfo Error', (<{ message?: string }>e).message ?? e);
