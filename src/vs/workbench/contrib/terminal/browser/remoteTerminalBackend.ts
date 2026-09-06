@@ -213,6 +213,7 @@ class RemoteTerminalBackend extends BaseTerminalBackend implements ITerminalBack
 	}
 
 	async attachToProcess(id: number): Promise<ITerminalChildProcess | undefined> {
+		this._logService.warn('[hidden-client-diag] attachToProcess', id);
 		if (!this._remoteTerminalChannel) {
 			throw new Error(`Cannot create remote terminal when there is no remote!`);
 		}
@@ -235,6 +236,7 @@ class RemoteTerminalBackend extends BaseTerminalBackend implements ITerminalBack
 
 		try {
 			const newId = await this._remoteTerminalChannel.getRevivedPtyNewId(id) ?? id;
+			this._logService.warn('[hidden-client-diag] attachToRevivedProcess', { id, newId });
 			return await this.attachToProcess(newId);
 		} catch (e) {
 			this._logService.trace(`Couldn't attach to process ${e.message}`);

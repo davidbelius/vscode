@@ -560,6 +560,7 @@ export class PtyService extends Disposable implements IPtyService {
 
 	@traceRpc
 	async getRevivedPtyNewId(workspaceId: string, id: number): Promise<number | undefined> {
+		this._logService.warn('[hidden-client-diag] revived lookup', { workspaceId, id, newId: this._revivedPtyIdMap.get(this._getRevivingProcessId(workspaceId, id))?.newId });
 		try {
 			return this._revivedPtyIdMap.get(this._getRevivingProcessId(workspaceId, id))?.newId;
 		} catch (e) {

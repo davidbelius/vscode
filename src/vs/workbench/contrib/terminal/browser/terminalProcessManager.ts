@@ -493,6 +493,7 @@ export class TerminalProcessManager extends Disposable implements ITerminalProce
 	}
 
 	private _restoreShellLaunchConfigAfterFailedAttach(shellLaunchConfig: IShellLaunchConfig, attachTarget: NonNullable<IShellLaunchConfig['attachPersistentProcess']>): void {
+		this._logService.warn('[hidden-client-diag] fallback', { id: attachTarget.id, pid: attachTarget.pid, findRevivedId: attachTarget.findRevivedId, title: attachTarget.title });
 		if (attachTarget.shellLaunchConfig) {
 			Object.assign(shellLaunchConfig, attachTarget.shellLaunchConfig);
 		}
