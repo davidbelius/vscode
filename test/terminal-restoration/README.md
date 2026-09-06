@@ -3,7 +3,8 @@
 Branch: `test/terminal-hidden-tmux-client` in `/workspace/vscode_repo`.
 Worktree: `/home/dev/vscode-test-hidden-tmux-client`.
 Base: unmodified Insiders source `de8cc55dae905582f191fdcfb6dff8c811a743c4`.
-No production changes and no diagnosis/fix branch have been made for this issue.
+That original regression branch has no production changes. Subsequent
+diagnosis and independent fix branches are listed in the current status below.
 
 Current-Insiders continuation branch: `test/terminal-hidden-tmux-client-current`,
 worktree `/home/dev/vscode-test-hidden-tmux-client-current`, based directly on
@@ -35,7 +36,7 @@ bash native-tmux-bidirectional-restart.sh 19812
 Do not point this harness at a personal running installation: its existing
 cleanup targets the supplied test binary and dedicated debug port.
 
-## Validation so far
+## Initial validation history
 
 - Shell syntax checks passed; six count-oracle self-tests passed.
 - The read-only oracle rejects the actual saved freestyle capture
@@ -52,7 +53,8 @@ cleanup targets the supplied test binary and dedicated debug port.
   initial and first post-reload exact-count observations. Close/reopen was
   blocked by the palette displaying `Close Window`, not `File: Close Window`;
   the run was stopped and that query corrected. The corrected close path and
-  remaining cycles have not yet been verified.
+  remaining cycles were not yet verified at that point; later runs below
+  supersede this harness limitation.
 
 ## Master-workflow continuation (2026-09-06)
 
@@ -79,8 +81,32 @@ cleanup targets the supplied test binary and dedicated debug port.
   regression gate must account for this newer base rather than assuming the
   previously used September 4 base is still current.
 
-The exact-count detector is validated against the observed failure. Reliable
-fresh reproduction, source/binary provenance and the three-environment red
-matrix remain pending. No fix, backport or release gate is claimed passed.
-The upstream research gate follows a demonstrated red current-Insiders
-regression; do not classify similar reports as the same bug before that.
+## Current status (2026-09-06)
+
+The exact-count detector is validated against the observed failure. Fresh
+unmodified current-Insiders production source passes this GUI sequence in all
+three settings. The twenty-fix integration on the same upstream fails it in
+Linux Remote SSH. This is a demonstrated downstream regression, not a red
+GUI regression on unmodified upstream.
+
+Diagnosis branch `diagnose/terminal-hidden-client-current` proves that revival
+creates a new PTY despite the saved ID, PID, workspace and nonce matching a
+still-live PTY. See [diagnosis](hidden-client-diagnosis.md) and the two-stage
+[upstream research](hidden-client-upstream-research.md).
+
+The additional isolated branch `test/terminal-revive-live-process-current`
+supplies that live snapshot through public service calls to a real shell PTY.
+Its seven boundary cases produce five passes and two failures upstream. On
+independent fix branch `fix/terminal-revive-live-process-current`, all seven
+pass. Supplying this snapshot explicitly is not evidence that the unmodified
+GUI creates it during the demonstrated workflow.
+
+Integration candidate `2e6e8d3254163d76dc06ec1b2e00c3c2143cc6b2` passes all 67
+focused source tests and this GUI regression in local, Linux Remote SSH and
+Windows Remote SSH settings. Each GUI run completes three reload/full-close
+cycles with exactly one terminal and one tmux client. Focused pass logs are in
+`evidence/live-process-revival-20260906`.
+
+Comprehensive Insiders stress testing is in progress. Stable backport,
+Stable stress matrices, and the outer freestyle acceptance remain pending.
+This is not yet a release/handoff pass.

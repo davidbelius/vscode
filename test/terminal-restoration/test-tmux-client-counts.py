@@ -31,6 +31,16 @@ class ClientCounts(unittest.TestCase):
         with self.assertRaises(ValueError):
             oracle.mismatches({"a": 1}, "a|123|/dev/pts/1\na|123|/dev/pts/1\n")
 
+    def test_three_distinct_sessions(self):
+        self.assertEqual({}, oracle.mismatches({"a": 1, "b": 1, "c": 1},
+                         "a|101|/dev/pts/1\nb|102|/dev/pts/2\nc|103|/dev/pts/3\n"))
+
+    def test_equal_total_with_wrong_session_distribution(self):
+        self.assertEqual({"a": {"visible": 1, "attached": 2},
+                          "b": {"visible": 1, "attached": 0}},
+                         oracle.mismatches({"a": 1, "b": 1, "c": 1},
+                         "a|101|/dev/pts/1\na|102|/dev/pts/2\nc|103|/dev/pts/3\n"))
+
 
 if __name__ == "__main__":
     unittest.main()
