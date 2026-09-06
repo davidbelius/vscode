@@ -341,6 +341,7 @@ class TestPersistentTerminalBackend implements Partial<ITerminalBackend> {
 function createTerminalInstance(options?: { customPtyImplementation?: boolean }): ITerminalInstance {
 	return {
 		persistentProcessId: 13,
+		onDisposed: Event.None,
 		title: 'terminal title',
 		titleSource: TitleEventSource.Process,
 		staticTitle: undefined,
