@@ -64,6 +64,9 @@ export class TerminalInputSerializer implements IEditorSerializer {
 	}
 
 	private _getPendingRevivedInput(editorInput: TerminalEditorInput): string | undefined {
+		if (!this._pendingRevivedInputs.has(editorInput)) {
+			return undefined;
+		}
 		const instance = editorInput.terminalInstance;
 		if (!instance || editorInput.isDisposed() || instance.isDisposed || instance.shellLaunchConfig.isTransient
 			|| isNumber(instance.persistentProcessId)) {
