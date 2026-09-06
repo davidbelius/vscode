@@ -5,7 +5,7 @@
 
 import { deepStrictEqual, fail, strictEqual } from 'assert';
 import { DeferredPromise, timeout } from '../../../../../base/common/async.js';
-import { Emitter } from '../../../../../base/common/event.js';
+import { Emitter, Event } from '../../../../../base/common/event.js';
 import { runWithFakedTimers } from '../../../../../base/test/common/timeTravelScheduler.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
 import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
@@ -69,6 +69,7 @@ suite('Workbench - TerminalService', () => {
 		const instances = expected.map(id => ({
 			...createTerminalInstance(),
 			instanceId: id,
+			onIconChanged: Event.None,
 			processReady: processReady.p,
 			shellLaunchConfig: { attachPersistentProcess: { id, pid: id + 1000 } },
 		} as ITerminalInstance));
