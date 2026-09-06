@@ -53,47 +53,57 @@ suite('Workbench - TerminalService', () => {
 		instantiationService.stub(ITerminalService, terminalService);
 	});
 
-	test('closing during panel attachment retains all revivable processes', async () => {
-		await configurationService.setUserConfiguration(TERMINAL_CONFIG_SECTION, {
-			enablePersistentSessions: true,
-			persistentSessionReviveProcess: 'onExitAndWindowClose',
-		});
-		configurationService.onDidChangeConfigurationEmitter.fire({
-			affectsConfiguration: () => true,
-			affectedKeys: ['terminal.integrated.persistentSessionReviveProcess']
-		} as IConfigurationChangeEvent);
-		const processReady = new DeferredPromise<void>();
-		const expected = [41, 42, 43];
-		let attached = false;
-		let persisted = [...expected];
-		const instances = expected.map(id => ({
-			...createTerminalInstance(),
-			instanceId: id,
-			onIconChanged: Event.None,
-			processReady: processReady.p,
-			shellLaunchConfig: { attachPersistentProcess: { id, pid: id + 1000 } },
-		} as ITerminalInstance));
-		Reflect.set(terminalService, '_terminalGroupService', { instances });
-		Reflect.set(terminalService, '_primaryBackend', {
-			// A real remote backend only adds each PTY after its attach RPC returns.
-			// GUI trace: shutdown serialized [] before attachToProcess completed.
-			persistTerminalState: async () => { persisted = attached ? [...expected] : []; },
-		} satisfies Partial<ITerminalBackend>);
-		const lifecycle = instantiationService.invokeFunction(accessor => accessor.get(ILifecycleService)) as TestLifecycleService;
-		const vetoes: Promise<boolean>[] = [];
-		await runWithFakedTimers({}, async () => {
-			lifecycle.fireBeforeShutdown({
-				reason: ShutdownReason.CLOSE,
-				veto: value => { vetoes.push(Promise.resolve(value)); },
-				finalVeto: () => { throw new Error('unexpected final veto'); }
+	for (const attachmentDelay of [1, 3000]) {
+		test(`closing during panel attachment retains all revivable processes (${attachmentDelay}ms attachment)`, async () => {
+			await configurationService.setUserConfiguration(TERMINAL_CONFIG_SECTION, {
+				enablePersistentSessions: true,
+				persistentSessionReviveProcess: 'onExitAndWindowClose',
 			});
-			await timeout(1);
-			attached = true;
-			await processReady.complete();
-			await Promise.all(vetoes);
+			configurationService.onDidChangeConfigurationEmitter.fire({
+				affectsConfiguration: () => true,
+				affectedKeys: ['terminal.integrated.persistentSessionReviveProcess']
+			} as IConfigurationChangeEvent);
+			const processReady = new DeferredPromise<void>();
+			const expected = [41, 42, 43];
+			let attached = false;
+			let persisted = [...expected];
+			let persistenceCalls = 0;
+			const instances = expected.map(id => ({
+				...createTerminalInstance(),
+				instanceId: id,
+				onIconChanged: Event.None,
+				processReady: processReady.p,
+				shellLaunchConfig: { attachPersistentProcess: { id, pid: id + 1000 } },
+			} as ITerminalInstance));
+			Reflect.set(terminalService, '_terminalGroupService', { instances });
+			Reflect.set(terminalService, '_primaryBackend', {
+				// A real remote backend only adds each PTY after its attach RPC returns.
+				// GUI trace: shutdown serialized [] before attachToProcess completed.
+				persistTerminalState: async () => { persistenceCalls++; persisted = attached ? [...expected] : []; },
+			} satisfies Partial<ITerminalBackend>);
+			const lifecycle = instantiationService.invokeFunction(accessor => accessor.get(ILifecycleService)) as TestLifecycleService;
+			const vetoes: Promise<boolean>[] = [];
+			await runWithFakedTimers({}, async () => {
+				const attachment = timeout(attachmentDelay).then(async () => {
+					attached = true;
+					await processReady.complete();
+				});
+				lifecycle.fireBeforeShutdown({
+					reason: ShutdownReason.CLOSE,
+					veto: value => { vetoes.push(Promise.resolve(value)); },
+					finalVeto: () => { throw new Error('unexpected final veto'); }
+				});
+				await Promise.all(vetoes);
+				// A completion after the 2000ms shutdown deadline must not initiate a
+				// late replacement snapshot after the window has committed to closing.
+				await attachment;
+			});
+			deepStrictEqual({ persisted, persistenceCalls }, {
+				persisted: expected,
+				persistenceCalls: attachmentDelay < 2000 ? 1 : 0,
+			}, 'shutdown must preserve the complete snapshot, including after a late attachment');
 		});
-		deepStrictEqual(persisted, expected, 'shutdown must not replace a complete revival snapshot with pending attachments');
-	});
+	}
 
 	suite('background terminals', () => {
 		test('should remove disposed hidden terminals and their listeners', async () => {
