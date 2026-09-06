@@ -747,6 +747,25 @@ record_expected_tmux_sessions() {
   return 1
 }
 
+assert_settled_topology() {
+  local expected=$1 sample stored visible
+  for sample in $(seq 1 10); do
+    stored=$(db_ids)
+    visible=$(visible_ids)
+    printf 'sample=%s stored=%s visible=%s\n' "$sample" "$stored" "$visible" \
+      >>"$artifacts/$phase-settled-topology.txt"
+    if [[ "$stored" != $expected || "$visible" != $expected ]]; then
+      "$driver" --port "$port" text >"$artifacts/$phase-late-topology-ui.txt" 2>&1 || true
+      "$driver" --port "$port" screenshot "$artifacts/$phase-late-topology.png" || true
+      printf 'FAIL: late topology changed: expected %s, stored=%s visible=%s\n' \
+        "$expected" "$stored" "$visible" | tee -a "$artifacts/results.log"
+      return 1
+    fi
+    sleep 1
+  done
+  "$driver" --port "$port" screenshot "$artifacts/$phase-settled-topology.png"
+}
+
 wait_for_tmux_clients() {
   local expected=$1 sample stable=0 count expected_map
   expected_map=$(cat "$artifacts/expected-tmux-sessions.json")
@@ -1000,6 +1019,7 @@ if [[ ${VSCODE_TS_TEST_MODE:-basic} == comprehensive ]]; then
   launch
   wait_for 'panel=[0-9]* editor=[0-9]*,[0-9]*'
   wait_for_tmux_clients 3
+  assert_settled_topology 'panel=[0-9]* editor=[0-9]*,[0-9]*'
   printf 'round-1-after-restart %s\n' "$(db_ids)" | tee -a "$artifacts/results.log"
   printf 'round-1-live %s\n' "$(live_snapshot)" | tee -a "$artifacts/results.log"
 
@@ -1018,6 +1038,7 @@ if [[ ${VSCODE_TS_TEST_MODE:-basic} == comprehensive ]]; then
   launch
   wait_for 'panel=[0-9]* editor=[0-9]*,[0-9]*'
   wait_for_tmux_clients 3
+  assert_settled_topology 'panel=[0-9]* editor=[0-9]*,[0-9]*'
   printf 'round-2-after-restart %s\n' "$(db_ids)" | tee -a "$artifacts/results.log"
 
   before_command_count=$(indexed_session_count)
@@ -1049,6 +1070,7 @@ if [[ ${VSCODE_TS_TEST_MODE:-basic} == comprehensive ]]; then
   launch
   wait_for 'panel=[0-9]* editor=[0-9]*,[0-9]*,[0-9]*'
   wait_for_tmux_clients 4
+  assert_settled_topology 'panel=[0-9]* editor=[0-9]*,[0-9]*,[0-9]*'
   session_count=$(indexed_session_count)
   created_session_count=$((session_count - initial_session_count))
   printf 'round-3-after-restart %s tmux-sessions=%s\n' "$(db_ids)" "$created_session_count" |
