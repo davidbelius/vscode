@@ -32,5 +32,11 @@ launch
 command 'Terminal: Focus Terminal'
 wait_for "$pattern"
 assert_exact_native_clients 3
+if ! "$driver" --port "$port" eval \
+  '["reopen-close-a","reopen-close-b","reopen-close-c"].every(name=>[...document.querySelectorAll(".terminal-tabs-entry,.single-terminal-tab")].filter(e=>e.offsetParent).some(e=>e.textContent.includes(name)))' \
+  | jq -e '.result.result.value == true' >/dev/null; then
+  printf 'FAIL: original panel terminal names were not all restored\n' | tee -a "$artifacts/results.log"
+  exit 1
+fi
 "$driver" --port "$port" screenshot "$artifacts/after-second-close.png"
 printf 'PASS: three named native terminals survived close during process revival\n' | tee -a "$artifacts/results.log"
