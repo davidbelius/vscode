@@ -1,0 +1,95 @@
+#!/usr/bin/env python3
+"""Launch the dedicated Windows VM client through its interactive desktop task."""
+
+import argparse
+import json
+import os
+import pathlib
+import subprocess
+import sys
+
+
+parser = argparse.ArgumentParser()
+parser.add_argument("--debug-port", type=int, required=True)
+parser.add_argument("--remote-folder", required=True)
+parser.add_argument("--native-profile", action="store_true")
+parser.add_argument("--direct-launch", action="store_true")
+parser.add_argument("--prepare-only", action="store_true")
+parser.add_argument("--app")
+args = parser.parse_args()
+
+root = pathlib.Path(os.environ["LOCALAPPDATA"]) / "vscode-terminal-restoration-insiders-test"
+app_root = root / "VSCode-win32-x64"
+app = pathlib.Path(args.app) if args.app else next((candidate for candidate in (
+    app_root / "Code - OSS.exe",
+    app_root / "Code - Insiders.exe",
+    app_root / "Code.exe",
+) if candidate.exists()), app_root / "Code - OSS.exe")
+user_data = root / "profile" / "user-data"
+extensions = root / "profile" / "extensions"
+settings_path = user_data / "User" / "settings.json"
+
+settings = json.loads(settings_path.read_text(encoding="utf-8-sig"))
+staged_settings = pathlib.Path(__file__).with_name("matrix-test-settings.json")
+if staged_settings.exists():
+    # Preserve VM-specific Remote SSH configuration while applying the exact
+    # settings declared by the current GUI regression case.
+    settings.update(json.loads(staged_settings.read_text(encoding="utf-8-sig")))
+    staged_settings.unlink()
+settings["window.restoreWindows"] = "none"
+if args.native_profile:
+    profile_name = "Matrix native tmux"
+    settings["terminal.integrated.profiles.linux"] = {
+        profile_name: {
+            "path": "/usr/bin/tmux",
+            "args": ["new-session", "-A", "-s", f"native-handoff-{args.debug_port}"],
+        }
+    }
+    settings["terminal.integrated.defaultProfile.linux"] = profile_name
+settings_path.write_text(json.dumps(settings, indent=2), encoding="utf-8")
+
+for image in ("Code - OSS.exe", "Code - Insiders.exe", "Code.exe", "ssh.exe"):
+    subprocess.run(
+        ["taskkill.exe", "/F", "/IM", image],
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+        check=False,
+        timeout=10,
+    )
+
+arguments = [
+    f"--user-data-dir={user_data}",
+    f"--extensions-dir={extensions}",
+    f"--remote-debugging-port={args.debug_port}",
+    "--disable-gpu",
+    "--disable-updates",
+    "--enable-proposed-api",
+    "ms-vscode-remote.remote-ssh",
+    "--enable-proposed-api",
+    "ms-vscode.remote-explorer",
+    "--remote",
+    "ssh-remote+archsurface-test",
+    args.remote_folder,
+]
+if args.native_profile:
+    arguments.extend([
+        "--disable-extension", "codex-local.terminal-sessions-native-first",
+        "--disable-extension", "visul.terminal-sessions",
+    ])
+
+request = root / "launch-request.json"
+request.write_text(
+    json.dumps({"app": str(app), "arguments": [str(value) for value in arguments]}, indent=2),
+    encoding="utf-8",
+)
+if args.prepare_only:
+    pass
+elif args.direct_launch:
+    runner = pathlib.Path(os.environ["USERPROFILE"]) / "Downloads" / "run-windows-vm-code.py"
+    subprocess.run([sys.executable, str(runner)], check=True, timeout=15)
+else:
+    subprocess.run(
+        ["schtasks.exe", "/Run", "/TN", "VSCodeInsidersMatrixV3"],
+        check=True,
+        timeout=15,
+    )

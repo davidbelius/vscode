@@ -1,0 +1,276 @@
+#!/usr/bin/env python3
+"""Send real keyboard input from the Windows interactive desktop session."""
+
+import argparse
+import base64
+import ctypes
+from ctypes import wintypes
+import json
+import os
+import pathlib
+import time
+import uuid
+
+
+ROOT = pathlib.Path(os.environ["LOCALAPPDATA"]) / "vscode-terminal-restoration-insiders-test"
+REQUEST = ROOT / "gui-input-request.json"
+RESULT = ROOT / "gui-input-result.json"
+
+
+def write_request(action: str, value: str, title: str) -> None:
+    ROOT.mkdir(parents=True, exist_ok=True)
+    request_id = str(uuid.uuid4())
+    REQUEST.write_text(json.dumps({
+        "id": request_id,
+        "action": action,
+        "value": value,
+        "title": title,
+    }), encoding="utf-8")
+    print(request_id)
+
+
+def visible_windows():
+    user32 = ctypes.windll.user32
+    windows = []
+
+    @ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
+    def callback(hwnd, _):
+        if user32.IsWindowVisible(hwnd):
+            length = user32.GetWindowTextLengthW(hwnd)
+            if length:
+                buffer = ctypes.create_unicode_buffer(length + 1)
+                user32.GetWindowTextW(hwnd, buffer, len(buffer))
+                windows.append((hwnd, buffer.value))
+        return True
+
+    user32.EnumWindows(callback, 0)
+    return windows
+
+
+def focus_window(title: str):
+    matches = [(hwnd, text) for hwnd, text in visible_windows()
+               if title.lower() in text.lower()]
+    if not matches:
+        raise RuntimeError(f"no visible window contains title {title!r}")
+    user32 = ctypes.windll.user32
+    foreground = user32.GetForegroundWindow()
+    hwnd, text = next(((handle, caption) for handle, caption in matches
+                       if handle == foreground), matches[0])
+    # Keep transient UI such as the Command Palette or a rename input intact.
+    # Re-focusing an already active window via an Alt pulse can dismiss it.
+    if hwnd == foreground:
+        return hwnd, text
+    user32.ShowWindow(hwnd, 9)  # SW_RESTORE
+    # Try the non-disruptive transition first. An Alt pulse is a last resort:
+    # issuing one before every separately scheduled key request dismisses
+    # transient UI such as the Command Palette.
+    if not user32.SetForegroundWindow(hwnd):
+        user32.keybd_event(0x12, 0, 0, 0)
+        user32.keybd_event(0x12, 0, 2, 0)
+        if not user32.SetForegroundWindow(hwnd):
+            raise RuntimeError(f"SetForegroundWindow failed for {text!r}")
+    time.sleep(0.15)
+    return hwnd, text
+
+
+VK = {
+    "ctrl": 0x11,
+    "shift": 0x10,
+    "alt": 0x12,
+    "meta": 0x5B,
+    "enter": 0x0D,
+    "escape": 0x1B,
+    "tab": 0x09,
+    "f1": 0x70,
+    "a": 0x41,
+    "p": 0x50,
+    "s": 0x53,
+    "w": 0x57,
+}
+
+
+class KEYBDINPUT(ctypes.Structure):
+    _fields_ = [("wVk", wintypes.WORD), ("wScan", wintypes.WORD),
+                ("dwFlags", wintypes.DWORD), ("time", wintypes.DWORD),
+                ("dwExtraInfo", ctypes.POINTER(ctypes.c_ulong))]
+
+
+class INPUT_UNION(ctypes.Union):
+    class MOUSEINPUT(ctypes.Structure):
+        _fields_ = [("dx", wintypes.LONG), ("dy", wintypes.LONG),
+                    ("mouseData", wintypes.DWORD), ("dwFlags", wintypes.DWORD),
+                    ("time", wintypes.DWORD),
+                    ("dwExtraInfo", ctypes.POINTER(ctypes.c_ulong))]
+
+    _fields_ = [("ki", KEYBDINPUT), ("mi", MOUSEINPUT)]
+
+
+class INPUT(ctypes.Structure):
+    _fields_ = [("type", wintypes.DWORD), ("union", INPUT_UNION)]
+
+
+def send_key(vk=0, scan=0, flags=0):
+    event = INPUT(type=1, union=INPUT_UNION(
+        ki=KEYBDINPUT(vk, scan, flags, 0, None)))
+    if ctypes.windll.user32.SendInput(1, ctypes.byref(event), ctypes.sizeof(event)) != 1:
+        raise ctypes.WinError()
+
+
+def shortcut(value: str):
+    keys = []
+    for name in value.lower().split("+"):
+        if name not in VK:
+            raise ValueError(f"unsupported shortcut key {name!r}")
+        keys.append(VK[name])
+    for key in keys:
+        send_key(vk=key)
+    for key in reversed(keys):
+        send_key(vk=key, flags=2)
+
+
+def type_text(value: str):
+    for char in value:
+        code = ord(char)
+        send_key(scan=code, flags=4)  # KEYEVENTF_UNICODE
+        send_key(scan=code, flags=4 | 2)
+
+
+def send_mouse(x: int, y: int, flags: int):
+    width = ctypes.windll.user32.GetSystemMetrics(0) - 1
+    height = ctypes.windll.user32.GetSystemMetrics(1) - 1
+    event = INPUT(type=0, union=INPUT_UNION(
+        mi=INPUT_UNION.MOUSEINPUT(round(x * 65535 / width),
+                                  round(y * 65535 / height), 0,
+                                  flags | 0x0001 | 0x8000, 0, None)))
+    if ctypes.windll.user32.SendInput(1, ctypes.byref(event), ctypes.sizeof(event)) != 1:
+        raise ctypes.WinError()
+
+
+def drag(value: str, hwnd):
+    x1, y1, x2, y2 = (int(float(part)) for part in value.split(","))
+    origin = wintypes.POINT(0, 0)
+    if not ctypes.windll.user32.ClientToScreen(hwnd, ctypes.byref(origin)):
+        raise ctypes.WinError()
+    x1 += origin.x
+    x2 += origin.x
+    y1 += origin.y
+    y2 += origin.y
+    send_mouse(x1, y1, 0x0001)
+    send_mouse(x1, y1, 0x0002)
+    for step in range(1, 16):
+        send_mouse(round(x1 + (x2 - x1) * step / 15),
+                   round(y1 + (y2 - y1) * step / 15), 0x0001)
+        time.sleep(.03)
+    send_mouse(x2, y2, 0x0004)
+
+
+def click(value: str, hwnd):
+    client_x, client_y = (int(float(part)) for part in value.split(","))
+    origin = wintypes.POINT(0, 0)
+    if not ctypes.windll.user32.ClientToScreen(hwnd, ctypes.byref(origin)):
+        raise ctypes.WinError()
+    x = client_x + origin.x
+    y = client_y + origin.y
+    send_mouse(x, y, 0x0001)
+    time.sleep(0.05)
+    send_mouse(x, y, 0x0002)
+    time.sleep(0.05)
+    send_mouse(x, y, 0x0004)
+    time.sleep(0.05)
+    cursor = wintypes.POINT()
+    ctypes.windll.user32.GetCursorPos(ctypes.byref(cursor))
+    client = wintypes.RECT()
+    window = wintypes.RECT()
+    ctypes.windll.user32.GetClientRect(hwnd, ctypes.byref(client))
+    ctypes.windll.user32.GetWindowRect(hwnd, ctypes.byref(window))
+    hit_hwnd = ctypes.windll.user32.WindowFromPoint(cursor)
+    hit_root = ctypes.windll.user32.GetAncestor(hit_hwnd, 2) if hit_hwnd else 0
+    def describe_window(handle):
+        title = ctypes.create_unicode_buffer(512)
+        cls = ctypes.create_unicode_buffer(256)
+        ctypes.windll.user32.GetWindowTextW(handle, title, len(title))
+        ctypes.windll.user32.GetClassNameW(handle, cls, len(cls))
+        return {"handle": int(handle or 0), "title": title.value, "class": cls.value}
+    return {
+        "requestedClient": [client_x, client_y],
+        "clientOrigin": [origin.x, origin.y],
+        "screenTarget": [x, y],
+        "cursor": [cursor.x, cursor.y],
+        "clientRect": [client.left, client.top, client.right, client.bottom],
+        "windowRect": [window.left, window.top, window.right, window.bottom],
+        "screenMetrics": [ctypes.windll.user32.GetSystemMetrics(0), ctypes.windll.user32.GetSystemMetrics(1)],
+        "dpi": getattr(ctypes.windll.user32, "GetDpiForWindow", lambda _hwnd: 96)(hwnd),
+        "targetWindow": describe_window(hwnd),
+        "windowAtCursor": describe_window(hit_hwnd),
+        "rootAtCursor": describe_window(hit_root),
+    }
+
+
+def execute_request() -> None:
+    request = json.loads(REQUEST.read_text(encoding="utf-8-sig"))
+    result = {"id": request["id"], "ok": False}
+    try:
+        window_title = request.get("title") or "Visual Studio Code"
+        hwnd, caption = focus_window(window_title)
+        result["window"] = caption
+        if request["action"] == "shortcut":
+            shortcut(request["value"])
+        elif request["action"] == "type":
+            type_text(request["value"])
+        elif request["action"] == "drag":
+            drag(request["value"], hwnd)
+        elif request["action"] == "click":
+            result["pointer"] = click(request["value"], hwnd)
+        else:
+            raise ValueError(f"unsupported action {request['action']!r}")
+        time.sleep(0.1)
+        result["ok"] = True
+    except Exception as error:  # result is consumed by the controlling harness
+        result["error"] = repr(error)
+    RESULT.write_text(json.dumps(result), encoding="utf-8")
+
+
+def serve_requests(idle_seconds: float = 300) -> None:
+    """Process successive requests in one interactive desktop process.
+
+    Starting a Task Scheduler process for every key chord can briefly change
+    Windows foreground ownership between the chords that form one user action.
+    Keeping this worker alive preserves Command Palette and dialog focus.
+    """
+    last_id = None
+    idle_deadline = time.monotonic() + idle_seconds
+    while time.monotonic() < idle_deadline:
+        try:
+            request = json.loads(REQUEST.read_text(encoding="utf-8-sig"))
+            request_id = request.get("id")
+        except (FileNotFoundError, json.JSONDecodeError, OSError):
+            request_id = None
+        if request_id and request_id != last_id:
+            execute_request()
+            last_id = request_id
+            idle_deadline = time.monotonic() + idle_seconds
+        time.sleep(0.02)
+
+
+parser = argparse.ArgumentParser()
+parser.add_argument("--request", action="store_true")
+parser.add_argument("--request-b64")
+parser.add_argument("action", nargs="?")
+parser.add_argument("value", nargs="?")
+parser.add_argument("title", nargs="?", default="Visual Studio Code")
+args = parser.parse_args()
+if args.request_b64:
+    try:
+        payload = json.loads(base64.b64decode(args.request_b64).decode("utf-8"))
+        action = payload["action"]
+        value = payload["value"]
+        title = payload.get("title") or "Visual Studio Code"
+    except (ValueError, KeyError, TypeError) as error:
+        parser.error(f"invalid --request-b64 payload: {error}")
+    write_request(action, value, title)
+elif args.request:
+    if not args.action or args.value is None:
+        parser.error("--request requires ACTION VALUE [TITLE]")
+    write_request(args.action, args.value, args.title)
+else:
+    serve_requests()

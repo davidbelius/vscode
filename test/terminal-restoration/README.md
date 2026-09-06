@@ -50,6 +50,21 @@ cleanup targets the supplied test binary and dedicated debug port.
   the run was stopped and that query corrected. The corrected close path and
   remaining cycles have not yet been verified.
 
+## Master-workflow continuation (2026-09-06)
+
+- Windows → Remote SSH reduction `vscode-hidden-client-windows-20260906-r1`
+  reproduced the extra-client symptom with stock tmux and Terminal Sessions
+  disabled: after its first Reload Window, one rendered panel terminal had
+  two attached clients. This used the accepted Stable integration and is not
+  evidence of a red unmodified-Insiders gate.
+- Added a 30-second follow-up capture after an extra-client observation to
+  distinguish transient reconnect overlap from a persistent duplicate; rerun
+  `vscode-hidden-client-windows-20260906-r2` is the next duration check.
+- Native Windows launch now disables both Terminal Sessions extension IDs.
+- Local run r3 exposed another harness close failure. The case now sends the
+  native Ctrl+Shift+W shortcut and requires the client to exit. Local r4 has
+  progressed through a real close/reopen into its second reload.
+
 The exact-count detector is validated against the observed failure. Reliable
 fresh reproduction, source/binary provenance and the three-environment red
 matrix remain pending. No fix, backport or release gate is claimed passed.
