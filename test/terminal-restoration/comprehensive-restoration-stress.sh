@@ -1,0 +1,141 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+script_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+binary=${VSCODE_BINARY:?Set VSCODE_BINARY to the packaged code-oss executable}
+launcher=${VSCODE_LAUNCHER:-$binary}
+root=${VSCODE_COMPREHENSIVE_STRESS_BASE:-$HOME/vscode-comprehensive-restoration-stress-$(date +%Y%m%d-%H%M%S)}
+native=${VSCODE_NATIVE_STRESS_SCRIPT:-$script_dir/native-tmux-bidirectional-restart.sh}
+terminal_sessions=${VSCODE_TS_STRESS_SCRIPT:-$script_dir/terminal-sessions-bidirectional-restart.sh}
+packaged_server=${VSCODE_PACKAGED_SERVER_ROOT:-}
+
+mkdir -p "$root"
+results="$root/results.log"
+: >"$results"
+
+run_case() {
+  local name=$1
+  shift
+  printf 'START %s\n' "$name" | tee -a "$results"
+  if "$@" >"$root/$name.log" 2>&1; then
+    printf 'PASS  %s\n' "$name" | tee -a "$results"
+  else
+    status=$?
+    printf 'FAIL  %s (status %s)\n' "$name" "$status" | tee -a "$results"
+    tail -n 100 "$root/$name.log" | tee -a "$results"
+    exit "$status"
+  fi
+}
+
+common=(VSCODE_BINARY="$binary" VSCODE_LAUNCHER="$launcher")
+
+# A visible terminal count alone misses an invisible extra tmux attachment.
+# Run the freestyle-derived regression before the broader evolving layouts.
+run_case native-hidden-tmux-client env "${common[@]}" \
+  VSCODE_TEST_MODE=hidden-tmux-client \
+  VSCODE_NATIVE_HANDOFF_BASE="$root/native-hidden-tmux-client-state" \
+  "$native" 19518
+
+if [[ -n $packaged_server ]]; then
+  run_case packaged-server-create-process \
+    "$script_dir/packaged-server-regression.sh" \
+    "$packaged_server" "${VSCODE_SOURCE_REPO:?Set VSCODE_SOURCE_REPO for the packaged server gate}"
+fi
+
+run_case native-title-process-reattach env "${common[@]}" \
+  VSCODE_RESTART_MODE=hard VSCODE_TEST_MODE=process-reattach \
+  VSCODE_NATIVE_HANDOFF_BASE="$root/native-title-process-reattach-state" \
+  "$native" 19510
+
+run_case native-missing-pty-editor-title env "${common[@]}" \
+  VSCODE_RESTART_MODE=hard VSCODE_TEST_MODE=missing-pty-editor-title \
+  VSCODE_NATIVE_HANDOFF_BASE="$root/native-missing-pty-editor-title-state" \
+  "$native" 19511
+
+run_case native-overlap-revival env "${common[@]}" \
+  VSCODE_RESTART_MODE=hard VSCODE_TEST_MODE=seeded-overlap-revival \
+  VSCODE_NATIVE_HANDOFF_BASE="$root/native-overlap-revival-state" \
+  "$native" 19500
+
+run_case native-post-revival-move env "${common[@]}" \
+  VSCODE_RESTART_MODE=hard VSCODE_TEST_MODE=post-revival-editor-to-panel \
+  VSCODE_NATIVE_HANDOFF_BASE="$root/native-post-revival-move-state" \
+  "$native" 19509
+
+run_case native-drag-location-race env "${common[@]}" \
+  VSCODE_RESTART_MODE=hard VSCODE_TEST_MODE=drag-location-race \
+  VSCODE_NATIVE_HANDOFF_BASE="$root/native-drag-location-race-state" \
+  "$native" 19508
+
+run_case native-hard-evolving env "${common[@]}" \
+  VSCODE_RESTART_MODE=hard VSCODE_STRESS=1 \
+  VSCODE_NATIVE_HANDOFF_BASE="$root/native-hard-evolving-state" \
+  "$native" 19501
+
+run_case native-graceful-evolving env "${common[@]}" \
+  VSCODE_RESTART_MODE=graceful VSCODE_STRESS=1 \
+  VSCODE_NATIVE_HANDOFF_BASE="$root/native-graceful-evolving-state" \
+  "$native" 19502
+
+for iteration in 1 2 3; do
+  run_case "native-hard-mixed-$iteration" env "${common[@]}" \
+    VSCODE_RESTART_MODE=hard VSCODE_TEST_MODE=mixed-id-collision \
+    VSCODE_NATIVE_HANDOFF_BASE="$root/native-hard-mixed-$iteration-state" \
+    "$native" "$((19502 + iteration))"
+done
+
+run_case terminal-sessions-hard-evolving env "${common[@]}" \
+  VSCODE_RESTART_MODE=hard VSCODE_TS_TEST_MODE=comprehensive \
+  VSCODE_TS_HANDOFF_BASE="$root/terminal-sessions-hard-evolving-state" \
+  "$terminal_sessions" 19506
+
+run_case terminal-sessions-graceful-evolving env "${common[@]}" \
+  VSCODE_RESTART_MODE=graceful VSCODE_TS_TEST_MODE=comprehensive \
+  VSCODE_TS_HANDOFF_BASE="$root/terminal-sessions-graceful-evolving-state" \
+  "$terminal_sessions" 19507
+
+run_case terminal-sessions-exact-gui-workflow env "${common[@]}" \
+  VSCODE_RESTART_MODE=graceful VSCODE_TS_TEST_MODE=exact-gui-workflow \
+  VSCODE_TS_HANDOFF_BASE="$root/terminal-sessions-exact-gui-workflow-state" \
+  "$terminal_sessions" 19512
+
+# This is the user's historically flaky workflow: create a persistent session
+# in the terminal panel, rename it through VS Code's visible rename prompt,
+# leave it in the panel, restart, and require both the tmux session and exact
+# visible terminal title to survive. Cover hard and graceful restart paths.
+run_case terminal-sessions-panel-name-hard env "${common[@]}" \
+  VSCODE_RESTART_MODE=hard VSCODE_TS_TEST_MODE=panel-renamed-restart \
+  VSCODE_TS_PANEL_NAME=panel-name-hard \
+  VSCODE_TS_HANDOFF_BASE="$root/terminal-sessions-panel-name-hard-state" \
+  "$terminal_sessions" 19516
+
+run_case terminal-sessions-panel-name-graceful env "${common[@]}" \
+  VSCODE_RESTART_MODE=graceful VSCODE_TS_TEST_MODE=panel-renamed-restart \
+  VSCODE_TS_PANEL_NAME=panel-name-graceful \
+  VSCODE_TS_HANDOFF_BASE="$root/terminal-sessions-panel-name-graceful-state" \
+  "$terminal_sessions" 19517
+
+# Converting an open folder into a saved workspace changes the workspace ID.
+# Exercise this separately without and with Terminal Sessions so a missing
+# machine-target terminal layout cannot hide inside the general restart cases.
+run_case native-save-workspace-panel-layout env "${common[@]}" \
+  VSCODE_RESTART_MODE=graceful VSCODE_TEST_MODE=save-workspace-panel-layout \
+  VSCODE_NATIVE_HANDOFF_BASE="$root/native-save-workspace-panel-layout-state" \
+  "$native" 19513
+
+# Save Workspace As itself reloads a Remote-SSH window. Wait for that new
+# renderer to finish reconnecting, verify the mixed panel/editor topology, and
+# then issue a second explicit Reload Window. This covers the general
+# workspace-storage migration regression independently of Terminal Sessions.
+run_case native-save-workspace-mixed-reload env "${common[@]}" \
+  VSCODE_RESTART_MODE=graceful VSCODE_TEST_MODE=save-workspace-mixed-reload \
+  VSCODE_NATIVE_HANDOFF_BASE="$root/native-save-workspace-mixed-reload-state" \
+  "$native" 19515
+
+run_case terminal-sessions-save-workspace-panel-layout env "${common[@]}" \
+  VSCODE_RESTART_MODE=graceful VSCODE_TS_TEST_MODE=save-workspace-panel-layout \
+  VSCODE_TS_HANDOFF_BASE="$root/terminal-sessions-save-workspace-panel-layout-state" \
+  "$terminal_sessions" 19514
+
+printf 'PASS: all comprehensive restoration stress cases passed\n' | tee -a "$results"
+printf 'artifacts=%s\n' "$root" | tee -a "$results"
