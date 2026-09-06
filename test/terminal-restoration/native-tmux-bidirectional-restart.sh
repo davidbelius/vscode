@@ -135,6 +135,7 @@ printf '%s\n' \
   '  },' \
   '  "terminal.integrated.defaultProfile.linux": "Matrix native tmux",' \
   '  "workbench.startupEditor": "none",' \
+  '  "workbench.welcomePage.experimentalOnboarding": false,' \
   '  "security.workspace.trust.enabled": false,' \
   '  "update.mode": "none"' \
   '}' >"$profile/User/settings.json"
