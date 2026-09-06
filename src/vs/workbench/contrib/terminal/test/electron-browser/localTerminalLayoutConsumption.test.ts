@@ -25,6 +25,7 @@ suite('Local terminal layout consumption', () => {
 		const stop = new Error('captured backend constructor');
 		let prototype: ITerminalBackend | undefined;
 		const factory = mockObject<IInstantiationService>()({
+			_serviceBrand: undefined,
 			createInstance: (ctor: object): never => {
 				assert.ok('prototype' in ctor);
 				prototype = ctor.prototype as ITerminalBackend;
