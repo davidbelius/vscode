@@ -5,14 +5,14 @@ import base64
 import ctypes
 from ctypes import wintypes
 import json
-import ntpath
 import os
 import pathlib
-import subprocess
+from windows_matrix_processes import inspect_desktops, profile_from_args
 
 parser = argparse.ArgumentParser()
 parser.add_argument("mode", choices=("capture", "wait"))
 parser.add_argument("token", nargs="?")
+parser.add_argument("--allow-missing", action="store_true")
 args = parser.parse_args()
 kernel = ctypes.WinDLL("kernel32", use_last_error=True)
 kernel.OpenProcess.argtypes = [wintypes.DWORD, wintypes.BOOL, wintypes.DWORD]
@@ -30,21 +30,19 @@ def creation(handle):
 
 if args.mode == "capture":
     root = pathlib.Path(os.environ["LOCALAPPDATA"]) / "vscode-terminal-restoration-insiders-test"
-    request = json.loads((root / "launch-request.json").read_text(encoding="utf-8"))
-    app = ntpath.normcase(ntpath.normpath(request["app"]))
-    profile_arg = next(a for a in request["arguments"] if a.startswith("--user-data-dir="))
-    profile = profile_arg.split("=", 1)[1].lower().replace("/", "\\")
-    name = ntpath.basename(app).replace("'", "''")
-    code = f"@(Get-CimInstance Win32_Process -Filter \"Name='{name}'\" | Select-Object ProcessId,ExecutablePath,CommandLine) | ConvertTo-Json -Compress"
-    encoded = base64.b64encode(code.encode("utf-16le")).decode()
-    output = subprocess.check_output(["powershell.exe", "-NoProfile", "-EncodedCommand", encoded], timeout=20)
-    candidates = json.loads(output.decode("utf-8-sig"))
-    if isinstance(candidates, dict):
-        candidates = [candidates]
-    matches = [p for p in candidates or []
-               if ntpath.normcase(ntpath.normpath(p.get("ExecutablePath") or "")) == app
-               and " --type=" not in (p.get("CommandLine") or "")
-               and profile in (p.get("CommandLine") or "").lower().replace("/", "\\")]
+    request_path = root / "launch-request.json"
+    if not request_path.exists() and args.allow_missing:
+        print("none")
+        raise SystemExit(0)
+    request = json.loads(request_path.read_text(encoding="utf-8"))
+    app = request["app"]
+    profile = profile_from_args(request["arguments"])
+    if not profile:
+        raise SystemExit("Matrix launch request has no isolated profile")
+    matches = inspect_desktops(app, profile)
+    if not matches and args.allow_missing:
+        print("none")
+        raise SystemExit(0)
     if len(matches) != 1:
         raise SystemExit(f"Expected exactly one scoped matrix desktop, found {len(matches)}")
     pid = matches[0]["ProcessId"]
@@ -52,11 +50,14 @@ if args.mode == "capture":
     if not handle:
         raise ctypes.WinError(ctypes.get_last_error())
     try:
-        token = {"pid": pid, "created": creation(handle)}
+        token = {"pid": pid, "created": creation(handle), "app": app, "profile": profile}
         print(base64.b64encode(json.dumps(token).encode()).decode())
     finally:
         kernel.CloseHandle(handle)
 else:
+    if args.token == "none":
+        print("PASS: no scoped desktop was running")
+        raise SystemExit(0)
     token = json.loads(base64.b64decode(args.token))
     handle = kernel.OpenProcess(0x1000 | 0x100000, False, token["pid"])
     if not handle:
@@ -65,7 +66,7 @@ else:
     else:
         try:
             if creation(handle) == token["created"] and kernel.WaitForSingleObject(handle, 60000) != 0:
-                raise SystemExit("Original desktop did not complete normal GUI shutdown within 60s")
+                raise SystemExit("Original desktop did not exit within 60s")
         finally:
             kernel.CloseHandle(handle)
-    print("PASS: original desktop exited normally")
+    print("PASS: original desktop exited")

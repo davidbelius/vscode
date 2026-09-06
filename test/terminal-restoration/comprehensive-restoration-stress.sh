@@ -30,6 +30,8 @@ sha256sum "$0" "$native" "$terminal_sessions" \
   "$script_dir/gui-palette-input.sh" "$script_dir/install-windows-vm-gui-input-task.ps1" \
   "$script_dir/graceful-test-window-close.sh" \
   "$script_dir/layout-matches.sh" \
+  "$script_dir/windows_matrix_processes.py" "$script_dir/windows-vm-stop-scoped.sh" \
+  "$script_dir/windows-vm-stop.sh" "$script_dir/launch-windows-vm-matrix.py" \
   >"$root/harness-sha256.txt"
 
 run_case() {

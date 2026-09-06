@@ -10,6 +10,7 @@ import os
 import pathlib
 import time
 import uuid
+from windows_matrix_processes import inspect_desktops
 
 
 ROOT = pathlib.Path(os.environ["LOCALAPPDATA"]) / "vscode-terminal-restoration-insiders-test"
@@ -47,9 +48,17 @@ def visible_windows():
     return windows
 
 
-def focus_window(title: str):
+def focus_window(title: str, process_id=None):
     matches = [(hwnd, text) for hwnd, text in visible_windows()
                if title.lower() in text.lower()]
+    if process_id is not None:
+        scoped = []
+        for hwnd, text in matches:
+            owner = wintypes.DWORD()
+            ctypes.windll.user32.GetWindowThreadProcessId(hwnd, ctypes.byref(owner))
+            if owner.value == process_id:
+                scoped.append((hwnd, text))
+        matches = scoped
     if not matches:
         raise RuntimeError(f"no visible window contains title {title!r}")
     user32 = ctypes.windll.user32
@@ -85,6 +94,7 @@ VK = {
     "f4": 0x73,
     "a": 0x41,
     "p": 0x50,
+    "r": 0x52,
     "s": 0x53,
     "w": 0x57,
 }
@@ -219,10 +229,64 @@ def replace_input(value: str, hwnd):
     return pointer
 
 
+def crash_desktop(value: str):
+    """Force only the captured desktop tree via keyboard input in Windows Run."""
+    token = json.loads(base64.b64decode(value))
+    pid = token["pid"]
+    if type(pid) is not int or pid <= 0:
+        raise ValueError("invalid captured desktop PID")
+    matches = inspect_desktops(token["app"], token["profile"])
+    if len(matches) != 1 or matches[0]["ProcessId"] != pid:
+        raise RuntimeError("captured executable/profile no longer identifies exactly one desktop")
+    kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+    kernel.OpenProcess.argtypes = [wintypes.DWORD, wintypes.BOOL, wintypes.DWORD]
+    kernel.OpenProcess.restype = wintypes.HANDLE
+    kernel.CloseHandle.argtypes = [wintypes.HANDLE]
+    kernel.GetProcessTimes.argtypes = [wintypes.HANDLE] + [ctypes.POINTER(wintypes.FILETIME)] * 4
+    kernel.WaitForSingleObject.argtypes = [wintypes.HANDLE, wintypes.DWORD]
+    kernel.WaitForSingleObject.restype = wintypes.DWORD
+    handle = kernel.OpenProcess(0x1000 | 0x100000, False, pid)
+    if not handle:
+        raise ctypes.WinError(ctypes.get_last_error())
+    try:
+        times = [wintypes.FILETIME() for _ in range(4)]
+        if not kernel.GetProcessTimes(handle, *(ctypes.byref(t) for t in times)):
+            raise ctypes.WinError(ctypes.get_last_error())
+        created = (times[0].dwHighDateTime << 32) | times[0].dwLowDateTime
+        if created != token["created"]:
+            raise RuntimeError("captured PID was reused; refusing to signal it")
+        _, caption = focus_window("", process_id=pid)
+        shortcut("meta+r")
+        for _ in range(60):
+            foreground = ctypes.windll.user32.GetForegroundWindow()
+            title = ctypes.create_unicode_buffer(256)
+            cls = ctypes.create_unicode_buffer(256)
+            ctypes.windll.user32.GetWindowTextW(foreground, title, len(title))
+            ctypes.windll.user32.GetClassNameW(foreground, cls, len(cls))
+            if cls.value == "#32770" and title.value.casefold() in {"run", "ausführen"}:
+                break
+            time.sleep(.05)
+        else:
+            raise RuntimeError("Windows Run dialog did not become foreground")
+        shortcut("ctrl+a")
+        executable = str(pathlib.Path(os.environ["SystemRoot"]) / "System32" / "taskkill.exe")
+        type_text(f'"{executable}" /PID {pid} /T /F')
+        shortcut("enter")
+        if kernel.WaitForSingleObject(handle, 10000) != 0:
+            raise RuntimeError("GUI-issued force-stop did not terminate the captured desktop")
+        return caption
+    finally:
+        kernel.CloseHandle(handle)
+
+
 def execute_request() -> None:
     request = json.loads(REQUEST.read_text(encoding="utf-8-sig"))
     result = {"id": request["id"], "ok": False}
     try:
+        if request["action"] == "crash":
+            result["window"] = crash_desktop(request["value"])
+            result["ok"] = True
+            return
         window_title = request.get("title") or "Visual Studio Code"
         hwnd, caption = focus_window(window_title)
         result["window"] = caption
@@ -242,7 +306,8 @@ def execute_request() -> None:
         result["ok"] = True
     except Exception as error:  # result is consumed by the controlling harness
         result["error"] = repr(error)
-    RESULT.write_text(json.dumps(result), encoding="utf-8")
+    finally:
+        RESULT.write_text(json.dumps(result), encoding="utf-8")
 
 
 def serve_requests(idle_seconds: float = 300) -> None:

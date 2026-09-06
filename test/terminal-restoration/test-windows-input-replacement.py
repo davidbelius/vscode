@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Check native-input request sequencing without requiring a Windows desktop."""
 import importlib.util
+import base64
 import json
 import os
 from pathlib import Path
@@ -14,6 +15,34 @@ with patch.dict(os.environ, {"LOCALAPPDATA": "/unused-test-location"}):
 
 
 class ReplacementTests(unittest.TestCase):
+    def test_crash_rejects_invalid_pid_before_inspection_or_input(self):
+        token = base64.b64encode(json.dumps({"pid": -1}).encode()).decode()
+        with patch.object(module, "inspect_desktops") as inspect, patch.object(module, "shortcut") as shortcut:
+            with self.assertRaises(ValueError):
+                module.crash_desktop(token)
+            inspect.assert_not_called()
+            shortcut.assert_not_called()
+
+    def test_crash_rejects_changed_scope_before_input(self):
+        token = base64.b64encode(json.dumps({"pid": 42, "app": "app", "profile": "profile"}).encode()).decode()
+        with patch.object(module, "inspect_desktops", return_value=[]) as inspect, patch.object(module, "shortcut") as shortcut:
+            with self.assertRaises(RuntimeError):
+                module.crash_desktop(token)
+            inspect.assert_called_once_with("app", "profile")
+            shortcut.assert_not_called()
+
+    def test_crash_request_always_writes_result(self):
+        for error in (None, RuntimeError("scope changed")):
+            with self.subTest(error=error), patch.object(module, "REQUEST") as request, \
+                    patch.object(module, "RESULT") as result, \
+                    patch.object(module, "crash_desktop", return_value="test window", side_effect=error), \
+                    patch.object(module, "focus_window") as focus:
+                request.read_text.return_value = json.dumps({"id": "request-id", "action": "crash", "value": "token"})
+                module.execute_request()
+                saved = json.loads(result.write_text.call_args.args[0])
+                self.assertEqual((saved["id"], saved["ok"]), ("request-id", error is None))
+                focus.assert_not_called()
+
     def test_click_select_type_are_one_ordered_request(self):
         events = []
         with patch.object(module, "click", side_effect=lambda xy, hwnd: events.append(("click", xy, hwnd))), \
