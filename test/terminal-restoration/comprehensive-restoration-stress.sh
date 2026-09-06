@@ -34,7 +34,9 @@ run_case() {
   local name=$1
   shift
   printf 'START %s\n' "$name" | tee -a "$results"
-  if "$@" >"$root/$name.log" 2>&1; then
+  # Only the dispatcher owns the lock; surviving PTYs/SSH helpers must not
+  # inherit it and block the next matrix after this dispatcher exits.
+  if "$@" 9>&- >"$root/$name.log" 2>&1; then
     printf 'PASS  %s\n' "$name" | tee -a "$results"
   else
     status=$?
