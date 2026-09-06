@@ -71,18 +71,10 @@ for cycle in $(seq 1 "${VSCODE_HIDDEN_CLIENT_CYCLES:-3}"); do
   wait_for 'panel=[0-9]* editor=none'
   check_single_client
 
-  # Native Close Window shortcut avoids fuzzy palette results. Verify the
-  # client actually exits below; sending the keystroke alone is not success.
-  gui_shortcut ctrl+shift+w
-  closed=false
-  for attempt in $(seq 1 60); do
-    if ! curl --max-time 1 -fsS "http://127.0.0.1:$port/json/version" >/dev/null; then
-      closed=true
-      break
-    fi
-    sleep 1
-  done
-  [[ $closed == true ]] || { echo 'HARNESS FAIL: GUI close did not close client'; exit 2; }
+  # The debugging port can disappear before the original desktop releases
+  # its instance lock. Reopening then can race shutdown instead of exercising
+  # restoration. Use native GUI close and observe the exact original process.
+  close_test_window_gracefully
   phase="hidden-client-$cycle-close-reopen"
   launch
   wait_for 'panel=[0-9]* editor=none'
