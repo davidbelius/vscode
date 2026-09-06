@@ -5,7 +5,7 @@
 
 import * as domStylesheets from '../../../../base/browser/domStylesheets.js';
 import * as cssValue from '../../../../base/browser/cssValue.js';
-import { DeferredPromise, timeout, type MaybePromise } from '../../../../base/common/async.js';
+import { DeferredPromise, raceTimeout, type MaybePromise } from '../../../../base/common/async.js';
 import { debounce, memoize } from '../../../../base/common/decorators.js';
 import { DynamicListEventMultiplexer, Emitter, Event, IDynamicListEventMultiplexer } from '../../../../base/common/event.js';
 import { Disposable, DisposableMap, DisposableStore, toDisposable } from '../../../../base/common/lifecycle.js';
@@ -644,10 +644,17 @@ export class TerminalService extends Disposable implements ITerminalService {
 				// suspended and is in the process of reconnecting, the message will be put in a
 				// queue in this case for when the connection is back up and running. Aborting the
 				// process is preferable in this case.
-				await Promise.race([
-					this._primaryBackend?.persistTerminalState(),
-					timeout(2000)
-				]);
+				let deadlineExpired = false;
+				await raceTimeout((async () => {
+					// Creating a restored instance does not mean its backend has attached
+					// yet. Snapshotting only attached PTYs would discard these terminals.
+					await Promise.all(this.instances
+						.filter(instance => !instance.isDisposed && instance.shellLaunchConfig.attachPersistentProcess)
+						.map(instance => instance.processReady));
+					if (!deadlineExpired) {
+						await this._primaryBackend?.persistTerminalState();
+					}
+				})(), 2000, () => deadlineExpired = true);
 			}
 
 			// Persist terminal _processes_
