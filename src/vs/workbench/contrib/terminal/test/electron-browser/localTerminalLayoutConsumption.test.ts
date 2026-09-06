@@ -41,6 +41,7 @@ suite('Local terminal layout consumption', () => {
 		const finishOldRequest = new DeferredPromise<void>();
 		let requests = 0;
 		const backend = Object.assign(Object.create(prototype) as ITerminalBackend, {
+			_layoutDiagnosticSequence: 0,
 			_storageService: storage,
 			_getWorkspaceId: () => 'layout-test',
 			_deserializeTerminalState: () => [{ shellLaunchConfig: {}, processLaunchConfig: { env: {} } }],
@@ -48,7 +49,10 @@ suite('Local terminal layout consumption', () => {
 			_terminalProfileResolverService: { getEnvironment: async () => ({}) },
 			_configurationResolverService: {},
 			_resolveEnvironmentForRevive: async () => ({}),
-			_logService: { warn: (message: string) => { throw new Error(message); } },
+			_logService: {
+				info: (message: string, ...args: object[]) => console.info(message, ...args),
+				warn: (message: string) => { throw new Error(message); }
+			},
 			_localPtyService: {
 				reviveTerminalProcesses: async () => undefined,
 				getTerminalLayoutInfo: async () => undefined,
