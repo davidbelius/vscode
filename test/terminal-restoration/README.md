@@ -5,6 +5,10 @@ Worktree: `/home/dev/vscode-test-hidden-tmux-client`.
 Base: unmodified Insiders source `de8cc55dae905582f191fdcfb6dff8c811a743c4`.
 No production changes and no diagnosis/fix branch have been made for this issue.
 
+Current-Insiders continuation branch: `test/terminal-hidden-tmux-client-current`,
+worktree `/home/dev/vscode-test-hidden-tmux-client-current`, based directly on
+`1512d0c4bf14ee644cf3e8617930beae20999e00`. The original branch is retained.
+
 ## Invariant and scope
 
 One visible test terminal must correspond to exactly one attached tmux client,
@@ -67,8 +71,9 @@ cleanup targets the supplied test binary and dedicated debug port.
   reproduction on Stable integration, not yet unmodified Insiders.
 - Native Windows launch now disables both Terminal Sessions extension IDs.
 - Local run r3 exposed another harness close failure. The case now sends the
-  native Ctrl+Shift+W shortcut and requires the client to exit. Local r4 has
-  progressed through a real close/reopen into its second reload.
+  native Ctrl+Shift+W shortcut and requires the client to exit. Local r4 passed
+  all three reload and real close/reopen cycles. Its package provenance caveat
+  above still applies; this is exploratory evidence, not the current base gate.
 - Upstream main was checked via `git ls-remote` on 2026-09-06 and now points
   to `1512d0c4bf14ee644cf3e8617930beae20999e00`; the next current-Insiders
   regression gate must account for this newer base rather than assuming the
