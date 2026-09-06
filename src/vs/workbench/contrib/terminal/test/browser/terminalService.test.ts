@@ -17,7 +17,7 @@ import { TerminalService } from '../../browser/terminalService.js';
 import { TERMINAL_CONFIG_SECTION } from '../../common/terminal.js';
 import { IRemoteAgentService } from '../../../../services/remote/common/remoteAgentService.js';
 import { workbenchInstantiationService } from '../../../../test/browser/workbenchTestServices.js';
-import type { IConfigurationChangeEvent } from '../../../../../platform/configuration/common/configuration.js';
+import { ConfigurationTarget } from '../../../../../platform/configuration/common/configuration.js';
 import { ILifecycleService, ShutdownReason } from '../../../../services/lifecycle/common/lifecycle.js';
 import { TestLifecycleService } from '../../../../test/common/workbenchTestServices.js';
 
@@ -60,9 +60,11 @@ suite('Workbench - TerminalService', () => {
 				persistentSessionReviveProcess: 'onExitAndWindowClose',
 			});
 			configurationService.onDidChangeConfigurationEmitter.fire({
+				source: ConfigurationTarget.USER,
+				change: { keys: ['terminal.integrated.persistentSessionReviveProcess'], overrides: [] },
 				affectsConfiguration: () => true,
-				affectedKeys: ['terminal.integrated.persistentSessionReviveProcess']
-			} as IConfigurationChangeEvent);
+				affectedKeys: new Set(['terminal.integrated.persistentSessionReviveProcess'])
+			});
 			const processReady = new DeferredPromise<void>();
 			const expected = [41, 42, 43];
 			let attached = false;
@@ -109,9 +111,11 @@ suite('Workbench - TerminalService', () => {
 	test('layout persistence does not publish an incompletely attached restored group', async () => {
 		await configurationService.setUserConfiguration(TERMINAL_CONFIG_SECTION, { enablePersistentSessions: true });
 		configurationService.onDidChangeConfigurationEmitter.fire({
+			source: ConfigurationTarget.USER,
+			change: { keys: ['terminal.integrated.enablePersistentSessions'], overrides: [] },
 			affectsConfiguration: () => true,
-			affectedKeys: ['terminal.integrated.enablePersistentSessions']
-		} as IConfigurationChangeEvent);
+			affectedKeys: new Set(['terminal.integrated.enablePersistentSessions'])
+		});
 		const instance = {
 			...createTerminalInstance(),
 			onIconChanged: Event.None,

@@ -6,6 +6,7 @@
 import { deepStrictEqual } from 'assert';
 import { Event } from '../../../../../base/common/event.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import { upcastPartial } from '../../../../../base/test/common/mock.js';
 import { IStorageService, StorageScope, StorageTarget } from '../../../../../platform/storage/common/storage.js';
 import { RemoteTerminalBackend } from '../../browser/remoteTerminalBackend.js';
 import { RemoteTerminalChannelClient } from '../../common/remote/remoteTerminalChannel.js';
@@ -22,7 +23,7 @@ suite('RemoteTerminalBackend - incomplete revival', () => {
 		const layout = JSON.stringify({ tabs: [{ isActive: true, terminals: [41, 42, 43].map(terminal => ({ terminal, relativeSize: 1 / 3 })) }] });
 		storage.store(TerminalStorageKeys.TerminalBufferState, buffer, StorageScope.WORKSPACE, StorageTarget.MACHINE);
 		storage.store(TerminalStorageKeys.TerminalLayoutInfo, layout, StorageScope.WORKSPACE, StorageTarget.MACHINE);
-		const channel = {
+		const channel = upcastPartial<RemoteTerminalChannelClient>({
 			onPtyHostExit: Event.None,
 			onPtyHostStart: Event.None,
 			onPtyHostUnresponsive: Event.None,
@@ -39,7 +40,7 @@ suite('RemoteTerminalBackend - incomplete revival', () => {
 			reviveTerminalProcesses: async () => {},
 			setTerminalLayoutInfo: async () => {},
 			getTerminalLayoutInfo: async () => undefined,
-		} satisfies Partial<RemoteTerminalChannelClient> as RemoteTerminalChannelClient;
+		});
 		const backend = store.add(instantiationService.createInstance(RemoteTerminalBackend, 'test-remote', channel));
 		await backend.getTerminalLayoutInfo();
 		deepStrictEqual({
