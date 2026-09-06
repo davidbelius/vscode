@@ -41,7 +41,7 @@ Source-level and GUI upstream RED gates remain outstanding.
 
 ## Runtime identities available for the next checks
 
-- Candidate Windows client and server:5c600 (focused repeat currently running).
+- Candidate Windows client and server:5c600.
 - Unmodified-production Insiders Windows control:
   `VSCode-win32-x64-upstream-control-ade8b90918`.
 - Matching server:
@@ -61,7 +61,51 @@ the default path's timing closer to the failed matrix. The preserved failure's
 renderer log reports missing PTY348 in an `updateTitle` call, not directly in
 an attachment call; it may be a consequence rather than a cause.
 
-Upstream GUI run28383 is active at
+Upstream GUI run28383 finished at
 `~/vscode-save-workspace-early-close-windows-upstream-20260906-r1` using ade8
-on both ends. Its result and the settled control remain pending. Do not infer
-a RED result or same-mechanism match before inspecting them.
+on both ends. Save Workspace As disconnected the remote before the close step
+(exit2), so it is not a discriminating RED for the observed post-close loss.
+The reduced upstream reload/early-close case without Save As passed (25044).
+The candidate settled-close control also passed (55848). The third candidate
+early-close repeat (38233) FAILED with two panel terminals rather than three:
+`~/vscode-save-workspace-early-close-windows-candidate-20260906-r3`.
+Screenshot inspection confirmed two entries, including warning badges. The
+filename `observed-one-panel.png` reflects an initial text-only misreading,
+not the actual screenshot count. Full GUI artifacts, client logs and workspace
+storage are preserved in `evidence/windows-save-early-close-candidate-r3/`.
+This establishes a focused candidate recurrence, not yet an upstream RED.
+
+A further upstream reduction uses `reload-close-during-startup` with
+`VSCODE_RAPID_CLOSE_INITIAL_WORKSPACE_FILE=1` and a new explicit
+`VSCODE_RAPID_CLOSE_DELAY_SECONDS=2` timing probe. It does not invoke Save As,
+thus avoiding the earlier upstream remote-disconnection failure. The delay
+does not alter the default regression or mask its original failure.
+
+## Preliminary upstream search — 2026-09-06
+
+Searched GitHub issues and PRs in `microsoft/vscode` for `"save workspace"
+terminal`, `terminal shutdown`, and `terminal "closing" "restoration"`, plus
+web searches for Save Workspace As terminal restoration and closing during
+startup. This is preliminary symptom research, not completion of the required
+post-RED or post-diagnosis research gates.
+
+### [#47746](https://github.com/microsoft/vscode/issues/47746)
+
+problem: Saving and reopening a workspace changed two panel terminals into one.
+similarity: This is the closest visible sequence and count-loss symptom.
+difference: The 2018 report predates terminal persistence and was closed as a duplicate of the original [persistence feature request #20013](https://github.com/microsoft/vscode/issues/20013), not a diagnosed early-close race.
+verdict: not same bug (historical missing functionality; matching symptom does not establish matching cause).
+
+### [PR #307472](https://github.com/microsoft/vscode/pull/307472)
+
+problem: Closing one of several windows can kill PTYs another window is using.
+similarity: It changes terminal shutdown from disposal to detachment.
+difference: Our sequence closes its single isolated window after workspace migration, rather than preserving terminals in another open window.
+verdict: not same bug (no demonstrated cross-window process ownership in this failure).
+
+No reviewed PR currently claims to solve the demonstrated Save As/early-close
+sequence. PR #312482 proposes a separate opt-in daemon terminal architecture,
+not a correction of this native workspace-transfer path; it is not an exact
+candidate fix. Wrong-directory and task-terminal reports were excluded as
+merely topical. Repeat research after a discriminating regression and after
+diagnosis; if a credible matching PR emerges, test its exact head first.
