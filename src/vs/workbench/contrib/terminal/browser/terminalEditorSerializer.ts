@@ -12,15 +12,22 @@ import { ISerializedTerminalEditorInput, ITerminalEditorService, ITerminalInstan
 import { TerminalEditorInput } from './terminalEditorInput.js';
 
 export class TerminalInputSerializer implements IEditorSerializer {
+	private readonly _pendingRevivedInputs = new WeakMap<TerminalEditorInput, string>();
+
 	constructor(
 		@ITerminalEditorService private readonly _terminalEditorService: ITerminalEditorService
 	) { }
 
 	public canSerialize(editorInput: TerminalEditorInput): editorInput is TerminalEditorInput & { readonly terminalInstance: ITerminalInstance } {
-		return isNumber(editorInput.terminalInstance?.persistentProcessId) && editorInput.terminalInstance.shouldPersist;
+		return (isNumber(editorInput.terminalInstance?.persistentProcessId) && editorInput.terminalInstance.shouldPersist)
+			|| this._getPendingRevivedInput(editorInput) !== undefined;
 	}
 
 	public serialize(editorInput: TerminalEditorInput): string | undefined {
+		const pendingInput = this._getPendingRevivedInput(editorInput);
+		if (pendingInput !== undefined) {
+			return pendingInput;
+		}
 		if (!this.canSerialize(editorInput)) {
 			return;
 		}
@@ -32,7 +39,16 @@ export class TerminalInputSerializer implements IEditorSerializer {
 		if (!isDeserializedTerminalEditorInput(editorInput)) {
 			throw new Error(`Could not revive terminal editor input, ${editorInput}`);
 		}
-		const revivedInput = this._terminalEditorService.reviveInput(editorInput);
+		const revivedInput = this._terminalEditorService.reviveInput(editorInput) as TerminalEditorInput;
+		const instance = revivedInput.terminalInstance;
+		if (instance && !isNumber(instance.persistentProcessId)) {
+			// Remote attachment is asynchronous. Saving the editor group before it
+			// finishes must not erase an input that was already persisted. Once the
+			// process is ready, serialize its authoritative live identity instead.
+			this._pendingRevivedInputs.set(revivedInput, serializedEditorInput);
+			const clearPendingInput = () => this._pendingRevivedInputs.delete(revivedInput);
+			void instance.processReady.then(clearPendingInput, clearPendingInput);
+		}
 		// Reapply user/API titles after creating the revived instance. The process
 		// manager can replace a missing persistent pty with a fresh process before
 		// the instance finishes initializing; without restoring the static title
@@ -45,6 +61,15 @@ export class TerminalInputSerializer implements IEditorSerializer {
 			}
 		}
 		return revivedInput;
+	}
+
+	private _getPendingRevivedInput(editorInput: TerminalEditorInput): string | undefined {
+		const instance = editorInput.terminalInstance;
+		if (!instance || editorInput.isDisposed() || instance.isDisposed || instance.shellLaunchConfig.isTransient
+			|| isNumber(instance.persistentProcessId)) {
+			return undefined;
+		}
+		return this._pendingRevivedInputs.get(editorInput);
 	}
 
 	private _toJson(instance: ITerminalInstance): ISerializedTerminalEditorInput {

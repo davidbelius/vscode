@@ -22,6 +22,7 @@ suite('Workbench - TerminalEditor startup close', () => {
 		const input = {
 			isDisposed: () => false,
 			terminalInstance: {
+				processReady: new Promise<void>(() => { }),
 				persistentProcessId: undefined,
 				shouldPersist: false,
 				shellLaunchConfig: { attachPersistentProcess: { ...saved, findRevivedId: true } }
