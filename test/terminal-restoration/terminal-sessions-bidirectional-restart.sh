@@ -794,6 +794,15 @@ wait_for_tmux_clients() {
   return 1
 }
 
+source "$(dirname "${BASH_SOURCE[0]}")/graceful-test-window-close.sh"
+restart_test_build() {
+  if [[ ${VSCODE_RESTART_MODE:-hard} == graceful ]]; then
+    close_test_window_gracefully
+  else
+    kill_build
+  fi
+}
+
 setup
 if [[ -n $external_push_settings ]]; then
   "$external_push_settings" "$profile/User/settings.json"
@@ -1013,7 +1022,7 @@ if [[ ${VSCODE_TS_TEST_MODE:-basic} == comprehensive ]]; then
   wait_for 'panel=[0-9]* editor=[0-9]*,[0-9]*'
   printf 'round-1-before-restart %s\n' "$(db_ids)" | tee "$artifacts/results.log"
   wait_for_persisted_editor_count 2
-  kill_build
+  restart_test_build
 
   phase=round-1-after-restart
   launch
@@ -1032,7 +1041,7 @@ if [[ ${VSCODE_TS_TEST_MODE:-basic} == comprehensive ]]; then
   wait_for 'panel=[0-9]* editor=[0-9]*,[0-9]*'
   printf 'round-2-before-restart %s\n' "$(db_ids)" | tee -a "$artifacts/results.log"
   wait_for_persisted_editor_count 2
-  kill_build
+  restart_test_build
 
   phase=round-2-after-restart
   launch
@@ -1064,7 +1073,7 @@ if [[ ${VSCODE_TS_TEST_MODE:-basic} == comprehensive ]]; then
   wait_for 'panel=[0-9]* editor=[0-9]*,[0-9]*,[0-9]*'
   printf 'round-3-before-restart %s\n' "$(db_ids)" | tee -a "$artifacts/results.log"
   wait_for_persisted_editor_count 3
-  kill_build
+  restart_test_build
 
   phase=round-3-after-restart
   launch
