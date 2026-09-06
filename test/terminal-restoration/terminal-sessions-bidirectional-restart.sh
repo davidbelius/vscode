@@ -1008,7 +1008,9 @@ if [[ ${VSCODE_TS_TEST_MODE:-basic} == comprehensive ]]; then
   launch
   wait_for 'panel=[0-9]* editor=[0-9]*,[0-9]*'
   wait_for_tmux_clients 3
-  assert_settled_topology 'panel=[0-9]* editor=[0-9]*,[0-9]*'
+  if [[ ${VSCODE_LATE_TOPOLOGY_FINAL_ONLY:-0} != 1 ]]; then
+    assert_settled_topology 'panel=[0-9]* editor=[0-9]*,[0-9]*'
+  fi
   printf 'round-1-after-restart %s\n' "$(db_ids)" | tee -a "$artifacts/results.log"
   printf 'round-1-live %s\n' "$(live_snapshot)" | tee -a "$artifacts/results.log"
 
@@ -1027,7 +1029,9 @@ if [[ ${VSCODE_TS_TEST_MODE:-basic} == comprehensive ]]; then
   launch
   wait_for 'panel=[0-9]* editor=[0-9]*,[0-9]*'
   wait_for_tmux_clients 3
-  assert_settled_topology 'panel=[0-9]* editor=[0-9]*,[0-9]*'
+  if [[ ${VSCODE_LATE_TOPOLOGY_FINAL_ONLY:-0} != 1 ]]; then
+    assert_settled_topology 'panel=[0-9]* editor=[0-9]*,[0-9]*'
+  fi
   printf 'round-2-after-restart %s\n' "$(db_ids)" | tee -a "$artifacts/results.log"
 
   before_command_count=$(indexed_session_count)
