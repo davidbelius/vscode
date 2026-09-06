@@ -59,11 +59,20 @@ cleanup targets the supplied test binary and dedicated debug port.
   evidence of a red unmodified-Insiders gate.
 - Added a 30-second follow-up capture after an extra-client observation to
   distinguish transient reconnect overlap from a persistent duplicate; rerun
-  `vscode-hidden-client-windows-20260906-r2` is the next duration check.
+  `vscode-hidden-client-windows-20260906-r2` also failed. Both clients persisted
+  through all 30 follow-up samples. Their PIDs were 2364801 and 2366627, under
+  the same PTY host 2361059. The screenshot shows exactly one panel terminal.
+  Selected evidence is copied to `evidence/hidden-client-windows-r2` in the
+  workspace; full artifacts remain on ArchSurface. This establishes a native
+  reproduction on Stable integration, not yet unmodified Insiders.
 - Native Windows launch now disables both Terminal Sessions extension IDs.
 - Local run r3 exposed another harness close failure. The case now sends the
   native Ctrl+Shift+W shortcut and requires the client to exit. Local r4 has
   progressed through a real close/reopen into its second reload.
+- Upstream main was checked via `git ls-remote` on 2026-09-06 and now points
+  to `1512d0c4bf14ee644cf3e8617930beae20999e00`; the next current-Insiders
+  regression gate must account for this newer base rather than assuming the
+  previously used September 4 base is still current.
 
 The exact-count detector is validated against the observed failure. Reliable
 fresh reproduction, source/binary provenance and the three-environment red
