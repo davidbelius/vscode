@@ -52,7 +52,7 @@ def windows_arguments(command_line):
 
 def inspect_desktops(app, profile):
     name = ntpath.basename(app).replace("'", "''")
-    code = ("$ErrorActionPreference='Stop'; "
+    code = ("$ErrorActionPreference='Stop'; $ProgressPreference='SilentlyContinue'; "
             f"@(Get-CimInstance Win32_Process -Filter \"Name='{name}'\" | "
             "Select-Object ProcessId,ExecutablePath,CommandLine) | ConvertTo-Json -Compress")
     encoded = base64.b64encode(code.encode("utf-16le")).decode()

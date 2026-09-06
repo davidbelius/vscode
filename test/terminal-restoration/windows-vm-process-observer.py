@@ -7,6 +7,8 @@ from ctypes import wintypes
 import json
 import os
 import pathlib
+import sys
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from windows_matrix_processes import inspect_desktops, profile_from_args
 
 parser = argparse.ArgumentParser()

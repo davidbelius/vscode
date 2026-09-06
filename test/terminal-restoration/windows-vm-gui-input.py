@@ -8,8 +8,10 @@ from ctypes import wintypes
 import json
 import os
 import pathlib
+import sys
 import time
 import uuid
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from windows_matrix_processes import inspect_desktops
 
 
@@ -245,6 +247,7 @@ def crash_desktop(value: str):
     kernel.GetProcessTimes.argtypes = [wintypes.HANDLE] + [ctypes.POINTER(wintypes.FILETIME)] * 4
     kernel.WaitForSingleObject.argtypes = [wintypes.HANDLE, wintypes.DWORD]
     kernel.WaitForSingleObject.restype = wintypes.DWORD
+    kernel.GetExitCodeProcess.argtypes = [wintypes.HANDLE, ctypes.POINTER(wintypes.DWORD)]
     handle = kernel.OpenProcess(0x1000 | 0x100000, False, pid)
     if not handle:
         raise ctypes.WinError(ctypes.get_last_error())
@@ -274,7 +277,11 @@ def crash_desktop(value: str):
         shortcut("enter")
         if kernel.WaitForSingleObject(handle, 10000) != 0:
             raise RuntimeError("GUI-issued force-stop did not terminate the captured desktop")
-        return caption
+        exit_code = wintypes.DWORD()
+        if not kernel.GetExitCodeProcess(handle, ctypes.byref(exit_code)):
+            raise ctypes.WinError(ctypes.get_last_error())
+        return {"window": caption, "pid": pid, "created": created,
+                "exitCode": exit_code.value, "method": "native-run-taskkill"}
     finally:
         kernel.CloseHandle(handle)
 
@@ -284,7 +291,7 @@ def execute_request() -> None:
     result = {"id": request["id"], "ok": False}
     try:
         if request["action"] == "crash":
-            result["window"] = crash_desktop(request["value"])
+            result["lifecycle"] = crash_desktop(request["value"])
             result["ok"] = True
             return
         window_title = request.get("title") or "Visual Studio Code"
@@ -308,6 +315,9 @@ def execute_request() -> None:
         result["error"] = repr(error)
     finally:
         RESULT.write_text(json.dumps(result), encoding="utf-8")
+        if request["action"] == "crash":
+            with (ROOT / "gui-lifecycle-events.jsonl").open("a", encoding="utf-8") as log:
+                log.write(json.dumps({"time": time.time(), **result}) + "\n")
 
 
 def serve_requests(idle_seconds: float = 300) -> None:

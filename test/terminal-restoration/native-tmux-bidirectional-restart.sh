@@ -1228,6 +1228,8 @@ if [[ ${VSCODE_TEST_MODE:-bidirectional} == process-reattach ]]; then
     exit 1
   }
   assert_exact_native_clients 1
+  "$driver" --port "$port" text >"$artifacts/$phase-ui.txt"
+  "$driver" --port "$port" screenshot "$artifacts/$phase-ui.png"
   printf 'PASS: restored terminal retained its title and relaunched its tmux client\n' |
     tee -a "$artifacts/results.log"
   exit 0

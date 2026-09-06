@@ -35,7 +35,8 @@ class ReplacementTests(unittest.TestCase):
         for error in (None, RuntimeError("scope changed")):
             with self.subTest(error=error), patch.object(module, "REQUEST") as request, \
                     patch.object(module, "RESULT") as result, \
-                    patch.object(module, "crash_desktop", return_value="test window", side_effect=error), \
+                    patch.object(module, "crash_desktop", return_value={"window": "test window"}, side_effect=error), \
+                    patch.object(module, "ROOT"), \
                     patch.object(module, "focus_window") as focus:
                 request.read_text.return_value = json.dumps({"id": "request-id", "action": "crash", "value": "token"})
                 module.execute_request()
