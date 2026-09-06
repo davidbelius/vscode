@@ -332,12 +332,22 @@ export class TerminalService extends Disposable implements ITerminalService {
 				return;
 			}
 			await replay;
+			if (this._restorationCancellation.token.isCancellationRequested) {
+				return;
+			}
 			mark('code/terminal/didReplay');
 			mark('code/terminal/willGetPerformanceMarks');
 			await Promise.all(Array.from(this._terminalInstanceService.getRegisteredBackends()).map(async backend => {
-				this._timerService.setPerformanceMarks(backend.remoteAuthority === undefined ? 'localPtyHost' : 'remotePtyHost', await backend.getPerformanceMarks());
+				const performanceMarks = await backend.getPerformanceMarks();
+				if (this._restorationCancellation.token.isCancellationRequested) {
+					return;
+				}
+				this._timerService.setPerformanceMarks(backend.remoteAuthority === undefined ? 'localPtyHost' : 'remotePtyHost', performanceMarks);
 				backend.setReady();
 			}));
+			if (this._restorationCancellation.token.isCancellationRequested) {
+				return;
+			}
 			mark('code/terminal/didGetPerformanceMarks');
 			this._isRestoringTerminals = false;
 			this._needsRestorationSnapshot = enableTerminalReconnection && !!this._primaryBackend;
