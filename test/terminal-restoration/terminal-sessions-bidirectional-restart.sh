@@ -874,6 +874,12 @@ if [[ ${VSCODE_TS_TEST_MODE:-basic} == panel-renamed-restart ]]; then
     exit 1
   fi
   printf '%s\n' "$after_ui" >"$artifacts/panel-renamed-after-restart-ui.txt"
+  # An opt-in inspection pause is useful for native UI diagnostics (for
+  # example, reading a terminal-status hover) without weakening the normal
+  # non-interactive regression path.
+  if [[ -n ${VSCODE_TEST_PAUSE_AFTER_FINAL_RESTART:-} ]]; then
+    sleep "$VSCODE_TEST_PAUSE_AFTER_FINAL_RESTART"
+  fi
   kill_build
   printf 'PASS: named Terminal Sessions panel terminal retained session and exact title after restart\n' |
     tee -a "$artifacts/results.log"
@@ -1070,6 +1076,9 @@ if [[ ${VSCODE_TS_TEST_MODE:-basic} == comprehensive ]]; then
   created_session_count=$((session_count - initial_session_count))
   printf 'round-3-after-restart %s tmux-sessions=%s\n' "$(db_ids)" "$created_session_count" |
     tee -a "$artifacts/results.log"
+  if [[ -n ${VSCODE_TEST_PAUSE_AFTER_FINAL_RESTART:-} ]]; then
+    sleep "$VSCODE_TEST_PAUSE_AFTER_FINAL_RESTART"
+  fi
   kill_build
   [[ "$created_session_count" -eq 4 ]] || exit 1
   printf 'PASS: comprehensive Terminal Sessions topology survived three evolving restarts\n' |
