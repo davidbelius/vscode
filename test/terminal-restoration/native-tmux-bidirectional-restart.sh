@@ -893,8 +893,8 @@ if [[ ${VSCODE_TEST_MODE:-bidirectional} == save-workspace-panel-layout ]]; then
   if [[ ${VSCODE_SAVE_CLOSE_WAIT_FOR_TERMINALS:-0} == 1 ]]; then
     wait_for 'panel=[0-9]*,[0-9]*,[0-9]* editor=none'
   fi
-  printf 'save-workspace-before-close wait-for-terminals=%s %s\n' \
-    "${VSCODE_SAVE_CLOSE_WAIT_FOR_TERMINALS:-0}" "$(ids)" | tee -a "$artifacts/results.log"
+  printf 'save-workspace-before-close wait-for-terminals=%s\n' \
+    "${VSCODE_SAVE_CLOSE_WAIT_FOR_TERMINALS:-0}" | tee -a "$artifacts/results.log"
   restart_test_build
 
   phase=after-save-workspace-reopen
