@@ -29,6 +29,7 @@ sha256sum "$0" "$native" "$terminal_sessions" \
   "$script_dir/desktop-process-observer.py" \
   "$script_dir/gui-palette-input.sh" "$script_dir/install-windows-vm-gui-input-task.ps1" \
   "$script_dir/graceful-test-window-close.sh" \
+  "$script_dir/layout-matches.sh" \
   >"$root/harness-sha256.txt"
 
 run_case() {

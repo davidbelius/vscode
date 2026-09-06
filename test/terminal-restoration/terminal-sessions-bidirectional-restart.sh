@@ -293,6 +293,7 @@ gui_click() {
 }
 
 source "$(dirname "${BASH_SOURCE[0]}")/gui-palette-input.sh"
+source "$(dirname "${BASH_SOURCE[0]}")/layout-matches.sh"
 
 command() {
   if [[ -n $remote_authority && $1 == 'Terminal: Create New Terminal' ]]; then
@@ -712,7 +713,7 @@ wait_for() {
   for _ in $(seq 1 80); do
     state=$(db_ids)
     visible=$(visible_ids)
-    if [[ "$state" == $expected && "$visible" == $expected ]]; then
+    if layout_matches "$state" "$expected" && layout_matches "$visible" "$expected"; then
       assert_unique_locations "wait-for-${phase}" || {
         kill_build
         exit 1
@@ -754,7 +755,7 @@ assert_settled_topology() {
     visible=$(visible_ids)
     printf 'sample=%s stored=%s visible=%s\n' "$sample" "$stored" "$visible" \
       >>"$artifacts/$phase-settled-topology.txt"
-    if [[ "$stored" != $expected || "$visible" != $expected ]]; then
+    if ! layout_matches "$stored" "$expected" || ! layout_matches "$visible" "$expected"; then
       "$driver" --port "$port" text >"$artifacts/$phase-late-topology-ui.txt" 2>&1 || true
       "$driver" --port "$port" screenshot "$artifacts/$phase-late-topology.png" || true
       printf 'FAIL: late topology changed: expected %s, stored=%s visible=%s\n' \

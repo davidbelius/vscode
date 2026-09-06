@@ -313,6 +313,7 @@ gui_click() {
 }
 
 source "$(dirname "${BASH_SOURCE[0]}")/gui-palette-input.sh"
+source "$(dirname "${BASH_SOURCE[0]}")/layout-matches.sh"
 
 command() {
 	if [[ -n $remote_authority && $1 == 'Terminal: Create New Terminal' ]]; then
@@ -652,7 +653,7 @@ wait_for() {
   for _ in $(seq 1 300); do
     state=$(ids)
     visible=$(visible_ids)
-    if [[ "$state" == $expected && "$visible" == $expected ]]; then
+    if layout_matches "$state" "$expected" && layout_matches "$visible" "$expected"; then
       assert_unique_locations "wait-for-${phase}" || exit 1
       return
     fi
@@ -909,7 +910,7 @@ fi
 
 if [[ ${VSCODE_TEST_MODE:-bidirectional} == seeded-overlap-revival ]]; then
   for _ in $(seq 1 3); do
-    [[ "$(ids)" == panel=[0-9]*,[0-9]*' editor=none' ]] && break
+    layout_matches "$(ids)" 'panel=[0-9]*,[0-9]* editor=none' && break
     create_terminal
     sleep .5
   done
@@ -1096,7 +1097,7 @@ if [[ ${VSCODE_TEST_MODE:-bidirectional} == mixed-id-collision ]]; then
       state=$(ids)
       visible=$(visible_ids)
       printf 'stored=%s visible=%s\n' "$state" "$visible" >>"$artifacts/$phase-late-topology.txt"
-      if [[ "$state" != panel=[0-9]*' editor='[0-9]*,[0-9]* || "$visible" != panel=[0-9]*' editor='[0-9]*,[0-9]* ]]; then
+      if ! layout_matches "$state" 'panel=[0-9]* editor=[0-9]*,[0-9]*' || ! layout_matches "$visible" 'panel=[0-9]* editor=[0-9]*,[0-9]*'; then
         "$driver" --port "$port" screenshot "$artifacts/$phase-late-topology.png" || true
         "$driver" --port "$port" text >"$artifacts/$phase-late-topology-ui.txt" 2>&1 || true
         printf 'FAIL: late native topology changed: stored=%s visible=%s\n' "$state" "$visible" | tee -a "$artifacts/results.log"
