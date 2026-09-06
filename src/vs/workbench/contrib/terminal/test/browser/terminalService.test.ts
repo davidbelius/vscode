@@ -3,7 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { fail, strictEqual } from 'assert';
+import { deepStrictEqual, fail, strictEqual } from 'assert';
+import { DeferredPromise, timeout } from '../../../../../base/common/async.js';
 import { Emitter } from '../../../../../base/common/event.js';
 import { runWithFakedTimers } from '../../../../../base/test/common/timeTravelScheduler.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
@@ -17,6 +18,8 @@ import { TERMINAL_CONFIG_SECTION } from '../../common/terminal.js';
 import { IRemoteAgentService } from '../../../../services/remote/common/remoteAgentService.js';
 import { workbenchInstantiationService } from '../../../../test/browser/workbenchTestServices.js';
 import type { IConfigurationChangeEvent } from '../../../../../platform/configuration/common/configuration.js';
+import { ILifecycleService, ShutdownReason } from '../../../../services/lifecycle/common/lifecycle.js';
+import { TestLifecycleService } from '../../../../test/common/workbenchTestServices.js';
 
 suite('Workbench - TerminalService', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
@@ -48,6 +51,47 @@ suite('Workbench - TerminalService', () => {
 
 		terminalService = store.add(instantiationService.createInstance(TerminalService));
 		instantiationService.stub(ITerminalService, terminalService);
+	});
+
+	test('closing during panel attachment retains all revivable processes', async () => {
+		await configurationService.setUserConfiguration(TERMINAL_CONFIG_SECTION, {
+			enablePersistentSessions: true,
+			persistentSessionReviveProcess: 'onExitAndWindowClose',
+		});
+		configurationService.onDidChangeConfigurationEmitter.fire({
+			affectsConfiguration: () => true,
+			affectedKeys: ['terminal.integrated.persistentSessionReviveProcess']
+		} as IConfigurationChangeEvent);
+		const processReady = new DeferredPromise<void>();
+		const expected = [41, 42, 43];
+		let attached = false;
+		let persisted = [...expected];
+		const instances = expected.map(id => ({
+			...createTerminalInstance(),
+			instanceId: id,
+			processReady: processReady.p,
+			shellLaunchConfig: { attachPersistentProcess: { id, pid: id + 1000 } },
+		} as ITerminalInstance));
+		Reflect.set(terminalService, '_terminalGroupService', { instances });
+		Reflect.set(terminalService, '_primaryBackend', {
+			// A real remote backend only adds each PTY after its attach RPC returns.
+			// GUI trace: shutdown serialized [] before attachToProcess completed.
+			persistTerminalState: async () => { persisted = attached ? [...expected] : []; },
+		} satisfies Partial<ITerminalBackend>);
+		const lifecycle = instantiationService.invokeFunction(accessor => accessor.get(ILifecycleService)) as TestLifecycleService;
+		const vetoes: Promise<boolean>[] = [];
+		await runWithFakedTimers({}, async () => {
+			lifecycle.fireBeforeShutdown({
+				reason: ShutdownReason.CLOSE,
+				veto: value => { vetoes.push(Promise.resolve(value)); },
+				finalVeto: () => { throw new Error('unexpected final veto'); }
+			});
+			await timeout(1);
+			attached = true;
+			await processReady.complete();
+			await Promise.all(vetoes);
+		});
+		deepStrictEqual(persisted, expected, 'shutdown must not replace a complete revival snapshot with pending attachments');
 	});
 
 	suite('background terminals', () => {
