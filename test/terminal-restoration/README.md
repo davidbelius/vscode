@@ -44,6 +44,11 @@ cleanup targets the supplied test binary and dedicated debug port.
 - The available exploratory Linux package reports commit
   `633604d36b75490c2239eae3268c92a1f54e82d6`, whose relationship to the intended
   source base is unverified. Its runs cannot satisfy the current-Insiders gate.
+- Exploratory run `vscode-hidden-client-native-red-20260906-r2` passed the
+  initial and first post-reload exact-count observations. Close/reopen was
+  blocked by the palette displaying `Close Window`, not `File: Close Window`;
+  the run was stopped and that query corrected. The corrected close path and
+  remaining cycles have not yet been verified.
 
 The exact-count detector is validated against the observed failure. Reliable
 fresh reproduction, source/binary provenance and the three-environment red

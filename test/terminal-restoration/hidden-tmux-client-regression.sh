@@ -53,7 +53,7 @@ for cycle in 1 2 3; do
   wait_for 'panel=[0-9]* editor=none'
   check_single_client
 
-  command 'File: Close Window' || true
+  command 'Close Window' || true
   closed=false
   for attempt in $(seq 1 60); do
     if ! curl --max-time 1 -fsS "http://127.0.0.1:$port/json/version" >/dev/null; then
