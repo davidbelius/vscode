@@ -98,7 +98,7 @@ suite('RemoteTerminalBackend - incomplete revival', () => {
 		await backend.getTerminalLayoutInfo();
 		backend.setReady();
 		const nextBuffer = JSON.stringify({ version: 1, state: [{ id: 51 }] });
-		const nextLayout = { tabs: [{ isActive: true, terminals: [{ terminal: 51, relativeSize: 1 }] }], background: [] };
+		const nextLayout = { tabs: [{ isActive: true, activePersistentProcessId: 51, terminals: [{ terminal: 51, relativeSize: 1 }] }], background: [] };
 		await response.complete(nextBuffer);
 		await backend.persistTerminalState();
 		await backend.setTerminalLayoutInfo(nextLayout);
