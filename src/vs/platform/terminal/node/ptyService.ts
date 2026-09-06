@@ -262,6 +262,19 @@ export class PtyService extends Disposable implements IPtyService {
 	}
 
 	private async _reviveTerminalProcess(workspaceId: string, terminal: ISerializedTerminalState): Promise<void> {
+		// A durable snapshot can outlive a renderer without outliving its process.
+		// Reattach that process instead of spawning an unrepresented second shell.
+		// IDs (and OS PIDs) can be reused after a pty-host restart, so require the
+		// workspace and the original launch nonce as well as a positive live PID.
+		const existing = this._ptys.get(terminal.id);
+		if (existing && existing.pid > 0 && existing.pid === terminal.processDetails.pid &&
+			existing.workspaceId === terminal.processDetails.workspaceId &&
+			terminal.processDetails.shellIntegrationNonce &&
+			existing.processLaunchOptions.options.shellIntegration.nonce === terminal.processDetails.shellIntegrationNonce) {
+			this._revivedPtyIdMap.delete(this._getRevivingProcessId(workspaceId, terminal.id));
+			return;
+		}
+
 		const restoreMessage = localize('terminal-history-restored', "History restored");
 
 		// Conpty v1.22+ uses passthrough and doesn't reprint the buffer often, this means that when
