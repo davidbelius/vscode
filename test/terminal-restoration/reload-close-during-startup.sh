@@ -13,6 +13,7 @@ if [[ ${VSCODE_RAPID_CLOSE_MIXED_WORKSPACE:-0} == 1 ]]; then
   command 'Terminal: Move Terminal into Editor Area'
   layout_pattern='panel=[0-9]*,[0-9]* editor=[0-9]*'
   wait_for "$layout_pattern"
+  if [[ ${VSCODE_RAPID_CLOSE_INITIAL_WORKSPACE_FILE:-0} != 1 ]]; then
   workspace_file="$workspace/rapid-close-mixed.code-workspace"
   before_save_generation=$("$driver" --port "$port" eval 'performance.timeOrigin' | jq -r '.result.result.value')
   save_workspace_as_gui "$workspace_file"
@@ -31,18 +32,19 @@ if [[ ${VSCODE_RAPID_CLOSE_MIXED_WORKSPACE:-0} == 1 ]]; then
     [[ $save_ready == true ]] || { echo 'HARNESS FAIL: remote Save Workspace As did not reload'; exit 2; }
   fi
   wait_for "$layout_pattern"
+  fi
 fi
 phase=rapid-close-before-reload
 assert_exact_native_clients 3
 "$driver" --port "$port" text >"$artifacts/$phase-ui.txt"
+"$driver" --port "$port" screenshot "$artifacts/$phase-ui.png"
 old_generation=$("$driver" --port "$port" eval 'performance.timeOrigin' | jq -r '.result.result.value')
 if [[ -n $external_launch ]]; then
   [[ -n ${VSCODE_EXTERNAL_PROCESS_OBSERVER:-} ]] || { echo 'HARNESS FAIL: missing external process observer'; exit 2; }
   original_process_token=$("$VSCODE_EXTERNAL_PROCESS_OBSERVER" capture)
 else
-  original_client_pid=$(ps -u "$(id -u)" -o pid=,args= |
-    awk -v binary="$binary" -v profile="$profile" '$2 == binary && index($0, " --type=") == 0 && index($0, profile) > 0 { print $1 }')
-  [[ $original_client_pid =~ ^[0-9]+$ ]] || { echo 'HARNESS FAIL: expected one scoped desktop process'; exit 2; }
+  process_observer="$(dirname "${BASH_SOURCE[0]}")/desktop-process-observer.py"
+  original_process_token=$(python3 "$process_observer" capture --executable "$binary" --profile "$profile")
 fi
 command 'Developer: Reload Window' || true
 ready=false
@@ -73,15 +75,7 @@ done
 if [[ -n $external_launch ]]; then
   "$VSCODE_EXTERNAL_PROCESS_OBSERVER" wait "$original_process_token"
 else
-  exited=false
-  for attempt in $(seq 1 240); do
-    if ! kill -0 "$original_client_pid" 2>/dev/null; then
-      exited=true
-      break
-    fi
-    sleep .25
-  done
-  [[ $exited == true ]] || { echo 'HARNESS FAIL: original desktop did not finish normal shutdown'; exit 2; }
+  python3 "$process_observer" wait "$original_process_token"
 fi
 # No forced cleanup between GUI close and reopen: do not introduce a crash
 # while normal shutdown is still saving state.

@@ -657,6 +657,7 @@ wait_for() {
   done
   printf 'FAIL: expected %s, got stored=%s visible=%s\n' "$expected" "$state" "$visible" | tee -a "$artifacts/results.log"
   "$driver" --port "$port" text >"$artifacts/failed-ui.txt" 2>/dev/null || true
+  "$driver" --port "$port" screenshot "$artifacts/failed-ui.png" 2>/dev/null || true
   "$driver" --port "$port" eval \
     '({value:document.querySelector(".quick-input-widget input")?.value,visible:!!document.querySelector(".quick-input-widget")?.offsetParent,rows:[...document.querySelectorAll(".quick-input-list .monaco-list-row")].filter(e=>e.offsetParent).slice(0,10).map(e=>e.textContent.trim())})' \
     >"$artifacts/failed-quick-input.json" 2>/dev/null || true
@@ -732,10 +733,15 @@ reveal_panel_if_hidden() {
 : >"$artifacts/results.log"
 kill_build
 phase=create-and-move
+if [[ ${VSCODE_RAPID_CLOSE_INITIAL_WORKSPACE_FILE:-0} == 1 ]]; then
+  initial_workspace_file="$base/rapid-close-initial.code-workspace"
+  jq -n --arg folder "$workspace" '{folders:[{path:$folder}]}' >"$initial_workspace_file"
+  workspace=$initial_workspace_file
+fi
 launch
 
 if [[ ${VSCODE_TEST_MODE:-bidirectional} == reload-close-during-startup ]]; then
-  source "$(dirname "${BASH_SOURCE[0]}")/reload-close-during-startup.sh"
+  source "${VSCODE_RAPID_CLOSE_SCRIPT:-$(dirname "${BASH_SOURCE[0]}")/reload-close-during-startup.sh}"
   exit 0
 fi
 
