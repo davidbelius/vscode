@@ -657,6 +657,7 @@ wait_for() {
   done
   printf 'FAIL: expected %s, got stored=%s visible=%s\n' "$expected" "$state" "$visible" | tee -a "$artifacts/results.log"
   "$driver" --port "$port" text >"$artifacts/failed-ui.txt" 2>/dev/null || true
+  "$driver" --port "$port" screenshot "$artifacts/failed-ui.png" 2>/dev/null || true
   "$driver" --port "$port" eval \
     '({value:document.querySelector(".quick-input-widget input")?.value,visible:!!document.querySelector(".quick-input-widget")?.offsetParent,rows:[...document.querySelectorAll(".quick-input-list .monaco-list-row")].filter(e=>e.offsetParent).slice(0,10).map(e=>e.textContent.trim())})' \
     >"$artifacts/failed-quick-input.json" 2>/dev/null || true

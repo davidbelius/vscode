@@ -37,6 +37,7 @@ fi
 phase=rapid-close-before-reload
 assert_exact_native_clients 3
 "$driver" --port "$port" text >"$artifacts/$phase-ui.txt"
+"$driver" --port "$port" screenshot "$artifacts/$phase-ui.png"
 old_generation=$("$driver" --port "$port" eval 'performance.timeOrigin' | jq -r '.result.result.value')
 if [[ -n $external_launch ]]; then
   [[ -n ${VSCODE_EXTERNAL_PROCESS_OBSERVER:-} ]] || { echo 'HARNESS FAIL: missing external process observer'; exit 2; }
