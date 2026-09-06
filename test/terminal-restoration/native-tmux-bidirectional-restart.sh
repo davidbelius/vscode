@@ -1073,9 +1073,10 @@ if [[ ${VSCODE_TEST_MODE:-bidirectional} == mixed-id-collision ]]; then
   create_terminal
   wait_for 'panel=[0-9]* editor=[0-9]*,[0-9]*'
   printf 'mixed-before-kill %s\n' "$(ids)" | tee -a "$artifacts/results.log"
+  for mixed_cycle in $(seq 1 "${VSCODE_MIXED_RESTART_CYCLES:-1}"); do
   kill_build
 
-	phase=mixed-post-kill-restart
+	phase="mixed-post-kill-restart-$mixed_cycle"
 	launch
 	# A hard restart may correctly revive the panel terminal while restoring the
 	# panel itself as hidden. Prove that all three original processes attached
@@ -1098,6 +1099,21 @@ if [[ ${VSCODE_TEST_MODE:-bidirectional} == mixed-id-collision ]]; then
     exit 1
   fi
   assert_exact_native_clients 3
+  if [[ ${VSCODE_ASSERT_LATE_PANEL_LAYOUT:-0} == 1 ]]; then
+    for sample in $(seq 1 10); do
+      state=$(ids)
+      visible=$(visible_ids)
+      printf 'stored=%s visible=%s\n' "$state" "$visible" >>"$artifacts/$phase-late-topology.txt"
+      if [[ "$state" != panel=[0-9]*' editor='[0-9]*,[0-9]* || "$visible" != panel=[0-9]*' editor='[0-9]*,[0-9]* ]]; then
+        "$driver" --port "$port" screenshot "$artifacts/$phase-late-topology.png" || true
+        "$driver" --port "$port" text >"$artifacts/$phase-late-topology-ui.txt" 2>&1 || true
+        printf 'FAIL: late native topology changed: stored=%s visible=%s\n' "$state" "$visible" | tee -a "$artifacts/results.log"
+        exit 1
+      fi
+      sleep 1
+    done
+  fi
+  done
   printf 'PASS: mixed panel/editor restoration assigned globally unique terminal IDs\n' |
     tee -a "$artifacts/results.log"
   exit 0
