@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { deepStrictEqual } from 'assert';
-import { DeferredPromise } from '../../../../../base/common/async.js';
+import { DeferredPromise, timeout } from '../../../../../base/common/async.js';
 import { CancellationTokenSource } from '../../../../../base/common/cancellation.js';
 import { Event } from '../../../../../base/common/event.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
@@ -119,8 +119,7 @@ suite('RemoteTerminalBackend - incomplete revival', () => {
 		const saving = backend.persistTerminalState(cancellation.token, { tabs: [], background: [] });
 		await serializationStarted.p;
 		// Let the serialization continuation reach its next await before canceling.
-		await Promise.resolve();
-		await Promise.resolve();
+		await timeout(0);
 		cancellation.cancel();
 		await publishing.complete();
 		await saving;
