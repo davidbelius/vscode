@@ -14,6 +14,9 @@ results="$root/results.log"
 : >"$results"
 sha256sum "$0" "$native" "$terminal_sessions" \
   "$script_dir/hidden-tmux-client-regression.sh" "$script_dir/assert-tmux-client-counts.py" \
+  "$script_dir/reload-close-during-startup.sh" "$script_dir/x11_keys.py" \
+  "$script_dir/windows-vm-gui-input.py" "$script_dir/windows-vm-process-observer.py" \
+  "$script_dir/windows-vm-process-observer.sh" \
   >"$root/harness-sha256.txt"
 
 run_case() {
@@ -148,6 +151,16 @@ run_case terminal-sessions-save-workspace-panel-layout env "${common[@]}" \
   VSCODE_RESTART_MODE=graceful VSCODE_TS_TEST_MODE=save-workspace-panel-layout \
   VSCODE_TS_HANDOFF_BASE="$root/terminal-sessions-save-workspace-panel-layout-state" \
   "$terminal_sessions" 19514
+
+run_case native-reload-close-during-startup env "${common[@]}" \
+  VSCODE_TEST_MODE=reload-close-during-startup \
+  VSCODE_NATIVE_HANDOFF_BASE="$root/native-reload-close-during-startup-state" \
+  "$native" 19520
+
+run_case native-mixed-reload-close-during-startup env "${common[@]}" \
+  VSCODE_TEST_MODE=reload-close-during-startup VSCODE_RAPID_CLOSE_MIXED_WORKSPACE=1 \
+  VSCODE_NATIVE_HANDOFF_BASE="$root/native-mixed-reload-close-during-startup-state" \
+  "$native" 19521
 
 printf 'PASS: all comprehensive restoration stress cases passed\n' | tee -a "$results"
 printf 'artifacts=%s\n' "$root" | tee -a "$results"

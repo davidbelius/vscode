@@ -695,11 +695,23 @@ assert_unique_locations() {
   fi
 }
 
+visible_ids() {
+  local counts panel_count editor_count panel editor
+  counts=$("$driver" --port "$port" eval \
+    '(()=>{const visible=s=>[...document.querySelectorAll(s)].filter(e=>e.offsetParent);return {panel:visible(".terminal-tabs-entry").length||visible(".single-terminal-tab").length,editor:visible(".editor-group-container .tabs-container .tab").filter(e=>e.querySelector(".terminal-tab")).length}})()' 2>/dev/null || true)
+  panel_count=$(jq -r '.result.result.value.panel // 0' <<<"$counts" 2>/dev/null || printf 0)
+  editor_count=$(jq -r '.result.result.value.editor // 0' <<<"$counts" 2>/dev/null || printf 0)
+  panel=$(seq -s, 1 "$panel_count" 2>/dev/null || true)
+  editor=$(seq -s, 1001 "$((1000 + editor_count))" 2>/dev/null || true)
+  printf 'panel=%s editor=%s' "${panel:-none}" "${editor:-none}"
+}
+
 wait_for() {
-  local expected=$1 state
+  local expected=$1 state visible
   for _ in $(seq 1 80); do
     state=$(db_ids)
-    if [[ "$state" == $expected ]]; then
+    visible=$(visible_ids)
+    if [[ "$state" == $expected && "$visible" == $expected ]]; then
       assert_unique_locations "wait-for-${phase}" || {
         kill_build
         exit 1
@@ -708,7 +720,7 @@ wait_for() {
     fi
     sleep .1
   done
-  printf 'FAIL: expected %s, got %s\n' "$expected" "$state" | tee -a "$artifacts/results.log"
+  printf 'FAIL: expected %s, got stored=%s visible=%s\n' "$expected" "$state" "$visible" | tee -a "$artifacts/results.log"
   "$driver" --port "$port" text >"$artifacts/failed-ui.txt" 2>/dev/null || true
   kill_build
   exit 1

@@ -19,6 +19,9 @@ ssh -i "$key" -o StrictHostKeyChecking=no -o ControlMaster=yes \
   -o ControlPersist=no -o ControlPath="$control_path" \
   -fNT -L "$port:127.0.0.1:$port" "$vm"
 launch_args=(--debug-port "$port" --remote-folder "$remote_folder")
+if [[ -n ${VSCODE_NATIVE_HANDOFF_BASE:-} ]]; then
+  launch_args+=(--disable-terminal-sessions)
+fi
 if [[ -n ${VSCODE_WINDOWS_APP:-} ]]; then
   # ssh joins argv into a remote command line; preserve spaces for cmd.exe.
   launch_args+=(--app "\"$VSCODE_WINDOWS_APP\"")
