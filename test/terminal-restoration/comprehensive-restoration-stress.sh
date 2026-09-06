@@ -9,6 +9,15 @@ native=${VSCODE_NATIVE_STRESS_SCRIPT:-$script_dir/native-tmux-bidirectional-rest
 terminal_sessions=${VSCODE_TS_STRESS_SCRIPT:-$script_dir/terminal-sessions-bidirectional-restart.sh}
 packaged_server=${VSCODE_PACKAGED_SERVER_ROOT:-}
 
+# All matrices share ArchSurface's loopback ports, even when the GUI is on
+# Windows. A Windows forwarding hook reclaims those ports and can terminate
+# a simultaneous local test. Refuse overlap before touching any test state.
+exec 9>"${XDG_RUNTIME_DIR:-/tmp}/vscode-restoration-matrix-$(id -u).lock"
+if ! flock -n 9; then
+  printf 'HARNESS FAIL: another restoration matrix owns the shared test ports; run matrices sequentially.\n' >&2
+  exit 2
+fi
+
 mkdir -p "$root"
 results="$root/results.log"
 : >"$results"
