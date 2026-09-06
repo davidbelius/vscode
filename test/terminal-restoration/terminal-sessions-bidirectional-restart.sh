@@ -795,13 +795,6 @@ wait_for_tmux_clients() {
 }
 
 source "$(dirname "${BASH_SOURCE[0]}")/graceful-test-window-close.sh"
-restart_test_build() {
-  if [[ ${VSCODE_RESTART_MODE:-hard} == graceful ]]; then
-    close_test_window_gracefully
-  else
-    kill_build
-  fi
-}
 
 setup
 if [[ -n $external_push_settings ]]; then
@@ -858,7 +851,7 @@ if [[ ${VSCODE_TS_TEST_MODE:-basic} == panel-renamed-restart ]]; then
     exit 1
   fi
   printf '%s\n' "$before_ui" >"$artifacts/panel-renamed-before-restart-ui.txt"
-  kill_build
+  restart_test_build
 
   phase=panel-renamed-after-restart
   launch
@@ -894,7 +887,7 @@ if [[ ${VSCODE_TS_TEST_MODE:-basic} == save-workspace-panel-layout ]]; then
   save_workspace_as_gui "$workspace_file"
   wait_for_remote_renderer_generation "$before_save_time_origin" 'Save Workspace As'
   "$driver" --port "$port" text >"$artifacts/after-save-workspace-ui.txt"
-  kill_build
+  restart_test_build
 
   phase=after-save-workspace-reopen
   workspace=$workspace_file
@@ -947,23 +940,10 @@ if [[ ${VSCODE_TS_TEST_MODE:-basic} == exact-gui-workflow ]]; then
   wait_for_remote_renderer_generation "$before_reload_time_origin" 'Reload Window'
   wait_for 'panel=[0-9]*,[0-9]* editor=[0-9]*'
 
-  # Close the visible window through the palette and reopen it with the same
+  # Close the visible window through native input and reopen it with the same
   # launcher/profile. This intentionally retains all accumulated profile and
   # workspace state from the preceding transitions.
-  gui_shortcut ctrl+shift+w
-  closed=false
-  for _ in $(seq 1 120); do
-    if ! curl --max-time 1 -fsS "http://127.0.0.1:$port/json/version" >/dev/null 2>&1; then
-      closed=true
-      break
-    fi
-    sleep .25
-  done
-  [[ $closed == true ]] || { echo 'HARNESS FAIL: GUI Close Window did not close the client'; exit 2; }
-  # The renderer/DevTools endpoint disappears before Electron's isolated
-  # singleton has necessarily completed shutdown. Ensure that test-owned
-  # process has exited so the reopen cannot be routed into a dying instance.
-  kill_build
+  close_test_window_gracefully
   phase=exact-after-gui-close-reopen
   workspace=$workspace_file
   launch
@@ -999,7 +979,7 @@ if [[ ${VSCODE_TS_TEST_MODE:-basic} == duplicate-id ]]; then
   wait_for 'panel=[0-9]* editor=[0-9]*,[0-9]*'
   printf 'duplicate-regression-before-restart %s\n' "$(db_ids)" | tee "$artifacts/results.log"
   assert_unique_locations duplicate-regression-before-restart
-  kill_build
+  restart_test_build
 
   phase=duplicate-regression-after-restart
   launch
@@ -1100,7 +1080,7 @@ sleep 1
 printf 'before-kill %s\n' "$(db_ids)" | tee "$artifacts/results.log"
 assert_unique_locations before-kill
 "$driver" --port "$port" text >"$artifacts/before-kill-ui.txt"
-kill_build
+restart_test_build
 
 phase=post-kill-restart
 launch

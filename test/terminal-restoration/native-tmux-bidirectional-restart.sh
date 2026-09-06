@@ -100,6 +100,8 @@ kill_build() {
   done
 }
 
+source "$(dirname "${BASH_SOURCE[0]}")/graceful-test-window-close.sh"
+
 cleanup() {
   kill_build
   tmux kill-session -t "$session" 2>/dev/null || true
@@ -825,17 +827,7 @@ if [[ ${VSCODE_TEST_MODE:-bidirectional} == save-workspace-mixed-reload \
   wait_for 'panel=[0-9]*,[0-9]* editor=[0-9]*'
   "$driver" --port "$port" text >"$artifacts/mixed-after-reload-ui.txt"
   if [[ ${VSCODE_TEST_MODE:-bidirectional} == save-workspace-mixed-close-reopen ]]; then
-    gui_shortcut ctrl+shift+w
-    closed=false
-    for _ in $(seq 1 120); do
-      if ! curl --max-time 1 -fsS "http://127.0.0.1:$port/json/version" >/dev/null 2>&1; then
-        closed=true
-        break
-      fi
-      sleep .25
-    done
-    [[ $closed == true ]] || { echo 'HARNESS FAIL: GUI Close Window did not close the client'; exit 2; }
-    kill_build
+    close_test_window_gracefully
     phase=mixed-after-gui-close-reopen
     workspace=$workspace_file
     launch
@@ -897,7 +889,7 @@ if [[ ${VSCODE_TEST_MODE:-bidirectional} == save-workspace-panel-layout ]]; then
     sleep 3
   fi
   "$driver" --port "$port" text >"$artifacts/after-save-workspace-ui.txt"
-  kill_build
+  restart_test_build
 
   phase=after-save-workspace-reopen
   workspace=$workspace_file
@@ -1074,7 +1066,7 @@ if [[ ${VSCODE_TEST_MODE:-bidirectional} == mixed-id-collision ]]; then
   wait_for 'panel=[0-9]* editor=[0-9]*,[0-9]*'
   printf 'mixed-before-kill %s\n' "$(ids)" | tee -a "$artifacts/results.log"
   for mixed_cycle in $(seq 1 "${VSCODE_MIXED_RESTART_CYCLES:-1}"); do
-  kill_build
+  restart_test_build
 
 	phase="mixed-post-kill-restart-$mixed_cycle"
 	launch
@@ -1248,7 +1240,7 @@ command 'Terminal: Focus Terminal'
 command 'Terminal: Move Terminal into Editor Area'
 wait_for 'panel=none editor=[0-9]*'
 printf 'before-kill %s\n' "$(ids)" | tee -a "$artifacts/results.log"
-kill_build
+restart_test_build
 
 phase=post-kill-restart
 launch
@@ -1287,7 +1279,7 @@ if [[ ${VSCODE_STRESS:-0} == 1 ]]; then
   # save operation (remote workbenches make the timing gap much more visible).
   sleep 2
   printf 'stress-before-restart-2 %s\n' "$(ids)" | tee -a "$artifacts/results.log"
-  kill_build
+  restart_test_build
 
   phase=stress-restart-2
   launch
@@ -1303,7 +1295,7 @@ if [[ ${VSCODE_STRESS:-0} == 1 ]]; then
   wait_for 'panel=none editor=[0-9]*,[0-9]*,[0-9]*,[0-9]*'
   sleep 2
   printf 'stress-before-restart-3 %s\n' "$(ids)" | tee -a "$artifacts/results.log"
-  kill_build
+  restart_test_build
 
   phase=stress-restart-3
   launch

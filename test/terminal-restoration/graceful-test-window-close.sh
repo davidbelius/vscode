@@ -18,3 +18,11 @@ close_test_window_gracefully() {
   fi
   printf 'PASS: normal GUI close completed (%s)\n' "$phase" >>"$artifacts/results.log"
 }
+
+restart_test_build() {
+  if [[ ${VSCODE_RESTART_MODE:-hard} == graceful ]]; then
+    close_test_window_gracefully
+  else
+    kill_build
+  fi
+}
