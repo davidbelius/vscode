@@ -41,6 +41,7 @@ suite('Local terminal layout consumption', () => {
 		const oldRequestEntered = new DeferredPromise<void>();
 		const finishOldRequest = new DeferredPromise<void>();
 		let requests = 0;
+		const diagnosticEvents: { message: string; args: readonly unknown[] }[] = [];
 		const backend = Object.assign(Object.create(prototype) as ITerminalBackend, {
 			_layoutDiagnosticSequence: 0,
 			_storageService: storage,
@@ -51,7 +52,7 @@ suite('Local terminal layout consumption', () => {
 			_configurationResolverService: {},
 			_resolveEnvironmentForRevive: async () => ({}),
 			_logService: {
-				info: (message: string, ...args: object[]) => console.info(message, ...args),
+				info: (message: string, ...args: unknown[]) => diagnosticEvents.push({ message, args }),
 				warn: (message: string) => { throw new Error(message); }
 			},
 			_localPtyService: {
@@ -72,7 +73,8 @@ suite('Local terminal layout consumption', () => {
 		await revival;
 		assert.deepStrictEqual(
 			JSON.parse(storage.get(TerminalStorageKeys.TerminalLayoutInfo, StorageScope.WORKSPACE) ?? 'null'),
-			{ workspaceId: 'layout-test', ...newLayout }
+			{ workspaceId: 'layout-test', ...newLayout },
+			JSON.stringify(diagnosticEvents)
 		);
 	});
 });
