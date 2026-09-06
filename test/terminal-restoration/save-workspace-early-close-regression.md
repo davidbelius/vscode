@@ -53,3 +53,15 @@ Source-level and GUI upstream RED gates remain outstanding.
 No new defect number or production fix is claimed. After a discriminating RED
 regression, do the upstream issue/PR search, then diagnosis and the second
 research gate. Stable work and release remain paused.
+
+Focused candidate repeats r1 (94273) and r2 (49015) both passed. The first
+recorded an empty pre-close panel; that alone is not sufficient to trigger the
+failure. Removed its extra CDP pre-close topology query in d6e3b7d73a1 to keep
+the default path's timing closer to the failed matrix. The preserved failure's
+renderer log reports missing PTY348 in an `updateTitle` call, not directly in
+an attachment call; it may be a consequence rather than a cause.
+
+Upstream GUI run28383 is active at
+`~/vscode-save-workspace-early-close-windows-upstream-20260906-r1` using ade8
+on both ends. Its result and the settled control remain pending. Do not infer
+a RED result or same-mechanism match before inspecting them.
