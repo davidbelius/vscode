@@ -219,6 +219,19 @@ def click(value: str, hwnd):
     }
 
 
+def hover(value: str, hwnd):
+    """Move the real desktop pointer to a client-relative location without clicking."""
+    client_x, client_y = (int(float(part)) for part in value.split(","))
+    origin = wintypes.POINT(0, 0)
+    if not ctypes.windll.user32.ClientToScreen(hwnd, ctypes.byref(origin)):
+        raise ctypes.WinError()
+    send_mouse(client_x + origin.x, client_y + origin.y, 0)
+    # VS Code status hovers use a short display delay. Keep the pointer stable
+    # long enough for the native hover widget to appear before the result is
+    # returned to the controller.
+    time.sleep(0.8)
+
+
 def replace_input(value: str, hwnd):
     """Click the inspected input and replace its text in one desktop request."""
     payload = json.loads(value)
@@ -305,6 +318,8 @@ def execute_request() -> None:
             drag(request["value"], hwnd)
         elif request["action"] == "click":
             result["pointer"] = click(request["value"], hwnd)
+        elif request["action"] == "hover":
+            hover(request["value"], hwnd)
         elif request["action"] == "replace_input":
             result["pointer"] = replace_input(request["value"], hwnd)
         else:
