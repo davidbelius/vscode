@@ -48,3 +48,33 @@ Issue314132 and scope issue186731 were inspected but excluded from the main
 comparison list: rendering/disposal errors and machine-versus-user storage
 scope do not match the demonstrated newer-value deletion.
 
+## Diagnosis checkpoint — 2026-09-06
+
+The corrected test-only branch `2a47c91ecd6` passes the client typecheck and
+still fails the intended missing-new-layout assertion on unmodified production
+code. Diagnostic branch `90704802129` records the controlled sequence:
+consume-start(1), stored-new-layout(2), consume-remove(1). It keeps the events
+in the assertion message rather than printing unexpected console output.
+
+This is not yet a proven transport-realistic GUI regression. The mock allows
+the later RPC to complete before the earlier RPC. The real PTY setter has no
+internal await, and same-channel calls normally complete in order. The local
+backend can switch from its shared-process proxy to a direct message-port
+proxy, which needs investigation before attributing the original failure to
+the mocked interleaving. Do not implement a fix solely on that assumption.
+
+Diagnostic packaged desktop `8ffbb3e4ba4` passed a fresh three-hard-restart
+GUI replay with final late topology sampling; the screenshot confirms panel
+#1 and editor #2/#3/#4. Observed consumption events had equal consumed/current
+values. Artifacts: `evidence/local-layout-consumption-diagnosis-r2/`. A native
+Alt+F4 close/reopen diagnostic replay is running separately. Neither passing
+replay explains the preserved original missing-layout profile.
+
+Follow-up narrow searches for `LocalTerminalBackend layout remove` and
+`TerminalLayoutInfo race` returned no web matches. GitHub REST search
+`repo:microsoft/vscode is:pr terminal layout storage` returned 20 results.
+PR187078's full patch was inspected: it handles absent parsed remote revival
+state and adds error/performance logging; it retains the unconditional layout
+removal and does not claim to protect newer local layout writes. No new exact
+candidate PR was identified. Complete the mechanism-specific research gate
+after resolving transport plausibility and the GUI causal link.
