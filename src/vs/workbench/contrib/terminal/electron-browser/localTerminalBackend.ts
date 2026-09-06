@@ -318,6 +318,7 @@ class LocalTerminalBackend extends BaseTerminalBackend implements ITerminalBacke
 			tabs: layoutInfo ? layoutInfo.tabs : [],
 			background: layoutInfo ? layoutInfo.background : null
 		};
+		this._logService.info('[layout-consumption-diagnosis] write-start', diagnosticRequest, { route: this._directProxy ? 'direct' : 'shared', args });
 		await this._proxy.setTerminalLayoutInfo(args);
 		this._logService.info('[layout-consumption-diagnosis] write-ready', diagnosticRequest, args);
 		// Store in the storage service as well to be used when reviving processes as normally this
@@ -361,7 +362,7 @@ class LocalTerminalBackend extends BaseTerminalBackend implements ITerminalBacke
 				// will not have been persisted on application exit
 				const layoutInfo = this._storageService.get(TerminalStorageKeys.TerminalLayoutInfo, StorageScope.WORKSPACE);
 				if (layoutInfo) {
-					this._logService.info('[layout-consumption-diagnosis] consume-start', diagnosticRequest, layoutInfo);
+					this._logService.info('[layout-consumption-diagnosis] consume-start', diagnosticRequest, { route: this._directProxy ? 'direct' : 'shared', layoutInfo });
 					mark('code/terminal/willSetTerminalLayoutInfo');
 					await this._proxy.setTerminalLayoutInfo(JSON.parse(layoutInfo));
 					mark('code/terminal/didSetTerminalLayoutInfo');

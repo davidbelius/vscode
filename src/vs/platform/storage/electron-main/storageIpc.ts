@@ -17,6 +17,7 @@ import { reviveIdentifier, IAnyWorkspaceIdentifier } from '../../workspace/commo
 export class StorageDatabaseChannel extends Disposable implements IServerChannel {
 
 	private static readonly STORAGE_CHANGE_DEBOUNCE_TIME = 100;
+	private layoutDiagnosticSequence = 0;
 
 	private readonly onDidChangeApplicationStorageEmitter = this._register(new Emitter<ISerializableItemsChangeEvent>());
 	private readonly onDidChangeApplicationSharedStorageEmitter = this._register(new Emitter<ISerializableItemsChangeEvent>());
@@ -135,6 +136,15 @@ export class StorageDatabaseChannel extends Disposable implements IServerChannel
 
 			case 'updateItems': {
 				const items: ISerializableUpdateRequest = arg;
+				// Diagnosis only: inspect the affected key without logging unrelated
+				// workspace data, terminal environments, or terminal scrollback.
+				const layoutKey = 'terminal.integrated.layoutInfo';
+				const layoutInsert = items.insert?.find(([key]) => key === layoutKey);
+				const layoutDelete = items.delete?.includes(layoutKey) ?? false;
+				const diagnosticRequest = layoutInsert || layoutDelete ? ++this.layoutDiagnosticSequence : undefined;
+				if (diagnosticRequest !== undefined) {
+					this.logService.info('[layout-storage-diagnosis] update-start', { diagnosticRequest, workspace, insert: layoutInsert?.[1], delete: layoutDelete });
+				}
 				const updates: Promise<void>[] = [];
 
 				if (items.insert) {
@@ -145,6 +155,9 @@ export class StorageDatabaseChannel extends Disposable implements IServerChannel
 
 				items.delete?.forEach(key => updates.push(storage.storage.delete(key)));
 				await Promise.all(updates);
+				if (diagnosticRequest !== undefined) {
+					this.logService.info('[layout-storage-diagnosis] update-complete', { diagnosticRequest, workspace, current: storage.get(layoutKey) });
+				}
 
 				break;
 			}
