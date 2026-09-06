@@ -35,9 +35,13 @@ a harness readiness gap: local checks accepted old SQLite layout while the
 GUI was still blank. Its settled-window counterpart passes after requiring
 visible topology. That does not dismiss the independent rapid-close failure.
 
-The same minimized test is now being checked against candidate integration
-`2e6e8d3254163d76dc06ec1b2e00c3c2143cc6b2`; a new production fix is not yet
-justified until that comparison and diagnosis are complete.
+The same minimized test **passes** on candidate integration
+`2e6e8d3254163d76dc06ec1b2e00c3c2143cc6b2` (ArchSurface
+`~/vscode-native-rapid-close-integration-20260906-r1`, tool94580 exit0).
+It is therefore already covered by the combined candidate; do not count it as
+a new required production fix without diagnosing a remaining failure. Retain
+the regression and determine its relationship to existing fixes. The original
+mixed SaveAs sequence also needs classification without forced cleanup.
 
 ## Regression-stage upstream research (2026-09-06)
 
@@ -70,7 +74,51 @@ stateful terminals via a new command rather than fixing this ordinary-terminal
 layout-restoration sequence. It is not a candidate patch for this reproducer.
 No candidate PR test has been skipped for a PR claiming this demonstrated fix.
 
-## Remaining gates
+## Windows editor variant (2026-09-06)
+
+The editor variant remains red on the combined candidate: create three native
+tmux-backed terminals, move the third into the editor area, reload, close the
+new renderer with native Alt+F4, wait for the original desktop to exit normally,
+and reopen. The two panel terminals return but the editor terminal is missing.
+Candidate evidence: `~/vscode-native-rapid-close-mixed-windows-integration-20260906-r1`.
+
+The failure also reproduces on unmodified Insiders with an already-saved
+workspace file, removing Save Workspace As from the action sequence entirely.
+Set `VSCODE_RAPID_CLOSE_MIXED_WORKSPACE=1` and
+`VSCODE_RAPID_CLOSE_INITIAL_WORKSPACE_FILE=1`. Upstream evidence:
+`~/vscode-native-rapid-close-editor-windows-upstream-20260906-r1`.
+The final stored and visible topology is `panel=1,2 editor=none` instead of
+two panel terminals and one editor terminal. Neither test enables Terminal
+Sessions. Isolated Windows logs and workspace databases are preserved locally
+under `evidence/rapid-close-editor-windows-upstream-20260906-r1`.
+
+Diagnosis branch: `diagnose/terminal-editor-close-during-startup-current`, based
+on integration `2e6e8d3254163d76dc06ec1b2e00c3c2143cc6b2`. The pending-attachment
+serialization path is a hypothesis, not a confirmed cause. No fix or Stable
+backport for this remaining failure has been accepted.
+
+### Additional regression-stage research
+
+Searched upstream issues/PRs for editor shutdown, terminal editor closing, and
+restoration shutdown. No candidate claims to fix this exact normal GUI-close
+failure. The following nearby results were checked; neither warrants applying
+its patch as a claimed solution to this regression:
+
+#### [PR #96820](https://github.com/microsoft/vscode/pull/96820)
+
+- problem: Undefined deserialized editors in the MRU list could throw during shutdown and prevent closing the window.
+- similarity: Both involve editor restoration state during window shutdown.
+- difference: This PR filters undefined MRU entries, whereas our window closes successfully but loses a terminal editor.
+- verdict: not same bug (merged in 2020; linked issue #96725).
+
+#### [PR #331860](https://github.com/microsoft/vscode/pull/331860)
+
+- problem: Startup profiling could exit before storage had flushed.
+- similarity: Both involve saving state when a recently started window exits.
+- difference: Its storage flush is specific to profiling and deliberate nativeHost.exit, neither of which our normal GUI-close reproducer uses.
+- verdict: not same bug (does not change ordinary startup/shutdown).
+
+## Remaining acceptance gates
 
 Compare the current integration; diagnose separately if still red; repeat
 upstream research; test any credible PR before writing a fix. All independent

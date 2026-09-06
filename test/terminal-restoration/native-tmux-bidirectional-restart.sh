@@ -22,6 +22,10 @@ remote_ssh_config=${VSCODE_REMOTE_SSH_CONFIG:-}
 remote_server_install_path=${VSCODE_REMOTE_SERVER_INSTALL_PATH:-}
 state_workspace_root=${VSCODE_STATE_WORKSPACE_ROOT:-$profile/User/workspaceStorage}
 session="native-handoff-${port}"
+separate_tmux_sessions=false
+if [[ ${VSCODE_TEST_MODE:-} == save-workspace-mixed-close-reopen || ${VSCODE_RAPID_CLOSE_MIXED_WORKSPACE:-0} == 1 ]]; then
+  separate_tmux_sessions=true
+fi
 external_launch=${VSCODE_EXTERNAL_LAUNCH:-}
 external_kill=${VSCODE_EXTERNAL_KILL:-}
 external_pull_state=${VSCODE_EXTERNAL_PULL_STATE:-}
@@ -99,7 +103,7 @@ kill_build() {
 cleanup() {
   kill_build
   tmux kill-session -t "$session" 2>/dev/null || true
-  if [[ ${VSCODE_TEST_MODE:-bidirectional} == save-workspace-mixed-close-reopen ]]; then
+  if [[ $separate_tmux_sessions == true ]]; then
     while IFS= read -r generated_session; do
       [[ -z $generated_session ]] || tmux kill-session -t "=$generated_session" 2>/dev/null || true
     done < <(tmux list-sessions -F '#{session_name}' 2>/dev/null | grep -E "^${session}-[0-9]+$" || true)
@@ -132,7 +136,7 @@ printf '%s\n' \
   '  "security.workspace.trust.enabled": false,' \
   '  "update.mode": "none"' \
   '}' >"$profile/User/settings.json"
-if [[ ${VSCODE_TEST_MODE:-bidirectional} == save-workspace-mixed-close-reopen ]]; then
+if [[ $separate_tmux_sessions == true ]]; then
   # Fixed per-terminal arguments survive process revival. $PPID is neither
   # unique per terminal nor stable across a pty-host restart.
   tmp_settings="$profile/User/settings.json.tmp"
@@ -496,7 +500,7 @@ visible_terminal_count() {
 terminal_profile_counter=0
 create_terminal() {
   local before after profile_name='Matrix native tmux'
-  if [[ ${VSCODE_TEST_MODE:-bidirectional} == save-workspace-mixed-close-reopen ]]; then
+  if [[ $separate_tmux_sessions == true ]]; then
     profile_name="Matrix native tmux $((terminal_profile_counter + 1))"
   fi
   before=$(visible_terminal_count)
@@ -681,7 +685,7 @@ wait_for_tmux_attachment() {
 
 assert_exact_native_clients() {
   local expected=$1 sample count stable=0 complete expected_map
-  if [[ ${VSCODE_TEST_MODE:-bidirectional} == save-workspace-mixed-close-reopen ]]; then
+  if [[ $separate_tmux_sessions == true ]]; then
     expected_map=$(jq -cn --arg session "$session" --argjson count "$expected" \
       'reduce range(1; $count+1) as $i ({}; .[$session + "-" + ($i|tostring)] = 1)')
   else
@@ -728,10 +732,15 @@ reveal_panel_if_hidden() {
 : >"$artifacts/results.log"
 kill_build
 phase=create-and-move
+if [[ ${VSCODE_RAPID_CLOSE_INITIAL_WORKSPACE_FILE:-0} == 1 ]]; then
+  initial_workspace_file="$base/rapid-close-initial.code-workspace"
+  jq -n --arg folder "$workspace" '{folders:[{path:$folder}]}' >"$initial_workspace_file"
+  workspace=$initial_workspace_file
+fi
 launch
 
 if [[ ${VSCODE_TEST_MODE:-bidirectional} == reload-close-during-startup ]]; then
-  source "$(dirname "${BASH_SOURCE[0]}")/reload-close-during-startup.sh"
+  source "${VSCODE_RAPID_CLOSE_SCRIPT:-$(dirname "${BASH_SOURCE[0]}")/reload-close-during-startup.sh}"
   exit 0
 fi
 
