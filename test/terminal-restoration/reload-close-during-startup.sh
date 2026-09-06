@@ -26,7 +26,9 @@ done
 [[ $ready == true ]] || { echo 'HARNESS FAIL: no new renderer generation'; exit 2; }
 phase=rapid-close-during-reload
 "$driver" --port "$port" text >"$artifacts/$phase-ui.txt" 2>/dev/null || true
-gui_shortcut ctrl+shift+w
+# The VS Code keybinding registry may not exist in the new renderer yet.
+# Use the native window-manager close action, equivalent to its titlebar X.
+gui_shortcut alt+f4
 closed=false
 for attempt in $(seq 1 120); do
   if ! curl --max-time 1 -fsS "http://127.0.0.1:$port/json/version" >/dev/null 2>&1; then
