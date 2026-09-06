@@ -106,6 +106,32 @@ suite('Workbench - TerminalService', () => {
 		});
 	}
 
+	test('layout persistence does not publish an incompletely attached restored group', async () => {
+		await configurationService.setUserConfiguration(TERMINAL_CONFIG_SECTION, { enablePersistentSessions: true });
+		configurationService.onDidChangeConfigurationEmitter.fire({
+			affectsConfiguration: () => true,
+			affectedKeys: ['terminal.integrated.enablePersistentSessions']
+		} as IConfigurationChangeEvent);
+		const instance = {
+			...createTerminalInstance(),
+			onIconChanged: Event.None,
+			persistentProcessId: undefined,
+			shellLaunchConfig: { attachPersistentProcess: { id: 41, pid: 1041 } },
+		} as ITerminalInstance;
+		const group = { getLayoutInfo: () => ({ isActive: true, terminals: [] }) };
+		Reflect.set(terminalService, '_terminalGroupService', { instances: [instance], groups: [group], activeGroup: group });
+		let layoutWrites = 0;
+		Reflect.set(terminalService, '_primaryBackend', {
+			setTerminalLayoutInfo: async () => { layoutWrites++; },
+		} satisfies Partial<ITerminalBackend>);
+		await runWithFakedTimers({}, async () => {
+			const saveState = Reflect.get(terminalService, '_saveState') as () => void;
+			saveState.call(terminalService);
+			await timeout(600);
+		});
+		strictEqual(layoutWrites, 0, 'an empty group must not replace the recoverable restored layout');
+	});
+
 	suite('background terminals', () => {
 		test('should remove disposed hidden terminals and their listeners', async () => {
 			const disposalEmitters = Array.from({ length: 3 }, () => store.add(new Emitter<ITerminalInstance>()));
