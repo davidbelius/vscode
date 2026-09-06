@@ -7,7 +7,9 @@ The combined-candidate GUI suite lost a mixed terminal layout when it closed
 a newly reloaded renderer before the GUI had restored. The settled-window
 case passes after requiring actual visible topology rather than old SQLite
 state. This probe investigates whether rapid reload/close is independently a
-product defect; a failing upstream result is not yet established.
+product defect. The corrected native-close probe is now red on upstream:
+three panel terminals become one after reopening. See
+[evidence and upstream research](rapid-reload-close-regression.md).
 
 The minimal sequence creates three native tmux-backed panel terminals using
 the GUI, reloads through the Command Palette, closes the new renderer using
