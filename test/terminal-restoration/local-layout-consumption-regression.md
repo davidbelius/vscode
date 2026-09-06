@@ -102,3 +102,25 @@ not a multi-second default. Neither fact proves delivery or disk durability
 under the original legacy forced teardown. Keep the original anomaly open;
 do not turn the mocked interleaving into a claimed GUI root cause or implement
 a speculative fix from it.
+
+## Targeted diagnostic probe (prepared; GUI run pending)
+
+`local-layout-gap-crash-probe.sh` is a local-only diagnostic override for the
+native harness's `VSCODE_RAPID_CLOSE_SCRIPT`. It creates and renames a native
+tmux terminal via the GUI, then reloads through the GUI. A read-only SQLite
+observer waits for the previously present layout key to disappear and injects
+one abrupt desktop exit through a validated Linux pidfd. The next GUI reopen
+checks the terminal count, attachment count and explicit name.
+
+This deliberately timed crash is diagnostic, **not a GUI acceptance test**,
+not a reproduction of the user's normal close action, and not proof of the
+original anomaly's cause. The observer never edits VS Code storage. Four helper
+tests passed using disposable child processes: exact-profile targeting,
+missing initial layout, timeout and target exit. No live probe has run yet.
+
+After the Windows matrix finishes, use a fresh local evidence root and the
+071c diagnostic binary, with:
+`VSCODE_TEST_MODE=reload-close-during-startup` and
+`VSCODE_RAPID_CLOSE_SCRIPT=$HOME/vscode-source-terminal-restore-test/local-layout-gap-crash-probe.sh`.
+Do not run it concurrently with a matrix. A missing observed gap is inconclusive,
+not a pass or a product failure. Preserve the journal and before/after images.
