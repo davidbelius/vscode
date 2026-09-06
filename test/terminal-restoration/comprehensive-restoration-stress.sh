@@ -9,22 +9,39 @@ native=${VSCODE_NATIVE_STRESS_SCRIPT:-$script_dir/native-tmux-bidirectional-rest
 terminal_sessions=${VSCODE_TS_STRESS_SCRIPT:-$script_dir/terminal-sessions-bidirectional-restart.sh}
 packaged_server=${VSCODE_PACKAGED_SERVER_ROOT:-}
 
+# All matrices share ArchSurface's loopback ports, even when the GUI is on
+# Windows. A Windows forwarding hook reclaims those ports and can terminate
+# a simultaneous local test. Refuse overlap before touching any test state.
+exec 9>"${XDG_RUNTIME_DIR:-/tmp}/vscode-restoration-matrix-$(id -u).lock"
+if ! flock -n 9; then
+  printf 'HARNESS FAIL: another restoration matrix owns the shared test ports; run matrices sequentially.\n' >&2
+  exit 2
+fi
+
 mkdir -p "$root"
 results="$root/results.log"
 : >"$results"
 sha256sum "$0" "$native" "$terminal_sessions" \
   "$script_dir/hidden-tmux-client-regression.sh" "$script_dir/assert-tmux-client-counts.py" \
   "$script_dir/reload-close-during-startup.sh" "$script_dir/x11_keys.py" \
+  "$script_dir/reopen-close-during-startup.sh" \
   "$script_dir/windows-vm-gui-input.py" "$script_dir/windows-vm-process-observer.py" \
   "$script_dir/windows-vm-process-observer.sh" \
   "$script_dir/desktop-process-observer.py" \
+  "$script_dir/gui-palette-input.sh" "$script_dir/install-windows-vm-gui-input-task.ps1" \
+  "$script_dir/graceful-test-window-close.sh" \
+  "$script_dir/layout-matches.sh" \
+  "$script_dir/windows_matrix_processes.py" "$script_dir/windows-vm-stop-scoped.sh" \
+  "$script_dir/windows-vm-stop.sh" "$script_dir/launch-windows-vm-matrix.py" \
   >"$root/harness-sha256.txt"
 
 run_case() {
   local name=$1
   shift
   printf 'START %s\n' "$name" | tee -a "$results"
-  if "$@" >"$root/$name.log" 2>&1; then
+  # Only the dispatcher owns the lock; surviving PTYs/SSH helpers must not
+  # inherit it and block the next matrix after this dispatcher exits.
+  if "$@" 9>&- >"$root/$name.log" 2>&1; then
     printf 'PASS  %s\n' "$name" | tee -a "$results"
   else
     status=$?
@@ -53,6 +70,25 @@ run_case native-title-process-reattach env "${common[@]}" \
   VSCODE_RESTART_MODE=hard VSCODE_TEST_MODE=process-reattach \
   VSCODE_NATIVE_HANDOFF_BASE="$root/native-title-process-reattach-state" \
   "$native" 19510
+
+# Preserve the failing Windows action sequence as a required regression, not
+# just a one-off diagnostic. Include early timings and a settled control on
+# each enabled platform; the helper asserts all three names and tmux clients.
+for timing in 0 4 settled; do
+  delay=$timing
+  settled=0
+  if [[ $timing == settled ]]; then
+    delay=0
+    settled=1
+  fi
+  run_case "native-reopen-close-$timing" env "${common[@]}" \
+    VSCODE_TEST_MODE=reload-close-during-startup \
+    VSCODE_RAPID_CLOSE_INITIAL_WORKSPACE_FILE=1 \
+    VSCODE_RAPID_CLOSE_SCRIPT="$script_dir/reopen-close-during-startup.sh" \
+    VSCODE_REOPEN_CLOSE_DELAY_SECONDS="$delay" VSCODE_REOPEN_WAIT_FOR_TERMINALS="$settled" \
+    VSCODE_NATIVE_HANDOFF_BASE="$root/native-reopen-close-$timing-state" \
+    "$native" 19522
+done
 
 run_case native-missing-pty-editor-title env "${common[@]}" \
   VSCODE_RESTART_MODE=hard VSCODE_TEST_MODE=missing-pty-editor-title \
