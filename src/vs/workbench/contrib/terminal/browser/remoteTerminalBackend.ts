@@ -52,6 +52,7 @@ export class RemoteTerminalBackendContribution implements IWorkbenchContribution
 
 class RemoteTerminalBackend extends BaseTerminalBackend implements ITerminalBackend {
 	private readonly _ptys: Map<number, RemotePty> = new Map();
+	private _snapshotDiagnosticSequence = 0;
 
 	private readonly _whenConnected = new DeferredPromise<void>();
 	get whenReady(): Promise<void> { return this._whenConnected.p; }
@@ -147,7 +148,10 @@ class RemoteTerminalBackend extends BaseTerminalBackend implements ITerminalBack
 			throw new Error(`Cannot persist terminal state when there is no remote!`);
 		}
 		const ids = Array.from(this._ptys.keys());
+		const sequence = ++this._snapshotDiagnosticSequence;
+		this._logService.info('[panel-revival-diagnosis] snapshot begin', { sequence, workspace: this._getWorkspaceId(), ids });
 		const serialized = await this._remoteTerminalChannel.serializeTerminalState(ids);
+		this._logService.info('[panel-revival-diagnosis] snapshot write', { sequence, workspace: this._getWorkspaceId(), ids: this._deserializeTerminalState(serialized)?.map(state => state.id) });
 		this._storageService.store(TerminalStorageKeys.TerminalBufferState, serialized, StorageScope.WORKSPACE, StorageTarget.MACHINE);
 	}
 
@@ -337,6 +341,7 @@ class RemoteTerminalBackend extends BaseTerminalBackend implements ITerminalBack
 		// Revive processes if needed
 		const serializedState = this._storageService.get(TerminalStorageKeys.TerminalBufferState, StorageScope.WORKSPACE);
 		const reviveBufferState = this._deserializeTerminalState(serializedState);
+		this._logService.info('[panel-revival-diagnosis] restoration read', { workspace: workspaceId, ids: reviveBufferState?.map(state => state.id) });
 		if (reviveBufferState && reviveBufferState.length > 0) {
 			try {
 				// Note that remote terminals do not get their environment re-resolved unlike in local terminals
@@ -345,6 +350,7 @@ class RemoteTerminalBackend extends BaseTerminalBackend implements ITerminalBack
 				await this._remoteTerminalChannel.reviveTerminalProcesses(workspaceId, reviveBufferState, Intl.DateTimeFormat().resolvedOptions().locale);
 				mark('code/terminal/didReviveTerminalProcessesRemote');
 				this._storageService.remove(TerminalStorageKeys.TerminalBufferState, StorageScope.WORKSPACE);
+				this._logService.info('[panel-revival-diagnosis] restoration consumed buffer', { workspace: workspaceId });
 				// If reviving processes, send the terminal layout info back to the pty host as it
 				// will not have been persisted on application exit
 				const layoutInfo = this._storageService.get(TerminalStorageKeys.TerminalLayoutInfo, StorageScope.WORKSPACE);

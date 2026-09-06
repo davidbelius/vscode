@@ -670,6 +670,7 @@ export class TerminalService extends Disposable implements ITerminalService {
 	}
 
 	private async _onBeforeShutdownAsync(reason: ShutdownReason): Promise<boolean> {
+		this._logService.info('[panel-revival-diagnosis] before shutdown', { reason, state: this._connectionState, instances: this.instances.map(instance => ({ id: instance.instanceId, persistentId: instance.persistentProcessId, attachId: instance.shellLaunchConfig.attachPersistentProcess?.id })) });
 		if (this.instances.length === 0) {
 			// No terminal instances, don't veto
 			return false;
@@ -694,6 +695,7 @@ export class TerminalService extends Disposable implements ITerminalService {
 					this._primaryBackend?.persistTerminalState(),
 					timeout(2000)
 				]);
+				this._logService.info('[panel-revival-diagnosis] shutdown persistence returned');
 			}
 
 			// Persist terminal _processes_
@@ -754,6 +756,7 @@ export class TerminalService extends Disposable implements ITerminalService {
 	}
 
 	private _onWillShutdown(e: WillShutdownEvent): void {
+		this._logService.info('[panel-revival-diagnosis] will shutdown', { reason: e.reason, ids: this.instances.map(instance => instance.persistentProcessId) });
 		// Don't touch processes if the shutdown was a result of reload as they will be reattached
 		const shouldPersistTerminals = this._terminalConfigurationService.config.enablePersistentSessions && e.reason === ShutdownReason.RELOAD;
 
@@ -796,6 +799,7 @@ export class TerminalService extends Disposable implements ITerminalService {
 		}
 		const tabs = this._terminalGroupService.groups.map(g => g.getLayoutInfo(g === this._terminalGroupService.activeGroup));
 		const state: ITerminalsLayoutInfoById = { tabs, background: this._backgroundedTerminalInstances.map(bg => bg.instance).filter(i => i.shellLaunchConfig.forcePersist).map(i => i.persistentProcessId).filter((e): e is number => e !== undefined) };
+		this._logService.info('[panel-revival-diagnosis] layout write', { persistTerminalState, stageLayoutForRevival, workspaceId, preparingShutdown: this._isPreparingShutdown, shuttingDown: this._isShuttingDown, tabs });
 		if (stageLayoutForRevival) {
 			// Workspace storage already targets the newly entered workspace, but a
 			// remote terminal backend can remain scoped to the old workspace until
