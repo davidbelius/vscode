@@ -24,6 +24,7 @@ suite('RemoteTerminalBackend - incomplete revival', () => {
 	let buffer: string;
 	let layout: string;
 	let serializeCalls: number;
+	let layoutResponse: Promise<void>;
 
 	setup(() => {
 		const instantiationService = workbenchInstantiationService(undefined, store);
@@ -31,6 +32,7 @@ suite('RemoteTerminalBackend - incomplete revival', () => {
 		response = new DeferredPromise<string>();
 		serializationStarted = new DeferredPromise<void>();
 		serializeCalls = 0;
+		layoutResponse = Promise.resolve();
 		buffer = JSON.stringify({ version: 1, state: [{ id: 41 }, { id: 42 }, { id: 43 }] });
 		layout = JSON.stringify({ tabs: [{ isActive: true, terminals: [41, 42, 43].map(terminal => ({ terminal, relativeSize: 1 / 3 })) }] });
 		storage.store(TerminalStorageKeys.TerminalBufferState, buffer, StorageScope.WORKSPACE, StorageTarget.MACHINE);
@@ -50,7 +52,7 @@ suite('RemoteTerminalBackend - incomplete revival', () => {
 			onProcessExit: Event.None,
 			onExecuteCommand: Event.None,
 			reviveTerminalProcesses: async () => {},
-			setTerminalLayoutInfo: async () => {},
+			setTerminalLayoutInfo: async () => layoutResponse,
 			getTerminalLayoutInfo: async () => undefined,
 			serializeTerminalState: async () => { serializeCalls++; await serializationStarted.complete(); return response.p; },
 		});
@@ -100,11 +102,28 @@ suite('RemoteTerminalBackend - incomplete revival', () => {
 		const nextBuffer = JSON.stringify({ version: 1, state: [{ id: 51 }] });
 		const nextLayout = { tabs: [{ isActive: true, activePersistentProcessId: 51, terminals: [{ terminal: 51, relativeSize: 1 }] }], background: [] };
 		await response.complete(nextBuffer);
-		await backend.persistTerminalState();
-		await backend.setTerminalLayoutInfo(nextLayout);
+		await backend.persistTerminalState(undefined, nextLayout);
 		deepStrictEqual({
 			buffer: storage.get(TerminalStorageKeys.TerminalBufferState, StorageScope.WORKSPACE),
 			layout: storage.get(TerminalStorageKeys.TerminalLayoutInfo, StorageScope.WORKSPACE),
 		}, { buffer: nextBuffer, layout: JSON.stringify(nextLayout) });
+	});
+
+	test('cancellation during layout publication preserves both previous records', async () => {
+		backend.setReady();
+		const publishing = new DeferredPromise<void>();
+		layoutResponse = publishing.p;
+		const cancellation = store.add(new CancellationTokenSource());
+		const nextBuffer = JSON.stringify({ version: 1, state: [{ id: 51 }] });
+		await response.complete(nextBuffer);
+		const saving = backend.persistTerminalState(cancellation.token, { tabs: [], background: [] });
+		await serializationStarted.p;
+		// Let the serialization continuation reach its next await before canceling.
+		await Promise.resolve();
+		await Promise.resolve();
+		cancellation.cancel();
+		await publishing.complete();
+		await saving;
+		assertRecoveryRecords();
 	});
 });

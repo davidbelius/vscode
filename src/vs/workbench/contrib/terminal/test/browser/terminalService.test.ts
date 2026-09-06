@@ -136,7 +136,12 @@ suite('Workbench - TerminalService', () => {
 		const group = { getLayoutInfo: () => ({ isActive: true, terminals: currentIds.map(terminal => ({ terminal, relativeSize: 1 / 3 })) }) };
 		Reflect.set(terminalService, '_terminalGroupService', { instances, groups: [group], activeGroup: group });
 		Reflect.set(terminalService, '_primaryBackend', {
-			persistTerminalState: async () => { savedProcesses = [...currentIds]; },
+			persistTerminalState: async (_token, layout) => {
+				savedProcesses = [...currentIds];
+				if (layout) {
+					savedLayout = layout.tabs.flatMap(tab => tab.terminals.map(item => item.terminal));
+				}
+			},
 			setTerminalLayoutInfo: async layout => { savedLayout = layout?.tabs.flatMap(tab => tab.terminals.map(item => item.terminal)) ?? []; },
 		} satisfies Partial<ITerminalBackend>);
 		const lifecycle = instantiationService.invokeFunction(accessor => accessor.get(ILifecycleService)) as TestLifecycleService;

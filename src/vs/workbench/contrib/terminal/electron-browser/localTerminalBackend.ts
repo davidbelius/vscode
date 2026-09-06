@@ -181,7 +181,7 @@ class LocalTerminalBackend extends BaseTerminalBackend implements ITerminalBacke
 		return this._proxy.acceptDetachInstanceReply(requestId, persistentProcessId);
 	}
 
-	async persistTerminalState(token: CancellationToken = CancellationToken.None): Promise<void> {
+	async persistTerminalState(token: CancellationToken = CancellationToken.None, _layout?: ITerminalsLayoutInfoById): Promise<void> {
 		await raceCancellation(this.whenReady, token);
 		if (token.isCancellationRequested) {
 			return;

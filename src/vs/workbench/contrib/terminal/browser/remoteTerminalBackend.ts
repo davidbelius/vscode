@@ -143,7 +143,7 @@ export class RemoteTerminalBackend extends BaseTerminalBackend implements ITermi
 		return this._remoteTerminalChannel.acceptDetachInstanceReply(requestId, persistentProcessId);
 	}
 
-	async persistTerminalState(token: CancellationToken = CancellationToken.None): Promise<void> {
+	async persistTerminalState(token: CancellationToken = CancellationToken.None, _layout?: ITerminalsLayoutInfoById): Promise<void> {
 		await raceCancellation(this.whenReady, token);
 		if (token.isCancellationRequested) {
 			return;
