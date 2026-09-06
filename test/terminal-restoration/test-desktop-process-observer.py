@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 import importlib.util
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -30,9 +31,9 @@ class ObserverTests(unittest.TestCase):
             child.wait()
         self.temp.cleanup()
 
-    def child(self):
+    def child(self, env=None):
         child = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(30)',
-                                  '--user-data-dir=' + self.temp.name])
+                                  '--user-data-dir=' + self.temp.name], env=env)
         self.children.append(child)
         return child
 
@@ -47,6 +48,12 @@ class ObserverTests(unittest.TestCase):
         self.child()
         with self.assertRaisesRegex(RuntimeError, 'found 2'):
             observer.capture(sys.executable, self.temp.name)
+
+    def test_packaged_cli_is_not_a_second_desktop(self):
+        desktop = self.child()
+        cli = self.child(env={**os.environ, 'ELECTRON_RUN_AS_NODE': '1'})
+        self.assertEqual(observer.capture(sys.executable, self.temp.name)['pid'], desktop.pid)
+        self.assertIsNone(cli.poll())
 
     def test_wait_does_not_kill(self):
         child = self.child()
