@@ -292,6 +292,9 @@ gui_click() {
   fi
 }
 
+source "$(dirname "${BASH_SOURCE[0]}")/gui-palette-input.sh"
+source "$(dirname "${BASH_SOURCE[0]}")/layout-matches.sh"
+
 command() {
   if [[ -n $remote_authority && $1 == 'Terminal: Create New Terminal' ]]; then
     set -- 'Terminal: Create New Terminal (In Active Workspace)'
@@ -321,8 +324,7 @@ command() {
       sleep .1
     done
     [[ $opened == true ]] || { sleep .5; continue; }
-    gui_shortcut ctrl+a
-    gui_type ">$1"
+    gui_replace_palette_query ">$1" || { sleep .5; continue; }
     # A remote workspace can already expose its Explorer while the remote
     # extension host is still registering workspace-extension commands. Keep
     # this exact visible query alive for a short interval, and restart the
@@ -711,7 +713,7 @@ wait_for() {
   for _ in $(seq 1 80); do
     state=$(db_ids)
     visible=$(visible_ids)
-    if [[ "$state" == $expected && "$visible" == $expected ]]; then
+    if layout_matches "$state" "$expected" && layout_matches "$visible" "$expected"; then
       assert_unique_locations "wait-for-${phase}" || {
         kill_build
         exit 1
@@ -746,6 +748,25 @@ record_expected_tmux_sessions() {
   return 1
 }
 
+assert_settled_topology() {
+  local expected=$1 sample stored visible
+  for sample in $(seq 1 10); do
+    stored=$(db_ids)
+    visible=$(visible_ids)
+    printf 'sample=%s stored=%s visible=%s\n' "$sample" "$stored" "$visible" \
+      >>"$artifacts/$phase-settled-topology.txt"
+    if ! layout_matches "$stored" "$expected" || ! layout_matches "$visible" "$expected"; then
+      "$driver" --port "$port" text >"$artifacts/$phase-late-topology-ui.txt" 2>&1 || true
+      "$driver" --port "$port" screenshot "$artifacts/$phase-late-topology.png" || true
+      printf 'FAIL: late topology changed: expected %s, stored=%s visible=%s\n' \
+        "$expected" "$stored" "$visible" | tee -a "$artifacts/results.log"
+      return 1
+    fi
+    sleep 1
+  done
+  "$driver" --port "$port" screenshot "$artifacts/$phase-settled-topology.png"
+}
+
 wait_for_tmux_clients() {
   local expected=$1 sample stable=0 count expected_map
   expected_map=$(cat "$artifacts/expected-tmux-sessions.json")
@@ -773,6 +794,8 @@ wait_for_tmux_clients() {
   "$driver" --port "$port" screenshot "$artifacts/$phase-client-failure.png" || true
   return 1
 }
+
+source "$(dirname "${BASH_SOURCE[0]}")/graceful-test-window-close.sh"
 
 setup
 if [[ -n $external_push_settings ]]; then
@@ -829,7 +852,7 @@ if [[ ${VSCODE_TS_TEST_MODE:-basic} == panel-renamed-restart ]]; then
     exit 1
   fi
   printf '%s\n' "$before_ui" >"$artifacts/panel-renamed-before-restart-ui.txt"
-  kill_build
+  restart_test_build
 
   phase=panel-renamed-after-restart
   launch
@@ -865,7 +888,7 @@ if [[ ${VSCODE_TS_TEST_MODE:-basic} == save-workspace-panel-layout ]]; then
   save_workspace_as_gui "$workspace_file"
   wait_for_remote_renderer_generation "$before_save_time_origin" 'Save Workspace As'
   "$driver" --port "$port" text >"$artifacts/after-save-workspace-ui.txt"
-  kill_build
+  restart_test_build
 
   phase=after-save-workspace-reopen
   workspace=$workspace_file
@@ -918,23 +941,10 @@ if [[ ${VSCODE_TS_TEST_MODE:-basic} == exact-gui-workflow ]]; then
   wait_for_remote_renderer_generation "$before_reload_time_origin" 'Reload Window'
   wait_for 'panel=[0-9]*,[0-9]* editor=[0-9]*'
 
-  # Close the visible window through the palette and reopen it with the same
+  # Close the visible window through native input and reopen it with the same
   # launcher/profile. This intentionally retains all accumulated profile and
   # workspace state from the preceding transitions.
-  gui_shortcut ctrl+shift+w
-  closed=false
-  for _ in $(seq 1 120); do
-    if ! curl --max-time 1 -fsS "http://127.0.0.1:$port/json/version" >/dev/null 2>&1; then
-      closed=true
-      break
-    fi
-    sleep .25
-  done
-  [[ $closed == true ]] || { echo 'HARNESS FAIL: GUI Close Window did not close the client'; exit 2; }
-  # The renderer/DevTools endpoint disappears before Electron's isolated
-  # singleton has necessarily completed shutdown. Ensure that test-owned
-  # process has exited so the reopen cannot be routed into a dying instance.
-  kill_build
+  close_test_window_gracefully
   phase=exact-after-gui-close-reopen
   workspace=$workspace_file
   launch
@@ -970,7 +980,7 @@ if [[ ${VSCODE_TS_TEST_MODE:-basic} == duplicate-id ]]; then
   wait_for 'panel=[0-9]* editor=[0-9]*,[0-9]*'
   printf 'duplicate-regression-before-restart %s\n' "$(db_ids)" | tee "$artifacts/results.log"
   assert_unique_locations duplicate-regression-before-restart
-  kill_build
+  restart_test_build
 
   phase=duplicate-regression-after-restart
   launch
@@ -993,12 +1003,15 @@ if [[ ${VSCODE_TS_TEST_MODE:-basic} == comprehensive ]]; then
   wait_for 'panel=[0-9]* editor=[0-9]*,[0-9]*'
   printf 'round-1-before-restart %s\n' "$(db_ids)" | tee "$artifacts/results.log"
   wait_for_persisted_editor_count 2
-  kill_build
+  restart_test_build
 
   phase=round-1-after-restart
   launch
   wait_for 'panel=[0-9]* editor=[0-9]*,[0-9]*'
   wait_for_tmux_clients 3
+  if [[ ${VSCODE_LATE_TOPOLOGY_FINAL_ONLY:-0} != 1 ]]; then
+    assert_settled_topology 'panel=[0-9]* editor=[0-9]*,[0-9]*'
+  fi
   printf 'round-1-after-restart %s\n' "$(db_ids)" | tee -a "$artifacts/results.log"
   printf 'round-1-live %s\n' "$(live_snapshot)" | tee -a "$artifacts/results.log"
 
@@ -1011,12 +1024,15 @@ if [[ ${VSCODE_TS_TEST_MODE:-basic} == comprehensive ]]; then
   wait_for 'panel=[0-9]* editor=[0-9]*,[0-9]*'
   printf 'round-2-before-restart %s\n' "$(db_ids)" | tee -a "$artifacts/results.log"
   wait_for_persisted_editor_count 2
-  kill_build
+  restart_test_build
 
   phase=round-2-after-restart
   launch
   wait_for 'panel=[0-9]* editor=[0-9]*,[0-9]*'
   wait_for_tmux_clients 3
+  if [[ ${VSCODE_LATE_TOPOLOGY_FINAL_ONLY:-0} != 1 ]]; then
+    assert_settled_topology 'panel=[0-9]* editor=[0-9]*,[0-9]*'
+  fi
   printf 'round-2-after-restart %s\n' "$(db_ids)" | tee -a "$artifacts/results.log"
 
   before_command_count=$(indexed_session_count)
@@ -1042,12 +1058,13 @@ if [[ ${VSCODE_TS_TEST_MODE:-basic} == comprehensive ]]; then
   wait_for 'panel=[0-9]* editor=[0-9]*,[0-9]*,[0-9]*'
   printf 'round-3-before-restart %s\n' "$(db_ids)" | tee -a "$artifacts/results.log"
   wait_for_persisted_editor_count 3
-  kill_build
+  restart_test_build
 
   phase=round-3-after-restart
   launch
   wait_for 'panel=[0-9]* editor=[0-9]*,[0-9]*,[0-9]*'
   wait_for_tmux_clients 4
+  assert_settled_topology 'panel=[0-9]* editor=[0-9]*,[0-9]*,[0-9]*'
   session_count=$(indexed_session_count)
   created_session_count=$((session_count - initial_session_count))
   printf 'round-3-after-restart %s tmux-sessions=%s\n' "$(db_ids)" "$created_session_count" |
@@ -1068,7 +1085,7 @@ sleep 1
 printf 'before-kill %s\n' "$(db_ids)" | tee "$artifacts/results.log"
 assert_unique_locations before-kill
 "$driver" --port "$port" text >"$artifacts/before-kill-ui.txt"
-kill_build
+restart_test_build
 
 phase=post-kill-restart
 launch

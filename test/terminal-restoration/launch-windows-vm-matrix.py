@@ -7,6 +7,8 @@ import os
 import pathlib
 import subprocess
 import sys
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from windows_matrix_processes import inspect_desktops, profile_from_args
 
 
 parser = argparse.ArgumentParser()
@@ -30,6 +32,19 @@ user_data = root / "profile" / "user-data"
 extensions = root / "profile" / "extensions"
 settings_path = user_data / "User" / "settings.json"
 
+# Starting another generation must not silently terminate any other VS Code
+# installation or SSH process. The controller must finish its scoped stop.
+scopes = {(str(app), str(user_data))}
+previous_request = root / "launch-request.json"
+if previous_request.exists():
+    previous = json.loads(previous_request.read_text(encoding="utf-8"))
+    previous_profile = profile_from_args(previous["arguments"])
+    if previous_profile:
+        scopes.add((previous["app"], previous_profile))
+for scoped_app, scoped_profile in scopes:
+    if inspect_desktops(scoped_app, scoped_profile):
+        raise SystemExit("Scoped test desktop still running; complete its stop before launching")
+
 settings = json.loads(settings_path.read_text(encoding="utf-8-sig"))
 staged_settings = pathlib.Path(__file__).with_name("matrix-test-settings.json")
 if staged_settings.exists():
@@ -49,16 +64,8 @@ if args.native_profile:
     settings["terminal.integrated.defaultProfile.linux"] = profile_name
 settings_path.write_text(json.dumps(settings, indent=2), encoding="utf-8")
 
-for image in ("Code - OSS.exe", "Code - Insiders.exe", "Code.exe", "ssh.exe"):
-    subprocess.run(
-        ["taskkill.exe", "/F", "/IM", image],
-        stdout=subprocess.DEVNULL,
-        stderr=subprocess.DEVNULL,
-        check=False,
-        timeout=10,
-    )
-
 arguments = [
+    "--log=trace",
     f"--user-data-dir={user_data}",
     f"--extensions-dir={extensions}",
     f"--remote-debugging-port={args.debug_port}",

@@ -100,6 +100,8 @@ kill_build() {
   done
 }
 
+source "$(dirname "${BASH_SOURCE[0]}")/graceful-test-window-close.sh"
+
 cleanup() {
   kill_build
   tmux kill-session -t "$session" 2>/dev/null || true
@@ -223,6 +225,11 @@ launch() {
       fi
       sleep .05
     done
+    if [[ $ready == true && ${VSCODE_LAUNCH_RETURN_AT_RENDERER:-0} == 1 ]]; then
+      # Diagnostic timing probe: caller owns readiness and early GUI close.
+      # Normal acceptance launches retain all remote-readiness checks below.
+      return 0
+    fi
     if [[ $ready == true && -n $remote_authority ]]; then
       remote_label=${remote_authority#ssh-remote+}
       remote_ready=false
@@ -310,6 +317,9 @@ gui_click() {
   fi
 }
 
+source "$(dirname "${BASH_SOURCE[0]}")/gui-palette-input.sh"
+source "$(dirname "${BASH_SOURCE[0]}")/layout-matches.sh"
+
 command() {
 	if [[ -n $remote_authority && $1 == 'Terminal: Create New Terminal' ]]; then
 		set -- 'Terminal: Create New Terminal (In Active Workspace)'
@@ -331,8 +341,7 @@ command() {
 			sleep .1
 		done
 		[[ $opened == true ]] || { sleep .5; continue; }
-		gui_shortcut ctrl+a
-		gui_type ">$1"
+		gui_replace_palette_query ">$1" || { sleep .5; continue; }
 		for _ in $(seq 1 30); do
 			state=$("$driver" --port "$port" eval \
 				"(()=>{const w=[...document.querySelectorAll('.quick-input-widget')].find(e=>e.offsetParent);return {input:w?.querySelector('input')?.value||'',match:!![...(w?.querySelectorAll('.monaco-list-row')||[])].filter(e=>e.offsetParent).find(e=>e.textContent.trim().includes($query))}})()" \
@@ -649,7 +658,7 @@ wait_for() {
   for _ in $(seq 1 300); do
     state=$(ids)
     visible=$(visible_ids)
-    if [[ "$state" == $expected && "$visible" == $expected ]]; then
+    if layout_matches "$state" "$expected" && layout_matches "$visible" "$expected"; then
       assert_unique_locations "wait-for-${phase}" || exit 1
       return
     fi
@@ -824,17 +833,7 @@ if [[ ${VSCODE_TEST_MODE:-bidirectional} == save-workspace-mixed-reload \
   wait_for 'panel=[0-9]*,[0-9]* editor=[0-9]*'
   "$driver" --port "$port" text >"$artifacts/mixed-after-reload-ui.txt"
   if [[ ${VSCODE_TEST_MODE:-bidirectional} == save-workspace-mixed-close-reopen ]]; then
-    gui_shortcut ctrl+shift+w
-    closed=false
-    for _ in $(seq 1 120); do
-      if ! curl --max-time 1 -fsS "http://127.0.0.1:$port/json/version" >/dev/null 2>&1; then
-        closed=true
-        break
-      fi
-      sleep .25
-    done
-    [[ $closed == true ]] || { echo 'HARNESS FAIL: GUI Close Window did not close the client'; exit 2; }
-    kill_build
+    close_test_window_gracefully
     phase=mixed-after-gui-close-reopen
     workspace=$workspace_file
     launch
@@ -856,10 +855,13 @@ fi
 
 if [[ ${VSCODE_TEST_MODE:-bidirectional} == save-workspace-panel-layout ]]; then
   create_terminal
+  if [[ ${VSCODE_SAVE_RENAME_TERMINALS:-0} == 1 ]]; then rename_active_terminal save-close-a; fi
   wait_for 'panel=[0-9]* editor=none'
   create_terminal
+  if [[ ${VSCODE_SAVE_RENAME_TERMINALS:-0} == 1 ]]; then rename_active_terminal save-close-b; fi
   wait_for 'panel=[0-9]*,[0-9]* editor=none'
   create_terminal
+  if [[ ${VSCODE_SAVE_RENAME_TERMINALS:-0} == 1 ]]; then rename_active_terminal save-close-c; fi
   wait_for 'panel=[0-9]*,[0-9]*,[0-9]* editor=none'
   workspace_file="$workspace/save-workspace-layout.code-workspace"
   before_save_time_origin=
@@ -896,7 +898,12 @@ if [[ ${VSCODE_TEST_MODE:-bidirectional} == save-workspace-panel-layout ]]; then
     sleep 3
   fi
   "$driver" --port "$port" text >"$artifacts/after-save-workspace-ui.txt"
-  kill_build
+  if [[ ${VSCODE_SAVE_CLOSE_WAIT_FOR_TERMINALS:-0} == 1 ]]; then
+    wait_for 'panel=[0-9]*,[0-9]*,[0-9]* editor=none'
+  fi
+  printf 'save-workspace-before-close wait-for-terminals=%s\n' \
+    "${VSCODE_SAVE_CLOSE_WAIT_FOR_TERMINALS:-0}" | tee -a "$artifacts/results.log"
+  restart_test_build
 
   phase=after-save-workspace-reopen
   workspace=$workspace_file
@@ -916,7 +923,7 @@ fi
 
 if [[ ${VSCODE_TEST_MODE:-bidirectional} == seeded-overlap-revival ]]; then
   for _ in $(seq 1 3); do
-    [[ "$(ids)" == panel=[0-9]*,[0-9]*' editor=none' ]] && break
+    layout_matches "$(ids)" 'panel=[0-9]*,[0-9]* editor=none' && break
     create_terminal
     sleep .5
   done
@@ -1072,9 +1079,10 @@ if [[ ${VSCODE_TEST_MODE:-bidirectional} == mixed-id-collision ]]; then
   create_terminal
   wait_for 'panel=[0-9]* editor=[0-9]*,[0-9]*'
   printf 'mixed-before-kill %s\n' "$(ids)" | tee -a "$artifacts/results.log"
-  kill_build
+  for mixed_cycle in $(seq 1 "${VSCODE_MIXED_RESTART_CYCLES:-1}"); do
+  restart_test_build
 
-	phase=mixed-post-kill-restart
+	phase="mixed-post-kill-restart-$mixed_cycle"
 	launch
 	# A hard restart may correctly revive the panel terminal while restoring the
 	# panel itself as hidden. Prove that all three original processes attached
@@ -1097,6 +1105,21 @@ if [[ ${VSCODE_TEST_MODE:-bidirectional} == mixed-id-collision ]]; then
     exit 1
   fi
   assert_exact_native_clients 3
+  if [[ ${VSCODE_ASSERT_LATE_PANEL_LAYOUT:-0} == 1 ]]; then
+    for sample in $(seq 1 10); do
+      state=$(ids)
+      visible=$(visible_ids)
+      printf 'stored=%s visible=%s\n' "$state" "$visible" >>"$artifacts/$phase-late-topology.txt"
+      if ! layout_matches "$state" 'panel=[0-9]* editor=[0-9]*,[0-9]*' || ! layout_matches "$visible" 'panel=[0-9]* editor=[0-9]*,[0-9]*'; then
+        "$driver" --port "$port" screenshot "$artifacts/$phase-late-topology.png" || true
+        "$driver" --port "$port" text >"$artifacts/$phase-late-topology-ui.txt" 2>&1 || true
+        printf 'FAIL: late native topology changed: stored=%s visible=%s\n' "$state" "$visible" | tee -a "$artifacts/results.log"
+        exit 1
+      fi
+      sleep 1
+    done
+  fi
+  done
   printf 'PASS: mixed panel/editor restoration assigned globally unique terminal IDs\n' |
     tee -a "$artifacts/results.log"
   exit 0
@@ -1218,6 +1241,8 @@ if [[ ${VSCODE_TEST_MODE:-bidirectional} == process-reattach ]]; then
     exit 1
   }
   assert_exact_native_clients 1
+  "$driver" --port "$port" text >"$artifacts/$phase-ui.txt"
+  "$driver" --port "$port" screenshot "$artifacts/$phase-ui.png"
   printf 'PASS: restored terminal retained its title and relaunched its tmux client\n' |
     tee -a "$artifacts/results.log"
   exit 0
@@ -1231,7 +1256,7 @@ command 'Terminal: Focus Terminal'
 command 'Terminal: Move Terminal into Editor Area'
 wait_for 'panel=none editor=[0-9]*'
 printf 'before-kill %s\n' "$(ids)" | tee -a "$artifacts/results.log"
-kill_build
+restart_test_build
 
 phase=post-kill-restart
 launch
@@ -1270,7 +1295,7 @@ if [[ ${VSCODE_STRESS:-0} == 1 ]]; then
   # save operation (remote workbenches make the timing gap much more visible).
   sleep 2
   printf 'stress-before-restart-2 %s\n' "$(ids)" | tee -a "$artifacts/results.log"
-  kill_build
+  restart_test_build
 
   phase=stress-restart-2
   launch
@@ -1286,7 +1311,7 @@ if [[ ${VSCODE_STRESS:-0} == 1 ]]; then
   wait_for 'panel=none editor=[0-9]*,[0-9]*,[0-9]*,[0-9]*'
   sleep 2
   printf 'stress-before-restart-3 %s\n' "$(ids)" | tee -a "$artifacts/results.log"
-  kill_build
+  restart_test_build
 
   phase=stress-restart-3
   launch

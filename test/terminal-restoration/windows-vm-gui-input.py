@@ -8,8 +8,11 @@ from ctypes import wintypes
 import json
 import os
 import pathlib
+import sys
 import time
 import uuid
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from windows_matrix_processes import inspect_desktops
 
 
 ROOT = pathlib.Path(os.environ["LOCALAPPDATA"]) / "vscode-terminal-restoration-insiders-test"
@@ -47,9 +50,17 @@ def visible_windows():
     return windows
 
 
-def focus_window(title: str):
+def focus_window(title: str, process_id=None):
     matches = [(hwnd, text) for hwnd, text in visible_windows()
                if title.lower() in text.lower()]
+    if process_id is not None:
+        scoped = []
+        for hwnd, text in matches:
+            owner = wintypes.DWORD()
+            ctypes.windll.user32.GetWindowThreadProcessId(hwnd, ctypes.byref(owner))
+            if owner.value == process_id:
+                scoped.append((hwnd, text))
+        matches = scoped
     if not matches:
         raise RuntimeError(f"no visible window contains title {title!r}")
     user32 = ctypes.windll.user32
@@ -85,6 +96,7 @@ VK = {
     "f4": 0x73,
     "a": 0x41,
     "p": 0x50,
+    "r": 0x52,
     "s": 0x53,
     "w": 0x57,
 }
@@ -207,10 +219,81 @@ def click(value: str, hwnd):
     }
 
 
+def replace_input(value: str, hwnd):
+    """Click the inspected input and replace its text in one desktop request."""
+    payload = json.loads(value)
+    x, y, text = payload["x"], payload["y"], payload["text"]
+    if not isinstance(x, (int, float)) or not isinstance(y, (int, float)) or not isinstance(text, str):
+        raise ValueError("replace_input requires numeric x/y and string text")
+    pointer = click(f"{x},{y}", hwnd)
+    shortcut("ctrl+a")
+    type_text(text)
+    return pointer
+
+
+def crash_desktop(value: str):
+    """Force only the captured desktop tree via keyboard input in Windows Run."""
+    token = json.loads(base64.b64decode(value))
+    pid = token["pid"]
+    if type(pid) is not int or pid <= 0:
+        raise ValueError("invalid captured desktop PID")
+    matches = inspect_desktops(token["app"], token["profile"])
+    if len(matches) != 1 or matches[0]["ProcessId"] != pid:
+        raise RuntimeError("captured executable/profile no longer identifies exactly one desktop")
+    kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+    kernel.OpenProcess.argtypes = [wintypes.DWORD, wintypes.BOOL, wintypes.DWORD]
+    kernel.OpenProcess.restype = wintypes.HANDLE
+    kernel.CloseHandle.argtypes = [wintypes.HANDLE]
+    kernel.GetProcessTimes.argtypes = [wintypes.HANDLE] + [ctypes.POINTER(wintypes.FILETIME)] * 4
+    kernel.WaitForSingleObject.argtypes = [wintypes.HANDLE, wintypes.DWORD]
+    kernel.WaitForSingleObject.restype = wintypes.DWORD
+    kernel.GetExitCodeProcess.argtypes = [wintypes.HANDLE, ctypes.POINTER(wintypes.DWORD)]
+    handle = kernel.OpenProcess(0x1000 | 0x100000, False, pid)
+    if not handle:
+        raise ctypes.WinError(ctypes.get_last_error())
+    try:
+        times = [wintypes.FILETIME() for _ in range(4)]
+        if not kernel.GetProcessTimes(handle, *(ctypes.byref(t) for t in times)):
+            raise ctypes.WinError(ctypes.get_last_error())
+        created = (times[0].dwHighDateTime << 32) | times[0].dwLowDateTime
+        if created != token["created"]:
+            raise RuntimeError("captured PID was reused; refusing to signal it")
+        _, caption = focus_window("", process_id=pid)
+        shortcut("meta+r")
+        for _ in range(60):
+            foreground = ctypes.windll.user32.GetForegroundWindow()
+            title = ctypes.create_unicode_buffer(256)
+            cls = ctypes.create_unicode_buffer(256)
+            ctypes.windll.user32.GetWindowTextW(foreground, title, len(title))
+            ctypes.windll.user32.GetClassNameW(foreground, cls, len(cls))
+            if cls.value == "#32770" and title.value.casefold() in {"run", "ausführen"}:
+                break
+            time.sleep(.05)
+        else:
+            raise RuntimeError("Windows Run dialog did not become foreground")
+        shortcut("ctrl+a")
+        executable = str(pathlib.Path(os.environ["SystemRoot"]) / "System32" / "taskkill.exe")
+        type_text(f'"{executable}" /PID {pid} /T /F')
+        shortcut("enter")
+        if kernel.WaitForSingleObject(handle, 10000) != 0:
+            raise RuntimeError("GUI-issued force-stop did not terminate the captured desktop")
+        exit_code = wintypes.DWORD()
+        if not kernel.GetExitCodeProcess(handle, ctypes.byref(exit_code)):
+            raise ctypes.WinError(ctypes.get_last_error())
+        return {"window": caption, "pid": pid, "created": created,
+                "exitCode": exit_code.value, "method": "native-run-taskkill"}
+    finally:
+        kernel.CloseHandle(handle)
+
+
 def execute_request() -> None:
     request = json.loads(REQUEST.read_text(encoding="utf-8-sig"))
     result = {"id": request["id"], "ok": False}
     try:
+        if request["action"] == "crash":
+            result["lifecycle"] = crash_desktop(request["value"])
+            result["ok"] = True
+            return
         window_title = request.get("title") or "Visual Studio Code"
         hwnd, caption = focus_window(window_title)
         result["window"] = caption
@@ -222,13 +305,19 @@ def execute_request() -> None:
             drag(request["value"], hwnd)
         elif request["action"] == "click":
             result["pointer"] = click(request["value"], hwnd)
+        elif request["action"] == "replace_input":
+            result["pointer"] = replace_input(request["value"], hwnd)
         else:
             raise ValueError(f"unsupported action {request['action']!r}")
         time.sleep(0.1)
         result["ok"] = True
     except Exception as error:  # result is consumed by the controlling harness
         result["error"] = repr(error)
-    RESULT.write_text(json.dumps(result), encoding="utf-8")
+    finally:
+        RESULT.write_text(json.dumps(result), encoding="utf-8")
+        if request["action"] == "crash":
+            with (ROOT / "gui-lifecycle-events.jsonl").open("a", encoding="utf-8") as log:
+                log.write(json.dumps({"time": time.time(), **result}) + "\n")
 
 
 def serve_requests(idle_seconds: float = 300) -> None:
@@ -253,25 +342,30 @@ def serve_requests(idle_seconds: float = 300) -> None:
         time.sleep(0.02)
 
 
-parser = argparse.ArgumentParser()
-parser.add_argument("--request", action="store_true")
-parser.add_argument("--request-b64")
-parser.add_argument("action", nargs="?")
-parser.add_argument("value", nargs="?")
-parser.add_argument("title", nargs="?", default="Visual Studio Code")
-args = parser.parse_args()
-if args.request_b64:
-    try:
-        payload = json.loads(base64.b64decode(args.request_b64).decode("utf-8"))
-        action = payload["action"]
-        value = payload["value"]
-        title = payload.get("title") or "Visual Studio Code"
-    except (ValueError, KeyError, TypeError) as error:
-        parser.error(f"invalid --request-b64 payload: {error}")
-    write_request(action, value, title)
-elif args.request:
-    if not args.action or args.value is None:
-        parser.error("--request requires ACTION VALUE [TITLE]")
-    write_request(args.action, args.value, args.title)
-else:
-    serve_requests()
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--request", action="store_true")
+    parser.add_argument("--request-b64")
+    parser.add_argument("action", nargs="?")
+    parser.add_argument("value", nargs="?")
+    parser.add_argument("title", nargs="?", default="Visual Studio Code")
+    args = parser.parse_args()
+    if args.request_b64:
+        try:
+            payload = json.loads(base64.b64decode(args.request_b64).decode("utf-8"))
+            action = payload["action"]
+            value = payload["value"]
+            title = payload.get("title") or "Visual Studio Code"
+        except (ValueError, KeyError, TypeError) as error:
+            parser.error(f"invalid --request-b64 payload: {error}")
+        write_request(action, value, title)
+    elif args.request:
+        if not args.action or args.value is None:
+            parser.error("--request requires ACTION VALUE [TITLE]")
+        write_request(args.action, args.value, args.title)
+    else:
+        serve_requests()
+
+
+if __name__ == "__main__":
+    main()

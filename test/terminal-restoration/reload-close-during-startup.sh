@@ -58,6 +58,17 @@ for attempt in $(seq 1 120); do
   sleep .1
 done
 [[ $ready == true ]] || { echo 'HARNESS FAIL: no new renderer generation'; exit 2; }
+# An explicit timing probe distinguishes closing before the remote backend is
+# available from closing while it is consuming restoration state. The default
+# keeps the original immediate-close stimulus; this is not an acceptance wait.
+if [[ ${VSCODE_RAPID_CLOSE_DELAY_SECONDS:-0} != 0 ]]; then
+  delay=${VSCODE_RAPID_CLOSE_DELAY_SECONDS}
+  [[ $delay =~ ^(([0-9]|[12][0-9])(\.[0-9]+)?|30(\.0+)?)$ ]] || {
+    echo 'HARNESS FAIL: close delay must be a number from 0 through 30 seconds'; exit 2;
+  }
+  printf 'Timing probe: closing %s seconds after new renderer\n' "$delay" | tee -a "$artifacts/results.log"
+  sleep "$delay"
+fi
 phase=rapid-close-during-reload
 "$driver" --port "$port" text >"$artifacts/$phase-ui.txt" 2>/dev/null || true
 # The VS Code keybinding registry may not exist in the new renderer yet.
@@ -86,3 +97,4 @@ assert_exact_native_clients 3
 "$driver" --port "$port" text >"$artifacts/$phase-ui.txt"
 printf 'PASS: three native terminals survived reload followed by immediate GUI close/reopen (mixed-workspace=%s)\n' "${VSCODE_RAPID_CLOSE_MIXED_WORKSPACE:-0}" |
   tee -a "$artifacts/results.log"
+"$driver" --port "$port" screenshot "$artifacts/$phase-ui.png"
