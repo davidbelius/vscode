@@ -108,6 +108,50 @@ suite('Workbench - TerminalService', () => {
 		});
 	}
 
+	test('shutdown after attachment saves matching process and layout identities', async () => {
+		await terminalService.whenConnected;
+		await configurationService.setUserConfiguration(TERMINAL_CONFIG_SECTION, {
+			enablePersistentSessions: true,
+			persistentSessionReviveProcess: 'onExitAndWindowClose',
+		});
+		configurationService.onDidChangeConfigurationEmitter.fire({
+			source: ConfigurationTarget.USER,
+			change: { keys: ['terminal.integrated.persistentSessionReviveProcess'], overrides: [] },
+			affectsConfiguration: () => true,
+			affectedKeys: new Set(['terminal.integrated.persistentSessionReviveProcess'])
+		});
+		// Windows trace: the first revive maps 5/6/7 to 8/9/10. Closing once
+		// attachment finishes must not pair the new buffer with the old layout.
+		let savedProcesses = [5, 6, 7];
+		let savedLayout = [5, 6, 7];
+		const currentIds = [8, 9, 10];
+		const instances = currentIds.map(id => ({
+			...createTerminalInstance(),
+			instanceId: id,
+			persistentProcessId: id,
+			processReady: Promise.resolve(),
+			onIconChanged: Event.None,
+			shellLaunchConfig: { attachPersistentProcess: { id, pid: id + 1000 } },
+		} as ITerminalInstance));
+		const group = { getLayoutInfo: () => ({ isActive: true, terminals: currentIds.map(terminal => ({ terminal, relativeSize: 1 / 3 })) }) };
+		Reflect.set(terminalService, '_terminalGroupService', { instances, groups: [group], activeGroup: group });
+		Reflect.set(terminalService, '_primaryBackend', {
+			persistTerminalState: async () => { savedProcesses = [...currentIds]; },
+			setTerminalLayoutInfo: async layout => { savedLayout = layout?.tabs.flatMap(tab => tab.terminals.map(item => item.terminal)) ?? []; },
+		} satisfies Partial<ITerminalBackend>);
+		const lifecycle = instantiationService.invokeFunction(accessor => accessor.get(ILifecycleService)) as TestLifecycleService;
+		const vetoes: Promise<boolean>[] = [];
+		await runWithFakedTimers({}, async () => {
+			lifecycle.fireBeforeShutdown({
+				reason: ShutdownReason.CLOSE,
+				veto: value => { vetoes.push(Promise.resolve(value)); },
+				finalVeto: () => { throw new Error('unexpected final veto'); }
+			});
+			await Promise.all(vetoes);
+		});
+		deepStrictEqual({ savedProcesses, savedLayout }, { savedProcesses: currentIds, savedLayout: currentIds });
+	});
+
 	test('layout persistence does not publish an incompletely attached restored group', async () => {
 		await configurationService.setUserConfiguration(TERMINAL_CONFIG_SECTION, { enablePersistentSessions: true });
 		configurationService.onDidChangeConfigurationEmitter.fire({
