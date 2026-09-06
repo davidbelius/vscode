@@ -12,6 +12,10 @@ phase=rapid-close-before-reload
 assert_exact_native_clients 3
 "$driver" --port "$port" text >"$artifacts/$phase-ui.txt"
 old_generation=$("$driver" --port "$port" eval 'performance.timeOrigin' | jq -r '.result.result.value')
+[[ -z $external_launch ]] || { echo 'HARNESS FAIL: this probe needs a Windows process-exit observer before remote GUI use'; exit 2; }
+original_client_pid=$(ps -u "$(id -u)" -o pid=,args= |
+  awk -v binary="$binary" -v profile="$profile" '$2 == binary && index($0, " --type=") == 0 && index($0, profile) > 0 { print $1 }')
+[[ $original_client_pid =~ ^[0-9]+$ ]] || { echo 'HARNESS FAIL: expected one scoped desktop process'; exit 2; }
 command 'Developer: Reload Window' || true
 ready=false
 for attempt in $(seq 1 120); do
@@ -38,11 +42,19 @@ for attempt in $(seq 1 120); do
   sleep .25
 done
 [[ $closed == true ]] || { echo 'HARNESS FAIL: GUI close did not close the window'; exit 2; }
+exited=false
+for attempt in $(seq 1 240); do
+  if ! kill -0 "$original_client_pid" 2>/dev/null; then
+    exited=true
+    break
+  fi
+  sleep .25
+done
+[[ $exited == true ]] || { echo 'HARNESS FAIL: original desktop did not finish normal shutdown'; exit 2; }
 # No forced cleanup between GUI close and reopen: do not introduce a crash
 # while normal shutdown is still saving state.
 phase=rapid-close-after-reopen
 launch
-reveal_panel_if_hidden
 wait_for 'panel=[0-9]*,[0-9]*,[0-9]* editor=none'
 assert_exact_native_clients 3
 "$driver" --port "$port" text >"$artifacts/$phase-ui.txt"
