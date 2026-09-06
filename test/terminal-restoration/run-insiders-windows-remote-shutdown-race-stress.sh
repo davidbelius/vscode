@@ -33,4 +33,10 @@ export VSCODE_REMOTE_SSH_EXTENSIONS_SOURCE=${VSCODE_REMOTE_SSH_EXTENSIONS_SOURCE
 export VSCODE_TEST_EXTENSION_VSIX=${VSCODE_TEST_EXTENSION_VSIX:-$HOME/vscode-stable-terminal-fix-test/packages/terminal-sessions-native-first-0.22.1.vsix}
 export VSCODE_COMPREHENSIVE_STRESS_BASE="$root"
 
+if [[ -n ${VSCODE_WINDOWS_FOCUSED_NATIVE_MODE:-} ]]; then
+  export VSCODE_TEST_MODE="$VSCODE_WINDOWS_FOCUSED_NATIVE_MODE"
+  : "${VSCODE_NATIVE_HANDOFF_BASE:?Choose a fresh focused-native evidence root}"
+  exec "$script_dir/native-tmux-bidirectional-restart.sh" "${VSCODE_WINDOWS_FOCUSED_PORT:-19522}"
+fi
+
 exec "$script_dir/comprehensive-restoration-stress.sh"
