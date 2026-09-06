@@ -78,3 +78,27 @@ state and adds error/performance logging; it retains the unconditional layout
 removal and does not claim to protect newer local layout writes. No new exact
 candidate PR was identified. Complete the mechanism-specific research gate
 after resolving transport plausibility and the GUI causal link.
+
+## Further runtime and source checks — 2026-09-06
+
+Diagnostic071c replay `~/vscode-layout-storage-diagnosis-hard-20260906-r1`
+completed three hard restarts with exact topology checks. Its main-process
+storage instrumentation recorded deleted-layout intervals of 632, 653 and
+726 ms, each followed by a durable nonempty layout. These are measured
+transient gaps, not reproductions of the original persistent loss.
+
+The preserved original PTY log records the consumed layout request/response
+at 16:46:42.712, then `getTerminalLayoutInfo` at 16:46:43.999–44.004, and
+subsequent nonempty panel-3 writes at 16:46:46.373, 46.627, 48.406 and
+49.156. Because consumption precedes returning the original layout, its
+unconditional removal alone does not explain deletion after these later
+writes. The original lacks renderer/main storage-publication instrumentation,
+so PTY replies cannot prove those writes reached SQLite.
+
+Source audit of candidate5c600 also excludes delayed external-change
+notifications as the workspace-cache explanation: `WorkspaceStorageDatabaseClient`
+uses `Event.None` for external changes. The storage flush delayer is 100 ms,
+not a multi-second default. Neither fact proves delivery or disk durability
+under the original legacy forced teardown. Keep the original anomaly open;
+do not turn the mocked interleaving into a claimed GUI root cause or implement
+a speculative fix from it.
