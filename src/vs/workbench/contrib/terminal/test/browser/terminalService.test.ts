@@ -120,6 +120,7 @@ suite('Workbench - TerminalService', () => {
 		instantiationService.stub(ITerminalInstanceService, 'getBackend', async () => backend as unknown as ITerminalBackend);
 		Reflect.set(terminalService, '_primaryBackend', backend);
 		Reflect.set(terminalService, '_terminalGroupService', {
+			instances: [],
 			groups: [{
 				getLayoutInfo: () => ({
 					isActive: true,
@@ -505,6 +506,7 @@ suite('Workbench - TerminalService', () => {
 		const instance = createTerminalInstance();
 		let removed = false;
 		Reflect.set(terminalService, '_terminalGroupService', {
+			instances: [],
 			groups: [{ getLayoutInfo: () => ({ terminals: [{ terminal: 14 }] }) }],
 			activeGroup: undefined,
 			getGroupForInstance: () => ({ removeInstance: () => { removed = true; } })
@@ -528,6 +530,7 @@ suite('Workbench - TerminalService', () => {
 		Reflect.set(terminalService, '_primaryBackend', backend);
 		const instance = createTerminalInstance();
 		Reflect.set(terminalService, '_terminalGroupService', {
+			instances: [],
 			groups: [{ getLayoutInfo: () => ({ terminals: [] }) }],
 			activeGroup: undefined,
 			getGroupForInstance: () => ({ removeInstance: () => undefined })
