@@ -71,6 +71,7 @@ suite('Workbench - TerminalService', () => {
 			const instances = expected.map(id => ({
 				...createTerminalInstance(),
 				instanceId: id,
+				get persistentProcessId() { return attached ? id : undefined; },
 				onIconChanged: Event.None,
 				processReady: processReady.p,
 				shellLaunchConfig: { attachPersistentProcess: { id, pid: id + 1000 } },
