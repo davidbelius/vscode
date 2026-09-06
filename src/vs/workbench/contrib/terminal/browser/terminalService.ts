@@ -688,8 +688,13 @@ export class TerminalService extends Disposable implements ITerminalService {
 						// Creating a restored instance does not mean its backend has attached
 						// yet. Snapshotting only attached PTYs would discard these terminals.
 						await this._waitForRestoredProcesses(cancellation.token);
-						if (!cancellation.token.isCancellationRequested) {
-							await this._primaryBackend?.persistTerminalState(cancellation.token);
+						if (this._primaryBackend) {
+							await raceCancellation(this._primaryBackend.whenReady, cancellation.token);
+							if (!cancellation.token.isCancellationRequested) {
+								// Restoration may have created more groups while readiness was
+								// pending. Capture their final IDs now, not at shutdown entry.
+								await this._primaryBackend.persistTerminalState(cancellation.token, this._getTerminalLayoutInfo());
+							}
 						}
 					})(), 2000, () => cancellation.cancel());
 				} finally {
@@ -783,16 +788,19 @@ export class TerminalService extends Disposable implements ITerminalService {
 			return;
 		}
 		if (this._needsRestorationSnapshot) {
-			this._restorationSnapshot ??= this._primaryBackend?.persistTerminalState(this._restorationCancellation.token) ?? Promise.resolve();
+			this._restorationSnapshot ??= this._primaryBackend?.persistTerminalState(this._restorationCancellation.token, this._getTerminalLayoutInfo()) ?? Promise.resolve();
 			await this._restorationSnapshot;
 			if (this._isShuttingDown || this._restorationCancellation.token.isCancellationRequested) {
 				return;
 			}
 			this._needsRestorationSnapshot = false;
 		}
+		this._primaryBackend?.setTerminalLayoutInfo(this._getTerminalLayoutInfo());
+	}
+
+	private _getTerminalLayoutInfo(): ITerminalsLayoutInfoById {
 		const tabs = this._terminalGroupService.groups.map(g => g.getLayoutInfo(g === this._terminalGroupService.activeGroup));
-		const state: ITerminalsLayoutInfoById = { tabs, background: this._backgroundedTerminalInstances.map(bg => bg.instance).filter(i => i.shellLaunchConfig.forcePersist).map(i => i.persistentProcessId).filter((e): e is number => e !== undefined) };
-		this._primaryBackend?.setTerminalLayoutInfo(state);
+		return { tabs, background: this._backgroundedTerminalInstances.map(bg => bg.instance).filter(i => i.shellLaunchConfig.forcePersist).map(i => i.persistentProcessId).filter((e): e is number => e !== undefined) };
 	}
 
 	@debounce(500)
