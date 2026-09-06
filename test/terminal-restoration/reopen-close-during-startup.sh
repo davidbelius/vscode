@@ -13,6 +13,12 @@ phase=first-normal-close
 close_test_window_gracefully
 phase=interrupt-revival
 VSCODE_LAUNCH_RETURN_AT_RENDERER=1 launch
+if [[ ${VSCODE_REOPEN_WAIT_FOR_TERMINALS:-0} == 1 ]]; then
+  wait_for "$pattern"
+  assert_exact_native_clients 3
+  "$driver" --port "$port" screenshot "$artifacts/settled-before-second-close.png"
+  printf 'Settled control: all three terminals attached before second close\n' | tee -a "$artifacts/results.log"
+fi
 delay=${VSCODE_REOPEN_CLOSE_DELAY_SECONDS:-4}
 [[ $delay =~ ^([0-9]|[12][0-9]|30)$ ]] || {
   echo 'HARNESS FAIL: reopen-close delay must be an integer from 0 through 30'; exit 2;
