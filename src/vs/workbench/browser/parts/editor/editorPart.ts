@@ -1475,6 +1475,11 @@ export class EditorPart extends Part<IEditorPartMemento> implements IEditorPart,
 	}
 
 	protected override saveState(): void {
+		console.warn('[terminal-startup-close-diagnosis] editorPart.saveState', JSON.stringify({
+			hasGrid: !!this.gridWidget,
+			isEmpty: this.gridWidget ? this.isEmpty : undefined,
+			hadSavedGrid: !!this.workspaceMemento[EditorPart.EDITOR_PART_UI_STATE_STORAGE_KEY]
+		}));
 
 		// Persist grid UI state
 		if (this.gridWidget) {
