@@ -136,6 +136,26 @@ suite('Workbench - TerminalService', () => {
 		strictEqual(layoutWrites, 0, 'an empty group must not replace the recoverable restored layout');
 	});
 
+	test('shutdown during initialization does not publish backend readiness afterward', async () => {
+		await terminalService.whenConnected;
+		const requested = new DeferredPromise<void>();
+		const performanceMarks = new DeferredPromise<[]>();
+		let readyCalls = 0;
+		const backend = {
+			getPerformanceMarks: async () => { await requested.complete(); return performanceMarks.p; },
+			setReady: () => { readyCalls++; },
+		} satisfies Partial<ITerminalBackend>;
+		instantiationService.stub(ITerminalInstanceService, 'getRegisteredBackends', [backend]);
+		const initialize = Reflect.get(terminalService, '_initializePrimaryBackend') as () => Promise<void>;
+		await initialize.call(terminalService);
+		await requested.p;
+		const lifecycle = instantiationService.invokeFunction(accessor => accessor.get(ILifecycleService)) as TestLifecycleService;
+		lifecycle.fireShutdown();
+		await performanceMarks.complete([]);
+		await timeout(0);
+		strictEqual(readyCalls, 0, 'an initialization continuation must not unblock persistence after shutdown');
+	});
+
 	suite('background terminals', () => {
 		test('should remove disposed hidden terminals and their listeners', async () => {
 			const disposalEmitters = Array.from({ length: 3 }, () => store.add(new Emitter<ITerminalInstance>()));
