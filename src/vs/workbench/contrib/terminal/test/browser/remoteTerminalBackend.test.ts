@@ -4,6 +4,8 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { deepStrictEqual } from 'assert';
+import { DeferredPromise } from '../../../../../base/common/async.js';
+import { CancellationTokenSource } from '../../../../../base/common/cancellation.js';
 import { Event } from '../../../../../base/common/event.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
 import { IStorageService, StorageScope, StorageTarget } from '../../../../../platform/storage/common/storage.js';
@@ -14,12 +16,22 @@ import { workbenchInstantiationService } from '../../../../test/browser/workbenc
 
 suite('RemoteTerminalBackend - incomplete revival', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
+	let backend: RemoteTerminalBackend;
+	let storage: IStorageService;
+	let response: DeferredPromise<string>;
+	let serializationStarted: DeferredPromise<void>;
+	let buffer: string;
+	let layout: string;
+	let serializeCalls: number;
 
-	test('retains the recovery records until restored processes are attached', async () => {
+	setup(() => {
 		const instantiationService = workbenchInstantiationService(undefined, store);
-		const storage = instantiationService.invokeFunction(accessor => accessor.get(IStorageService));
-		const buffer = JSON.stringify({ version: 1, state: [{ id: 41 }, { id: 42 }, { id: 43 }] });
-		const layout = JSON.stringify({ tabs: [{ isActive: true, terminals: [41, 42, 43].map(terminal => ({ terminal, relativeSize: 1 / 3 })) }] });
+		storage = instantiationService.invokeFunction(accessor => accessor.get(IStorageService));
+		response = new DeferredPromise<string>();
+		serializationStarted = new DeferredPromise<void>();
+		serializeCalls = 0;
+		buffer = JSON.stringify({ version: 1, state: [{ id: 41 }, { id: 42 }, { id: 43 }] });
+		layout = JSON.stringify({ tabs: [{ isActive: true, terminals: [41, 42, 43].map(terminal => ({ terminal, relativeSize: 1 / 3 })) }] });
 		storage.store(TerminalStorageKeys.TerminalBufferState, buffer, StorageScope.WORKSPACE, StorageTarget.MACHINE);
 		storage.store(TerminalStorageKeys.TerminalLayoutInfo, layout, StorageScope.WORKSPACE, StorageTarget.MACHINE);
 		const channel = {
@@ -39,12 +51,59 @@ suite('RemoteTerminalBackend - incomplete revival', () => {
 			reviveTerminalProcesses: async () => {},
 			setTerminalLayoutInfo: async () => {},
 			getTerminalLayoutInfo: async () => undefined,
+			serializeTerminalState: async () => { serializeCalls++; await serializationStarted.complete(); return response.p; },
 		} satisfies Partial<RemoteTerminalChannelClient> as RemoteTerminalChannelClient;
-		const backend = store.add(instantiationService.createInstance(RemoteTerminalBackend, 'test-remote', channel));
-		await backend.getTerminalLayoutInfo();
+		backend = store.add(instantiationService.createInstance(RemoteTerminalBackend, 'test-remote', channel));
+	});
+
+	function assertRecoveryRecords(): void {
 		deepStrictEqual({
 			buffer: storage.get(TerminalStorageKeys.TerminalBufferState, StorageScope.WORKSPACE),
 			layout: storage.get(TerminalStorageKeys.TerminalLayoutInfo, StorageScope.WORKSPACE),
-		}, { buffer, layout }, 'reviving server processes alone must not consume the only recovery records');
+		}, { buffer, layout }, 'the previous coherent recovery records must remain available');
+	}
+
+	test('retains the recovery records until restored processes are attached', async () => {
+		await backend.getTerminalLayoutInfo();
+		assertRecoveryRecords();
+	});
+
+	test('cancels persistence waiting for readiness without a late RPC', async () => {
+		await backend.getTerminalLayoutInfo();
+		const cancellation = store.add(new CancellationTokenSource());
+		const saving = backend.persistTerminalState(cancellation.token);
+		cancellation.cancel();
+		await saving;
+		backend.setReady();
+		await Promise.resolve();
+		assertRecoveryRecords();
+		deepStrictEqual(serializeCalls, 0);
+	});
+
+	test('ignores a serialization response arriving after cancellation', async () => {
+		await backend.getTerminalLayoutInfo();
+		backend.setReady();
+		const cancellation = store.add(new CancellationTokenSource());
+		const saving = backend.persistTerminalState(cancellation.token);
+		await serializationStarted.p;
+		cancellation.cancel();
+		await response.complete(JSON.stringify({ version: 1, state: [] }));
+		await saving;
+		assertRecoveryRecords();
+		deepStrictEqual(serializeCalls, 1);
+	});
+
+	test('replaces retained records after readiness with the new snapshot and layout', async () => {
+		await backend.getTerminalLayoutInfo();
+		backend.setReady();
+		const nextBuffer = JSON.stringify({ version: 1, state: [{ id: 51 }] });
+		const nextLayout = { tabs: [{ isActive: true, terminals: [{ terminal: 51, relativeSize: 1 }] }] };
+		await response.complete(nextBuffer);
+		await backend.persistTerminalState();
+		await backend.setTerminalLayoutInfo(nextLayout);
+		deepStrictEqual({
+			buffer: storage.get(TerminalStorageKeys.TerminalBufferState, StorageScope.WORKSPACE),
+			layout: storage.get(TerminalStorageKeys.TerminalLayoutInfo, StorageScope.WORKSPACE),
+		}, { buffer: nextBuffer, layout: JSON.stringify(nextLayout) });
 	});
 });
