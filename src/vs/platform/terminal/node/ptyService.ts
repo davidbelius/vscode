@@ -262,6 +262,8 @@ export class PtyService extends Disposable implements IPtyService {
 	}
 
 	private async _reviveTerminalProcess(workspaceId: string, terminal: ISerializedTerminalState): Promise<void> {
+		const existing = this._ptys.get(terminal.id);
+		this._logService.warn('[hidden-client-diag] revive existing identity', { id: terminal.id, savedPid: terminal.processDetails.pid, livePid: existing?.pid, workspaceMatch: existing?.workspaceId === terminal.processDetails.workspaceId, nonceMatch: existing?.processLaunchOptions.options.shellIntegration.nonce === terminal.processDetails.shellIntegrationNonce });
 		const restoreMessage = localize('terminal-history-restored', "History restored");
 
 		// Conpty v1.22+ uses passthrough and doesn't reprint the buffer often, this means that when
