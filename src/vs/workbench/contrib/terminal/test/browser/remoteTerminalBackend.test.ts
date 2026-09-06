@@ -8,6 +8,7 @@ import { DeferredPromise } from '../../../../../base/common/async.js';
 import { CancellationTokenSource } from '../../../../../base/common/cancellation.js';
 import { Event } from '../../../../../base/common/event.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
+import { upcastPartial } from '../../../../../base/test/common/mock.js';
 import { IStorageService, StorageScope, StorageTarget } from '../../../../../platform/storage/common/storage.js';
 import { RemoteTerminalBackend } from '../../browser/remoteTerminalBackend.js';
 import { RemoteTerminalChannelClient } from '../../common/remote/remoteTerminalChannel.js';
@@ -34,7 +35,7 @@ suite('RemoteTerminalBackend - incomplete revival', () => {
 		layout = JSON.stringify({ tabs: [{ isActive: true, terminals: [41, 42, 43].map(terminal => ({ terminal, relativeSize: 1 / 3 })) }] });
 		storage.store(TerminalStorageKeys.TerminalBufferState, buffer, StorageScope.WORKSPACE, StorageTarget.MACHINE);
 		storage.store(TerminalStorageKeys.TerminalLayoutInfo, layout, StorageScope.WORKSPACE, StorageTarget.MACHINE);
-		const channel = {
+		const channel = upcastPartial<RemoteTerminalChannelClient>({
 			onPtyHostExit: Event.None,
 			onPtyHostStart: Event.None,
 			onPtyHostUnresponsive: Event.None,
@@ -52,7 +53,7 @@ suite('RemoteTerminalBackend - incomplete revival', () => {
 			setTerminalLayoutInfo: async () => {},
 			getTerminalLayoutInfo: async () => undefined,
 			serializeTerminalState: async () => { serializeCalls++; await serializationStarted.complete(); return response.p; },
-		} satisfies Partial<RemoteTerminalChannelClient> as RemoteTerminalChannelClient;
+		});
 		backend = store.add(instantiationService.createInstance(RemoteTerminalBackend, 'test-remote', channel));
 	});
 
@@ -97,7 +98,7 @@ suite('RemoteTerminalBackend - incomplete revival', () => {
 		await backend.getTerminalLayoutInfo();
 		backend.setReady();
 		const nextBuffer = JSON.stringify({ version: 1, state: [{ id: 51 }] });
-		const nextLayout = { tabs: [{ isActive: true, terminals: [{ terminal: 51, relativeSize: 1 }] }] };
+		const nextLayout = { tabs: [{ isActive: true, terminals: [{ terminal: 51, relativeSize: 1 }] }], background: [] };
 		await response.complete(nextBuffer);
 		await backend.persistTerminalState();
 		await backend.setTerminalLayoutInfo(nextLayout);
