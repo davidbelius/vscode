@@ -107,6 +107,7 @@ elif args.action == "click":
 elif args.action == "shortcut":
     aliases = {"ctrl": "Control_L", "shift": "Shift_L", "alt": "Alt_L", "meta": "Super_L",
                "enter": "Return", "escape": "Escape", "f1": "F1"}
+    aliases.update({f"f{i}": f"F{i}" for i in range(1, 25)})
     keys = [aliases.get(part.lower(), part) for part in args.value.split("+")]
     for key in keys:
         press(key)
