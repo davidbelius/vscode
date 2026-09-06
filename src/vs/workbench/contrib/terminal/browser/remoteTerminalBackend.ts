@@ -144,15 +144,19 @@ export class RemoteTerminalBackend extends BaseTerminalBackend implements ITermi
 	}
 
 	async persistTerminalState(token: CancellationToken = CancellationToken.None): Promise<void> {
+		this._logService.info('[panel-candidate-diagnosis] snapshot waiting', { workspace: this._getWorkspaceId(), ids: [...this._ptys.keys()] });
 		await raceCancellation(this.whenReady, token);
 		if (token.isCancellationRequested) {
+			this._logService.info('[panel-candidate-diagnosis] snapshot readiness canceled');
 			return;
 		}
 		if (!this._remoteTerminalChannel) {
 			throw new Error(`Cannot persist terminal state when there is no remote!`);
 		}
 		const ids = Array.from(this._ptys.keys());
+		this._logService.info('[panel-candidate-diagnosis] snapshot request', { workspace: this._getWorkspaceId(), ids });
 		const serialized = await this._remoteTerminalChannel.serializeTerminalState(ids);
+		this._logService.info('[panel-candidate-diagnosis] snapshot response', { ids: this._deserializeTerminalState(serialized)?.map(state => state.id), canceled: token.isCancellationRequested });
 		if (token.isCancellationRequested) {
 			return;
 		}
@@ -326,6 +330,7 @@ export class RemoteTerminalBackend extends BaseTerminalBackend implements ITermi
 		}
 
 		await this._remoteTerminalChannel.setTerminalLayoutInfo(layout);
+		this._logService.info('[panel-candidate-diagnosis] layout write', { workspace: this._getWorkspaceId(), layout });
 		if (layout) {
 			this._storageService.store(TerminalStorageKeys.TerminalLayoutInfo, JSON.stringify(layout), StorageScope.WORKSPACE, StorageTarget.MACHINE);
 		} else {
@@ -350,6 +355,7 @@ export class RemoteTerminalBackend extends BaseTerminalBackend implements ITermi
 		// Revive processes if needed
 		const serializedState = this._storageService.get(TerminalStorageKeys.TerminalBufferState, StorageScope.WORKSPACE);
 		const reviveBufferState = this._deserializeTerminalState(serializedState);
+		this._logService.info('[panel-candidate-diagnosis] restoration read', { workspace: workspaceId, ids: reviveBufferState?.map(state => state.id), layout: this._storageService.get(TerminalStorageKeys.TerminalLayoutInfo, StorageScope.WORKSPACE) });
 		if (reviveBufferState && reviveBufferState.length > 0) {
 			try {
 				// Note that remote terminals do not get their environment re-resolved unlike in local terminals

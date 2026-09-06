@@ -326,6 +326,7 @@ export class TerminalService extends Disposable implements ITerminalService {
 			mark('code/terminal/didReconnect');
 			mark('code/terminal/willReplay');
 			const instances = await this._reconnectedTerminalGroups?.then(groups => groups.map(e => e.terminalInstances).flat()) ?? [];
+			this._logService.info('[panel-candidate-diagnosis] reconnected groups', { ids: instances.map(instance => ({ id: instance.instanceId, persistentId: instance.persistentProcessId, attachId: instance.shellLaunchConfig.attachPersistentProcess?.id })) });
 			const replay = Promise.all(instances.map(e => new Promise<void>(r => Event.once(e.onProcessReplayComplete)(r))));
 			await this._waitForRestoredProcesses(this._restorationCancellation.token);
 			if (this._restorationCancellation.token.isCancellationRequested) {
@@ -344,6 +345,7 @@ export class TerminalService extends Disposable implements ITerminalService {
 				}
 				this._timerService.setPerformanceMarks(backend.remoteAuthority === undefined ? 'localPtyHost' : 'remotePtyHost', performanceMarks);
 				backend.setReady();
+				this._logService.info('[panel-candidate-diagnosis] backend ready', { remote: backend.remoteAuthority });
 			}));
 			if (this._restorationCancellation.token.isCancellationRequested) {
 				return;
@@ -665,6 +667,7 @@ export class TerminalService extends Disposable implements ITerminalService {
 	}
 
 	private async _onBeforeShutdownAsync(reason: ShutdownReason): Promise<boolean> {
+		this._logService.info('[panel-candidate-diagnosis] before shutdown', { reason, restoring: this._isRestoringTerminals, instances: this.instances.map(instance => ({ id: instance.instanceId, persistentId: instance.persistentProcessId, attachId: instance.shellLaunchConfig.attachPersistentProcess?.id })) });
 		if (this.instances.length === 0) {
 			// No terminal instances, don't veto
 			this._isShuttingDown = true;
@@ -750,6 +753,7 @@ export class TerminalService extends Disposable implements ITerminalService {
 	}
 
 	private _onWillShutdown(e: WillShutdownEvent): void {
+		this._logService.info('[panel-candidate-diagnosis] will shutdown', { reason: e.reason, ids: this.instances.map(instance => instance.persistentProcessId) });
 		this._restorationCancellation.cancel();
 		// Don't touch processes if the shutdown was a result of reload as they will be reattached
 		const shouldPersistTerminals = this._terminalConfigurationService.config.enablePersistentSessions && e.reason === ShutdownReason.RELOAD;
@@ -770,6 +774,7 @@ export class TerminalService extends Disposable implements ITerminalService {
 
 	@debounce(500)
 	private async _saveState(): Promise<void> {
+		this._logService.info('[panel-candidate-diagnosis] save entry', { restoring: this._isRestoringTerminals, shuttingDown: this._isShuttingDown, needsSnapshot: this._needsRestorationSnapshot, ids: this.instances.map(instance => instance.persistentProcessId) });
 		// Avoid saving state when shutting down as that would override process state to be revived
 		if (this._isShuttingDown || this._isRestoringTerminals) {
 			return;
