@@ -13,6 +13,7 @@ parser = argparse.ArgumentParser()
 parser.add_argument("--debug-port", type=int, required=True)
 parser.add_argument("--remote-folder", required=True)
 parser.add_argument("--native-profile", action="store_true")
+parser.add_argument("--disable-terminal-sessions", action="store_true")
 parser.add_argument("--direct-launch", action="store_true")
 parser.add_argument("--prepare-only", action="store_true")
 parser.add_argument("--app")
@@ -71,7 +72,7 @@ arguments = [
     "ssh-remote+archsurface-test",
     args.remote_folder,
 ]
-if args.native_profile:
+if args.native_profile or args.disable_terminal_sessions:
     arguments.extend([
         "--disable-extension", "codex-local.terminal-sessions-native-first",
         "--disable-extension", "visul.terminal-sessions",

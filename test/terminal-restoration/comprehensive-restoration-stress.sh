@@ -12,6 +12,13 @@ packaged_server=${VSCODE_PACKAGED_SERVER_ROOT:-}
 mkdir -p "$root"
 results="$root/results.log"
 : >"$results"
+sha256sum "$0" "$native" "$terminal_sessions" \
+  "$script_dir/hidden-tmux-client-regression.sh" "$script_dir/assert-tmux-client-counts.py" \
+  "$script_dir/reload-close-during-startup.sh" "$script_dir/x11_keys.py" \
+  "$script_dir/windows-vm-gui-input.py" "$script_dir/windows-vm-process-observer.py" \
+  "$script_dir/windows-vm-process-observer.sh" \
+  "$script_dir/desktop-process-observer.py" \
+  >"$root/harness-sha256.txt"
 
 run_case() {
   local name=$1
@@ -29,18 +36,18 @@ run_case() {
 
 common=(VSCODE_BINARY="$binary" VSCODE_LAUNCHER="$launcher")
 
+if [[ -n $packaged_server ]]; then
+  run_case packaged-server-create-process \
+    "$script_dir/packaged-server-regression.sh" \
+    "$packaged_server" "${VSCODE_SOURCE_REPO:?Set VSCODE_SOURCE_REPO for the packaged server gate}"
+fi
+
 # A visible terminal count alone misses an invisible extra tmux attachment.
 # Run the freestyle-derived regression before the broader evolving layouts.
 run_case native-hidden-tmux-client env "${common[@]}" \
   VSCODE_TEST_MODE=hidden-tmux-client \
   VSCODE_NATIVE_HANDOFF_BASE="$root/native-hidden-tmux-client-state" \
   "$native" 19518
-
-if [[ -n $packaged_server ]]; then
-  run_case packaged-server-create-process \
-    "$script_dir/packaged-server-regression.sh" \
-    "$packaged_server" "${VSCODE_SOURCE_REPO:?Set VSCODE_SOURCE_REPO for the packaged server gate}"
-fi
 
 run_case native-title-process-reattach env "${common[@]}" \
   VSCODE_RESTART_MODE=hard VSCODE_TEST_MODE=process-reattach \
@@ -52,6 +59,8 @@ run_case native-missing-pty-editor-title env "${common[@]}" \
   VSCODE_NATIVE_HANDOFF_BASE="$root/native-missing-pty-editor-title-state" \
   "$native" 19511
 
+# Supplementary seeded-state diagnosis. The surrounding native GUI cases
+# remain required; this synthetic state is not an exact user-workflow replay.
 run_case native-overlap-revival env "${common[@]}" \
   VSCODE_RESTART_MODE=hard VSCODE_TEST_MODE=seeded-overlap-revival \
   VSCODE_NATIVE_HANDOFF_BASE="$root/native-overlap-revival-state" \
@@ -132,10 +141,33 @@ run_case native-save-workspace-mixed-reload env "${common[@]}" \
   VSCODE_NATIVE_HANDOFF_BASE="$root/native-save-workspace-mixed-reload-state" \
   "$native" 19515
 
+# Distinct, fixed profile arguments prove the three original tmux identities
+# survive both the workspace-identity change and an actual GUI close/reopen.
+run_case native-save-workspace-mixed-close-reopen env "${common[@]}" \
+  VSCODE_RESTART_MODE=graceful VSCODE_TEST_MODE=save-workspace-mixed-close-reopen \
+  VSCODE_NATIVE_HANDOFF_BASE="$root/native-save-workspace-mixed-close-reopen-state" \
+  "$native" 19519
+
 run_case terminal-sessions-save-workspace-panel-layout env "${common[@]}" \
   VSCODE_RESTART_MODE=graceful VSCODE_TS_TEST_MODE=save-workspace-panel-layout \
   VSCODE_TS_HANDOFF_BASE="$root/terminal-sessions-save-workspace-panel-layout-state" \
   "$terminal_sessions" 19514
+
+run_case native-reload-close-during-startup env "${common[@]}" \
+  VSCODE_TEST_MODE=reload-close-during-startup \
+  VSCODE_NATIVE_HANDOFF_BASE="$root/native-reload-close-during-startup-state" \
+  "$native" 19520
+
+run_case native-mixed-reload-close-during-startup env "${common[@]}" \
+  VSCODE_TEST_MODE=reload-close-during-startup VSCODE_RAPID_CLOSE_MIXED_WORKSPACE=1 \
+  VSCODE_NATIVE_HANDOFF_BASE="$root/native-mixed-reload-close-during-startup-state" \
+  "$native" 19521
+
+run_case native-editor-reload-close-initial-workspace env "${common[@]}" \
+  VSCODE_TEST_MODE=reload-close-during-startup VSCODE_RAPID_CLOSE_MIXED_WORKSPACE=1 \
+  VSCODE_RAPID_CLOSE_INITIAL_WORKSPACE_FILE=1 \
+  VSCODE_NATIVE_HANDOFF_BASE="$root/native-editor-reload-close-initial-workspace-state" \
+  "$native" 19524
 
 printf 'PASS: all comprehensive restoration stress cases passed\n' | tee -a "$results"
 printf 'artifacts=%s\n' "$root" | tee -a "$results"

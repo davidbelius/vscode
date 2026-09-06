@@ -22,6 +22,10 @@ remote_ssh_config=${VSCODE_REMOTE_SSH_CONFIG:-}
 remote_server_install_path=${VSCODE_REMOTE_SERVER_INSTALL_PATH:-}
 state_workspace_root=${VSCODE_STATE_WORKSPACE_ROOT:-$profile/User/workspaceStorage}
 session="native-handoff-${port}"
+separate_tmux_sessions=false
+if [[ ${VSCODE_TEST_MODE:-} == save-workspace-mixed-close-reopen || ${VSCODE_RAPID_CLOSE_MIXED_WORKSPACE:-0} == 1 ]]; then
+  separate_tmux_sessions=true
+fi
 external_launch=${VSCODE_EXTERNAL_LAUNCH:-}
 external_kill=${VSCODE_EXTERNAL_KILL:-}
 external_pull_state=${VSCODE_EXTERNAL_PULL_STATE:-}
@@ -99,7 +103,7 @@ kill_build() {
 cleanup() {
   kill_build
   tmux kill-session -t "$session" 2>/dev/null || true
-  if [[ ${VSCODE_TEST_MODE:-bidirectional} == save-workspace-mixed-close-reopen ]]; then
+  if [[ $separate_tmux_sessions == true ]]; then
     while IFS= read -r generated_session; do
       [[ -z $generated_session ]] || tmux kill-session -t "=$generated_session" 2>/dev/null || true
     done < <(tmux list-sessions -F '#{session_name}' 2>/dev/null | grep -E "^${session}-[0-9]+$" || true)
@@ -132,14 +136,14 @@ printf '%s\n' \
   '  "security.workspace.trust.enabled": false,' \
   '  "update.mode": "none"' \
   '}' >"$profile/User/settings.json"
-if [[ ${VSCODE_TEST_MODE:-bidirectional} == save-workspace-mixed-close-reopen ]]; then
-  # Give each terminal a distinct process identity without depending on
-  # Terminal Sessions. Bash expands $PPID only when each shell is launched,
-  # yielding a unique tmux session while preserving ordinary VS Code revival.
-  unique_command="exec /usr/bin/tmux new-session -A -s ${session}-\$PPID"
+if [[ $separate_tmux_sessions == true ]]; then
+  # Fixed per-terminal arguments survive process revival. $PPID is neither
+  # unique per terminal nor stable across a pty-host restart.
   tmp_settings="$profile/User/settings.json.tmp"
-  jq --arg command "$unique_command" \
-    '."terminal.integrated.profiles.linux"."Matrix native tmux" = {"path":"/usr/bin/bash","args":["-lc",$command]}' \
+  jq --arg session "$session" \
+    '."terminal.integrated.profiles.linux" = (reduce range(1;4) as $i ({};
+      .["Matrix native tmux \($i)"] = {"path":"/usr/bin/tmux","args":["new-session","-A","-s",($session + "-" + ($i|tostring))]}))
+     | ."terminal.integrated.defaultProfile.linux" = "Matrix native tmux 1"' \
     "$profile/User/settings.json" >"$tmp_settings"
   mv "$tmp_settings" "$profile/User/settings.json"
 fi
@@ -493,8 +497,12 @@ visible_terminal_count() {
     2>/dev/null | jq -r '.result.result.value // 0'
 }
 
+terminal_profile_counter=0
 create_terminal() {
-  local before after
+  local before after profile_name='Matrix native tmux'
+  if [[ $separate_tmux_sessions == true ]]; then
+    profile_name="Matrix native tmux $((terminal_profile_counter + 1))"
+  fi
   before=$(visible_terminal_count)
   for _attempt in 1 2 3; do
     if [[ -n $minimal_terminal_extension ]]; then
@@ -520,7 +528,7 @@ create_terminal() {
     command 'Create New Terminal (With Profile)' \
       >"$artifacts/create-terminal-command-${_attempt}.log" 2>&1 || true
     sleep .3
-    gui_type 'Matrix native tmux' >"$artifacts/create-terminal-profile-${_attempt}.log" 2>&1 || true
+    gui_type "$profile_name" >"$artifacts/create-terminal-profile-${_attempt}.log" 2>&1 || true
     gui_shortcut enter >>"$artifacts/create-terminal-profile-${_attempt}.log" 2>&1 || true
     # A cold Remote-SSH backend can accept the command well before its terminal
     # tab is materialized in the client. Do not retry the command during that
@@ -530,7 +538,10 @@ create_terminal() {
     # promptly, while still allowing a cold remote backend to materialize.
     for _ in $(seq 1 60); do
       after=$(visible_terminal_count)
-      [[ "$after" -gt "$before" ]] && return 0
+      if [[ "$after" -gt "$before" ]]; then
+        terminal_profile_counter=$((terminal_profile_counter + 1))
+        return 0
+      fi
       sleep .1
     done
   done
@@ -561,9 +572,8 @@ drag_active_terminal_to_editor() {
   gui_drag "$x1,$y1,$x2,$y2"
 }
 
-ids() {
-  local db panel editor buffer all snapshot
-  if [[ -n $external_launch || -n $remote_authority || ${VSCODE_TEST_MODE:-} == hidden-tmux-client ]]; then
+visible_ids() {
+    local panel editor
     local counts panel_count editor_count
     # For Remote-SSH, the remote pty service owns panel topology. The client
     # SQLite copy can be partially stale (not merely empty) while all rendered
@@ -576,6 +586,12 @@ ids() {
     panel=$(seq -s, 1 "$panel_count" 2>/dev/null || true)
     editor=$(seq -s, 1001 "$((1000 + editor_count))" 2>/dev/null || true)
     printf 'panel=%s editor=%s' "${panel:-none}" "${editor:-none}"
+}
+
+ids() {
+  local db panel editor buffer all snapshot
+  if [[ -n $external_launch || -n $remote_authority || ${VSCODE_TEST_MODE:-} == hidden-tmux-client ]]; then
+    visible_ids
     return
   fi
   db=$(workspace_db)
@@ -629,17 +645,19 @@ assert_unique_locations() {
 }
 
 wait_for() {
-  local expected=$1 state
+  local expected=$1 state visible
   for _ in $(seq 1 300); do
     state=$(ids)
-    if [[ "$state" == $expected ]]; then
+    visible=$(visible_ids)
+    if [[ "$state" == $expected && "$visible" == $expected ]]; then
       assert_unique_locations "wait-for-${phase}" || exit 1
       return
     fi
     sleep .1
   done
-  printf 'FAIL: expected %s, got %s\n' "$expected" "$state" | tee -a "$artifacts/results.log"
+  printf 'FAIL: expected %s, got stored=%s visible=%s\n' "$expected" "$state" "$visible" | tee -a "$artifacts/results.log"
   "$driver" --port "$port" text >"$artifacts/failed-ui.txt" 2>/dev/null || true
+  "$driver" --port "$port" screenshot "$artifacts/failed-ui.png" 2>/dev/null || true
   "$driver" --port "$port" eval \
     '({value:document.querySelector(".quick-input-widget input")?.value,visible:!!document.querySelector(".quick-input-widget")?.offsetParent,rows:[...document.querySelectorAll(".quick-input-list .monaco-list-row")].filter(e=>e.offsetParent).slice(0,10).map(e=>e.textContent.trim())})' \
     >"$artifacts/failed-quick-input.json" 2>/dev/null || true
@@ -666,6 +684,42 @@ wait_for_tmux_attachment() {
   return 1
 }
 
+assert_exact_native_clients() {
+  local expected=$1 sample count stable=0 complete expected_map
+  if [[ $separate_tmux_sessions == true ]]; then
+    expected_map=$(jq -cn --arg session "$session" --argjson count "$expected" \
+      'reduce range(1; $count+1) as $i ({}; .[$session + "-" + ($i|tostring)] = 1)')
+  else
+    expected_map=$(jq -cn --arg session "$session" --argjson count "$expected" '{($session):$count}')
+  fi
+  # Check only settled end states, never delay the crash/move stimulus.
+  # Capture every sample so a transient mismatch is not silently discarded.
+  for sample in $(seq 1 30); do
+    timeout 10 tmux list-clients -F '#{session_name}|#{client_pid}|#{client_tty}' 2>/dev/null |
+      awk -F '|' -v session="$session" '$1 == session || index($1, session "-") == 1' \
+      >"$artifacts/$phase-final-clients-$sample.txt" || true
+    count=$(wc -l <"$artifacts/$phase-final-clients-$sample.txt")
+    complete=false
+    if python3 "$(dirname "${BASH_SOURCE[0]}")/assert-tmux-client-counts.py" \
+      "$expected_map" "$artifacts/$phase-final-clients-$sample.txt" \
+      >"$artifacts/$phase-final-client-oracle-$sample.json" 2>&1; then
+      complete=true
+    fi
+    if [[ $count == "$expected" && $complete == true ]]; then
+      stable=$((stable + 1))
+      [[ $stable -ge 3 ]] && return 0
+    else
+      stable=0
+    fi
+    sleep 1
+  done
+  printf 'FAIL: %s has %s tmux clients, expected exactly %s with correct session identities\n' \
+    "$phase" "$count" "$expected" | tee -a "$artifacts/results.log"
+  "$driver" --port "$port" text >"$artifacts/$phase-client-count-failure-ui.txt" 2>&1 || true
+  "$driver" --port "$port" screenshot "$artifacts/$phase-client-count-failure.png" || true
+  return 1
+}
+
 reveal_panel_if_hidden() {
   local visible
   visible=$($driver --port "$port" eval \
@@ -679,7 +733,17 @@ reveal_panel_if_hidden() {
 : >"$artifacts/results.log"
 kill_build
 phase=create-and-move
+if [[ ${VSCODE_RAPID_CLOSE_INITIAL_WORKSPACE_FILE:-0} == 1 ]]; then
+  initial_workspace_file="$base/rapid-close-initial.code-workspace"
+  jq -n --arg folder "$workspace" '{folders:[{path:$folder}]}' >"$initial_workspace_file"
+  workspace=$initial_workspace_file
+fi
 launch
+
+if [[ ${VSCODE_TEST_MODE:-bidirectional} == reload-close-during-startup ]]; then
+  source "${VSCODE_RAPID_CLOSE_SCRIPT:-$(dirname "${BASH_SOURCE[0]}")/reload-close-during-startup.sh}"
+  exit 0
+fi
 
 if [[ ${VSCODE_TEST_MODE:-bidirectional} == save-workspace-mixed-reload \
     || ${VSCODE_TEST_MODE:-bidirectional} == save-workspace-mixed-close-reopen ]]; then
@@ -760,11 +824,16 @@ if [[ ${VSCODE_TEST_MODE:-bidirectional} == save-workspace-mixed-reload \
   wait_for 'panel=[0-9]*,[0-9]* editor=[0-9]*'
   "$driver" --port "$port" text >"$artifacts/mixed-after-reload-ui.txt"
   if [[ ${VSCODE_TEST_MODE:-bidirectional} == save-workspace-mixed-close-reopen ]]; then
-    command 'File: Close Window' >/dev/null 2>&1 || true
+    gui_shortcut ctrl+shift+w
+    closed=false
     for _ in $(seq 1 120); do
-      curl --max-time 1 -fsS "http://127.0.0.1:$port/json/version" >/dev/null 2>&1 || break
+      if ! curl --max-time 1 -fsS "http://127.0.0.1:$port/json/version" >/dev/null 2>&1; then
+        closed=true
+        break
+      fi
       sleep .25
     done
+    [[ $closed == true ]] || { echo 'HARNESS FAIL: GUI Close Window did not close the client'; exit 2; }
     kill_build
     phase=mixed-after-gui-close-reopen
     workspace=$workspace_file
@@ -772,11 +841,13 @@ if [[ ${VSCODE_TEST_MODE:-bidirectional} == save-workspace-mixed-reload \
     reveal_panel_if_hidden
     wait_for 'panel=[0-9]*,[0-9]* editor=[0-9]*'
     "$driver" --port "$port" text >"$artifacts/mixed-after-gui-close-reopen-ui.txt"
+    assert_exact_native_clients 3
     kill_build
     printf 'PASS: extension-free mixed layout survived Save Workspace As, Reload Window, and GUI close/reopen\n' |
       tee -a "$artifacts/results.log"
     exit 0
   fi
+  assert_exact_native_clients 3
   kill_build
   printf 'PASS: extension-free mixed terminal layout survived Save Workspace As and Reload Window\n' |
     tee -a "$artifacts/results.log"
@@ -837,6 +908,7 @@ if [[ ${VSCODE_TEST_MODE:-bidirectional} == save-workspace-panel-layout ]]; then
   command 'Terminal: Focus Terminal'
   wait_for 'panel=[0-9]*,[0-9]*,[0-9]* editor=none'
   "$driver" --port "$port" text >"$artifacts/after-save-workspace-reopen-ui.txt"
+  assert_exact_native_clients 3
   printf 'PASS: Save Workspace As retained three panel terminals\n' |
     tee -a "$artifacts/results.log"
   exit 0
@@ -982,6 +1054,7 @@ if [[ ${VSCODE_TEST_MODE:-bidirectional} == drag-location-race ]]; then
     printf 'FAIL: dragged terminal and untouched panel terminal were not both restored\n' | tee -a "$artifacts/results.log"
     exit 1
   }
+  assert_exact_native_clients 2
   printf 'PASS: drag-to-editor handoff is immediately crash-consistent\n' | tee -a "$artifacts/results.log"
   exit 0
 fi
@@ -1023,6 +1096,7 @@ if [[ ${VSCODE_TEST_MODE:-bidirectional} == mixed-id-collision ]]; then
       tee -a "$artifacts/results.log"
     exit 1
   fi
+  assert_exact_native_clients 3
   printf 'PASS: mixed panel/editor restoration assigned globally unique terminal IDs\n' |
     tee -a "$artifacts/results.log"
   exit 0
@@ -1082,6 +1156,7 @@ if [[ ${VSCODE_TEST_MODE:-bidirectional} == missing-pty-editor-title ]]; then
     printf '%s\n' "$restored_editor_state" >"$artifacts/$phase-editor-state.json"
     exit 1
   fi
+  assert_exact_native_clients 1
   printf 'PASS: missing-pty terminal editor fallback retained its explicit title\n' |
     tee -a "$artifacts/results.log"
   exit 0
@@ -1142,6 +1217,7 @@ if [[ ${VSCODE_TEST_MODE:-bidirectional} == process-reattach ]]; then
     fi
     exit 1
   }
+  assert_exact_native_clients 1
   printf 'PASS: restored terminal retained its title and relaunched its tmux client\n' |
     tee -a "$artifacts/results.log"
   exit 0
@@ -1169,6 +1245,7 @@ if [[ ${VSCODE_TEST_MODE:-bidirectional} == post-revival-editor-to-panel ]]; the
   sleep 2
   wait_for 'panel=[0-9]* editor=none'
   printf 'post-revival-move %s\n' "$(ids)" | tee -a "$artifacts/results.log"
+  assert_exact_native_clients 1
   kill_build
   printf 'PASS: a restored editor terminal remains intentionally movable to the panel\n' |
     tee -a "$artifacts/results.log"
@@ -1218,5 +1295,10 @@ if [[ ${VSCODE_STRESS:-0} == 1 ]]; then
   tmux has-session -t "$session"
 fi
 
+if [[ ${VSCODE_STRESS:-0} == 1 ]]; then
+  assert_exact_native_clients 4
+else
+  assert_exact_native_clients 1
+fi
 printf 'PASS: native VS Code/tmux terminal survived both location handoffs in the editor only\n' |
   tee -a "$artifacts/results.log"
