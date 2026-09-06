@@ -181,7 +181,7 @@ class LocalTerminalBackend extends BaseTerminalBackend implements ITerminalBacke
 		return this._proxy.acceptDetachInstanceReply(requestId, persistentProcessId);
 	}
 
-	async persistTerminalState(token: CancellationToken = CancellationToken.None, _layout?: ITerminalsLayoutInfoById): Promise<void> {
+	async persistTerminalState(token: CancellationToken = CancellationToken.None, layout?: ITerminalsLayoutInfoById): Promise<void> {
 		await raceCancellation(this.whenReady, token);
 		if (token.isCancellationRequested) {
 			return;
@@ -191,7 +191,18 @@ class LocalTerminalBackend extends BaseTerminalBackend implements ITerminalBacke
 		if (token.isCancellationRequested) {
 			return;
 		}
+		const layoutArgs = layout ? { workspaceId: this._getWorkspaceId(), ...layout } : undefined;
+		if (layoutArgs) {
+			await this._proxy.setTerminalLayoutInfo(layoutArgs);
+			if (token.isCancellationRequested) {
+				return;
+			}
+		}
+		// Commit the matching layout only when the full save can complete.
 		this._storageService.store(TerminalStorageKeys.TerminalBufferState, serialized, StorageScope.WORKSPACE, StorageTarget.MACHINE);
+		if (layoutArgs) {
+			this._storageService.store(TerminalStorageKeys.TerminalLayoutInfo, JSON.stringify(layoutArgs), StorageScope.WORKSPACE, StorageTarget.MACHINE);
+		}
 	}
 
 	async updateTitle(id: number, title: string, titleSource: TitleEventSource): Promise<void> {

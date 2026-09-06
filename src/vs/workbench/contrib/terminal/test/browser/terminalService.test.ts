@@ -78,8 +78,9 @@ suite('Workbench - TerminalService', () => {
 				processReady: processReady.p,
 				shellLaunchConfig: { attachPersistentProcess: { id, pid: id + 1000 } },
 			} as ITerminalInstance));
-			Reflect.set(terminalService, '_terminalGroupService', { instances });
+			Reflect.set(terminalService, '_terminalGroupService', { instances, groups: [] });
 			Reflect.set(terminalService, '_primaryBackend', {
+				whenReady: Promise.resolve(),
 				// A real remote backend only adds each PTY after its attach RPC returns.
 				// GUI trace: shutdown serialized [] before attachToProcess completed.
 				persistTerminalState: async () => { persistenceCalls++; persisted = attached ? [...expected] : []; },
@@ -136,6 +137,7 @@ suite('Workbench - TerminalService', () => {
 		const group = { getLayoutInfo: () => ({ isActive: true, terminals: currentIds.map(terminal => ({ terminal, relativeSize: 1 / 3 })) }) };
 		Reflect.set(terminalService, '_terminalGroupService', { instances, groups: [group], activeGroup: group });
 		Reflect.set(terminalService, '_primaryBackend', {
+			whenReady: Promise.resolve(),
 			persistTerminalState: async (_token, layout) => {
 				savedProcesses = [...currentIds];
 				if (layout) {

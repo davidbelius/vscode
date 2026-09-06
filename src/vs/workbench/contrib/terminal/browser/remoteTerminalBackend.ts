@@ -143,7 +143,7 @@ export class RemoteTerminalBackend extends BaseTerminalBackend implements ITermi
 		return this._remoteTerminalChannel.acceptDetachInstanceReply(requestId, persistentProcessId);
 	}
 
-	async persistTerminalState(token: CancellationToken = CancellationToken.None, _layout?: ITerminalsLayoutInfoById): Promise<void> {
+	async persistTerminalState(token: CancellationToken = CancellationToken.None, layout?: ITerminalsLayoutInfoById): Promise<void> {
 		await raceCancellation(this.whenReady, token);
 		if (token.isCancellationRequested) {
 			return;
@@ -156,7 +156,18 @@ export class RemoteTerminalBackend extends BaseTerminalBackend implements ITermi
 		if (token.isCancellationRequested) {
 			return;
 		}
+		if (layout) {
+			await this._remoteTerminalChannel.setTerminalLayoutInfo(layout);
+			if (token.isCancellationRequested) {
+				return;
+			}
+		}
+		// Publish both recovery records without an intervening await. A canceled
+		// layout RPC must leave the previous complete pair intact on the client.
 		this._storageService.store(TerminalStorageKeys.TerminalBufferState, serialized, StorageScope.WORKSPACE, StorageTarget.MACHINE);
+		if (layout) {
+			this._storageService.store(TerminalStorageKeys.TerminalLayoutInfo, JSON.stringify(layout), StorageScope.WORKSPACE, StorageTarget.MACHINE);
+		}
 	}
 
 	async createProcess(
