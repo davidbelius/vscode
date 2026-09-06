@@ -57,6 +57,7 @@ export class LocalTerminalBackendContribution implements IWorkbenchContribution 
 
 class LocalTerminalBackend extends BaseTerminalBackend implements ITerminalBackend {
 	readonly remoteAuthority = undefined;
+	private _layoutDiagnosticSequence = 0;
 
 	private readonly _ptys: Map<number, LocalPty> = new Map();
 
@@ -311,18 +312,23 @@ class LocalTerminalBackend extends BaseTerminalBackend implements ITerminalBacke
 	}
 
 	async setTerminalLayoutInfo(layoutInfo?: ITerminalsLayoutInfoById, workspaceId?: string): Promise<void> {
+		const diagnosticRequest = ++this._layoutDiagnosticSequence;
 		const args: ISetTerminalLayoutInfoArgs = {
 			workspaceId: workspaceId ?? this._getWorkspaceId(),
 			tabs: layoutInfo ? layoutInfo.tabs : [],
 			background: layoutInfo ? layoutInfo.background : null
 		};
 		await this._proxy.setTerminalLayoutInfo(args);
+		this._logService.info('[layout-consumption-diagnosis] write-ready', diagnosticRequest, args);
 		// Store in the storage service as well to be used when reviving processes as normally this
 		// is stored in memory on the pty host
 		this._storageService.store(TerminalStorageKeys.TerminalLayoutInfo, JSON.stringify(args), StorageScope.WORKSPACE, StorageTarget.MACHINE);
+		this._logService.info('[layout-consumption-diagnosis] stored', diagnosticRequest, this._storageService.get(TerminalStorageKeys.TerminalLayoutInfo, StorageScope.WORKSPACE));
 	}
 
 	async getTerminalLayoutInfo(): Promise<ITerminalsLayoutInfo | undefined> {
+		const diagnosticRequest = ++this._layoutDiagnosticSequence;
+		this._logService.info('[layout-consumption-diagnosis] revival-start', diagnosticRequest);
 		const workspaceId = this._getWorkspaceId();
 		const layoutArgs: IGetTerminalLayoutInfoArgs = { workspaceId };
 
@@ -355,9 +361,11 @@ class LocalTerminalBackend extends BaseTerminalBackend implements ITerminalBacke
 				// will not have been persisted on application exit
 				const layoutInfo = this._storageService.get(TerminalStorageKeys.TerminalLayoutInfo, StorageScope.WORKSPACE);
 				if (layoutInfo) {
+					this._logService.info('[layout-consumption-diagnosis] consume-start', diagnosticRequest, layoutInfo);
 					mark('code/terminal/willSetTerminalLayoutInfo');
 					await this._proxy.setTerminalLayoutInfo(JSON.parse(layoutInfo));
 					mark('code/terminal/didSetTerminalLayoutInfo');
+					this._logService.info('[layout-consumption-diagnosis] consume-remove', diagnosticRequest, { consumed: layoutInfo, current: this._storageService.get(TerminalStorageKeys.TerminalLayoutInfo, StorageScope.WORKSPACE) });
 					this._storageService.remove(TerminalStorageKeys.TerminalLayoutInfo, StorageScope.WORKSPACE);
 				}
 			} catch (e: unknown) {
