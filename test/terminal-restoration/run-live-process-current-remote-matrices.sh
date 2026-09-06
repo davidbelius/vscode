@@ -7,7 +7,7 @@ set -euo pipefail
 local_pid=${1:?Usage: $0 LOCAL_MATRIX_PID}
 [[ $local_pid =~ ^[0-9]+$ ]] || exit 2
 commit=2e6e8d3254163d76dc06ec1b2e00c3c2143cc6b2
-local_root="$HOME/vscode-matrix-insiders-local-live-process-20260906-r2"
+local_root=${VSCODE_LOCAL_MATRIX_ROOT:-$HOME/vscode-matrix-insiders-local-live-process-20260906-r3}
 build_root="$HOME/src/vscode-hidden-client-integration-work"
 harness="$HOME/vscode-source-terminal-restore-test"
 remote_root="$HOME/.vscode-server-oss-live-process-current"
