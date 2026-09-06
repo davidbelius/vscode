@@ -17,6 +17,7 @@ sha256sum "$0" "$native" "$terminal_sessions" \
   "$script_dir/reload-close-during-startup.sh" "$script_dir/x11_keys.py" \
   "$script_dir/windows-vm-gui-input.py" "$script_dir/windows-vm-process-observer.py" \
   "$script_dir/windows-vm-process-observer.sh" \
+  "$script_dir/desktop-process-observer.py" \
   >"$root/harness-sha256.txt"
 
 run_case() {
@@ -161,6 +162,12 @@ run_case native-mixed-reload-close-during-startup env "${common[@]}" \
   VSCODE_TEST_MODE=reload-close-during-startup VSCODE_RAPID_CLOSE_MIXED_WORKSPACE=1 \
   VSCODE_NATIVE_HANDOFF_BASE="$root/native-mixed-reload-close-during-startup-state" \
   "$native" 19521
+
+run_case native-editor-reload-close-initial-workspace env "${common[@]}" \
+  VSCODE_TEST_MODE=reload-close-during-startup VSCODE_RAPID_CLOSE_MIXED_WORKSPACE=1 \
+  VSCODE_RAPID_CLOSE_INITIAL_WORKSPACE_FILE=1 \
+  VSCODE_NATIVE_HANDOFF_BASE="$root/native-editor-reload-close-initial-workspace-state" \
+  "$native" 19524
 
 printf 'PASS: all comprehensive restoration stress cases passed\n' | tee -a "$results"
 printf 'artifacts=%s\n' "$root" | tee -a "$results"
