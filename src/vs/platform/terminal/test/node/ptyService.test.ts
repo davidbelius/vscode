@@ -44,7 +44,10 @@ suite('PtyService live process revival', () => {
 
 			await service.reviveTerminalProcesses(workspaceId, saved.state, 'en');
 			revivedId = await service.getRevivedPtyNewId(workspaceId, id);
-			deepStrictEqual(revivedId, id, 'revival must reuse the original live PTY, not allocate an invisible second shell');
+			// Callers fall back to the original ID when no remapping is required.
+			deepStrictEqual(revivedId ?? id, id, 'revival must reuse the original live PTY, not allocate an invisible second shell');
+			deepStrictEqual((await service.listProcesses()).map(p => ({ id: p.id, pid: p.pid })),
+				[{ id, pid: initial.event.pid }], 'no unrepresented shell process may remain');
 		} finally {
 			// Even the red implementation allocates a new PTY. Start that dormant
 			// process so normal process-exit disposal can finish, then clean up both.
