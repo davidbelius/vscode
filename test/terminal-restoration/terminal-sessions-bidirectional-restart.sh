@@ -141,6 +141,7 @@ setup() {
     '  "terminal.integrated.commandsToSkipShell": ["terminalSessions.newPersistent", "workbench.action.terminal.moveToEditor", "workbench.action.terminal.moveToTerminalPanel", "workbench.action.terminal.focus", "workbench.action.terminal.new"],' \
     "  \"terminalSessions.sessionPrefix\": \"$prefix\"," \
     '  "terminalSessions.pruneAfterDays": 0,' \
+    '  "workbench.welcomePage.experimentalOnboarding": false,' \
     '  "security.workspace.trust.enabled": false,' \
     '  "update.mode": "none"' \
     '}' >"$profile/User/settings.json"
