@@ -207,6 +207,18 @@ def click(value: str, hwnd):
     }
 
 
+def replace_input(value: str, hwnd):
+    """Click the inspected input and replace its text in one desktop request."""
+    payload = json.loads(value)
+    x, y, text = payload["x"], payload["y"], payload["text"]
+    if not isinstance(x, (int, float)) or not isinstance(y, (int, float)) or not isinstance(text, str):
+        raise ValueError("replace_input requires numeric x/y and string text")
+    pointer = click(f"{x},{y}", hwnd)
+    shortcut("ctrl+a")
+    type_text(text)
+    return pointer
+
+
 def execute_request() -> None:
     request = json.loads(REQUEST.read_text(encoding="utf-8-sig"))
     result = {"id": request["id"], "ok": False}
@@ -222,6 +234,8 @@ def execute_request() -> None:
             drag(request["value"], hwnd)
         elif request["action"] == "click":
             result["pointer"] = click(request["value"], hwnd)
+        elif request["action"] == "replace_input":
+            result["pointer"] = replace_input(request["value"], hwnd)
         else:
             raise ValueError(f"unsupported action {request['action']!r}")
         time.sleep(0.1)
@@ -253,25 +267,30 @@ def serve_requests(idle_seconds: float = 300) -> None:
         time.sleep(0.02)
 
 
-parser = argparse.ArgumentParser()
-parser.add_argument("--request", action="store_true")
-parser.add_argument("--request-b64")
-parser.add_argument("action", nargs="?")
-parser.add_argument("value", nargs="?")
-parser.add_argument("title", nargs="?", default="Visual Studio Code")
-args = parser.parse_args()
-if args.request_b64:
-    try:
-        payload = json.loads(base64.b64decode(args.request_b64).decode("utf-8"))
-        action = payload["action"]
-        value = payload["value"]
-        title = payload.get("title") or "Visual Studio Code"
-    except (ValueError, KeyError, TypeError) as error:
-        parser.error(f"invalid --request-b64 payload: {error}")
-    write_request(action, value, title)
-elif args.request:
-    if not args.action or args.value is None:
-        parser.error("--request requires ACTION VALUE [TITLE]")
-    write_request(args.action, args.value, args.title)
-else:
-    serve_requests()
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--request", action="store_true")
+    parser.add_argument("--request-b64")
+    parser.add_argument("action", nargs="?")
+    parser.add_argument("value", nargs="?")
+    parser.add_argument("title", nargs="?", default="Visual Studio Code")
+    args = parser.parse_args()
+    if args.request_b64:
+        try:
+            payload = json.loads(base64.b64decode(args.request_b64).decode("utf-8"))
+            action = payload["action"]
+            value = payload["value"]
+            title = payload.get("title") or "Visual Studio Code"
+        except (ValueError, KeyError, TypeError) as error:
+            parser.error(f"invalid --request-b64 payload: {error}")
+        write_request(action, value, title)
+    elif args.request:
+        if not args.action or args.value is None:
+            parser.error("--request requires ACTION VALUE [TITLE]")
+        write_request(args.action, args.value, args.title)
+    else:
+        serve_requests()
+
+
+if __name__ == "__main__":
+    main()

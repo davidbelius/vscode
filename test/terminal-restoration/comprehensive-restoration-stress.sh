@@ -18,6 +18,7 @@ sha256sum "$0" "$native" "$terminal_sessions" \
   "$script_dir/windows-vm-gui-input.py" "$script_dir/windows-vm-process-observer.py" \
   "$script_dir/windows-vm-process-observer.sh" \
   "$script_dir/desktop-process-observer.py" \
+  "$script_dir/gui-palette-input.sh" "$script_dir/install-windows-vm-gui-input-task.ps1" \
   >"$root/harness-sha256.txt"
 
 run_case() {

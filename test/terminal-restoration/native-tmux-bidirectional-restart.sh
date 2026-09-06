@@ -310,6 +310,8 @@ gui_click() {
   fi
 }
 
+source "$(dirname "${BASH_SOURCE[0]}")/gui-palette-input.sh"
+
 command() {
 	if [[ -n $remote_authority && $1 == 'Terminal: Create New Terminal' ]]; then
 		set -- 'Terminal: Create New Terminal (In Active Workspace)'
@@ -331,8 +333,7 @@ command() {
 			sleep .1
 		done
 		[[ $opened == true ]] || { sleep .5; continue; }
-		gui_shortcut ctrl+a
-		gui_type ">$1"
+		gui_replace_palette_query ">$1" || { sleep .5; continue; }
 		for _ in $(seq 1 30); do
 			state=$("$driver" --port "$port" eval \
 				"(()=>{const w=[...document.querySelectorAll('.quick-input-widget')].find(e=>e.offsetParent);return {input:w?.querySelector('input')?.value||'',match:!![...(w?.querySelectorAll('.monaco-list-row')||[])].filter(e=>e.offsetParent).find(e=>e.textContent.trim().includes($query))}})()" \

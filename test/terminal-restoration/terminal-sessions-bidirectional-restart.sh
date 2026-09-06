@@ -292,6 +292,8 @@ gui_click() {
   fi
 }
 
+source "$(dirname "${BASH_SOURCE[0]}")/gui-palette-input.sh"
+
 command() {
   if [[ -n $remote_authority && $1 == 'Terminal: Create New Terminal' ]]; then
     set -- 'Terminal: Create New Terminal (In Active Workspace)'
@@ -321,8 +323,7 @@ command() {
       sleep .1
     done
     [[ $opened == true ]] || { sleep .5; continue; }
-    gui_shortcut ctrl+a
-    gui_type ">$1"
+    gui_replace_palette_query ">$1" || { sleep .5; continue; }
     # A remote workspace can already expose its Explorer while the remote
     # extension host is still registering workspace-extension commands. Keep
     # this exact visible query alive for a short interval, and restart the
