@@ -90,20 +90,32 @@ suite('Workbench - TerminalService', () => {
 				// GUI trace: shutdown serialized [] before attachToProcess completed.
 				persistTerminalState: async () => { persistenceCalls++; persisted = attached ? [...expected] : []; },
 			} satisfies Partial<ITerminalBackend>);
-			await runWithFakedTimers({}, async () => {
-				const attachment = timeout(attachmentDelay).then(async () => {
+			const exerciseShutdown = async (attachment: Promise<void>) => {
+				const shutdown = Reflect.get(terminalService, '_onBeforeShutdownAsync') as (reason: ShutdownReason) => Promise<boolean>;
+				const shutdownPromise = shutdown.call(terminalService, ShutdownReason.CLOSE);
+				await attachment;
+				await shutdownPromise;
+			};
+			if (attachmentDelay < 2000) {
+				// Do not let the fake scheduler run the 2s deadline before this
+				// immediate attach microtask has a chance to settle.
+				await exerciseShutdown(Promise.resolve().then(async () => {
+					attached = true;
+					await processReady.complete();
+				}));
+			} else {
+				await runWithFakedTimers({}, async () => {
+					const attachment = timeout(attachmentDelay).then(async () => {
 					attached = true;
 					await processReady.complete();
 				});
 				// Browser unit tests set isWeb, whose public shutdown hook correctly
 				// does nothing. Exercise the desktop-only implementation directly.
-				const shutdown = Reflect.get(terminalService, '_onBeforeShutdownAsync') as (reason: ShutdownReason) => Promise<boolean>;
-				const shutdownPromise = shutdown.call(terminalService, ShutdownReason.CLOSE);
-				// A completion after the 2000ms shutdown deadline must not initiate a
-				// late replacement snapshot after the window has committed to closing.
-				await attachment;
-				await shutdownPromise;
-			});
+					// A completion after the 2000ms shutdown deadline must not initiate a
+					// late replacement snapshot after the window has committed to closing.
+					await exerciseShutdown(attachment);
+				});
+			}
 			deepStrictEqual({ persisted, persistenceCalls }, {
 				persisted: expected,
 				persistenceCalls: attachmentDelay < 2000 ? 1 : 0,
