@@ -176,8 +176,9 @@ suite('Workbench - TerminalService', () => {
 		const instance = {
 			...createTerminalInstance(),
 			onIconChanged: Event.None,
-			persistentProcessId: undefined,
-			// Before the process manager creates the process, Stable reports false.
+			// Stable can allocate an ID before the process manager reports it as
+			// persistable, which terminal group serialization still omits.
+			persistentProcessId: 41,
 			shouldPersist: false,
 			shellLaunchConfig: {},
 		} as ITerminalInstance;
