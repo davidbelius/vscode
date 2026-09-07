@@ -96,8 +96,15 @@ the controller PID **and process start time** against the live kernel state;
 a stale `running` file or a reused PID does not count as an active job.
 
 The runner does not retry whole launches until a test passes. Original
-scenario readiness checks and intentional startup/shutdown timing remain in
-the scenarios; the smoke test adds no delay inside those race stimuli.
+intentional startup/shutdown timing remains in the scenarios; the smoke test
+adds no delay inside those race stimuli. Normal native and extension launches
+share `workbench_readiness.py`; the hidden-client reload checkpoint uses the
+same gate and verifies a changed renderer generation. This observes the actual
+remote status indicator without bringing the window forward, records each
+sample with a monotonic deadline, and reports progress every thirty seconds.
+It does not wait for terminal counts or relaunch the client. A remote-readiness
+failure requires log diagnosis before assigning its cause. Failed Windows runs
+automatically preserve scoped client-log tails before task cleanup.
 Deadlines bound orchestration and DevTools transports. The exact-process
 observer still verifies normal GUI close; forced cleanup remains separate.
 On Linux a captured dconf proxy watcher can retain the DevTools listening
@@ -115,6 +122,7 @@ rejects insufficient memory headroom before starting compilation.
 
 ```bash
 python3 scripts/test-harness-runtime.py -v
+python3 scripts/test-workbench-readiness.py -v
 bash scripts/test-graceful-window-close.sh
 bash scripts/test-windows-scoped-stop.sh
 bash scripts/test-layout-matches.sh

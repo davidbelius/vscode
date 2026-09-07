@@ -44,9 +44,8 @@ Workspace state lookup failed: Expected one database for
 The live Windows descriptor encodes the authority as
 `ssh-remote%2Barchsurface-test`; the strict locator decodes the URI path but
 not its authority/netloc. This is an identified harness defect, not a VS Code
-or Terminal Sessions result. It has deliberately not been fixed or retried:
-the stop rule requires user direction rather than another autonomous repair
-loop.
+or Terminal Sessions result. It was initially left unchanged under the stop
+rule, then corrected during the explicitly authorized experiment below.
 
 ## Conclusion
 
@@ -60,3 +59,29 @@ The user explicitly authorized one repair-and-rerun experiment after this
 report. The narrow authority-decoding fix has a red-then-green unit test. This
 does not reset the comparison or change the stopped conclusion unless the
 fresh comparable full run demonstrates a material reliability improvement.
+
+## Authorized rerun result
+
+The authorized rerun (`~/harness-windows-full-20260907-r2`) passed preflight
+and the frozen GUI smoke, but failed in its first full case,
+`native-hidden-tmux-client`. The first close/reopen completed and retained one
+visible panel terminal. The following reload stalled at **Opening Remote… /
+Initializing VS Code Server**. Its Remote SSH log begins resolving again at
+22:17:35 and the final renderer evidence is at 22:19:10 (about 95 seconds).
+The previous report incorrectly attributed this to the close/reopen and
+described a five-minute wait.
+
+The harness applied terminal assertions after detecting a new renderer but
+without establishing that Remote SSH had connected. That is an identified
+readiness/classification weakness. The underlying resolver stall remains
+unclassified: the screenshot alone does not establish a harness root cause,
+and the new SSH log stops after checking `ssh.exe -V`. This attempt cannot
+count as a terminal-restoration pass or establish another terminal defect.
+It is preserved in
+`evidence/harness-reliability-stop-20260907/windows-full-r2/`.  Per the stop
+condition, no further harness repair or rerun was performed.
+
+The user subsequently requested "improve harness robustness", authorizing the
+readiness improvements and qualification described in
+`harness-readiness-hardening-20260907.md`. The historical failed attempts remain
+in the reliability record; that authorization does not reset their counts.

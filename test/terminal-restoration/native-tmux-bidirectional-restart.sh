@@ -201,9 +201,10 @@ if [[ -n $external_push_settings ]]; then
   "$external_push_settings" "$profile/User/settings.json"
 fi
 
+source "$(dirname "${BASH_SOURCE[0]}")/workbench-readiness.sh"
+
 launch() {
   local -a workspace_args=("$workspace")
-  local attempt ready=false remote_ready=true remote_label=
   if [[ -n $remote_authority ]]; then
     if [[ $workspace == *.code-workspace ]]; then
       workspace_args=("--file-uri=vscode-remote://$remote_authority$workspace")
@@ -211,74 +212,28 @@ launch() {
       workspace_args=("--folder-uri=vscode-remote://$remote_authority$workspace")
     fi
   fi
-  local launch_attempts=${VSCODE_LAUNCH_ATTEMPTS:-3}
-  for attempt in $(seq 1 "$launch_attempts"); do
-    if [[ -n $external_launch ]]; then
-      "$external_launch" "$port" "$phase" "$workspace" >"$artifacts/$phase-launch.log" 2>&1
-      launch_pid=
-    else
-      env -u TMUX -u TMUX_PANE HOME="$process_home" nohup "$launcher" --log=trace --disable-updates --no-proxy-server \
-        --disable-extension codex-local.terminal-sessions-native-first \
-        --disable-extension visul.terminal-sessions \
-        --user-data-dir="$profile" --extensions-dir="$extensions" \
-        --remote-debugging-address=127.0.0.1 --remote-debugging-port="$port" \
-        --new-window "${workspace_args[@]}" >"$artifacts/$phase-launch.log" 2>&1 </dev/null &
-      launch_pid=$!
-    fi
+  if [[ -n $external_launch ]]; then
+    "$external_launch" "$port" "$phase" "$workspace" >"$artifacts/$phase-launch.log" 2>&1
+    launch_pid=
+  else
+    env -u TMUX -u TMUX_PANE HOME="$process_home" nohup "$launcher" --log=trace --disable-updates --no-proxy-server \
+      --disable-extension codex-local.terminal-sessions-native-first \
+      --disable-extension visul.terminal-sessions \
+      --user-data-dir="$profile" --extensions-dir="$extensions" \
+      --remote-debugging-address=127.0.0.1 --remote-debugging-port="$port" \
+      --new-window "${workspace_args[@]}" >"$artifacts/$phase-launch.log" 2>&1 </dev/null &
+    launch_pid=$!
+  fi
+  if [[ ${VSCODE_LAUNCH_RETURN_AT_RENDERER:-0} == 1 ]]; then
+    # Preserve the intentional early-close stimulus; its caller owns timing.
     for _ in $(seq 1 400); do
-      if curl --max-time 1 -fsS "http://127.0.0.1:$port/json/version" >/dev/null 2>&1; then
-        ready=true
-        break
-      fi
+      if curl --max-time 1 -fsS "http://127.0.0.1:$port/json/version" >/dev/null 2>&1; then return 0; fi
       sleep .05
     done
-    if [[ $ready == true && ${VSCODE_LAUNCH_RETURN_AT_RENDERER:-0} == 1 ]]; then
-      # Diagnostic timing probe: caller owns readiness and early GUI close.
-      # Normal acceptance launches retain all remote-readiness checks below.
-      return 0
-    fi
-    if [[ $ready == true && -n $remote_authority ]]; then
-      remote_label=${remote_authority#ssh-remote+}
-      remote_ready=false
-      for _ in $(seq 1 480); do
-        # The title and recent-workspace list contain `[SSH: host]` before the
-        # remote authority is usable.  Require a visible file from this fixture
-        # and reject all connection/download states.  This deliberately uses
-        # the rendered GUI text, matching what the later assertions observe.
-        remote_ui=$("$driver" --port "$port" text 2>/dev/null || true)
-        if grep -Fq "SSH: $remote_label" <<<"$remote_ui" \
-            && grep -Fq 'README.md' <<<"$remote_ui" \
-            && ! grep -Eqi 'Opening Remote|Reconnecting to SSH|Disconnected from SSH|Could not establish connection|Cannot reconnect|Failed to connect|Downloading VS Code Server' <<<"$remote_ui"; then
-          remote_ready=true
-          break
-        fi
-        sleep .5
-      done
-      if [[ $remote_ready != true && -n $external_launch && $attempt -lt $launch_attempts ]]; then
-        printf 'Launch attempt %s exposed DevTools but Remote SSH did not connect; retrying the whole client\n' "$attempt" >>"$artifacts/$phase-launch.log"
-        kill_build
-        ready=false
-        continue
-      fi
-    fi
-    [[ $ready == true ]] && break
-    [[ -n $external_launch ]] && break
-    printf 'Launch attempt %s did not expose DevTools; retrying\n' "$attempt" >>"$artifacts/$phase-launch.log"
-    kill_build
-  done
-  if [[ $ready != true ]]; then
-    printf 'VS Code did not expose DevTools on port %s during phase %s\n' "$port" "$phase" >&2
-    tail -n 120 "$artifacts/$phase-launch.log" >&2 || true
-    exit 1
+    printf 'HARNESS FAIL: no DevTools listener for early-close stimulus\n' >&2
+    return 2
   fi
-  # Fresh development profiles register user keybindings and terminal
-  # contributions after the workbench becomes remotely debuggable.
-  if [[ -n $remote_authority && $remote_ready != true ]]; then
-    printf 'Remote SSH workbench did not become ready for %s after %s launch attempts\n' "$remote_authority" "$attempt" >&2
-    find "$profile/logs" -type f -iname '*remote*ssh*.log' -exec tail -n 120 {} \; 2>/dev/null || true
-    exit 1
-  fi
-  sleep 10
+  wait_for_workbench
   gui_shortcut escape >/dev/null 2>&1 || true
 }
 
@@ -832,8 +787,11 @@ launch
 if [[ ${VSCODE_TEST_MODE:-} == harness-smoke ]]; then
   # Exercise the same native-input and lifecycle adapters without seeding
   # terminal state or treating terminal restoration as harness readiness.
-  for smoke_cycle in 1 2; do
+  for smoke_cycle in 1 2 3 4; do
     phase="harness-smoke-$smoke_cycle"
+    old_generation=$("$driver" --port "$port" eval 'performance.timeOrigin' | jq -r '.result.result.value')
+    command 'Developer: Reload Window'
+    wait_for_workbench "$old_generation"
     gui_shortcut ctrl+p
     gui_type README.md
     smoke_ready=false
@@ -859,9 +817,9 @@ if [[ ${VSCODE_TEST_MODE:-} == harness-smoke ]]; then
     "$driver" --port "$port" screenshot "$artifacts/$phase.png"
     "$driver" --port "$port" text >"$artifacts/$phase.txt"
     close_test_window_gracefully
-    [[ $smoke_cycle == 2 ]] || launch
+    [[ $smoke_cycle == 4 ]] || launch
   done
-  printf 'PASS: harness GUI smoke (keyboard, mouse, screenshot, normal close and reopen)\n' | tee -a "$artifacts/results.log"
+  printf 'PASS: harness GUI smoke (4 reloads, keyboard, mouse, screenshots, 4 normal closes and 3 reopens)\n' | tee -a "$artifacts/results.log"
   exit 0
 fi
 

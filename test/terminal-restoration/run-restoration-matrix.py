@@ -15,6 +15,7 @@ import traceback
 from harness_runtime import (InfrastructureError, Journal, acquire_lock, command, environment,
                              load_config, powershell, preflight, ps_quote, snapshot, ssh_args,
                              verify_snapshot, write_json)
+from windows_transport import remote_command
 
 
 def windows_snapshot(config, env, scripts, hashes):
@@ -39,6 +40,14 @@ def verify_windows(config, env):
     powershell(lane, f"& {ps_quote(target + '/prepare-harness-windows.ps1')} -Scripts {ps_quote(target)} -VerifyOnly")
 
 
+def capture_failure_logs(config, env, root):
+    lane = config["lanes"]["windows-remote"]
+    args = [lane["python"], env["VSCODE_WINDOWS_SCRIPTS"] + "/collect-harness-client-logs.py",
+            "--profile", env["VSCODE_WINDOWS_USER_DATA"]]
+    output = command([*ssh_args(lane), remote_command(args)], timeout=30)
+    write_json(root / "windows-client-failure-logs.json", json.loads(output))
+
+
 def run_stage(stage, args, env, root, journal, *, timeout, lock_fd=None, cwd=None):
     with (root / f"{stage}.log").open("w") as log:
         child = subprocess.Popen(args, env=env, cwd=cwd or root, stdout=log, stderr=subprocess.STDOUT,
@@ -49,7 +58,7 @@ def run_stage(stage, args, env, root, journal, *, timeout, lock_fd=None, cwd=Non
             while True:
                 try:
                     status = child.wait(timeout=min(30, max(0.01, deadline - time.monotonic())))
-                    journal.record(stage, "passed" if status == 0 else "unresolved_failure",
+                    journal.record(stage, "passed" if status == 0 else "infrastructure_failure" if status == 2 else "unresolved_failure",
                                    child_pid=child.pid, exit_code=status)
                     return status
                 except subprocess.TimeoutExpired:
@@ -126,7 +135,7 @@ def main():
         result = run_stage("smoke", ["bash", str(scripts / "native-tmux-bidirectional-restart.sh"), "19525"],
                            smoke_env, root, journal, timeout=900)
         if result:
-            journal.record("run", "unresolved_failure", acceptance_passed=False, failed_stage="smoke")
+            journal.record("run", "infrastructure_failure" if result == 2 else "unresolved_failure", acceptance_passed=False, failed_stage="smoke")
             return result
         verify_snapshot(scripts, hashes)
         if args.lane == "windows-remote":
@@ -137,7 +146,7 @@ def main():
         verify_snapshot(scripts, hashes)
         if args.lane == "windows-remote":
             verify_windows(config, env)
-        journal.record("run", "passed" if result == 0 else "unresolved_failure",
+        journal.record("run", "passed" if result == 0 else "infrastructure_failure" if result == 2 else "unresolved_failure",
                        acceptance_passed=(args.mode == "full" and result == 0), mode=args.mode)
         return result
     except (InfrastructureError, ValueError, OSError) as error:
@@ -152,6 +161,13 @@ def main():
         return 1
     finally:
         if provisioned:
+            if result:
+                try:
+                    capture_failure_logs(config, env, root)
+                except (InfrastructureError, ValueError, OSError) as error:
+                    # Preserve the original failed stage even if evidence
+                    # transport is unavailable; never replace it with a pass.
+                    (root / "failure-log-capture-error.txt").write_text(str(error))
             # Finish only the run-specific helper tasks. Frozen evidence stays.
             lane = config["lanes"]["windows-remote"]
             try:

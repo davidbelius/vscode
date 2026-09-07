@@ -46,7 +46,9 @@ class WS:
             if r.get('id')==i:return r
 
 def main():
-    p=argparse.ArgumentParser(); p.add_argument('--port',type=int,default=19351); p.add_argument('action'); p.add_argument('value',nargs='?'); a=p.parse_args()
+    p=argparse.ArgumentParser(); p.add_argument('--port',type=int,default=19351); p.add_argument('--passive',action='store_true'); p.add_argument('action'); p.add_argument('value',nargs='?'); a=p.parse_args()
+    if a.passive and a.action not in ('eval', 'text', 'screenshot'):
+        p.error('passive observation supports only eval, text and screenshot')
     pages=json.load(urllib.request.urlopen(f'http://127.0.0.1:{a.port}/json/list', timeout=CDP_SOCKET_TIMEOUT_SECONDS))
     # Remote workspace navigation can temporarily leave both the superseded
     # local workbench renderer and the connected remote renderer in the CDP
@@ -68,7 +70,11 @@ def main():
     if not candidates:
         raise RuntimeError('no usable page target exposed by VS Code')
     _,_,w=max(candidates,key=lambda item:(item[0],item[1]))
-    w.call('Page.bringToFront')
+    for _, _, other in candidates:
+        if other is not w: other.s.close()
+    # Observation must not steal focus during reconnect, dialogs or GUI input.
+    if a.action not in ('eval', 'text', 'screenshot'):
+        w.call('Page.bringToFront')
     def key(chord):
         bits=chord.lower().split('+'); name=bits[-1]; mods=(2 if 'ctrl' in bits else 0)|(1 if 'alt' in bits else 0)|(8 if 'shift' in bits else 0)|(4 if 'meta' in bits else 0)
         code='Key'+name.upper() if len(name)==1 and name.isalpha() else 'Digit'+name if len(name)==1 and name.isdigit() else {'`':'Backquote','f1':'F1','enter':'Enter','escape':'Escape'}.get(name,name)

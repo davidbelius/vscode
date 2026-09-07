@@ -28,6 +28,7 @@ cdp = module("cdp_driver.py")
 runner = module("run-restoration-matrix.py")
 status_reader = module("harness-status.py")
 transport = module("windows_transport.py")
+client_logs = module("collect-harness-client-logs.py")
 
 
 class HarnessTests(unittest.TestCase):
@@ -180,6 +181,22 @@ class HarnessTests(unittest.TestCase):
                                   os.environ.copy(), self.root, journal, timeout=5)
         self.assertEqual(status, 7)
         self.assertEqual(harness.read_json(self.root / "status.json")["status"], "unresolved_failure")
+
+    def test_observation_failure_retains_infrastructure_status(self):
+        code = runner.run_stage("lost-observer", [sys.executable, "-c", "raise SystemExit(2)"],
+                                os.environ.copy(), self.root, harness.Journal(self.root), timeout=5)
+        self.assertEqual((code, harness.read_json(self.root / "status.json")["status"]),
+                         (2, "infrastructure_failure"))
+
+    def test_failure_collection_is_scoped_bounded_and_redacts_credentials(self):
+        session = self.root / "logs" / "one"; session.mkdir(parents=True)
+        (session / "1-Remote - SSH.log").write_text("connectionToken==secret==\n" + "progress\n" * 10)
+        (session / "renderer.log").write_text("trace unneeded\nerror resolver stopped\n")
+        (session / "unrelated.log").write_text("must not collect")
+        result = client_logs.collect(self.root)
+        self.assertEqual(set(result), {"one/1-Remote - SSH.log", "one/renderer.log"})
+        self.assertEqual(result["one/renderer.log"], ["error resolver stopped"])
+        self.assertNotIn("secret", json.dumps(result))
 
     def test_build_stage_uses_source_cwd_not_log_directory(self):
         source = self.root / "source"

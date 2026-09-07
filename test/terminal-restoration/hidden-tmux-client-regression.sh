@@ -58,16 +58,7 @@ for cycle in $(seq 1 "${VSCODE_HIDDEN_CLIENT_CYCLES:-3}"); do
   phase="hidden-client-$cycle-reload"
   old_generation=$("$driver" --port "$port" eval 'performance.timeOrigin' | jq -r '.result.result.value')
   command 'Developer: Reload Window' || true
-  ready=false
-  for attempt in $(seq 1 120); do
-    generation=$("$driver" --port "$port" eval 'performance.timeOrigin' 2>/dev/null | jq -r '.result.result.value // empty') || generation=
-    if [[ -n $generation && $generation != "$old_generation" ]]; then
-      ready=true
-      break
-    fi
-    sleep 1
-  done
-  [[ $ready == true ]] || { echo 'HARNESS FAIL: renderer did not reload'; exit 2; }
+  wait_for_workbench "$old_generation"
   wait_for 'panel=[0-9]* editor=none'
   check_single_client
 

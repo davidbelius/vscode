@@ -166,6 +166,7 @@ def validate_scripts(scripts):
     scripts = Path(scripts)
     for name in (*HOOKS.values(), "comprehensive-restoration-stress.sh", "native-tmux-bidirectional-restart.sh",
                  "terminal-sessions-bidirectional-restart.sh", "run-windows-vm-code.py",
+                 "workbench-readiness.sh", "workbench_readiness.py", "collect-harness-client-logs.py",
                  "find-windows-workspace-state.py", "prepare-harness-windows.ps1"):
         require_file(scripts / name, executable=name.endswith(".sh"))
     # Compile Python syntax without generating files in the immutable snapshot.
