@@ -34,7 +34,7 @@ class ReadinessTests(unittest.TestCase):
         state = sample(); state["remote"] = "Disconnected from SSH: archsurface-test"
         self.assertEqual(readiness(state, "archsurface-test", None), "remote_disconnected")
 
-    def run_sequence(self, states, timeout=5):
+    def run_sequence(self, states, timeout=5, panel_tab=False):
         now = [0.0]; observations = iter(states); recorded = []
         def observe(_):
             result = next(observations)
@@ -42,7 +42,7 @@ class ReadinessTests(unittest.TestCase):
             return result
         def sleep(seconds): now[0] += seconds
         result = wait_ready(observe, "archsurface-test", None, timeout, recorded.append,
-                            clock=lambda: now[0], sleep=sleep)
+                            clock=lambda: now[0], sleep=sleep, panel_tab=panel_tab)
         return result, recorded
 
     def test_observes_delayed_connection_without_relaunch(self):
@@ -71,6 +71,17 @@ class ReadinessTests(unittest.TestCase):
         with self.assertRaises(ReadinessFailure) as error:
             self.run_sequence([TimeoutError("lost DevTools")] * 4, timeout=2)
         self.assertEqual(error.exception.state, "observation_unavailable")
+
+    def test_connected_workbench_can_still_be_waiting_for_a_tab_to_click(self):
+        restored = sample(); restored["panelTab"] = [150, 200]
+        result, recorded = self.run_sequence([sample(), restored, restored], panel_tab=True)
+        self.assertEqual([row["state"] for row in recorded], ["panel_tab_pending", "ready", "ready"])
+        self.assertEqual(result["panelTab"], [150, 200])
+
+    def test_missing_tab_is_not_automatically_created_or_skipped(self):
+        with self.assertRaises(ReadinessFailure) as error:
+            self.run_sequence([sample()] * 4, timeout=2, panel_tab=True)
+        self.assertEqual(error.exception.state, "panel_tab_pending")
 
 
 if __name__ == "__main__": unittest.main()

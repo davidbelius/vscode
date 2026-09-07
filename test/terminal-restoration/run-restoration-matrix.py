@@ -83,10 +83,15 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("manifest", type=Path)
     parser.add_argument("--lane", choices=("local", "windows-remote"), required=True)
-    parser.add_argument("--mode", choices=("preflight", "smoke", "full"), default="full")
+    parser.add_argument("--mode", choices=("preflight", "smoke", "focused", "full"), default="full")
+    parser.add_argument("--case", action="append", default=[], help="Exact case name; repeat for focused mode")
     parser.add_argument("--require-release", choices=("stable", "insider"))
     parser.add_argument("--run-root", required=True, type=Path)
     args = parser.parse_args()
+    if bool(args.case) != (args.mode == "focused"):
+        parser.error("focused mode requires --case; other modes run their complete scope")
+    if any(not re.fullmatch(r"[a-z0-9-]+", name) for name in args.case):
+        parser.error("case names must use lowercase letters, digits and hyphens")
     root = args.run_root.expanduser().resolve()
     # Names cross Windows Task Scheduler and SSH/SCP boundaries.
     if not re.fullmatch(r"[a-zA-Z0-9_-]+", root.name):
@@ -121,6 +126,8 @@ def main():
         (root / "extension.vsix").chmod(0o444)
         config["extension_vsix"] = str(root / "extension.vsix")
         env = environment(config, args.lane, scripts, root)
+        if args.case:
+            env["VSCODE_MATRIX_CASE_FILTER"] = ",".join(dict.fromkeys(args.case))
         env["VSCODE_MATRIX_LOCK_FD"] = str(lock.fileno())
         # Values contain paths, never private-key contents or ambient env.
         write_json(root / "adapter.json", {k: v for k, v in env.items() if k.startswith("VSCODE_")})
@@ -140,7 +147,7 @@ def main():
         verify_snapshot(scripts, hashes)
         if args.lane == "windows-remote":
             verify_windows(config, env)
-        if args.mode == "full":
+        if args.mode in ("focused", "full"):
             result = run_stage("matrix", ["bash", str(scripts / "comprehensive-restoration-stress.sh")],
                                env, root, journal, timeout=21600, lock_fd=lock.fileno())
         verify_snapshot(scripts, hashes)
@@ -150,12 +157,15 @@ def main():
                        acceptance_passed=(args.mode == "full" and result == 0), mode=args.mode)
         return result
     except (InfrastructureError, ValueError, OSError) as error:
+        result = 2
         journal.record("run", "infrastructure_failure", detail=str(error), acceptance_passed=False)
         return 2
     except KeyboardInterrupt:
+        result = 130
         journal.record("run", "interrupted", acceptance_passed=False)
         return 130
     except Exception as error:
+        result = 1
         (root / "controller-error.log").write_text(traceback.format_exc())
         journal.record("run", "unresolved_failure", detail=f"Unexpected controller error: {error}", acceptance_passed=False)
         return 1

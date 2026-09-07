@@ -712,21 +712,6 @@ wait_for_rendered_panel_instance() {
 	return 1
 }
 
-focus_visible_panel_terminal() {
-	local geometry x y
-	# `Terminal: Focus Terminal` follows the globally active terminal, which can
-	# be the restored editor. A user checking the terminal-area tab clicks that
-	# tab, so do the same through native X11 input.
-	geometry=$($driver --port "$port" eval \
-		'(()=>{const e=[...document.querySelectorAll(".terminal-tabs-entry,.terminal-tabs .monaco-list-row,.single-terminal-tab")].find(e=>e.offsetParent);if(!e)return null;const r=e.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]})()' 2>/dev/null || true)
-	x=$(jq -r '.result.result.value[0] // empty' <<<"$geometry" 2>/dev/null || true)
-	y=$(jq -r '.result.result.value[1] // empty' <<<"$geometry" 2>/dev/null || true)
-	[[ -n $x && -n $y ]] || {
-		printf 'FAIL: stored terminal panel tab had no visible tab geometry to focus\n' | tee -a "$artifacts/results.log"
-		return 1
-	}
-	gui_click "$x,$y"
-}
 
 assert_exact_native_clients() {
   local expected=$1 sample count stable=0 complete expected_map

@@ -29,6 +29,12 @@ restoration acceptance pass. The inner Insiders/Stable gates and the outer
 Windows freestyle gate in `AGENT.md` still apply. A manifest describes a
 candidate; its presence does not mean that candidate passed.
 
+For a focused regression run, use `--mode focused --case native-drag-location-race`
+(repeat `--case` for additional exact names). It uses the same preflight,
+frozen inputs, GUI smoke, dispatcher and cleanup as full mode. Unselected cases
+are explicitly skipped, unknown names fail, and `acceptance_passed` remains
+false even if all selected cases pass. Full mode does not accept case filters.
+
 ## Configuration and preflight
 
 The JSON manifest pins the full commit, the commits expected in its ancestry,
@@ -105,6 +111,9 @@ sample with a monotonic deadline, and reports progress every thirty seconds.
 It does not wait for terminal counts or relaunch the client. A remote-readiness
 failure requires log diagnosis before assigning its cause. Failed Windows runs
 automatically preserve scoped client-log tails before task cleanup.
+The separate panel-focus prerequisite waits at most thirty seconds for a
+visible tab before native mouse input. Missing tabs remain failures with
+screenshots and observations; the helper cannot create a replacement terminal.
 Deadlines bound orchestration and DevTools transports. The exact-process
 observer still verifies normal GUI close; forced cleanup remains separate.
 On Linux a captured dconf proxy watcher can retain the DevTools listening

@@ -49,7 +49,7 @@ read-only probes, and missing automatic Windows logs at the failure boundary.
 
 ## Validation
 
-Unit checks passed: 11 readiness cases, 31 runner cases, seven
+Unit checks passed: 13 readiness cases, 32 runner cases, seven
 Windows input cases, three local helper-cleanup cases, six Windows process-scope
 cases, plus graceful-close (4), scoped-stop (6), and layout matching (9) checks.
 Both GUI smoke runs passed all four reloads, four normal closes and three
@@ -61,8 +61,27 @@ reopens on their first attempt:
 
 Screenshots were inspected and copied into
 `evidence/harness-readiness-20260907/` in the workspace.
-The full Windows rerun is in progress at
-`~/harness-readiness-windows-full-20260907-r1`.
-The previously failing native scenario remains to be validated there.
+The full Windows rerun at `~/harness-readiness-windows-full-20260907-r1`
+passed smoke and eight scenarios, including all three reload/close/reopen
+cycles of the previously failing hidden-client scenario. It then stopped in
+`native-drag-location-race`: the tab-focus helper queried tab geometry once
+immediately after remote connection. It found no target. The run remains a
+failure, and its automatic Windows client-log capture succeeded.
+
+The removed fixed startup sleep had also served as an implicit delay before
+that helper. The correction is an explicit thirty-second input-target wait,
+separate from connection readiness. It captures screenshots and observations
+if the expected tab never appears. It cannot create a replacement terminal or
+turn a missing tab into a passing product assertion.
+
+A focused mode now runs named cases through the same frozen runner and smoke
+gate; unknown cases fail and partial coverage never receives full acceptance.
+The fresh focused Windows run `~/harness-readiness-windows-focused-20260907-r1`
+is checking drag-location restoration and the Terminal Sessions exact GUI
+workflow. Its result is pending.
+
+The original resolver stall did not recur in these successful checkpoints,
+but its underlying cause is still unproven. The full run's later interruption
+is additional evidence that general harness reliability is not established.
 Smoke passes alone do not establish a lower harness failure rate or product
 acceptance. Historical attempts remain counted in the reliability record.

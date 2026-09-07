@@ -10,9 +10,12 @@ import time
 
 OBSERVATION = '''(()=>{
  const host=document.getElementById("status.host");
+ const tab=[...document.querySelectorAll(".terminal-tabs-entry,.terminal-tabs .monaco-list-row,.single-terminal-tab")].find(e=>e.offsetParent);
+ const rect=tab?.getBoundingClientRect();
  return {generation:performance.timeOrigin,workbench:!!document.querySelector(".monaco-workbench"),
  visibility:document.visibilityState,title:document.title,
  remote:host?.innerText.trim()||"",remoteBusy:!!host?.querySelector(".codicon-loading,.codicon-sync-modifier-spin"),
+ panelTab:rect&&rect.width>0&&rect.height>0?[rect.x+rect.width/2,rect.y+rect.height/2]:null,
  dialogs:[...document.querySelectorAll(".monaco-dialog-box")].filter(e=>e.offsetParent).map(e=>e.innerText)};
 })()'''
 
@@ -23,7 +26,7 @@ class ReadinessFailure(RuntimeError):
         super().__init__(f"Workbench readiness deadline expired: {state}")
 
 
-def readiness(state, host, previous_generation):
+def readiness(state, host, previous_generation, panel_tab=False):
     if not isinstance(state, dict) or not isinstance(state.get("generation"), (int, float)):
         return "observation_unavailable"
     if not state.get("workbench") or state.get("visibility") != "visible":
@@ -38,16 +41,18 @@ def readiness(state, host, previous_generation):
             return "remote_connecting"
         if remote != f"SSH: {host}":
             return "wrong_remote"
+    if panel_tab and not state.get("panelTab"):
+        return "panel_tab_pending"
     return "ready"
 
 
-def wait_ready(observe, host, previous_generation, timeout, record, *, clock=time.monotonic, sleep=time.sleep):
+def wait_ready(observe, host, previous_generation, timeout, record, *, clock=time.monotonic, sleep=time.sleep, panel_tab=False):
     started = clock(); deadline = started + timeout
     streak = 0; last_generation = None; status = "observation_unavailable"
     while clock() < deadline:
         try:
             state = observe(min(10, deadline - clock()))
-            status = readiness(state, host, previous_generation)
+            status = readiness(state, host, previous_generation, panel_tab)
         except (OSError, ValueError, subprocess.SubprocessError) as error:
             state = {"error": str(error)}
             status = "observation_unavailable"
@@ -68,6 +73,7 @@ def main():
     parser.add_argument("--host", default="")
     parser.add_argument("--previous-generation", type=float)
     parser.add_argument("--timeout", type=float, default=240)
+    parser.add_argument("--panel-tab", action="store_true", help="Wait for a visible panel tab before native mouse input")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     args.output.parent.mkdir(parents=True, exist_ok=True)
@@ -86,7 +92,9 @@ def main():
             raise ValueError(f"DevTools observation failed: {payload}")
         return result.get("result", {}).get("value")
     try:
-        wait_ready(observe, args.host, args.previous_generation, args.timeout, record)
+        selected = wait_ready(observe, args.host, args.previous_generation, args.timeout, record, panel_tab=args.panel_tab)
+        if args.panel_tab:
+            args.output.with_suffix(".selected.json").write_text(json.dumps(selected["panelTab"]))
     except ReadinessFailure as error:
         # The gate identifies the failed prerequisite, not its root cause.
         # A remote resolver regression and unavailable infrastructure both

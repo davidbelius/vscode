@@ -188,6 +188,20 @@ class HarnessTests(unittest.TestCase):
         self.assertEqual((code, harness.read_json(self.root / "status.json")["status"]),
                          (2, "infrastructure_failure"))
 
+    def test_focused_dispatch_cannot_report_full_acceptance_or_skip_unknown_case(self):
+        scripts = Path(__file__).parent
+        for name, code in (("native-drag-location-race", 0), ("typo-case", 2)):
+            root = self.root / name
+            env = {**os.environ, "XDG_RUNTIME_DIR": str(self.root), "VSCODE_BINARY": "/bin/true",
+                   "VSCODE_NATIVE_STRESS_SCRIPT": "/bin/true", "VSCODE_TS_STRESS_SCRIPT": "/bin/true",
+                   "VSCODE_COMPREHENSIVE_STRESS_BASE": str(root), "VSCODE_MATRIX_CASE_FILTER": name}
+            result = subprocess.run(["bash", str(scripts / "comprehensive-restoration-stress.sh")], env=env,
+                                    capture_output=True, text=True)
+            self.assertEqual(result.returncode, code, result.stdout + result.stderr)
+            self.assertNotIn("all comprehensive restoration stress cases passed", result.stdout)
+            if code == 0:
+                self.assertIn("1 focused cases passed", result.stdout)
+
     def test_failure_collection_is_scoped_bounded_and_redacts_credentials(self):
         session = self.root / "logs" / "one"; session.mkdir(parents=True)
         (session / "1-Remote - SSH.log").write_text("connectionToken==secret==\n" + "progress\n" * 10)

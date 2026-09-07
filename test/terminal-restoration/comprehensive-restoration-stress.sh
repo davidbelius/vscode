@@ -43,9 +43,15 @@ sha256sum "$0" "$native" "$terminal_sessions" \
   "$script_dir/windows-vm-stop.sh" "$script_dir/launch-windows-vm-matrix.py" \
   >"$root/harness-sha256.txt"
 
+selected_count=0
 run_case() {
   local name=$1
   shift
+  if [[ -n ${VSCODE_MATRIX_CASE_FILTER:-} && ,$VSCODE_MATRIX_CASE_FILTER, != *,$name,* ]]; then
+    printf 'SKIP  %s (focused run)\n' "$name" >>"$results"
+    return 0
+  fi
+  selected_count=$((selected_count + 1))
   printf 'START %s\n' "$name" | tee -a "$results"
   # Only the dispatcher owns the lock; surviving PTYs/SSH helpers must not
   # inherit it and block the next matrix after this dispatcher exits.
@@ -216,5 +222,14 @@ run_case native-editor-reload-close-initial-workspace env "${common[@]}" \
   VSCODE_NATIVE_HANDOFF_BASE="$root/native-editor-reload-close-initial-workspace-state" \
   "$native" 19524
 
-printf 'PASS: all comprehensive restoration stress cases passed\n' | tee -a "$results"
+if [[ -n ${VSCODE_MATRIX_CASE_FILTER:-} ]]; then
+  IFS=, read -r -a requested_cases <<<"$VSCODE_MATRIX_CASE_FILTER"
+  if [[ $selected_count != ${#requested_cases[@]} ]]; then
+    printf 'HARNESS FAIL: a requested case name was not found; completed %s of %s\n' "$selected_count" "${#requested_cases[@]}" | tee -a "$results"
+    exit 2
+  fi
+  printf 'PASS: %s focused cases passed (not full-matrix acceptance)\n' "$selected_count" | tee -a "$results"
+else
+  printf 'PASS: all comprehensive restoration stress cases passed\n' | tee -a "$results"
+fi
 printf 'artifacts=%s\n' "$root" | tee -a "$results"
