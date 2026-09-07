@@ -83,3 +83,32 @@ The prior three-failure trigger is handled, with original timestamps retained.
 The additional probe failure remains in the rolling history. No new product
 defect is established. Full matrices on the complete extension candidate and
 fresh freestyle are still required; no personal installation was replaced.
+
+## Cross-release preflight audit — 22:47 UTC
+
+The Stable local full matrix is now running from its immutable snapshot with
+0.22.2; its first ten gates passed. While it ran, read-only audit of the
+existing Insiders artifacts found two assumptions to correct before the next
+build/test launch:
+
+- Upstream `build/gulpfile.vscode.ts::packageTask` copies `quality` from the
+  OSS source product JSON, not `VSCODE_QUALITY`. Thus absence does not uniquely
+  mean Stable: the known 08553 Insiders Linux package also omits it. Preflight
+  now additionally requires the exact version from the pinned commit's
+  package JSON, allowing missing branding only with that provenance on
+  Insiders. Explicitly wrong quality, wrong commit or wrong version still
+  fails. No product metadata or source is rewritten to satisfy the check.
+- Archive validation borrowed the mirror's current Git index. An isolated
+  real-Git regression was red when the archive's pinned commit tracked a file
+  missing from the mirror's checked-out branch. Validation now uses a temporary
+  index loaded from the pinned commit, leaving the mirror/index unchanged.
+  The same regression and the complete 41-case runtime suite pass.
+
+These are audit findings and intentional regression injections, not failed
+matrix attempts. The live Stable snapshot remains unchanged. Before another
+lane starts, stage the new preflight and independently revalidate the Stable
+artifact identity. The new Insiders manifest pins 08c61 client/server and
+the complete VSIX; its Windows package/server exist, but its Linux package
+still identifies 08553 and needs rebuilding at the exact pinned commit.
+The production inputs of 08553 and 08c61 are identical; only tests/harness
+changed, so the existing Insiders dependency lockfiles remain appropriate.

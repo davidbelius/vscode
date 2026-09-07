@@ -79,9 +79,13 @@ After the task exits successfully it requires the expected output directory,
 client/server entry points, and matching product commit/release, recording
 their hashes in `build-output.json`. Exit zero from gulp alone is not enough.
 Local preflight reports a missing pinned desktop with the build command to
-use; it never substitutes an older package. Stable permits an absent/null
-product quality field, but this does not relax commit checks or Insiders
-quality checks. Raw quality is retained in the evidence.
+use; it never substitutes an older package. OSS packaging can omit branding
+quality on either source line. Preflight verifies the exact commit plus the
+version read from that pinned commit's `package.json`, and rejects an explicitly
+wrong quality. An absent quality cannot establish Insiders identity without
+that source-version evidence. Raw quality is retained separately. The actual
+source files are compared using a temporary Git index populated from the
+pinned commit, not the mirror's currently checked-out release-line index.
 
 Harness boundary tests (intentional injected failures are not reliability
 counter events): `python3 scripts/test-harness-runtime.py` and

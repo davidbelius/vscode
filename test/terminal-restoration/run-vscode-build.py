@@ -4,9 +4,10 @@ import argparse
 import os
 from pathlib import Path
 import sys
+import tempfile
 
 from harness_runtime import (InfrastructureError, Journal, acquire_lock, command, load_config,
-                             require_file, inspect_product, digest, write_json)
+                             require_file, inspect_product, digest, read_json, write_json)
 from harness_lifecycle import RunInterrupted, controller_signals, detached, mark_started
 from importlib.util import module_from_spec, spec_from_file_location
 
@@ -20,8 +21,13 @@ def validate_source_inputs(config, source):
     # core code and lockfiles against the authoritative repository's commit.
     git = ['git', '-C', config['source_repository'], '--work-tree=' + str(source)]
     paths = ['src', '.nvmrc', 'package.json', 'package-lock.json', 'product.json']
-    changed = command([*git, 'diff', '--name-only', config['commit'], '--', *paths], timeout=60)
-    added = command([*git, 'ls-files', '--others', '--exclude-standard', '--', *paths], timeout=60)
+    # Never borrow or modify the mirror's checked-out index: it may belong to
+    # Stable while this pinned archive is Insiders (or vice versa).
+    with tempfile.TemporaryDirectory(prefix='vscode-source-index-') as index_root:
+        env = {**os.environ, 'GIT_INDEX_FILE': str(Path(index_root) / 'index')}
+        command([*git, 'read-tree', config['commit']], env=env, timeout=60)
+        changed = command([*git, 'diff', '--name-only', config['commit'], '--', *paths], env=env, timeout=60)
+        added = command([*git, 'ls-files', '--others', '--exclude-standard', '--', *paths], env=env, timeout=60)
     if changed or added:
         raise InfrastructureError('Build core source/lockfiles differ from pinned commit: ' +
                                   ', '.join((changed + '\n' + added).splitlines()[:20]))
@@ -37,7 +43,8 @@ def validate_build_output(config, source, task):
             raise InfrastructureError(f'Build output {output} is not the configured local client directory {expected}')
     product = output / ('resources/app/product.json' if desktop else 'product.json')
     require_file(product)
-    facts = inspect_product(product, config['commit'], config['release'])
+    facts = inspect_product(product, config['commit'], config['release'],
+                            source_version=read_json(source / 'package.json')['version'])
     files = (['code-oss', 'bin/code-oss', 'resources/app/out/vs/workbench/workbench.desktop.main.js'] if desktop
              else ['node', 'bin/code-server', 'out/server-main.js', 'out/vs/platform/terminal/node/ptyHostMain.js'])
     for index, name in enumerate(files):

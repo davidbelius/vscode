@@ -135,18 +135,22 @@ def ps_quote(value):
     return "'" + str(value).replace("'", "''") + "'"
 
 
-def inspect_product(product_file, commit, release):
+def inspect_product(product_file, commit, release, *, source_version=None):
     product = read_json(product_file)
-    # Stable desktop packages conventionally omit this optional field, while
-    # Stable server packages write the literal value. Both identify Stable.
+    # OSS packageTask copies quality from product.json, not VSCODE_QUALITY.
+    # An unbranded current-source build can omit it on either release line.
+    # For Insiders require the pinned source package version as additional
+    # provenance; never interpret an absent field alone as an Insiders build.
     quality = product.get("quality")
-    if quality is None and release == "stable":
-        quality = "stable"
+    if quality is None and (release == "stable" or source_version is not None):
+        quality = release
     if product.get("commit") != commit or quality != release:
         raise InfrastructureError(f"Wrong client/server identity at {product_file}: "
                                   f"{product.get('commit')} {product.get('quality')}; expected {commit} {release}")
+    if source_version is not None and product.get('version') not in {source_version, source_version + '-' + release}:
+        raise InfrastructureError(f'Wrong packaged source version at {product_file}: {product.get("version")}; expected {source_version}')
     return {"commit": product["commit"], "quality": quality,
-            "raw_quality": product.get("quality"), "sha256": digest(product_file)}
+            "version": product.get('version'), "raw_quality": product.get("quality"), "sha256": digest(product_file)}
 
 
 def extension_identity(vsix):
@@ -200,6 +204,7 @@ def preflight(config, lane_name, scripts):
     for required in config["required_commits"]:
         command(["git", "-C", repo, "merge-base", "--is-ancestor", required, commit])
     expected_node = command(["git", "-C", repo, "show", commit + ":.nvmrc"]).lstrip("v")
+    source_version = json.loads(command(['git', '-C', repo, 'show', commit + ':package.json']))['version']
     actual_node = command([config["node"], "--version"]).lstrip("v")
     if expected_node != actual_node:
         raise InfrastructureError(f"Node mismatch: source requires {expected_node}, configured {actual_node}")
@@ -208,12 +213,12 @@ def preflight(config, lane_name, scripts):
         raise InfrastructureError("VSIX checksum differs from the candidate manifest")
     extension = extension_identity(config["extension_vsix"])
     lane = config["lanes"][lane_name]
-    facts = {"node": actual_node, "commit": commit, "required_commits": config["required_commits"],
+    facts = {"node": actual_node, "commit": commit, "source_version": source_version, "required_commits": config["required_commits"],
              "extension_sha256": config["extension_sha256"], "extension": extension,
              "disk_free": shutil.disk_usage(repo).free}
     if 'server_probe' in config:
         probe = config['server_probe']
-        facts['server_probe'] = inspect_product(Path(probe['root']) / 'product.json', commit, config['release'])
+        facts['server_probe'] = inspect_product(Path(probe['root']) / 'product.json', commit, config['release'], source_version=source_version)
         for name in ('node', 'out/bootstrap-fork.js', 'out/vs/platform/terminal/node/ptyHostMain.js'):
             require_file(Path(probe['root']) / name, executable=name == 'node')
         facts['server_probe']['transport_sha256'] = {}
@@ -239,7 +244,7 @@ def preflight(config, lane_name, scripts):
                 'verify build-output.json before starting the matrix.')
         for key in ("client", "launcher", "x11_python"):
             require_file(lane[key], executable=True)
-        facts["client"] = inspect_product(Path(lane["client"]).parent / "resources/app/product.json", commit, config["release"])
+        facts["client"] = inspect_product(Path(lane["client"]).parent / "resources/app/product.json", commit, config["release"], source_version=source_version)
         env = {**os.environ, "DISPLAY": lane["display"], "XAUTHORITY": lane["xauthority"]}
         command([lane["x11_python"], "-c", "from Xlib import display; d=display.Display(); d.sync(); d.close()"], env=env)
     else:
@@ -248,7 +253,7 @@ def preflight(config, lane_name, scripts):
                 raise InfrastructureError(f"Missing tool: {tool}")
         require_file(lane["key"])
         target = Path(lane["server_data_dir"]) / "bin" / commit
-        facts["server"] = inspect_product(target / "product.json", commit, config["release"])
+        facts["server"] = inspect_product(target / "product.json", commit, config["release"], source_version=source_version)
         for file in ("node", "out/server-main.js", "out/vs/platform/terminal/node/ptyHostMain.js", "bin/code-server"):
             require_file(target / file)
         verify_installed_extension(Path(lane["server_data_dir"]) / "extensions", extension)
@@ -267,13 +272,14 @@ Get-Command Register-ScheduledTask -ErrorAction Stop | Out-Null
 $product=Join-Path (Split-Path $app) 'resources/app/product.json'
 $p=Get-Content -LiteralPath $product -Raw | ConvertFrom-Json
 $quality=$p.quality
-if($null -eq $quality -and {ps_quote(config['release'])} -eq 'stable') {{ $quality='stable' }}
+if($null -eq $quality) {{ $quality={ps_quote(config['release'])} }}
 if($p.commit -ne {ps_quote(commit)} -or $quality -ne {ps_quote(config['release'])}) {{ throw 'Client identity mismatch' }}
+if($p.version -ne {ps_quote(source_version)} -and $p.version -ne {ps_quote(source_version + '-' + config['release'])}) {{ throw 'Client source version mismatch' }}
 $settings=Join-Path $root 'profile/user-data/User/settings.json'
 if (!(Test-Path -LiteralPath $settings)) {{ throw 'Isolated profile settings missing' }}
 $session=@(Get-Process -Name explorer -ErrorAction SilentlyContinue | Select-Object Id,SessionId)
 if (!$session.Count) {{ throw 'No Windows interactive shell is running' }}
-@{{commit=$p.commit; quality=$quality; raw_quality=$p.quality; productSha256=(Get-FileHash -Algorithm SHA256 $product).Hash.ToLower(); sessions=$session}} | ConvertTo-Json -Compress
+@{{commit=$p.commit; quality=$quality; version=$p.version; raw_quality=$p.quality; productSha256=(Get-FileHash -Algorithm SHA256 $product).Hash.ToLower(); sessions=$session}} | ConvertTo-Json -Compress
 """
         facts["client"] = json.loads(powershell(lane, code))
     return facts

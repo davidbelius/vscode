@@ -83,6 +83,20 @@ class HarnessTests(unittest.TestCase):
         self.assertIn('requires server_probe', final['detail'])
         self.assertFalse(final['acceptance_passed'])
 
+    def test_unbranded_insiders_requires_pinned_source_version_evidence(self):
+        product = self.root / 'product.json'
+        harness.write_json(product, {'commit': self.config['commit'], 'version': '1.138.0'})
+        with self.assertRaises(harness.InfrastructureError):
+            harness.inspect_product(product, self.config['commit'], 'insider')
+        with self.assertRaisesRegex(harness.InfrastructureError, 'source version'):
+            harness.inspect_product(product, self.config['commit'], 'insider', source_version='1.137.0')
+        facts = harness.inspect_product(product, self.config['commit'], 'insider', source_version='1.138.0')
+        self.assertIsNone(facts['raw_quality'])
+        self.assertEqual(facts['version'], '1.138.0')
+        harness.write_json(product, {'commit': self.config['commit'], 'version': '1.138.0', 'quality': 'stable'})
+        with self.assertRaisesRegex(harness.InfrastructureError, 'identity'):
+            harness.inspect_product(product, self.config['commit'], 'insider', source_version='1.138.0')
+
     def test_config_preserves_virtualenv_executable_identity(self):
         virtualenv = self.root / "x11-venv"
         venv.EnvBuilder(with_pip=False, symlinks=True).create(virtualenv)
@@ -343,10 +357,11 @@ class HarnessTests(unittest.TestCase):
     def build_fixture(self, *, server=False):
         source = self.root / 'src'
         source.mkdir()
+        harness.write_json(source / 'package.json', {'version': '1.135.0'})
         output = self.root / ('vscode-reh-linux-x64' if server else 'VSCode-linux-x64')
         product = output / ('product.json' if server else 'resources/app/product.json')
         product.parent.mkdir(parents=True)
-        harness.write_json(product, {'commit': self.config['commit']})
+        harness.write_json(product, {'commit': self.config['commit'], 'version': '1.135.0'})
         paths = (['node', 'bin/code-server', 'out/server-main.js', 'out/vs/platform/terminal/node/ptyHostMain.js'] if server
                  else ['code-oss', 'bin/code-oss', 'resources/app/out/vs/workbench/workbench.desktop.main.js'])
         for name in paths:
@@ -365,7 +380,7 @@ class HarnessTests(unittest.TestCase):
         harness.write_json(product, {'commit': 'f' * 40, 'quality': 'stable'})
         with self.assertRaisesRegex(harness.InfrastructureError, 'Wrong client/server identity'):
             builder.validate_build_output(self.config, source, 'vscode-linux-x64')
-        harness.write_json(product, {'commit': self.config['commit']})
+        harness.write_json(product, {'commit': self.config['commit'], 'version': '1.135.0'})
         (output / 'code-oss').unlink()
         with self.assertRaisesRegex(harness.InfrastructureError, 'Missing executable'):
             builder.validate_build_output(self.config, source, 'vscode-linux-x64')
@@ -403,6 +418,16 @@ class HarnessTests(unittest.TestCase):
         (source / 'src/extra.ts').write_text('untracked\n')
         with self.assertRaisesRegex(harness.InfrastructureError, 'extra.ts'):
             builder.validate_source_inputs(self.config, source)
+        # The authoritative mirror may be checked out on another release line.
+        # Its index must not decide which files the pinned candidate tracks.
+        base = self.config['commit']
+        (repo / 'src/extra.ts').write_text('untracked\n')
+        harness.command([*git, 'add', '.'])
+        harness.command([*git, '-c', 'user.name=Harness Test', '-c', 'user.email=harness@example.invalid',
+                         'commit', '-qm', 'candidate adds a source file'])
+        self.config['commit'] = harness.command([*git, 'rev-parse', 'HEAD'])
+        harness.command([*git, 'checkout', '--detach', base])
+        builder.validate_source_inputs(self.config, source)
 
 
 if __name__ == "__main__":
