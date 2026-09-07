@@ -139,7 +139,8 @@ def inspect_product(product_file, commit, release):
     if product.get("commit") != commit or quality != release:
         raise InfrastructureError(f"Wrong client/server identity at {product_file}: "
                                   f"{product.get('commit')} {product.get('quality')}; expected {commit} {release}")
-    return {"commit": product["commit"], "quality": quality, "sha256": digest(product_file)}
+    return {"commit": product["commit"], "quality": quality,
+            "raw_quality": product.get("quality"), "sha256": digest(product_file)}
 
 
 def extension_identity(vsix):
@@ -171,7 +172,7 @@ def validate_scripts(scripts):
     scripts = Path(scripts)
     for name in (*HOOKS.values(), "comprehensive-restoration-stress.sh", "native-tmux-bidirectional-restart.sh",
                  "terminal-sessions-bidirectional-restart.sh", "run-windows-vm-code.py",
-                 "workbench-readiness.sh", "workbench_readiness.py", "collect-harness-client-logs.py",
+                 "workbench-readiness.sh", "workbench_readiness.py", "harness_lifecycle.py", "collect-harness-client-logs.py",
                  "find-windows-workspace-state.py", "prepare-harness-windows.ps1"):
         require_file(scripts / name, executable=name.endswith(".sh"))
     # Compile Python syntax without generating files in the immutable snapshot.
@@ -213,6 +214,13 @@ def preflight(config, lane_name, scripts):
         if facts["memory_max"] != "max" and int(facts["memory_max"]) - facts["memory_current"] < 512 * 1024**2:
             raise InfrastructureError("Less than 512 MiB cgroup headroom remains for GUI testing")
     if lane_name == "local":
+        app = Path(lane['client']).parent
+        missing = [str(path) for path in (Path(lane['client']), Path(lane['launcher']), app / 'resources/app/product.json')
+                   if not path.is_file()]
+        if missing:
+            raise InfrastructureError('Local desktop package is incomplete: ' + ', '.join(missing) +
+                '. Build the pinned candidate with run-vscode-build.py --task vscode-linux-x64; '
+                'verify build-output.json before starting the matrix.')
         for key in ("client", "launcher", "x11_python"):
             require_file(lane[key], executable=True)
         facts["client"] = inspect_product(Path(lane["client"]).parent / "resources/app/product.json", commit, config["release"])
@@ -242,12 +250,14 @@ if ([IO.Path]::GetFullPath($actualRoot) -ne [IO.Path]::GetFullPath($root)) {{ th
 Get-Command Register-ScheduledTask -ErrorAction Stop | Out-Null
 $product=Join-Path (Split-Path $app) 'resources/app/product.json'
 $p=Get-Content -LiteralPath $product -Raw | ConvertFrom-Json
-if($p.commit -ne {ps_quote(commit)} -or $p.quality -ne {ps_quote(config['release'])}) {{ throw 'Client identity mismatch' }}
+$quality=$p.quality
+if($null -eq $quality -and {ps_quote(config['release'])} -eq 'stable') {{ $quality='stable' }}
+if($p.commit -ne {ps_quote(commit)} -or $quality -ne {ps_quote(config['release'])}) {{ throw 'Client identity mismatch' }}
 $settings=Join-Path $root 'profile/user-data/User/settings.json'
 if (!(Test-Path -LiteralPath $settings)) {{ throw 'Isolated profile settings missing' }}
 $session=@(Get-Process -Name explorer -ErrorAction SilentlyContinue | Select-Object Id,SessionId)
 if (!$session.Count) {{ throw 'No Windows interactive shell is running' }}
-@{{commit=$p.commit; quality=$p.quality; productSha256=(Get-FileHash -Algorithm SHA256 $product).Hash.ToLower(); sessions=$session}} | ConvertTo-Json -Compress
+@{{commit=$p.commit; quality=$quality; raw_quality=$p.quality; productSha256=(Get-FileHash -Algorithm SHA256 $product).Hash.ToLower(); sessions=$session}} | ConvertTo-Json -Compress
 """
         facts["client"] = json.loads(powershell(lane, code))
     return facts

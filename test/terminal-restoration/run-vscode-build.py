@@ -5,12 +5,45 @@ import os
 from pathlib import Path
 import sys
 
-from harness_runtime import InfrastructureError, Journal, acquire_lock, command, load_config, require_file
+from harness_runtime import (InfrastructureError, Journal, acquire_lock, command, load_config,
+                             require_file, inspect_product, digest, write_json)
+from harness_lifecycle import RunInterrupted, controller_signals, detached, mark_started
 from importlib.util import module_from_spec, spec_from_file_location
 
 spec = spec_from_file_location("matrix_runner", Path(__file__).with_name("run-restoration-matrix.py"))
 runner = module_from_spec(spec)
 spec.loader.exec_module(runner)
+
+
+def validate_source_inputs(config, source):
+    # Archive-based build trees may use a synthetic Git HEAD. Compare actual
+    # core code and lockfiles against the authoritative repository's commit.
+    git = ['git', '-C', config['source_repository'], '--work-tree=' + str(source)]
+    paths = ['src', '.nvmrc', 'package.json', 'package-lock.json', 'product.json']
+    changed = command([*git, 'diff', '--name-only', config['commit'], '--', *paths], timeout=60)
+    added = command([*git, 'ls-files', '--others', '--exclude-standard', '--', *paths], timeout=60)
+    if changed or added:
+        raise InfrastructureError('Build core source/lockfiles differ from pinned commit: ' +
+                                  ', '.join((changed + '\n' + added).splitlines()[:20]))
+    return {'commit': config['commit'], 'checked_paths': paths}
+
+
+def validate_build_output(config, source, task):
+    desktop = task == 'vscode-linux-x64'
+    output = source.parent / ('VSCode-linux-x64' if desktop else 'vscode-reh-linux-x64')
+    if desktop and 'local' in config['lanes']:
+        expected = Path(config['lanes']['local']['client']).parent
+        if output.resolve() != expected.resolve():
+            raise InfrastructureError(f'Build output {output} is not the configured local client directory {expected}')
+    product = output / ('resources/app/product.json' if desktop else 'product.json')
+    require_file(product)
+    facts = inspect_product(product, config['commit'], config['release'])
+    files = (['code-oss', 'bin/code-oss', 'resources/app/out/vs/workbench/workbench.desktop.main.js'] if desktop
+             else ['node', 'bin/code-server', 'out/server-main.js', 'out/vs/platform/terminal/node/ptyHostMain.js'])
+    for index, name in enumerate(files):
+        require_file(output / name, executable=index < 2)
+    return {'output': str(output), 'task': task, 'product': facts,
+            'sha256': {name: digest(output / name) for name in files}}
 
 
 def main():
@@ -20,8 +53,16 @@ def main():
     parser.add_argument("--run-root", type=Path, required=True)
     parser.add_argument("--task", choices=("vscode-linux-x64", "vscode-reh-linux-x64"), required=True)
     parser.add_argument("--heap-mb", type=int, default=6144)
+    parser.add_argument("--detach", action="store_true", help="Start with verified preflight and persistent controller logs")
     args = parser.parse_args()
     root, source = args.run_root.expanduser().resolve(), args.source.expanduser().resolve()
+    if args.detach:
+        try:
+            return detached([sys.executable, str(Path(__file__).resolve()),
+                             *(arg for arg in sys.argv[1:] if arg != '--detach')], root)
+        except (InfrastructureError, OSError) as error:
+            print(str(error), file=sys.stderr)
+            return 2
     root.mkdir(parents=True, exist_ok=False)
     journal = Journal(root)
     lock = None
@@ -29,6 +70,8 @@ def main():
         journal.record("build_preflight", "running")
         lock = acquire_lock("build")
         config = load_config(args.manifest)
+        source_facts = validate_source_inputs(config, source)
+        write_json(root / 'source-inputs.json', source_facts)
         if not 1024 <= args.heap_mb <= 8192:
             raise InfrastructureError("Build heap must be between 1024 and 8192 MiB")
         require_file(config["node"], executable=True)
@@ -52,8 +95,18 @@ def main():
                    NODE_OPTIONS=f"--max-old-space-size={args.heap_mb}", VSCODE_QUALITY=config["release"],
                    BUILD_SOURCEVERSION=config["commit"])
         journal.record("build_preflight", "passed", source=str(source), node=config["node"], memory_current=current)
-        return runner.run_stage("build", [config["node"], str(gulp), args.task],
-                                env, root, journal, timeout=7200, cwd=source)
+        mark_started(root)
+        result = runner.run_stage("build", [config["node"], str(gulp), args.task],
+                                  env, root, journal, timeout=7200, cwd=source)
+        if result:
+            return result
+        facts = validate_build_output(config, source, args.task)
+        write_json(root / 'build-output.json', facts)
+        journal.record('build', 'passed', output=facts['output'], output_verified=True)
+        return 0
+    except RunInterrupted as error:
+        journal.record('build', 'interrupted', exit_code=128 + error.signum)
+        return 128 + error.signum
     except (InfrastructureError, ValueError, OSError) as error:
         journal.record("build", "infrastructure_failure", detail=str(error))
         return 2
@@ -63,4 +116,5 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    with controller_signals():
+        sys.exit(main())

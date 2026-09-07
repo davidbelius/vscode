@@ -29,6 +29,7 @@ runner = module("run-restoration-matrix.py")
 status_reader = module("harness-status.py")
 transport = module("windows_transport.py")
 client_logs = module("collect-harness-client-logs.py")
+builder = module("run-vscode-build.py")
 
 
 class HarnessTests(unittest.TestCase):
@@ -117,10 +118,15 @@ class HarnessTests(unittest.TestCase):
 
     def test_stable_client_without_quality_field_is_accepted(self):
         product = self.root / "product.json"
-        harness.write_json(product, {"commit": "a" * 40})
-        facts = harness.inspect_product(product, "a" * 40, "stable")
-        self.assertEqual("stable", facts["quality"])
-        with self.assertRaises(harness.InfrastructureError): harness.inspect_product(product, "a" * 40, "insider")
+        for extra in ({}, {"quality": None}, {"quality": "stable"}):
+            harness.write_json(product, {"commit": "a" * 40, **extra})
+            facts = harness.inspect_product(product, "a" * 40, "stable")
+            self.assertEqual("stable", facts["quality"])
+            with self.assertRaises(harness.InfrastructureError): harness.inspect_product(product, "b" * 40, "stable")
+            with self.assertRaises(harness.InfrastructureError): harness.inspect_product(product, "a" * 40, "insider")
+        for quality in ("", False, 0, "insider", "unknown"):
+            harness.write_json(product, {"commit": "a" * 40, "quality": quality})
+            with self.assertRaises(harness.InfrastructureError): harness.inspect_product(product, "a" * 40, "stable")
 
     def test_missing_executable_rejected(self):
         with self.assertRaises(harness.InfrastructureError): harness.require_file(self.root / "absent", executable=True)
@@ -303,6 +309,80 @@ class HarnessTests(unittest.TestCase):
                 subprocess.run(["bash", "-c", code, "test", str(lock.fileno())], check=True, pass_fds=(lock.fileno(),))
                 with self.assertRaises(harness.InfrastructureError): harness.acquire_lock()
             finally: lock.close()
+
+    def test_windows_cleanup_attempts_both_tasks_after_stop_and_task_errors(self):
+        env = {'VSCODE_EXTERNAL_KILL': '/test/stop', 'VSCODE_WINDOWS_LAUNCH_TASK': 'run-launch',
+               'VSCODE_WINDOWS_INPUT_TASK': 'run-input'}
+        with patch.object(runner, 'command', side_effect=harness.InfrastructureError('stop failed')), \
+             patch.object(runner, 'powershell', side_effect=[harness.InfrastructureError('task failed'), '']) as ps:
+            with self.assertRaisesRegex(harness.InfrastructureError, 'stop failed.*task failed'):
+                runner.cleanup_windows(self.config, env, True)
+        self.assertEqual(ps.call_count, 2)
+        self.assertIn('run-input', ps.call_args_list[1].args[1])
+
+    def build_fixture(self, *, server=False):
+        source = self.root / 'src'
+        source.mkdir()
+        output = self.root / ('vscode-reh-linux-x64' if server else 'VSCode-linux-x64')
+        product = output / ('product.json' if server else 'resources/app/product.json')
+        product.parent.mkdir(parents=True)
+        harness.write_json(product, {'commit': self.config['commit']})
+        paths = (['node', 'bin/code-server', 'out/server-main.js', 'out/vs/platform/terminal/node/ptyHostMain.js'] if server
+                 else ['code-oss', 'bin/code-oss', 'resources/app/out/vs/workbench/workbench.desktop.main.js'])
+        for name in paths:
+            path = output / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text('fixture\n')
+            path.chmod(0o755)
+        self.config['lanes']['local']['client'] = str(output / 'code-oss')
+        return source, output, product
+
+    def test_build_output_requires_actual_payload_and_correct_identity(self):
+        source, output, product = self.build_fixture()
+        facts = builder.validate_build_output(self.config, source, 'vscode-linux-x64')
+        self.assertEqual(facts['product']['commit'], self.config['commit'])
+        self.assertEqual(facts['sha256']['code-oss'], harness.digest(output / 'code-oss'))
+        harness.write_json(product, {'commit': 'f' * 40, 'quality': 'stable'})
+        with self.assertRaisesRegex(harness.InfrastructureError, 'Wrong client/server identity'):
+            builder.validate_build_output(self.config, source, 'vscode-linux-x64')
+        harness.write_json(product, {'commit': self.config['commit']})
+        (output / 'code-oss').unlink()
+        with self.assertRaisesRegex(harness.InfrastructureError, 'Missing executable'):
+            builder.validate_build_output(self.config, source, 'vscode-linux-x64')
+
+    def test_build_output_must_match_manifest_directory(self):
+        source, _, _ = self.build_fixture()
+        self.config['lanes']['local']['client'] = '/different/code-oss'
+        with self.assertRaisesRegex(harness.InfrastructureError, 'not the configured'):
+            builder.validate_build_output(self.config, source, 'vscode-linux-x64')
+
+    def test_server_build_output_requires_pty_host(self):
+        source, output, _ = self.build_fixture(server=True)
+        builder.validate_build_output(self.config, source, 'vscode-reh-linux-x64')
+        (output / 'out/vs/platform/terminal/node/ptyHostMain.js').unlink()
+        with self.assertRaisesRegex(harness.InfrastructureError, 'ptyHostMain'):
+            builder.validate_build_output(self.config, source, 'vscode-reh-linux-x64')
+
+    def test_archive_core_inputs_are_compared_to_pinned_source_not_synthetic_head(self):
+        repo, source = self.root / 'repo', self.root / 'archive'
+        repo.mkdir(); source.mkdir()
+        git = ['git', '-C', str(repo)]
+        harness.command([*git, 'init', '-q'])
+        for base in (repo, source):
+            (base / 'src').mkdir()
+            (base / 'src/core.ts').write_text('original\n')
+        harness.command([*git, 'add', '.'])
+        harness.command([*git, '-c', 'user.name=Harness Test', '-c', 'user.email=harness@example.invalid',
+                         'commit', '-qm', 'base'])
+        self.config.update(source_repository=str(repo), commit=harness.command([*git, 'rev-parse', 'HEAD']))
+        builder.validate_source_inputs(self.config, source)
+        (source / 'src/core.ts').write_text('wrong\n')
+        with self.assertRaisesRegex(harness.InfrastructureError, 'core.ts'):
+            builder.validate_source_inputs(self.config, source)
+        (source / 'src/core.ts').write_text('original\n')
+        (source / 'src/extra.ts').write_text('untracked\n')
+        with self.assertRaisesRegex(harness.InfrastructureError, 'extra.ts'):
+            builder.validate_source_inputs(self.config, source)
 
 
 if __name__ == "__main__":

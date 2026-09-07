@@ -35,6 +35,51 @@ frozen inputs, GUI smoke, dispatcher and cleanup as full mode. Unselected cases
 are explicitly skipped, unknown names fail, and `acceptance_passed` remains
 false even if all selected cases pass. Full mode does not accept case filters.
 
+For long runs use the runner's `--detach` option, not an ad-hoc `nohup`/PID-file
+wrapper. It allocates a sibling `<run-root>.controller.log` before starting
+the controller and waits for its identity-checked preflight receipt. The
+controller alone creates the fresh run root. Immediate preflight failure is
+returned to the caller; a started receipt means only that preflight passed,
+not that smoke or acceptance passed. Reusing a run root or log is rejected.
+
+```bash
+python3 scripts/run-restoration-matrix.py harness-candidates/stable-complete-current.json \
+  --lane local --mode full --run-root "$HOME/restoration-local-new-run" --detach
+python3 scripts/harness-status.py "$HOME/restoration-local-new-run"
+python3 scripts/harness-status.py "$HOME/restoration-local-new-run" --stop
+```
+
+`--stop` verifies PID and kernel process start time before requesting SIGTERM,
+then observes cleanup and a terminal result. SIGTERM/SIGINT are recorded as
+interruption, never a pass. Per-stage random ownership markers and pidfds
+allow cleanup of owned descendants that escaped the original process group.
+Shared tmux servers and their descendants are excluded from generic process
+cleanup; scenario traps retain responsibility for their exact session names.
+Windows uses the run-specific native stop hook before unregistering both
+interactive helper tasks. A failed stop cannot skip the task cleanup attempts
+or be hidden by a preceding test pass. If cleanup is still live at the stop
+deadline, inspect that same controller instead of launching another run.
+
+## Build-output qualification
+
+Use `scripts/run-vscode-build.py` for pinned ArchSurface packages; it also
+supports `--detach`. It checks actual core sources and lockfiles against the
+manifest commit even for an archive tree with a synthetic Git HEAD (the
+checked scope is recorded in `source-inputs.json`; this is not a whole-tree
+attestation). Existing Node, cwd, memory-headroom and single-build guards apply.
+After the task exits successfully it requires the expected output directory,
+client/server entry points, and matching product commit/release, recording
+their hashes in `build-output.json`. Exit zero from gulp alone is not enough.
+Local preflight reports a missing pinned desktop with the build command to
+use; it never substitutes an older package. Stable permits an absent/null
+product quality field, but this does not relax commit checks or Insiders
+quality checks. Raw quality is retained in the evidence.
+
+Harness boundary tests (intentional injected failures are not reliability
+counter events): `python3 scripts/test-harness-runtime.py` and
+`python3 scripts/test-harness-lifecycle.py`. These do not replace real GUI
+smoke or matrix tests.
+
 ## Configuration and preflight
 
 The JSON manifest pins the full commit, the commits expected in its ancestry,

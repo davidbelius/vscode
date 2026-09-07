@@ -4,6 +4,7 @@ import argparse
 import json
 from pathlib import Path
 from harness_runtime import process_identity, read_json
+from harness_lifecycle import stop_controller
 
 
 def inspect(root):
@@ -22,5 +23,8 @@ def inspect(root):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("run_root", type=Path)
+    parser.add_argument("--stop", action="store_true", help="Request scoped cleanup from this exact live controller")
     args = parser.parse_args()
+    if args.stop:
+        stop_controller(args.run_root)
     print(json.dumps(inspect(args.run_root), indent=2))

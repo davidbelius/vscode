@@ -11,11 +11,14 @@ import subprocess
 import sys
 import time
 import traceback
+import uuid
 
 from harness_runtime import (InfrastructureError, Journal, acquire_lock, command, environment,
                              load_config, powershell, preflight, ps_quote, snapshot, ssh_args,
                              verify_snapshot, write_json)
 from windows_transport import remote_command
+from harness_lifecycle import (OWNER_ENV, RunInterrupted, controller_signals, detached,
+                               mark_started, terminate_owned)
 
 
 def windows_snapshot(config, env, scripts, hashes):
@@ -49,12 +52,15 @@ def capture_failure_logs(config, env, root):
 
 
 def run_stage(stage, args, env, root, journal, *, timeout, lock_fd=None, cwd=None):
+    owner = uuid.uuid4().hex
+    env = {**env, OWNER_ENV: owner}
     with (root / f"{stage}.log").open("w") as log:
-        child = subprocess.Popen(args, env=env, cwd=cwd or root, stdout=log, stderr=subprocess.STDOUT,
-                                 start_new_session=True, pass_fds=(() if lock_fd is None else (lock_fd,)))
-        deadline = time.monotonic() + timeout
-        journal.record(stage, "running", child_pid=child.pid, log=str(root / f"{stage}.log"))
+        child = None
         try:
+            child = subprocess.Popen(args, env=env, cwd=cwd or root, stdout=log, stderr=subprocess.STDOUT,
+                                     start_new_session=True, pass_fds=(() if lock_fd is None else (lock_fd,)))
+            deadline = time.monotonic() + timeout
+            journal.record(stage, "running", child_pid=child.pid, log=str(root / f"{stage}.log"))
             while True:
                 try:
                     status = child.wait(timeout=min(30, max(0.01, deadline - time.monotonic())))
@@ -67,16 +73,31 @@ def run_stage(stage, args, env, root, journal, *, timeout, lock_fd=None, cwd=Non
                     progress = root / "matrix/results.log"
                     latest = progress.read_text().splitlines()[-1] if progress.exists() and progress.stat().st_size else ""
                     journal.record(stage, "running", child_pid=child.pid, detail=latest)
-        except BaseException:
-            # Only this runner's process group, never an image-name/global kill.
-            if child.poll() is None:
-                os.killpg(child.pid, signal.SIGTERM)
-                try:
-                    child.wait(timeout=10)
-                except subprocess.TimeoutExpired:
-                    os.killpg(child.pid, signal.SIGKILL)
-                    child.wait()
-            raise
+        finally:
+            # Also covers GUI descendants which deliberately create a new
+            # session and are no longer in the scenario process group.
+            terminate_owned(owner)
+            if child:
+                child.wait(timeout=5)
+
+
+def cleanup_windows(config, env, scenario_started):
+    # Even a failed GUI stop must not prevent teardown of run-specific tasks.
+    errors = []
+    if scenario_started:
+        try:
+            command([env['VSCODE_EXTERNAL_KILL']], env=env, timeout=60)
+        except (InfrastructureError, OSError) as error:
+            errors.append(str(error))
+    lane = config['lanes']['windows-remote']
+    for key in ('VSCODE_WINDOWS_LAUNCH_TASK', 'VSCODE_WINDOWS_INPUT_TASK'):
+        try:
+            task = ps_quote(env[key])
+            powershell(lane, f"$ErrorActionPreference='Stop'; if (Get-ScheduledTask -TaskName {task} -ErrorAction SilentlyContinue) {{ Stop-ScheduledTask -TaskName {task}; Unregister-ScheduledTask -TaskName {task} -Confirm:$false }}")
+        except (InfrastructureError, OSError) as error:
+            errors.append(str(error))
+    if errors:
+        raise InfrastructureError('Windows cleanup failed: ' + '; '.join(errors))
 
 
 def main():
@@ -87,6 +108,7 @@ def main():
     parser.add_argument("--case", action="append", default=[], help="Exact case name; repeat for focused mode")
     parser.add_argument("--require-release", choices=("stable", "insider"))
     parser.add_argument("--run-root", required=True, type=Path)
+    parser.add_argument("--detach", action="store_true", help="Start with a verified preflight handshake and persistent logs")
     args = parser.parse_args()
     if bool(args.case) != (args.mode == "focused"):
         parser.error("focused mode requires --case; other modes run their complete scope")
@@ -96,11 +118,19 @@ def main():
     # Names cross Windows Task Scheduler and SSH/SCP boundaries.
     if not re.fullmatch(r"[a-zA-Z0-9_-]+", root.name):
         parser.error("run-root basename must use only letters, digits, underscores and hyphens")
+    if args.detach:
+        try:
+            return detached([sys.executable, str(Path(__file__).resolve()),
+                             *(arg for arg in sys.argv[1:] if arg != '--detach')], root)
+        except (InfrastructureError, OSError) as error:
+            print(str(error), file=sys.stderr)
+            return 2
     root.mkdir(parents=True, exist_ok=False)
     journal = Journal(root)
     lock = None
     env = None
     provisioned = False
+    scenario_started = False
     result = 2
     try:
         journal.record("preflight", "running")
@@ -120,6 +150,7 @@ def main():
         if args.mode == "preflight":
             journal.record("run", "preflight_passed", acceptance_passed=False)
             return 0
+        mark_started(root)
         scripts = root / "harness"
         hashes = snapshot(source, scripts)
         shutil.copy2(config["extension_vsix"], root / "extension.vsix")
@@ -139,6 +170,7 @@ def main():
         verify_snapshot(scripts, hashes)
         smoke_env = {**env, "VSCODE_TEST_MODE": "harness-smoke",
                      "VSCODE_NATIVE_HANDOFF_BASE": str(root / "smoke-state")}
+        scenario_started = True
         result = run_stage("smoke", ["bash", str(scripts / "native-tmux-bidirectional-restart.sh"), "19525"],
                            smoke_env, root, journal, timeout=900)
         if result:
@@ -160,10 +192,10 @@ def main():
         result = 2
         journal.record("run", "infrastructure_failure", detail=str(error), acceptance_passed=False)
         return 2
-    except KeyboardInterrupt:
-        result = 130
-        journal.record("run", "interrupted", acceptance_passed=False)
-        return 130
+    except (RunInterrupted, KeyboardInterrupt) as error:
+        result = 128 + getattr(error, 'signum', signal.SIGINT)
+        journal.record("run", "interrupted", acceptance_passed=False, exit_code=result)
+        return result
     except Exception as error:
         result = 1
         (root / "controller-error.log").write_text(traceback.format_exc())
@@ -179,11 +211,8 @@ def main():
                     # transport is unavailable; never replace it with a pass.
                     (root / "failure-log-capture-error.txt").write_text(str(error))
             # Finish only the run-specific helper tasks. Frozen evidence stays.
-            lane = config["lanes"]["windows-remote"]
             try:
-                powershell(lane, f"$ErrorActionPreference='Stop'; " + "; ".join(
-                    f"if (Get-ScheduledTask -TaskName {ps_quote(env[key])} -ErrorAction SilentlyContinue) {{ Stop-ScheduledTask -TaskName {ps_quote(env[key])}; Unregister-ScheduledTask -TaskName {ps_quote(env[key])} -Confirm:$false }}"
-                    for key in ("VSCODE_WINDOWS_LAUNCH_TASK", "VSCODE_WINDOWS_INPUT_TASK")))
+                cleanup_windows(config, env, scenario_started)
             except InfrastructureError as error:
                 # A cleanup problem cannot be hidden by a preceding pass.
                 journal.record("cleanup", "infrastructure_failure", detail=str(error), acceptance_passed=False)
@@ -195,4 +224,5 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    with controller_signals():
+        sys.exit(main())
