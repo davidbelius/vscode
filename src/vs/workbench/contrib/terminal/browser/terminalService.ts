@@ -785,7 +785,7 @@ export class TerminalService extends Disposable implements ITerminalService {
 		}
 		// Restored groups exist before their processes attach. getLayoutInfo omits
 		// these instances, so wait for the process-ID-ready event to save them.
-		if (this.instances.some(instance => !instance.isDisposed && instance.shellLaunchConfig.attachPersistentProcess && instance.persistentProcessId === undefined)) {
+		if (this.instances.some(instance => !instance.isDisposed && instance.shouldPersist && instance.persistentProcessId === undefined)) {
 			return;
 		}
 		if (!this._terminalConfigurationService.config.enablePersistentSessions) {
