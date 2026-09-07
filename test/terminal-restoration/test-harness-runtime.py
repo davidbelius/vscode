@@ -146,7 +146,9 @@ class HarnessTests(unittest.TestCase):
         self.assertEqual(workspace.locate(self.root, "/work"), selected)
 
     def test_workspace_authority_and_uri_decoding(self):
-        selected = self.descriptor("one", "vscode-remote://ssh-remote+host/a%20b")
+        # VS Code serializes the Remote-SSH '+' in the URI authority as %2B.
+        # The requested URI is constructed with the ordinary authority.
+        selected = self.descriptor("one", "vscode-remote://ssh-remote%2Bhost/a%20b")
         self.descriptor("two", "vscode-remote://ssh-remote+other/a%20b")
         self.assertEqual(workspace.locate(self.root, "vscode-remote://ssh-remote+host/a b"), selected)
         with self.assertRaises(ValueError): workspace.locate(self.root, "/a b")

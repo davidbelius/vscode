@@ -13,7 +13,11 @@ def identity(value):
     parsed = urlsplit(value.replace("\\", "/"))
     # Match exact decoded paths, not substrings such as work versus work-old.
     if parsed.scheme in ("file", "vscode-remote"):
-        return parsed.scheme, parsed.netloc, posixpath.normpath(unquote(parsed.path))
+        # VS Code writes a Remote-SSH authority as ssh-remote%2Bhost in
+        # workspace.json, while launch/configuration code uses ssh-remote+host.
+        # The authority is part of the identity, so normalize it as well as
+        # the path; do not fall back to a different/newest workspace database.
+        return parsed.scheme, unquote(parsed.netloc), posixpath.normpath(unquote(parsed.path))
     return "", "", posixpath.normpath(value.replace("\\", "/"))
 
 

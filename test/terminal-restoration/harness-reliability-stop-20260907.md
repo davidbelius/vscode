@@ -56,6 +56,7 @@ the comparable pre-refactor Windows sequence. The master workflow is stopped,
 the current candidate is not accepted, and no personal installation was
 changed. Linux → Remote SSH remains user-disabled.
 
-If work resumes, first decide whether to relax, replace, or enforce a numeric
-reliability threshold; preserve the rates above rather than resetting the
-comparison after a repair.
+The user explicitly authorized one repair-and-rerun experiment after this
+report. The narrow authority-decoding fix has a red-then-green unit test. This
+does not reset the comparison or change the stopped conclusion unless the
+fresh comparable full run demonstrates a material reliability improvement.
