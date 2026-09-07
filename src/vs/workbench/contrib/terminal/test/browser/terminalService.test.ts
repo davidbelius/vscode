@@ -86,6 +86,7 @@ suite('Workbench - TerminalService', () => {
 			Reflect.set(terminalService, '_terminalGroupService', { instances, groups: [] });
 			Reflect.set(terminalService, '_primaryBackend', {
 				whenReady: Promise.resolve(),
+				setTerminalLayoutInfo: async () => {},
 				// A real remote backend only adds each PTY after its attach RPC returns.
 				// GUI trace: shutdown serialized [] before attachToProcess completed.
 				persistTerminalState: async () => { persistenceCalls++; persisted = attached ? [...expected] : []; },
