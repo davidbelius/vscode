@@ -115,6 +115,13 @@ class HarnessTests(unittest.TestCase):
         with self.assertRaises(harness.InfrastructureError): harness.inspect_product(product, "b" * 40, "stable")
         with self.assertRaises(harness.InfrastructureError): harness.inspect_product(product, "a" * 40, "insider")
 
+    def test_stable_client_without_quality_field_is_accepted(self):
+        product = self.root / "product.json"
+        harness.write_json(product, {"commit": "a" * 40})
+        facts = harness.inspect_product(product, "a" * 40, "stable")
+        self.assertEqual("stable", facts["quality"])
+        with self.assertRaises(harness.InfrastructureError): harness.inspect_product(product, "a" * 40, "insider")
+
     def test_missing_executable_rejected(self):
         with self.assertRaises(harness.InfrastructureError): harness.require_file(self.root / "absent", executable=True)
 

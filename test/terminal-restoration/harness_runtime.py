@@ -131,10 +131,15 @@ def ps_quote(value):
 
 def inspect_product(product_file, commit, release):
     product = read_json(product_file)
-    if product.get("commit") != commit or product.get("quality") != release:
+    # Stable desktop packages conventionally omit this optional field, while
+    # Stable server packages write the literal value. Both identify Stable.
+    quality = product.get("quality")
+    if quality is None and release == "stable":
+        quality = "stable"
+    if product.get("commit") != commit or quality != release:
         raise InfrastructureError(f"Wrong client/server identity at {product_file}: "
                                   f"{product.get('commit')} {product.get('quality')}; expected {commit} {release}")
-    return {"commit": product["commit"], "quality": product["quality"], "sha256": digest(product_file)}
+    return {"commit": product["commit"], "quality": quality, "sha256": digest(product_file)}
 
 
 def extension_identity(vsix):
