@@ -786,8 +786,10 @@ export class TerminalService extends Disposable implements ITerminalService {
 		// Restored groups exist before their processes attach. getLayoutInfo omits
 		// these instances, so wait for the process-ID-ready event to save them.
 		if (this.instances.some(instance => !instance.isDisposed
-			&& instance.persistentProcessId === undefined
-			&& (instance.shouldPersist || (!instance.shellLaunchConfig.isFeatureTerminal && !instance.shellLaunchConfig.isTransient && !instance.shellLaunchConfig.customPtyImplementation)))) {
+			&& !instance.shellLaunchConfig.isFeatureTerminal
+			&& !instance.shellLaunchConfig.isTransient
+			&& !instance.shellLaunchConfig.customPtyImplementation
+			&& (instance.persistentProcessId === undefined || !instance.shouldPersist))) {
 			return;
 		}
 		if (!this._terminalConfigurationService.config.enablePersistentSessions) {
