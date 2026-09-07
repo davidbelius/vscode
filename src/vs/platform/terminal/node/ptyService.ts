@@ -230,8 +230,11 @@ export class PtyService extends Disposable implements IPtyService {
 	async serializeTerminalState(ids: number[]): Promise<string> {
 		const promises: Promise<ISerializedTerminalState>[] = [];
 		for (const [persistentProcessId, persistentProcess] of this._ptys.entries()) {
-			// Only serialize persistent processes that have had data written or performed a replay
-			if (persistentProcess.hasWrittenData && ids.indexOf(persistentProcessId) !== -1) {
+			// The caller supplies exactly the persistent process IDs represented by
+			// the durable terminal layout. Include every requested persistent process,
+			// even before its first user input. Otherwise an abrupt restart can retain
+			// a panel/editor layout entry that has no process state to revive.
+			if (persistentProcess.shouldPersistTerminal && ids.indexOf(persistentProcessId) !== -1) {
 				promises.push(Promises.withAsyncBody<ISerializedTerminalState>(async r => {
 					r({
 						id: persistentProcessId,
