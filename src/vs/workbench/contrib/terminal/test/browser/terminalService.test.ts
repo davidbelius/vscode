@@ -165,7 +165,7 @@ suite('Workbench - TerminalService', () => {
 		deepStrictEqual({ savedProcesses, savedLayout }, { savedProcesses: currentIds, savedLayout: currentIds });
 	});
 
-	test('layout persistence does not publish an incompletely attached restored group', async () => {
+	test('layout persistence does not publish an incompletely started persistent group', async () => {
 		await configurationService.setUserConfiguration(TERMINAL_CONFIG_SECTION, { enablePersistentSessions: true });
 		configurationService.onDidChangeConfigurationEmitter.fire({
 			source: ConfigurationTarget.USER,
@@ -177,7 +177,8 @@ suite('Workbench - TerminalService', () => {
 			...createTerminalInstance(),
 			onIconChanged: Event.None,
 			persistentProcessId: undefined,
-			shellLaunchConfig: { attachPersistentProcess: { id: 41, pid: 1041 } },
+			shouldPersist: true,
+			shellLaunchConfig: {},
 		} as ITerminalInstance;
 		const group = { getLayoutInfo: () => ({ isActive: true, terminals: [] }) };
 		Reflect.set(terminalService, '_terminalGroupService', { instances: [instance], groups: [group], activeGroup: group });
@@ -190,7 +191,7 @@ suite('Workbench - TerminalService', () => {
 			saveState.call(terminalService);
 			await timeout(600);
 		});
-		strictEqual(layoutWrites, 0, 'an empty group must not replace the recoverable restored layout');
+		strictEqual(layoutWrites, 0, 'an empty group must not replace a newly created persistent layout before process startup');
 	});
 
 	test('shutdown during initialization does not publish backend readiness afterward', async () => {
