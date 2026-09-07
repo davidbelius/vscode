@@ -76,9 +76,33 @@ turn a missing tab into a passing product assertion.
 
 A focused mode now runs named cases through the same frozen runner and smoke
 gate; unknown cases fail and partial coverage never receives full acceptance.
-The fresh focused Windows run `~/harness-readiness-windows-focused-20260907-r1`
-is checking drag-location restoration and the Terminal Sessions exact GUI
-workflow. Its result is pending.
+Both focused runs passed drag-location restoration and the Terminal Sessions
+exact GUI workflow (Save Workspace As, Reload Window, normal close/reopen):
+
+- Windows: `~/harness-readiness-windows-focused-20260907-r1` (5c2e8e2).
+- Local: `~/harness-readiness-local-focused-20260907-r1` (6129346 baseline).
+
+The Windows panel-focus trace establishes the timing gap directly: SSH was
+connected and `panelTab` was null at 0.09s and 1.18s; the actual tab appeared
+at 2.27s, remained visible at 3.37s, and native mouse input plus the unchanged
+topology/client-identity assertions passed. No terminal was created by the
+readiness helper. Both runs report `mode=focused, acceptance_passed=false`.
+
+Implementation commits: `9c799f47093`, `8e64ae933ac`, `7e064479626`.
+Workspace evidence: `evidence/harness-readiness-20260907/`.
+Canonical tests pass from the tooling worktree too, and live Windows log
+collection was verified separately and on the real failed full run.
+
+This hardening round had three Windows attempts: smoke pass, full interruption
+after eight passing cases, and focused pass. Its full/focused cases comprise
+ten successful executions and one failed execution. Local smoke and focused
+qualification both passed. Earlier qualification and rerun failures remain
+counted in the stop report; these numbers do not reset them.
+
+The implementation and focused harness qualification are complete. No runner
+is left active. A complete matrix on the final harness has not been rerun, and
+the newer local 5c2e8e2 package remains unbuilt. Full product acceptance and a
+significant reduction in overall harness failure frequency are not proven.
 
 The original resolver stall did not recur in these successful checkpoints,
 but its underlying cause is still unproven. The full run's later interruption
