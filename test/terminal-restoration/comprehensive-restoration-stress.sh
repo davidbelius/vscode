@@ -12,7 +12,15 @@ packaged_server=${VSCODE_PACKAGED_SERVER_ROOT:-}
 # All matrices share ArchSurface's loopback ports, even when the GUI is on
 # Windows. A Windows forwarding hook reclaims those ports and can terminate
 # a simultaneous local test. Refuse overlap before touching any test state.
-exec 9>"${XDG_RUNTIME_DIR:-/tmp}/vscode-restoration-matrix-$(id -u).lock"
+if [[ -n ${VSCODE_MATRIX_LOCK_FD:-} ]]; then
+  # The common runner acquired the lock before provisioning. Retain that same
+  # open-file description rather than attempting a second independent lock.
+  inherited_lock=$VSCODE_MATRIX_LOCK_FD
+  exec 9<&"$inherited_lock"
+  if [[ $inherited_lock != 9 ]]; then exec {inherited_lock}<&-; fi
+else
+  exec 9>"${XDG_RUNTIME_DIR:-/tmp}/vscode-restoration-matrix-$(id -u).lock"
+fi
 if ! flock -n 9; then
   printf 'HARNESS FAIL: another restoration matrix owns the shared test ports; run matrices sequentially.\n' >&2
   exit 2
@@ -66,8 +74,11 @@ run_case native-hidden-tmux-client env "${common[@]}" \
   VSCODE_NATIVE_HANDOFF_BASE="$root/native-hidden-tmux-client-state" \
   "$native" 19518
 
+# This models the user's actual VS Code close/reopen workflow. A SIGKILL
+# bypasses the workbench persistence lifecycle and is covered separately by
+# the intentional crash-oriented cases below.
 run_case native-title-process-reattach env "${common[@]}" \
-  VSCODE_RESTART_MODE=hard VSCODE_TEST_MODE=process-reattach \
+  VSCODE_RESTART_MODE=graceful VSCODE_TEST_MODE=process-reattach \
   VSCODE_NATIVE_HANDOFF_BASE="$root/native-title-process-reattach-state" \
   "$native" 19510
 
@@ -91,7 +102,7 @@ for timing in 0 4 settled; do
 done
 
 run_case native-missing-pty-editor-title env "${common[@]}" \
-  VSCODE_RESTART_MODE=hard VSCODE_TEST_MODE=missing-pty-editor-title \
+  VSCODE_RESTART_MODE=graceful VSCODE_TEST_MODE=missing-pty-editor-title \
   VSCODE_NATIVE_HANDOFF_BASE="$root/native-missing-pty-editor-title-state" \
   "$native" 19511
 

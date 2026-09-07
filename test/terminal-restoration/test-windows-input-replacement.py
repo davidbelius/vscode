@@ -5,6 +5,8 @@ import base64
 import json
 import os
 from pathlib import Path
+import io
+import sys
 import unittest
 from unittest.mock import patch
 
@@ -15,6 +17,16 @@ with patch.dict(os.environ, {"LOCALAPPDATA": "/unused-test-location"}):
 
 
 class ReplacementTests(unittest.TestCase):
+    def test_result_read_uses_python_without_cmd_path_parsing_or_gui_input(self):
+        payload = '{"id":"request-id","ok":true}'
+        with patch.object(module, "RESULT") as result, patch.object(module, "serve_requests") as serve, \
+                patch.object(sys, "argv", ["windows-vm-gui-input.py", "--read-result"]), \
+                patch("sys.stdout", new_callable=io.StringIO) as output:
+            result.read_text.return_value = payload
+            module.main()
+            self.assertEqual(output.getvalue().strip(), payload)
+            serve.assert_not_called()
+
     def test_crash_rejects_invalid_pid_before_inspection_or_input(self):
         token = base64.b64encode(json.dumps({"pid": -1}).encode()).decode()
         with patch.object(module, "inspect_desktops") as inspect, patch.object(module, "shortcut") as shortcut:

@@ -10,8 +10,8 @@ extensions="$base/extensions"
 workspace="$base/workspace"
 session_workspace=$workspace
 artifacts="$base/artifacts"
-driver=${VSCODE_CDP_DRIVER:-$HOME/vscode-source-terminal-restore-test/cdp_driver.py}
-x11_driver=${VSCODE_X11_DRIVER:-$HOME/vscode-source-terminal-restore-test/x11_keys.py}
+driver=${VSCODE_CDP_DRIVER:-$(dirname "${BASH_SOURCE[0]}")/cdp_driver.py}
+x11_driver=${VSCODE_X11_DRIVER:-$(dirname "${BASH_SOURCE[0]}")/x11_keys.py}
 x11_python=${VSCODE_X11_PYTHON:-$HOME/vscode-stress-tools/bin/python}
 vsix=${VSCODE_TEST_EXTENSION_VSIX:-${TERMINAL_SESSIONS_VSIX:-$HOME/vscode-stable-terminal-fix-test/packages/terminal-sessions-native-first-0.22.1.vsix}}
 extension_id_pattern=${VSCODE_TEST_EXTENSION_ID_PATTERN:-'^(visul\.terminal-sessions|codex-local\.terminal-sessions-native-first)@'}
@@ -178,7 +178,8 @@ launch() {
       workspace_args=("--folder-uri=vscode-remote://$remote_authority$workspace")
     fi
   fi
-  for attempt in 1 2 3; do
+  local launch_attempts=${VSCODE_LAUNCH_ATTEMPTS:-3}
+  for attempt in $(seq 1 "$launch_attempts"); do
     if [[ -n $external_launch ]]; then
       "$external_launch" "$port" "$phase" "$workspace" >"$artifacts/$phase-launch.log" 2>&1
       launch_pid=
@@ -221,7 +222,7 @@ launch() {
         fi
         sleep .5
       done
-      if [[ $remote_ready != true && -n $external_launch && $attempt -lt 3 ]]; then
+      if [[ $remote_ready != true && -n $external_launch && $attempt -lt $launch_attempts ]]; then
         printf 'Launch attempt %s exposed DevTools but Remote SSH did not connect; retrying the whole client\n' "$attempt" >>"$artifacts/$phase-launch.log"
         kill_build
         ready=false
@@ -874,12 +875,6 @@ if [[ ${VSCODE_TS_TEST_MODE:-basic} == panel-renamed-restart ]]; then
     exit 1
   fi
   printf '%s\n' "$after_ui" >"$artifacts/panel-renamed-after-restart-ui.txt"
-  # An opt-in inspection pause is useful for native UI diagnostics (for
-  # example, reading a terminal-status hover) without weakening the normal
-  # non-interactive regression path.
-  if [[ -n ${VSCODE_TEST_PAUSE_AFTER_FINAL_RESTART:-} ]]; then
-    sleep "$VSCODE_TEST_PAUSE_AFTER_FINAL_RESTART"
-  fi
   kill_build
   printf 'PASS: named Terminal Sessions panel terminal retained session and exact title after restart\n' |
     tee -a "$artifacts/results.log"
@@ -1076,9 +1071,6 @@ if [[ ${VSCODE_TS_TEST_MODE:-basic} == comprehensive ]]; then
   created_session_count=$((session_count - initial_session_count))
   printf 'round-3-after-restart %s tmux-sessions=%s\n' "$(db_ids)" "$created_session_count" |
     tee -a "$artifacts/results.log"
-  if [[ -n ${VSCODE_TEST_PAUSE_AFTER_FINAL_RESTART:-} ]]; then
-    sleep "$VSCODE_TEST_PAUSE_AFTER_FINAL_RESTART"
-  fi
   kill_build
   [[ "$created_session_count" -eq 4 ]] || exit 1
   printf 'PASS: comprehensive Terminal Sessions topology survived three evolving restarts\n' |

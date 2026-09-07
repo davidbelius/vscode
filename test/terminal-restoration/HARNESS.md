@@ -1,0 +1,122 @@
+# Reproducible GUI harness
+
+The canonical entry point is `scripts/run-restoration-matrix.py`. Local and
+Windows → Remote SSH use the same existing GUI scenarios. Release lines and
+builds are data in a candidate manifest, not copied shell environments. Linux
+→ Remote SSH remains disabled at the user's request.
+
+Run these on ArchSurface as `vscode-patch-agent`, using the staged workspace
+scripts. Always choose a fresh evidence directory:
+
+In the canonical Git repo these files live directly in
+`test/terminal-restoration`; from that directory omit the `scripts/` prefix
+in the examples. The workspace/staged copy retains its `scripts/` directory.
+
+```bash
+python3 scripts/run-restoration-matrix.py harness-candidates/stable-complete-current.json \
+  --lane windows-remote --mode preflight --run-root "$HOME/harness-check-$(date +%Y%m%d-%H%M%S)"
+
+python3 scripts/run-restoration-matrix.py harness-candidates/stable-complete-current.json \
+  --lane windows-remote --mode smoke --run-root "$HOME/harness-smoke-$(date +%Y%m%d-%H%M%S)"
+
+python3 scripts/run-restoration-matrix.py harness-candidates/stable-complete-current.json \
+  --lane windows-remote --mode full --run-root "$HOME/restoration-windows-$(date +%Y%m%d-%H%M%S)"
+```
+
+Use `--lane local` for the local matrix. Full mode requires its own fresh smoke
+pass before it runs the existing comprehensive suite. A smoke pass is **not** a
+restoration acceptance pass. The inner Insiders/Stable gates and the outer
+Windows freestyle gate in `AGENT.md` still apply. A manifest describes a
+candidate; its presence does not mean that candidate passed.
+
+## Configuration and preflight
+
+The JSON manifest pins the full commit, the commits expected in its ancestry,
+Node executable, VSIX checksum, and explicit paths for each enabled lane.
+The runner rejects unknown keys, missing tools/hooks, wrong Node versions,
+incomplete integration ancestry, mismatched client/server product identities,
+ambiguous or mismatched installed remote extension code, and invalid paths.
+It does not silently fall back to a different executable, server, or newest
+workspace database. Product labels and hashes are recorded as identity
+evidence; they do not replace the source/build and regression gates.
+
+Preflight is read-only apart from its fresh local evidence directory, so it can
+inspect a candidate while another run is active. Smoke/full take the existing
+shared matrix lock before changing any remote tasks or test state. A collision
+reports infrastructure failure without stopping the other run.
+
+The current Stable manifest expects a local client at the specified path. If
+that client has not yet been built, local preflight must fail. Do not substitute
+an old client to make that candidate's gate pass.
+
+`harness-candidates/stable-local-harness-baseline.json` explicitly selects the
+older, already packaged 6129346 local client for **harness smoke qualification
+only**. Its result validates the local input/lifecycle adapter, not the newer
+5c2e8e2 candidate or any pending product-restoration gate. Do not report a
+baseline smoke pass as completion of that candidate's local matrix.
+
+## Frozen runs
+
+Every smoke/full run copies the scripts and VSIX into its own evidence root,
+records SHA-256 checksums, and runs the copied scenarios. Script permissions
+are read-only. Windows receives the same scripts in a new directory, verifies
+the checksums, and gets new interactive task names that point into that
+directory. The launch/input adapters, their imported Python modules, and the
+task trampoline all come from that snapshot.
+
+Never deploy into a snapshot or update shared Windows helper paths to repair an
+active run. Preserve the failed run, fix the workspace sources, and start a
+fresh run. Checksums are checked again before the matrix and after it ends.
+Legacy Stable/Insiders main wrappers delegate to the common runner and require
+the same manifest arguments; their former environment-only invocation is no
+longer supported. Other generation-specific scripts remain historical evidence,
+not entry points for new acceptance runs.
+
+## Results and failure handling
+
+Each run writes `candidate.json`, `preflight.json`, `adapter.json`, `events.jsonl`,
+`status.json`, stage logs, the frozen harness, smoke screenshots, and the
+existing matrix artifacts. The controller reports its live child PID and
+current matrix case every 30 seconds. `passed`, `infrastructure_failure`,
+`unresolved_failure`, and `interrupted` are distinct outcomes. A scenario exit
+code alone does not establish whether VS Code or the harness failed.
+
+Use `python3 scripts/harness-status.py /path/to/run` to check status. It verifies
+the controller PID **and process start time** against the live kernel state;
+a stale `running` file or a reused PID does not count as an active job.
+
+The runner does not retry whole launches until a test passes. Original
+scenario readiness checks and intentional startup/shutdown timing remain in
+the scenarios; the smoke test adds no delay inside those race stimuli.
+Deadlines bound orchestration and DevTools transports. The exact-process
+observer still verifies normal GUI close; forced cleanup remains separate.
+On Linux a captured dconf proxy watcher can retain the DevTools listening
+socket after its parent exits. Post-close cleanup retires only the recorded
+same-user child after the desktop's normal exit is proven, checking executable
+and process start time and using a pidfd. It cannot substitute a forced close
+for a failed GUI-close assertion.
+
+The Windows build/finalizer normalize Robocopy's documented success range
+before returning to their caller. `run-vscode-build.py` supplies explicit Node,
+working directory, commit, memory cap and logs for Linux package tasks; it
+rejects insufficient memory headroom before starting compilation.
+
+## Harness checks
+
+```bash
+python3 scripts/test-harness-runtime.py -v
+bash scripts/test-graceful-window-close.sh
+bash scripts/test-windows-scoped-stop.sh
+bash scripts/test-layout-matches.sh
+python3 scripts/test-windows-process-scope.py
+python3 scripts/test-windows-input-replacement.py
+python3 scripts/test-local-debug-listener-cleanup.py
+```
+
+The Windows-only `scripts/test-windows-build-wrapper.ps1` runs tiny success and
+failure fixtures through the real PowerShell wrapper, including native copy
+success codes and thrown/nonzero child failures. It does not rebuild VS Code.
+
+These inject setup/transport failures and check scope, failure propagation,
+workspace identity, and frozen-input behavior. They supplement the real GUI
+smoke tests on both enabled platforms; they do not replace them.

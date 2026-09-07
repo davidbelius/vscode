@@ -1,5 +1,10 @@
 # Vibe coded regression test for an apparent terminal restoration bug
 
+For new harness runs use [HARNESS.md](HARNESS.md) and
+`run-restoration-matrix.py`. This tooling branch consolidates the shared
+runner; it does not change VS Code production code or establish acceptance of
+an untested product candidate. The issue-specific history below is preserved.
+
 Branch: `test/terminal-hidden-tmux-client` in `/workspace/vscode_repo`.
 Worktree: `/home/dev/vscode-test-hidden-tmux-client`.
 Base: unmodified Insiders source `de8cc55dae905582f191fdcfb6dff8c811a743c4`.

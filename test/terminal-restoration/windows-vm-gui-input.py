@@ -28,6 +28,7 @@ def write_request(action: str, value: str, title: str) -> None:
         "action": action,
         "value": value,
         "title": title,
+        "harness_dir": str(pathlib.Path(__file__).resolve().parent),
     }), encoding="utf-8")
     print(request_id)
 
@@ -348,6 +349,8 @@ def serve_requests(idle_seconds: float = 300) -> None:
         try:
             request = json.loads(REQUEST.read_text(encoding="utf-8-sig"))
             request_id = request.get("id")
+            if request.get("harness_dir", str(pathlib.Path(__file__).resolve().parent)) != str(pathlib.Path(__file__).resolve().parent):
+                request_id = None
         except (FileNotFoundError, json.JSONDecodeError, OSError):
             request_id = None
         if request_id and request_id != last_id:
@@ -361,11 +364,16 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--request", action="store_true")
     parser.add_argument("--request-b64")
+    parser.add_argument("--read-result", action="store_true")
     parser.add_argument("action", nargs="?")
     parser.add_argument("value", nargs="?")
     parser.add_argument("title", nargs="?", default="Visual Studio Code")
     args = parser.parse_args()
-    if args.request_b64:
+    if args.read_result:
+        # Use the same profile root as the writer. cmd.exe's `type` treats
+        # unquoted forward-slash Windows paths as switches, not filenames.
+        print(RESULT.read_text(encoding="utf-8-sig"))
+    elif args.request_b64:
         try:
             payload = json.loads(base64.b64decode(args.request_b64).decode("utf-8"))
             action = payload["action"]

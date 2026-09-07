@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "release": "stable",
+  "commit": "6129346e66b019488298d302166b9c32ed292259",
+  "source_repository": "/home/vscode-patch-agent/src/vscode-terminal-editor-fix",
+  "required_commits": ["6129346e66b019488298d302166b9c32ed292259"],
+  "node": "/home/vscode-patch-agent/.local/toolchains/node-v24.18.0-linux-x64/bin/node",
+  "extension_vsix": "/home/vscode-patch-agent/terminal-sessions-native-marker.vsix",
+  "extension_sha256": "faa0bbb7f3ceaeadcc915a29dfac8feb8962288e81ab53755891b337788733a0",
+  "lanes": {
+    "local": {
+      "client": "/home/vscode-patch-agent/src/VSCode-linux-x64/code-oss",
+      "launcher": "/home/vscode-patch-agent/src/VSCode-linux-x64/bin/code-oss",
+      "x11_python": "/home/vscode-patch-agent/vscode-stress-tools/bin/python",
+      "display": ":2",
+      "xauthority": "/home/vscode-patch-agent/.Xauthority",
+      "window_title": "Visual Studio Code"
+    }
+  }
+}

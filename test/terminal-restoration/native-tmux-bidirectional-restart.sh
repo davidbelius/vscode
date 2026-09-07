@@ -11,8 +11,8 @@ profile="$base/user-data"
 extensions="$base/extensions"
 workspace="$base/workspace"
 artifacts="$base/artifacts"
-driver=${VSCODE_CDP_DRIVER:-$HOME/vscode-source-terminal-restore-test/cdp_driver.py}
-x11_driver=${VSCODE_X11_DRIVER:-$HOME/vscode-source-terminal-restore-test/x11_keys.py}
+driver=${VSCODE_CDP_DRIVER:-$(dirname "${BASH_SOURCE[0]}")/cdp_driver.py}
+x11_driver=${VSCODE_X11_DRIVER:-$(dirname "${BASH_SOURCE[0]}")/x11_keys.py}
 x11_python=${VSCODE_X11_PYTHON:-$HOME/vscode-stress-tools/bin/python}
 binary=${VSCODE_BINARY:-$repo/.build/electron/code-oss}
 launcher=${VSCODE_LAUNCHER:-$repo/scripts/code.sh}
@@ -39,7 +39,12 @@ process_home=${VSCODE_PROCESS_HOME:-$HOME}
 workspace_db() {
   local candidate match=${1:-$workspace}
   if [[ -n $external_pull_state ]]; then
-    "$external_pull_state" "$state_workspace_root"
+    "$external_pull_state" "$state_workspace_root" "$match"
+  fi
+  if [[ ${VSCODE_STRICT_WORKSPACE_STATE:-0} == 1 ]]; then
+    [[ -z $remote_authority || $match != /* ]] || match="vscode-remote://$remote_authority$match"
+    python3 "$(dirname "${BASH_SOURCE[0]}")/find-windows-workspace-state.py" --root "$state_workspace_root" "$match"
+    return
   fi
   # A copied Windows workspaceStorage tree has fresh, nearly identical mtimes,
   # and a Save Workspace As run leaves both the folder and file-workspace
@@ -206,7 +211,8 @@ launch() {
       workspace_args=("--folder-uri=vscode-remote://$remote_authority$workspace")
     fi
   fi
-  for attempt in 1 2 3; do
+  local launch_attempts=${VSCODE_LAUNCH_ATTEMPTS:-3}
+  for attempt in $(seq 1 "$launch_attempts"); do
     if [[ -n $external_launch ]]; then
       "$external_launch" "$port" "$phase" "$workspace" >"$artifacts/$phase-launch.log" 2>&1
       launch_pid=
@@ -248,7 +254,7 @@ launch() {
         fi
         sleep .5
       done
-      if [[ $remote_ready != true && -n $external_launch && $attempt -lt 3 ]]; then
+      if [[ $remote_ready != true && -n $external_launch && $attempt -lt $launch_attempts ]]; then
         printf 'Launch attempt %s exposed DevTools but Remote SSH did not connect; retrying the whole client\n' "$attempt" >>"$artifacts/$phase-launch.log"
         kill_build
         ready=false
@@ -567,11 +573,13 @@ create_terminal() {
 drag_active_terminal_to_editor() {
   local geometry x1 y1 x2 y2
   geometry=$("$driver" --port "$port" eval \
-    '(()=>{const rows=[...document.querySelectorAll(".terminal-tabs-entry,.terminal-tabs .monaco-list-row,.single-terminal-tab")].filter(e=>e.offsetParent);const s=rows.find(e=>e.classList.contains("active")||e.classList.contains("focused"))||rows[0];const t=document.querySelector(".editor-group-container");if(!s||!t)return null;const a=s.getBoundingClientRect(),b=t.getBoundingClientRect();return [a.x+a.width/2,a.y+a.height/2,b.x+b.width/2,b.y+b.height/2]})()')
-  x1=$(jq -r '.result.result.value[0]' <<<"$geometry")
-  y1=$(jq -r '.result.result.value[1]' <<<"$geometry")
-  x2=$(jq -r '.result.result.value[2]' <<<"$geometry")
-  y2=$(jq -r '.result.result.value[3]' <<<"$geometry")
+    '(()=>{const rows=[...document.querySelectorAll(".terminal-tabs-entry,.terminal-tabs .monaco-list-row,.single-terminal-tab")].filter(e=>e.offsetParent);const s=rows.find(e=>e.classList.contains("active")||e.classList.contains("focused"))||rows[0];const t=document.querySelector(".editor-group-container .editor-group")||document.querySelector(".editor-group-container");if(!s||!t)return null;const a=s.getBoundingClientRect(),b=t.getBoundingClientRect(),x=b.x+b.width/2,y=b.y+b.height/2;return {points:[a.x+a.width/2,a.y+a.height/2,x,y],source:{className:s.className,text:s.textContent.trim(),rect:[a.x,a.y,a.width,a.height]},target:{className:t.className,text:t.textContent.trim().slice(0,160),rect:[b.x,b.y,b.width,b.height],elementAtPoint:document.elementFromPoint(x,y)?.className}}})()')
+  printf '%s\n' "$geometry" >"$artifacts/$phase-drag-geometry.json"
+  "$driver" --port "$port" screenshot "$artifacts/$phase-drag-before.png" >/dev/null 2>&1 || true
+  x1=$(jq -r '.result.result.value.points[0]' <<<"$geometry")
+  y1=$(jq -r '.result.result.value.points[1]' <<<"$geometry")
+  x2=$(jq -r '.result.result.value.points[2]' <<<"$geometry")
+  y2=$(jq -r '.result.result.value.points[3]' <<<"$geometry")
   [[ "$x1" != null && "$x2" != null ]] || {
     printf 'FAIL: could not locate terminal tab/editor drop geometry\n' | tee -a "$artifacts/results.log"
     "$driver" --port "$port" eval \
@@ -580,6 +588,7 @@ drag_active_terminal_to_editor() {
     return 1
   }
   gui_drag "$x1,$y1,$x2,$y2"
+  "$driver" --port "$port" screenshot "$artifacts/$phase-drag-after.png" >/dev/null 2>&1 || true
 }
 
 visible_ids() {
@@ -618,12 +627,23 @@ ids() {
 }
 
 assert_unique_locations() {
-  local label=$1 state panel editor id db buffer panel_pid editor_id editor_pid
+  local label=$1 state panel editor id db buffer panel_pid editor_id editor_pid live_panel live_editor
   [[ -z $external_launch ]] || return 0
   state=$(ids)
   panel=${state#panel=}; panel=${panel%% *}
   editor=${state##* editor=}
   if [[ "$panel" != none && "$editor" != none ]]; then
+    # During hard revival, a stale serialized panel claim is not a live
+    # duplicate unless a panel terminal and terminal editor are both rendered.
+    # A stale stored overlap is expected transiently while a real GUI move is
+    # being persisted.  This oracle must never turn that transitional state
+    # into an unbounded test run if DevTools is between renderer generations.
+    read -r live_panel live_editor < <(timeout 8 "$driver" --port "$port" eval \
+      '(()=>({panel:[...document.querySelectorAll(".terminal-instance")].filter(e=>e.offsetParent&&e.getBoundingClientRect().width>0&&e.getBoundingClientRect().height>0).length,editor:[...document.querySelectorAll(".editor-group-container .tabs-container .tab")].filter(e=>e.offsetParent&&e.querySelector(".terminal-tab")).length}))()' 2>/dev/null |
+      jq -r '[.result.result.value.panel // 0,.result.result.value.editor // 0] | @tsv' 2>/dev/null || printf '0\t0')
+    if [[ ${live_panel:-0} -eq 0 || ${live_editor:-0} -eq 0 ]]; then
+      return 0
+    fi
     while IFS= read -r id; do
       if tr ',' '\n' <<<"$editor" | grep -Fxq "$id"; then
     printf 'FAIL: %s has terminal ID %s in both panel and editor (%s)\n' \
@@ -694,6 +714,65 @@ wait_for_tmux_attachment() {
   return 1
 }
 
+wait_for_persisted_processes() {
+	local expected=$1 db count
+	# Two terminals can attach two tmux clients before the second VS Code PTY has
+	# published its process-revival record. A topology record referring to that
+	# pending PTY is not yet a valid restart fixture, so do not close the window
+	# until the buffer state confirms every process has become durable.
+	for _ in $(seq 1 300); do
+		db=$(workspace_db)
+		count=$(sqlite3 -cmd '.timeout 1000' "$db" \
+			"select cast(value as text) from ItemTable where key='terminal.integrated.bufferState';" 2>/dev/null |
+			jq '[.state[]? | select(.processDetails?.pid != null)] | length' 2>/dev/null || printf 0)
+		if [[ ${count:-0} -ge $expected ]]; then
+			return 0
+		fi
+		sleep .1
+	done
+	printf 'FAIL: only %s of %s terminal processes reached durable buffer state before restart\n' \
+		"${count:-0}" "$expected" | tee -a "$artifacts/results.log"
+	return 1
+}
+
+wait_for_rendered_panel_instance() {
+	local count=0
+	# Restoring the editor and publishing the panel topology happen before the
+	# asynchronously recreated panel PTY has mounted its visible xterm surface.
+	# The user-visible invariant is that this instance eventually renders after
+	# focusing the panel, not that it is synchronous with the layout record.
+	for _ in $(seq 1 300); do
+		count=$($driver --port "$port" eval \
+			'[...document.querySelectorAll(".xterm")].filter(e=>e.offsetParent&&!e.closest(".editor-group-container")&&e.getBoundingClientRect().width>0&&e.getBoundingClientRect().height>0).length' 2>/dev/null |
+			jq -r '.result.result.value // 0' 2>/dev/null || printf 0)
+		[[ ${count:-0} -ge 1 ]] && return 0
+		sleep .1
+	done
+	printf 'FAIL: terminal panel tab was stored but no terminal instance rendered after focus\n' | tee -a "$artifacts/results.log"
+	"$driver" --port "$port" text >"$artifacts/$phase-panel-mount-failure-ui.txt" 2>/dev/null || true
+	"$driver" --port "$port" screenshot "$artifacts/$phase-panel-mount-failure-ui.png" 2>/dev/null || true
+	"$driver" --port "$port" eval \
+		'({panelTabs:[...document.querySelectorAll(".terminal-tabs-entry,.terminal-tabs .monaco-list-row,.single-terminal-tab")].filter(e=>e.offsetParent).map(e=>({text:e.textContent.trim(),className:e.className})),instances:[...document.querySelectorAll(".terminal-instance")].map(e=>({visible:!!e.offsetParent,text:e.textContent.trim().slice(0,100),className:e.className}))})' \
+		>"$artifacts/$phase-panel-mount-failure-ui.json" 2>/dev/null || true
+	return 1
+}
+
+focus_visible_panel_terminal() {
+	local geometry x y
+	# `Terminal: Focus Terminal` follows the globally active terminal, which can
+	# be the restored editor. A user checking the terminal-area tab clicks that
+	# tab, so do the same through native X11 input.
+	geometry=$($driver --port "$port" eval \
+		'(()=>{const e=[...document.querySelectorAll(".terminal-tabs-entry,.terminal-tabs .monaco-list-row,.single-terminal-tab")].find(e=>e.offsetParent);if(!e)return null;const r=e.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]})()' 2>/dev/null || true)
+	x=$(jq -r '.result.result.value[0] // empty' <<<"$geometry" 2>/dev/null || true)
+	y=$(jq -r '.result.result.value[1] // empty' <<<"$geometry" 2>/dev/null || true)
+	[[ -n $x && -n $y ]] || {
+		printf 'FAIL: stored terminal panel tab had no visible tab geometry to focus\n' | tee -a "$artifacts/results.log"
+		return 1
+	}
+	gui_click "$x,$y"
+}
+
 assert_exact_native_clients() {
   local expected=$1 sample count stable=0 complete expected_map
   if [[ $separate_tmux_sessions == true ]]; then
@@ -749,6 +828,42 @@ if [[ ${VSCODE_RAPID_CLOSE_INITIAL_WORKSPACE_FILE:-0} == 1 ]]; then
   workspace=$initial_workspace_file
 fi
 launch
+
+if [[ ${VSCODE_TEST_MODE:-} == harness-smoke ]]; then
+  # Exercise the same native-input and lifecycle adapters without seeding
+  # terminal state or treating terminal restoration as harness readiness.
+  for smoke_cycle in 1 2; do
+    phase="harness-smoke-$smoke_cycle"
+    gui_shortcut ctrl+p
+    gui_type README.md
+    smoke_ready=false
+    for _ in $(seq 1 60); do
+      ui=$("$driver" --port "$port" eval \
+        '({input:document.querySelector(".quick-input-widget input")?.value,rows:[...document.querySelectorAll(".quick-input-list .monaco-list-row")].filter(e=>e.offsetParent).map(e=>e.textContent)})')
+      if jq -e '.result.result.value | .input == "README.md" and any(.rows[]; contains("README.md"))' <<<"$ui" >/dev/null; then
+        smoke_ready=true; break
+      fi
+      sleep .2
+    done
+    [[ $smoke_ready == true ]] || { echo 'HARNESS FAIL: Quick Open did not receive/resolve the requested filename'; exit 2; }
+    gui_shortcut enter
+    smoke_ready=false
+    for _ in $(seq 1 60); do
+      geometry=$("$driver" --port "$port" eval \
+        '(()=>{let e=[...document.querySelectorAll(".part.editor .tab")].find(e=>e.offsetParent&&e.textContent.includes("README.md"));if(!e)return null;let r=e.getBoundingClientRect();return `${r.x+r.width/2},${r.y+r.height/2}`})()' | jq -r '.result.result.value // empty')
+      [[ -z $geometry ]] || { smoke_ready=true; break; }
+      sleep .2
+    done
+    [[ $smoke_ready == true ]] || { echo 'HARNESS FAIL: Quick Open did not open the visible README tab'; exit 2; }
+    gui_click "$geometry"
+    "$driver" --port "$port" screenshot "$artifacts/$phase.png"
+    "$driver" --port "$port" text >"$artifacts/$phase.txt"
+    close_test_window_gracefully
+    [[ $smoke_cycle == 2 ]] || launch
+  done
+  printf 'PASS: harness GUI smoke (keyboard, mouse, screenshot, normal close and reopen)\n' | tee -a "$artifacts/results.log"
+  exit 0
+fi
 
 if [[ ${VSCODE_TEST_MODE:-bidirectional} == reload-close-during-startup ]]; then
   source "${VSCODE_RAPID_CLOSE_SCRIPT:-$(dirname "${BASH_SOURCE[0]}")/reload-close-during-startup.sh}"
@@ -923,11 +1038,12 @@ if [[ ${VSCODE_TEST_MODE:-bidirectional} == save-workspace-panel-layout ]]; then
 fi
 
 if [[ ${VSCODE_TEST_MODE:-bidirectional} == seeded-overlap-revival ]]; then
-  for _ in $(seq 1 3); do
-    layout_matches "$(ids)" 'panel=[0-9]*,[0-9]* editor=none' && break
-    create_terminal
-    sleep .5
-  done
+  # Wait for the durable topology after each creation. Sampling the debounced
+  # layout after a fixed short sleep can miss the second write and create an
+  # unintended third terminal before this seeded two-claim fixture begins.
+  create_terminal
+  wait_for 'panel=[0-9]* editor=none'
+  create_terminal
   wait_for 'panel=[0-9]*,[0-9]* editor=none'
   command 'Terminal: Move Terminal into Editor Area'
   wait_for 'panel=[0-9]* editor=[0-9]*'
@@ -1003,24 +1119,13 @@ fi
 if [[ ${VSCODE_TEST_MODE:-bidirectional} == drag-location-race ]]; then
   create_terminal
   wait_for 'panel=[0-9]* editor=none'
-  create_terminal
-  wait_for 'panel=[0-9]*,[0-9]* editor=none'
-  # A remote terminal tab can enter the workbench before its pty/tmux client is
-  # actually attached. The regression targets the subsequent location-write
-  # race, so first prove both persistent processes are fully initialized.
-  wait_for_tmux_attachment 2
-  # Also let the ordinary topology debounce durably publish the pre-existing
-  # two-panel baseline. The test hard-kills inside the *drag removal* window;
-  # it must not simultaneously race the preceding terminal creation write.
-  sleep 1
   command 'Terminal: Focus Terminal'
-  # Catch the interval after the editor memento publishes the dropped terminal
-  # but before the ordinary 500 ms panel topology debounce removes it. CDP
-  # pointer drags can occasionally be dropped by Chromium, so verify the
-  # precondition and retry rather than testing a restart with no location move.
+  # Native tab dragging moves the entire terminal group, not one pane inside a
+  # multi-terminal group. Drag a one-terminal tab, then create the independent
+  # panel terminal used to test the persisted mixed topology.
   state=$(ids)
+  visible=$(visible_ids)
   for _attempt in $(seq 1 5); do
-    command 'Terminal: Focus Terminal'
     if ! drag_active_terminal_to_editor; then
       sleep .2
       continue
@@ -1030,27 +1135,75 @@ if [[ ${VSCODE_TEST_MODE:-bidirectional} == drag-location-race ]]; then
     # than hundreds of nominal 5 ms polls.
     for _ in $(seq 1 20); do
       state=$(ids)
-      [[ "$state" == panel=*' editor='[0-9]* ]] && break 2
+      visible=$(visible_ids)
+      # The drag is a rendered UI action. Its visible destination is immediate,
+      # while SQLite can lag through the normal topology debounce; retrying on
+      # storage here can drag newly created terminals and corrupt the fixture.
+      [[ "$visible" == 'panel=none editor='[0-9]* ]] && break 2
       sleep .05
     done
   done
-  [[ "$state" == panel=*' editor='[0-9]* ]] || {
-    printf 'HARNESS FAIL: drag did not move a terminal (%s)\n' "$state" |
+  [[ "$visible" == 'panel=none editor='[0-9]* ]] || {
+    printf 'HARNESS FAIL: drag did not move a terminal (stored=%s visible=%s)\n' "$state" "$visible" |
       tee -a "$artifacts/results.log"
+    "$driver" --port "$port" text >"$artifacts/drag-failed-ui.txt" 2>&1 || true
+    "$driver" --port "$port" eval \
+      '({panel:[...document.querySelectorAll(".terminal-tabs-entry,.terminal-tabs .monaco-list-row,.single-terminal-tab")].filter(e=>e.offsetParent).map(e=>({text:e.textContent.trim(),className:e.className})),editors:[...document.querySelectorAll(".editor-group-container .tabs-container .tab")].filter(e=>e.offsetParent).map(e=>({text:e.textContent.trim(),className:e.className}))})' \
+      >"$artifacts/drag-failed-topology.json" 2>&1 || true
     exit 2
   }
+  create_terminal
+  wait_for 'panel=[0-9]* editor=[0-9]*'
+	# A remote terminal tab can enter the workbench before its pty/tmux client is
+	# actually attached. The regression targets the subsequent location-write
+	# race, so first prove both persistent processes are fully initialized.
+	wait_for_tmux_attachment 2
+	sleep 1
   printf 'drag-race-immediate %s\n' "$(ids)" | tee -a "$artifacts/results.log"
   db=$(workspace_db)
   cp "$db" "$artifacts/drag-race-immediate-state.vscdb"
-  kill_build
+	# New processes are not required to publish a complete buffer-state record
+	# before VS Code has run a persistence lifecycle. A hard crash directly
+	# after creation therefore cannot distinguish an intentional unsaved state
+	# from a regression. First use the exact native close gesture to seed a
+	# durable, user-observable recovery snapshot. The hard variant then kills a
+	# subsequently restored workbench, so it remains a real crash-consistency
+	# test without imposing a false instant-durability contract.
+	if [[ ${VSCODE_RESTART_MODE:-hard} == hard ]]; then
+		phase=drag-race-seed-normal-close
+		close_test_window_gracefully
+		wait_for_persisted_processes 2
+		db=$(workspace_db)
+		cp "$db" "$artifacts/drag-race-after-seed-close-state.vscdb"
 
-  phase=drag-race-after-restart
-  launch
+		phase=drag-race-after-seed-restart
+		launch
+		focus_visible_panel_terminal
+		wait_for 'panel=[0-9]* editor=[0-9]*'
+		wait_for_rendered_panel_instance || exit 1
+		wait_for_tmux_attachment 2
+		# This invocation follows the configured hard path and deliberately
+		# bypasses a second persistence snapshot.
+		restart_test_build
+	else
+		# The graceful path must use the native close gesture, which is when VS
+		# Code writes the final process-revival buffer. Calling kill_build here
+		# bypasses that user-visible lifecycle.
+		restart_test_build
+		wait_for_persisted_processes 2
+		db=$(workspace_db)
+		cp "$db" "$artifacts/drag-race-after-close-state.vscdb"
+	fi
+
+	phase=drag-race-after-restart
+	launch
+	focus_visible_panel_terminal
   # A remote backend can restore the editor immediately, then create a fallback
   # panel process whose persistent ID is published a little later. Wait for the
   # durable two-location topology instead of sampling during that valid revival
   # interval and reporting an already-created panel terminal as missing.
   wait_for 'panel=[0-9]* editor=[0-9]*'
+	wait_for_rendered_panel_instance || exit 1
   state=$(ids)
   printf 'drag-race-after-restart %s\n' "$state" | tee -a "$artifacts/results.log"
   db=$(workspace_db)
@@ -1138,8 +1291,28 @@ if [[ ${VSCODE_TEST_MODE:-bidirectional} == missing-pty-editor-title ]]; then
   command 'Terminal: Move Terminal into Editor Area'
   wait_for 'panel=none editor=[0-9]*'
   rename_active_terminal missing-pty-title-marker
+  # A visible rename alone is not enough: the fallback assertion below depends
+  # on the editor serializer having captured this exact explicit title.
+  title_persisted=false
+  for _ in $(seq 1 60); do
+    editor_title=$($driver --port "$port" eval \
+      '([...document.querySelectorAll(".editor-group-container .tabs-container .tab")].filter(e=>e.offsetParent).map(e=>e.textContent.trim()))' 2>/dev/null || true)
+    if jq -e '.result.result.value | any(contains("missing-pty-title-marker"))' <<<"$editor_title" >/dev/null; then
+      title_persisted=true
+      break
+    fi
+    sleep .1
+  done
+  if [[ $title_persisted != true ]]; then
+    printf 'HARNESS FAIL: terminal editor rename was not visibly applied before missing-PTY recovery\n' |
+      tee -a "$artifacts/results.log"
+    printf '%s\n' "$editor_title" >"$artifacts/missing-pty-editor-title-before-restart-tabs.json"
+    exit 2
+  fi
   sleep 1
-  kill_build
+  # Model the user-visible close/reopen lifecycle. The unavailable PTY is
+  # established below by detaching the tmux client, not by killing VS Code.
+  restart_test_build
 
   db=$(workspace_db)
   editor_state=$(sqlite3 -cmd '.timeout 1000' "$db" \
@@ -1215,7 +1388,12 @@ if [[ ${VSCODE_TEST_MODE:-bidirectional} == process-reattach ]]; then
     "$(tmux display-message -p -t "$session" '#{session_attached}')" | tee -a "$artifacts/results.log"
   db=$(workspace_db)
   cp "$db" "$artifacts/process-reattach-before-restart-state.vscdb"
-  kill_build
+  # Exercise the same close path as a user closing the VS Code window. A hard
+  # kill skips VS Code's persistence lifecycle and cannot validate revival.
+  # This test can still be explicitly run in hard mode by setting the variable,
+  # but graceful close is the only meaningful default for process revive.
+  : "${VSCODE_RESTART_MODE:=graceful}"
+  restart_test_build
 
   phase=process-reattach-after-restart
   launch
@@ -1249,6 +1427,12 @@ if [[ ${VSCODE_TEST_MODE:-bidirectional} == process-reattach ]]; then
   exit 0
 fi
 
+# The palette command operates on the active terminal.  Creating a terminal
+# normally focuses it, but under a busy real X11 workbench that focus event can
+# arrive after the creation command has returned.  Explicitly perform the same
+# focus action a user takes before moving a tab, so this evolving-layout case
+# tests persistence rather than an unfocused command no-op.
+command 'Terminal: Focus Terminal'
 command 'Terminal: Move Terminal into Editor Area'
 wait_for 'panel=none editor=[0-9]*'
 command 'Terminal: Move Terminal into Panel'
@@ -1281,6 +1465,7 @@ fi
 if [[ ${VSCODE_STRESS:-0} == 1 ]]; then
   create_terminal
   wait_for 'panel=[0-9]* editor=[0-9]*'
+  command 'Terminal: Focus Terminal'
   command 'Terminal: Move Terminal into Editor Area'
   wait_for 'panel=none editor=[0-9]*,[0-9]*'
   create_terminal

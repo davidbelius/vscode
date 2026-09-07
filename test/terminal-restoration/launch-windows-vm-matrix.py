@@ -19,6 +19,7 @@ parser.add_argument("--disable-terminal-sessions", action="store_true")
 parser.add_argument("--direct-launch", action="store_true")
 parser.add_argument("--prepare-only", action="store_true")
 parser.add_argument("--app")
+parser.add_argument("--launch-task", default="VSCodeInsidersMatrixV3")
 args = parser.parse_args()
 
 root = pathlib.Path(os.environ["LOCALAPPDATA"]) / "vscode-terminal-restoration-insiders-test"
@@ -93,11 +94,11 @@ request.write_text(
 if args.prepare_only:
     pass
 elif args.direct_launch:
-    runner = pathlib.Path(os.environ["USERPROFILE"]) / "Downloads" / "run-windows-vm-code.py"
+    runner = pathlib.Path(__file__).with_name("run-windows-vm-code.py")
     subprocess.run([sys.executable, str(runner)], check=True, timeout=15)
 else:
     subprocess.run(
-        ["schtasks.exe", "/Run", "/TN", "VSCodeInsidersMatrixV3"],
+        ["schtasks.exe", "/Run", "/TN", args.launch_task],
         check=True,
         timeout=15,
     )
