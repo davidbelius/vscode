@@ -85,6 +85,7 @@ suite('Workbench - TerminalService', () => {
 		instantiationService.stub(ITerminalInstanceService, 'getBackend', async () => backend as unknown as ITerminalBackend);
 		Reflect.set(terminalService, '_primaryBackend', backend);
 		Reflect.set(terminalService, '_terminalGroupService', {
+			instances: [],
 			groups: [{
 				getLayoutInfo: () => ({
 					isActive: true,
@@ -547,6 +548,7 @@ suite('Workbench - TerminalService', () => {
 		const instance = createTerminalInstance();
 		let removed = false;
 		Reflect.set(terminalService, '_terminalGroupService', {
+			instances: [],
 			groups: [{ getLayoutInfo: () => ({ terminals: [{ terminal: 14 }] }) }],
 			activeGroup: undefined,
 			getGroupForInstance: () => ({ removeInstance: () => { removed = true; } })
@@ -584,6 +586,7 @@ suite('Workbench - TerminalService', () => {
 		Reflect.set(terminalService, '_primaryBackend', backend);
 		const instance = createTerminalInstance();
 		Reflect.set(terminalService, '_terminalGroupService', {
+			instances: [],
 			groups: [{ getLayoutInfo: () => ({ terminals: [] }) }],
 			activeGroup: undefined,
 			getGroupForInstance: () => ({ removeInstance: () => undefined })
@@ -608,6 +611,7 @@ suite('Workbench - TerminalService', () => {
 		let persistCount = 0;
 		let layoutUpdateCount = 0;
 		Reflect.set(terminalService, '_primaryBackend', {
+			whenReady: Promise.resolve(),
 			persistTerminalState: () => ++persistCount === 1 ? shutdownPersist.p : Promise.resolve(),
 			setTerminalLayoutInfo: async () => { layoutUpdateCount++; },
 		} satisfies Partial<ITerminalBackend>);
@@ -621,11 +625,13 @@ suite('Workbench - TerminalService', () => {
 		const shutdown = Reflect.apply(Reflect.get(terminalService, '_onBeforeShutdownAsync'), terminalService, [ShutdownReason.CLOSE]) as Promise<boolean>;
 		await timeout(0);
 		strictEqual(persistCount, 1, 'shutdown must be waiting for its process snapshot');
+		// Stable publishes the matching layout separately before the snapshot;
+		// the Insiders backend accepts it in the same persistence call.
+		strictEqual(layoutUpdateCount, 1, 'shutdown must publish the matching layout before persisting');
 
-		await runWithFakedTimers({}, async () => {
-			Reflect.apply(Reflect.get(terminalService, '_saveState'), terminalService, []);
-		});
-		strictEqual(layoutUpdateCount, 0, 'instance disposal during shutdown must not replace the live topology with an empty layout');
+		Reflect.apply(Reflect.get(terminalService, '_saveTopologyState'), terminalService, []);
+		await timeout(0);
+		strictEqual(layoutUpdateCount, 1, 'instance disposal during shutdown must not replace the live topology with an empty layout');
 
 		strictEqual(await shutdown, false);
 	});
