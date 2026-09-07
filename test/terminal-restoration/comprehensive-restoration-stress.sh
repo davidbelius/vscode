@@ -70,7 +70,7 @@ common=(VSCODE_BINARY="$binary" VSCODE_LAUNCHER="$launcher")
 if [[ -n $packaged_server ]]; then
   run_case packaged-server-create-process \
     "$script_dir/packaged-server-regression.sh" \
-    "$packaged_server" "${VSCODE_SOURCE_REPO:?Set VSCODE_SOURCE_REPO for the packaged server gate}"
+    "$packaged_server" "${VSCODE_PACKAGED_SERVER_SOURCE_REPO:-${VSCODE_SOURCE_REPO:?Set VSCODE_SOURCE_REPO for the packaged server gate}}"
 fi
 
 # A visible terminal count alone misses an invisible extra tmux attachment.

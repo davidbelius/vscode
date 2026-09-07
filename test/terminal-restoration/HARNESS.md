@@ -29,6 +29,14 @@ restoration acceptance pass. The inner Insiders/Stable gates and the outer
 Windows freestyle gate in `AGENT.md` still apply. A manifest describes a
 candidate; its presence does not mean that candidate passed.
 
+Full mode also requires an explicit `server_probe` with `root` and
+`transport_source_repository`. This wires the packaged pty-host regression
+into the dispatcher for both lanes, covering ordinary creation and the
+persistent-profile recovery payload. The transport repository supplies only
+the compiled IPC caller under `out`; it is not the server under test. Pin and
+record that caller's provenance/hashes separately from the candidate server
+product identity. A missing probe cannot silently omit this full-suite gate.
+
 For a focused regression run, use `--mode focused --case native-drag-location-race`
 (repeat `--case` for additional exact names). It uses the same preflight,
 frozen inputs, GUI smoke, dispatcher and cleanup as full mode. Unselected cases

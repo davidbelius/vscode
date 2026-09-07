@@ -14,3 +14,4 @@ script_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 printf 'Testing packaged pty host: %s\n' "$server_root"
 printf 'Calling ptyHost.createProcess and validating its recovery payload (30s outer timeout)\n'
 timeout 30s "$node" "$script_dir/packaged-ptyhost-create-process.mjs" "$server_root" "$source_repo/out"
+timeout 30s "$node" "$script_dir/packaged-ptyhost-create-process.mjs" "$server_root" "$source_repo/out" --require-profile

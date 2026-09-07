@@ -69,8 +69,8 @@ def load_config(path):
     config = read_json(path)
     required = {"schema", "release", "commit", "source_repository", "required_commits",
                 "node", "extension_vsix", "extension_sha256", "lanes"}
-    if not isinstance(config, dict) or set(config) != required or config["schema"] != 1:
-        raise InfrastructureError(f"Manifest must have exactly these schema-1 keys: {sorted(required)}")
+    if not isinstance(config, dict) or not required <= set(config) or set(config) - required - {'server_probe'} or config["schema"] != 1:
+        raise InfrastructureError(f"Manifest requires these schema-1 keys (plus optional server_probe): {sorted(required)}")
     for key in ("release", "commit", "source_repository", "node", "extension_vsix", "extension_sha256"):
         if not isinstance(config[key], str) or not config[key]:
             raise InfrastructureError(f"{key} must be a nonempty string")
@@ -85,6 +85,12 @@ def load_config(path):
         raise InfrastructureError("extension_sha256 must pin the packaged extension")
     for key in ("source_repository", "node", "extension_vsix"):
         config[key] = str(Path(config[key]).expanduser().absolute())
+    if 'server_probe' in config:
+        probe = config['server_probe']
+        if not isinstance(probe, dict) or set(probe) != {'root', 'transport_source_repository'} or any(not isinstance(v, str) or not v for v in probe.values()):
+            raise InfrastructureError('server_probe requires root and transport_source_repository')
+        for key in probe:
+            probe[key] = str(Path(probe[key]).expanduser().absolute())
     if not isinstance(config["lanes"], dict) or not config["lanes"] or set(config["lanes"]) - {"local", "windows-remote"}:
         raise InfrastructureError("Only the currently enabled local and windows-remote lanes are allowed")
     local_keys = {"client", "launcher", "x11_python", "display", "xauthority", "window_title"}
@@ -205,6 +211,16 @@ def preflight(config, lane_name, scripts):
     facts = {"node": actual_node, "commit": commit, "required_commits": config["required_commits"],
              "extension_sha256": config["extension_sha256"], "extension": extension,
              "disk_free": shutil.disk_usage(repo).free}
+    if 'server_probe' in config:
+        probe = config['server_probe']
+        facts['server_probe'] = inspect_product(Path(probe['root']) / 'product.json', commit, config['release'])
+        for name in ('node', 'out/bootstrap-fork.js', 'out/vs/platform/terminal/node/ptyHostMain.js'):
+            require_file(Path(probe['root']) / name, executable=name == 'node')
+        facts['server_probe']['transport_sha256'] = {}
+        for name in ('node/ipc.cp.js', 'common/ipc.js'):
+            path = Path(probe['transport_source_repository']) / 'out/vs/base/parts/ipc' / name
+            require_file(path)
+            facts['server_probe']['transport_sha256'][name] = digest(path)
     if facts["disk_free"] < 1024**3:
         raise InfrastructureError("Less than 1 GiB disk space available for test evidence")
     cgroup = Path(f"/sys/fs/cgroup/user.slice/user-{os.getuid()}.slice")
@@ -322,6 +338,9 @@ def environment(config, lane_name, scripts, run_root):
                     "VSCODE_REMOTE_SERVER_DATA_DIR": lane["server_data_dir"],
                     "VSCODE_REMOTE_SSH_EXTENSIONS_SOURCE": lane["remote_extensions"],
                     "VSCODE_SKIP_CLIENT_SETUP": "true"})
+    if 'server_probe' in config:
+        env['VSCODE_PACKAGED_SERVER_ROOT'] = config['server_probe']['root']
+        env['VSCODE_PACKAGED_SERVER_SOURCE_REPO'] = config['server_probe']['transport_source_repository']
     return env
 
 

@@ -135,6 +135,8 @@ def main():
     try:
         journal.record("preflight", "running")
         config = load_config(args.manifest)
+        if args.mode == 'full' and 'server_probe' not in config:
+            raise InfrastructureError('Full mode requires server_probe so the packaged server gate cannot be silently skipped')
         if args.require_release and config["release"] != args.require_release:
             raise InfrastructureError("Manifest release differs from the selected compatibility entry point")
         if args.lane not in config["lanes"]:

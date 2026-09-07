@@ -36,10 +36,22 @@ const client = new ipcModule.Client(bootstrapFork, {
 });
 
 const service = commonIpc.ProxyChannel.toService(client.getChannel('ptyHost'));
-const timeout = (promise, label) => Promise.race([
-  promise,
-  new Promise((_, reject) => setTimeout(() => reject(new Error(`${label} timed out`)), 10000))
-]);
+// A real terminal consumer keeps a data subscription for the entire session.
+// Without it, IPC Client schedules idle disposal after createProcess; the
+// subsequent listProcesses cancels that unobserved idle-delayer promise and
+// raw Node exits on an unhandled cancellation before the assertion can run.
+const dataSubscription = service.onProcessData(() => {});
+const timeout = async (promise, label) => {
+  let timer;
+  try {
+    return await Promise.race([
+      promise,
+      new Promise((_, reject) => { timer = setTimeout(() => reject(new Error(`${label} timed out`)), 10000); })
+    ]);
+  } finally {
+    clearTimeout(timer);
+  }
+};
 
 try {
   const shellLaunchConfig = {
@@ -73,8 +85,7 @@ try {
     }
     console.log(`PASS: packaged pty host returned the original shellLaunchConfig for process ${id}`);
   }
-  client.dispose();
-  process.exit(0);
 } finally {
   client.dispose();
+  dataSubscription.dispose();
 }

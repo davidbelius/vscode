@@ -63,6 +63,26 @@ class HarnessTests(unittest.TestCase):
     def test_complete_manifest(self):
         self.assertEqual(self.load()["commit"], "a" * 40)
 
+    def test_explicit_packaged_server_probe_is_forwarded_to_both_lanes(self):
+        self.config['server_probe'] = {'root': '/server/exact-commit', 'transport_source_repository': '/compiled/transport'}
+        config = self.load()
+        for lane in ('local', 'windows-remote'):
+            env = harness.environment(config, lane, self.root, self.root / 'run')
+            self.assertEqual(env['VSCODE_PACKAGED_SERVER_ROOT'], '/server/exact-commit')
+            self.assertEqual(env['VSCODE_PACKAGED_SERVER_SOURCE_REPO'], '/compiled/transport')
+        self.config['server_probe']['typo'] = 'rejected'
+        with self.assertRaises(harness.InfrastructureError): self.load()
+
+    def test_full_run_cannot_silently_skip_packaged_server_gate(self):
+        self.load()
+        root = self.root / 'full-without-server'
+        with patch.object(sys, 'argv', ['run-restoration-matrix.py', str(self.root / 'config.json'),
+                                      '--lane', 'local', '--mode', 'full', '--run-root', str(root)]):
+            self.assertEqual(runner.main(), 2)
+        final = harness.read_json(root / 'status.json')
+        self.assertIn('requires server_probe', final['detail'])
+        self.assertFalse(final['acceptance_passed'])
+
     def test_config_preserves_virtualenv_executable_identity(self):
         virtualenv = self.root / "x11-venv"
         venv.EnvBuilder(with_pip=False, symlinks=True).create(virtualenv)
