@@ -781,8 +781,16 @@ export class TerminalService extends Disposable implements ITerminalService {
 	}
 
 	private async _saveStateNow(persistTerminalState: boolean = false, stageLayoutForRevival: boolean = false, workspaceId?: string): Promise<void> {
-		// Avoid saving state when shutting down as that would override process state to be revived
+		// Avoid saving state when shutting down as that would override process state to be revived.
 		if (this._isShuttingDown || this._isPreparingShutdown) {
+			return;
+		}
+		// Restored groups exist before their processes attach. Ordinary terminals
+		// also start non-persistent; do not publish a layout that omits one while
+		// its persistent process id is still pending.
+		if (this.instances.some(instance => !instance.isDisposed
+			&& instance.persistentProcessId === undefined
+			&& (instance.shouldPersist || (!instance.shellLaunchConfig.isFeatureTerminal && !instance.shellLaunchConfig.isTransient && !instance.shellLaunchConfig.customPtyImplementation)))) {
 			return;
 		}
 		if (!this._terminalConfigurationService.config.enablePersistentSessions) {
