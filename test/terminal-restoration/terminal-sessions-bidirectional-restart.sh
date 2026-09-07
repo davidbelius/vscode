@@ -109,17 +109,12 @@ setup() {
       printf 'VSCODE_REMOTE_SERVER_DATA_DIR is required for Terminal Sessions Remote-SSH tests\n' >&2
       return 1
     fi
-    if [[ -n $remote_server_commit ]]; then
-      server_cli=$(find "$remote_server_data_dir/bin/$remote_server_commit/bin" -maxdepth 1 \
-        -type f -name 'code-server-*' -print 2>/dev/null | sort | tail -n 1)
-    else
-      server_cli=$(find "$remote_server_data_dir/bin" -mindepth 3 -maxdepth 3 \
-        -type f -name 'code-server-*' -print 2>/dev/null | sort | tail -n 1)
+    if [[ ! $remote_server_commit =~ ^[0-9a-f]{40}$ ]]; then
+      printf 'An exact VSCODE_REMOTE_SERVER_COMMIT is required for Remote-SSH tests\n' >&2
+      return 2
     fi
-    if [[ -z $server_cli ]]; then
-      printf 'No code-server CLI found under %s/bin\n' "$remote_server_data_dir" >&2
-      return 1
-    fi
+    server_cli=$(python3 "$(dirname "${BASH_SOURCE[0]}")/resolve-server-cli.py" \
+      "$remote_server_data_dir/bin/$remote_server_commit") || return 2
     mkdir -p "$remote_server_data_dir/extensions"
     remote_extensions=$("$server_cli" --server-data-dir "$remote_server_data_dir" \
       --extensions-dir "$remote_server_data_dir/extensions" \
