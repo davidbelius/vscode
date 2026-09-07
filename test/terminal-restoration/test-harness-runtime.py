@@ -398,7 +398,7 @@ class HarnessTests(unittest.TestCase):
         with self.assertRaisesRegex(harness.InfrastructureError, 'ptyHostMain'):
             builder.validate_build_output(self.config, source, 'vscode-reh-linux-x64')
 
-    def test_source_checks_include_browser_and_electron_storage_regressions(self):
+    def test_source_checks_use_desktop_electron_for_shutdown_regressions(self):
         source = self.root / 'source'
         source.mkdir()
         (source / '.npmrc').write_text('target="42.8.1"\n')
@@ -411,8 +411,11 @@ class HarnessTests(unittest.TestCase):
         self.config['node'] = str(toolchain / 'node')
         checks = builder.source_check_commands(self.config, source, electron)
         self.assertEqual([name for name, _ in checks],
-                         ['typecheck', 'layers', 'transpile', 'browser-regressions', 'electron-storage-regression'])
-        self.assertIn('**/{terminal,storage,extensions}/**/*.test.js', checks[3][1])
+                         ['typecheck', 'layers', 'transpile', 'electron-regressions', 'electron-storage-regression'])
+        # Browser execution takes the intentional isWeb shutdown shortcut and
+        # cannot validate the native close/revival lifecycle exercised here.
+        self.assertEqual(checks[3][1], [str(electron), str(source / 'test/unit/electron/index.js'),
+                                      '--runGlob', '**/{terminal,storage,extensions}/**/*.test.js'])
         self.assertIn('src/vs/platform/storage/test/electron-main/storageMainService.test.ts', checks[4][1])
         (electron_dir / 'version').write_text('wrong')
         with self.assertRaisesRegex(harness.InfrastructureError, 'matching'):

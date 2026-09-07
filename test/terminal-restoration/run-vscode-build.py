@@ -66,8 +66,10 @@ def source_check_commands(config, source, electron):
         ('typecheck', [node, str(npm), 'run', 'typecheck-client']),
         ('layers', [node, str(npm), 'run', 'valid-layers-check']),
         ('transpile', [node, str(npm), 'run', 'transpile-client']),
-        ('browser-regressions', [node, str(source / 'test/unit/browser/index.js'), '--browser', 'chromium',
-                                 '--runGlob', '**/{terminal,storage,extensions}/**/*.test.js']),
+        # Native shutdown deliberately bypasses revival on the web. These
+        # suites must execute in desktop Electron, not the Chromium web runner.
+        ('electron-regressions', [str(electron), str(source / 'test/unit/electron/index.js'),
+                                  '--runGlob', '**/{terminal,storage,extensions}/**/*.test.js']),
         ('electron-storage-regression', [str(electron), str(source / 'test/unit/electron/index.js'),
                                          '--run', 'src/vs/platform/storage/test/electron-main/storageMainService.test.ts'])
     ]
