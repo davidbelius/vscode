@@ -233,7 +233,7 @@ suite('Workbench - TerminalService', () => {
 	test('starts persisting a changed terminal topology without a debounce window', () => {
 		const backend = new TestPersistentTerminalBackend();
 		(terminalService as unknown as { _primaryBackend: Partial<ITerminalBackend> })._primaryBackend = backend;
-		const saveTopologyState = Reflect.get(terminalService, '_saveState') as () => void;
+		const saveTopologyState = Reflect.get(terminalService, '_saveTopologyState') as () => void;
 
 		saveTopologyState.call(terminalService);
 
