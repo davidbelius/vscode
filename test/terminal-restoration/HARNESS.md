@@ -87,18 +87,35 @@ current matrix case every 30 seconds. `passed`, `infrastructure_failure`,
 `unresolved_failure`, and `interrupted` are distinct outcomes. A scenario exit
 code alone does not establish whether VS Code or the harness failed.
 
-The master workflow has a **harness-reliability stop condition**: stop and
-alert the user on the third harness failure within any rolling 30-minute
-period; continue with zero, one or two. Count actual failed attempts across
+The master workflow has an **outermost harness-improvement loop**, surrounding
+both the regression-first workflow and its Windows GUI freestyle loop:
+
+1. Run the current master workflow until it passes or the harness trigger fires.
+2. On the third harness failure within any rolling 30-minute period, pause
+   scoped test execution, preserve evidence and report the failures. Diagnose
+   and improve the harness, add focused regression/failure-injection coverage,
+   and qualify the repair with affected environment smoke checks.
+3. Resume the master workflow automatically, rerunning interrupted/invalidated
+   checks, and repeat. No routine user confirmation is required. Successful
+   completion still requires all existing gates and a fresh freestyle pass
+   on the same accepted candidate; harness repair is not product acceptance.
+
+Continue normally with zero, one or two failures. Count actual failed attempts across
 all enabled settings, including failed retries, using their timestamps.
 Duplicate messages about one attempt count once; expected injected failures
 and established product defects do not count. New runs, harness edits and
-later passes do not reset the window. Preserve evidence and await user
-direction once triggered, rather than waiting for failures to age out.
-This replaces the earlier pre-refactor frequency comparison.
+later passes do not reset the window. Preserve history across repair cycles;
+do not wait for failures to age out. A qualified repair consumes its already
+handled trigger, not its history: evaluate each new failed attempt against
+that history, without repeatedly triggering on the old attempts alone.
+Unexpected qualification failures count and keep the workflow in repair until
+qualified. Preserve product assertions, exact GUI interactions, resource
+limits and user-profile safeguards. Pause for the user only if necessary input
+or authority is genuinely missing. This replaces the earlier pre-refactor
+frequency comparison and stop-and-await-user rule.
 See `AGENT.md` (the repository copy is `WORKFLOW.md`) for the full rule.
-This is a workflow decision, not an automatic threshold implemented by
-the runner; it overrides autonomous continuation once triggered.
+This loop is executed by the agent under the workflow instructions; the runner
+does not itself diagnose, edit or autonomously retry the harness.
 
 Use `python3 scripts/harness-status.py /path/to/run` to check status. It verifies
 the controller PID **and process start time** against the live kernel state;

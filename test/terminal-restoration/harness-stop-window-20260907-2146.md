@@ -1,8 +1,12 @@
 # Harness stop: three failures in nine minutes — 2026-09-07
 
-The active master workflow stopped under the rolling 30-minute stop condition
-in WORKFLOW.md: the third actual harness failure requires preserving evidence,
-stopping scoped work, and awaiting user direction.
+The active master workflow stopped under the then-current rolling 30-minute
+stop condition in AGENT.md: the third actual harness failure required
+preserving evidence, stopping scoped work, and awaiting user direction.
+The user's later instruction adds an automatic harness-improvement outer
+loop: these failures now feed a repair/qualification cycle followed by
+automatic resumption. The timestamps and failed attempts remain evidence;
+the old requirement to await routine confirmation is superseded.
 
 | UTC time | Stage | Failure |
 | --- | --- | --- |

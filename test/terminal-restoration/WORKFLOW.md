@@ -237,19 +237,43 @@ finish the overall workflow.
 
 When executing the master workflow, finding a new issue stops release/handoff,
 not autonomous progress through the next inner iteration. Continue without
-routine confirmation, except when the harness-reliability stop condition below
-is triggered or user input/new authority is genuinely required. Preserve the
+routine confirmation. A harness-reliability trigger enters the automatic
+repair loop below; pause for the user only when input/new authority is genuinely
+required. Preserve the
 existing resource limits and user-profile safeguards.
 The currently observed hidden-extra-tmux-client issue must complete its inner
 workflow before the next freestyle acceptance round can qualify as a pass.
 
-## Harness-reliability stop condition
+## Outermost master workflow loop: harness improvement
 
-User override, 2026-09-07: **stop the master workflow and alert the user on
-the third harness failure within any rolling 30-minute period**. With zero,
-one or two failures in that period, continue the workflow, correcting harness
-problems and rerunning affected checks as needed. This replaces the earlier
-comparison with pre-refactor failure frequency.
+Latest user override, 2026-09-07: wrap the entire existing master workflow,
+including its freestyle acceptance loop, in an **automatic harness-improvement
+loop**. The trigger remains the third harness failure within any rolling
+30-minute period, but it now pauses test execution for repair instead of
+requiring user permission to continue. This replaces both the earlier
+pre-refactor frequency comparison and the subsequent stop-and-await-user rule.
+
+1. Run the current master workflow, with all existing regression, research,
+   diagnosis, fix, integration, release-line and enabled-environment gates,
+   followed by its Windows GUI freestyle loop. Continue while there are at
+   most two harness failures in the rolling 30-minute period, correcting
+   isolated harness problems and rerunning affected checks as needed.
+2. When the trigger fires, preserve the failed attempts and evidence, safely
+   wind down only scoped test jobs, and give a brief status update. Diagnose
+   the recent harness failures and improve harness robustness. Add focused
+   regression/failure-injection coverage and verify the repair, including
+   affected environment smoke checks. Do not weaken product assertions,
+   conceal failures, or replace required GUI interactions with shortcuts.
+3. After the harness repair qualifies, automatically return to step 1 without
+   asking for routine confirmation. Rerun the interrupted/invalidated checks
+   under the repaired harness and continue through all remaining gates.
+   Repeat whenever new failures trigger another repair cycle. Stop
+   successfully only when the existing master workflow, including a fresh
+   freestyle round on the same accepted candidate, passes without unresolved
+   anomalies. If a repair genuinely needs user input or new authority, report
+   that blocker instead of assuming permission.
+
+### Harness failure accounting
 
 - Record each actual harness failure's timestamp, run/case, environment,
   category and evidence path. Count failures across all enabled settings
@@ -267,12 +291,19 @@ comparison with pre-refactor failure frequency.
 - Reassess after every harness failure and every completed or aborted matrix.
   If three failures fall within a 30-minute interval, preserve evidence,
   safely wind down only scoped test jobs, and immediately report the failure
-  timestamps, categories and relevant logs. Do not continue another repair/
-  retry loop or simply wait for the failures to age out; await user direction.
-- This stop condition overrides autonomous continuation once triggered.
-  Below the threshold, continue without routine confirmation, subject to the
-  other safety, authority and product-validation gates. A harness failure
-  never counts as a product pass.
+  timestamps, categories and relevant logs, then enter step 2 above. Do not
+  simply retry the failing matrix or wait for failures to age out.
+- Preserve the rolling history across repair cycles. After qualification,
+  the already-handled trigger does not immediately re-trigger solely because
+  its old timestamps remain in the window; each new failed attempt is
+  evaluated against the retained history. Unexpected qualification failures
+  count too; remain in the repair phase until the harness qualifies.
+- Record each repair cycle's triggering attempts, diagnosis, changes,
+  qualification evidence and resumed checkpoint. Repairing the harness does
+  not accept a product candidate or reset any product-validation gate.
+  Autonomous repair/resume remains subject to resource limits, profile
+  safeguards and authority constraints. A harness failure never counts as a
+  product pass.
 
 ## Mandatory test environment matrix
 
@@ -411,9 +442,10 @@ Tests must validate behavior, not merely whether VS Code stayed open. Relevant i
 
 ## Stress-test expectations
 
-- Apply the harness-reliability stop condition throughout the matrix, not only
-  at final acceptance: stop and alert the user on the third harness failure
-  within a rolling 30-minute period; continue with at most two.
+- Apply the outermost harness-improvement loop throughout the matrix, not only
+  at final acceptance: on the third harness failure within a rolling 30-minute
+  period, pause scoped test work, report, repair and qualify the harness, then
+  resume automatically; continue normally with at most two.
 - Use `vscode-terminal-editor-restoration-issue/scripts/run-restoration-matrix.py`
   and an explicit candidate JSON manifest for new local and Windows Remote-SSH
   acceptance runs. The two release lines share that runner and its adapters.
