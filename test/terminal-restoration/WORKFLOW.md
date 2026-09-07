@@ -237,10 +237,38 @@ finish the overall workflow.
 
 When executing the master workflow, finding a new issue stops release/handoff,
 not autonomous progress through the next inner iteration. Continue without
-routine confirmation; pause only for genuinely required user input or new
-authority. Preserve the existing resource limits and user-profile safeguards.
+routine confirmation, except when the harness-reliability stop condition below
+is triggered or user input/new authority is genuinely required. Preserve the
+existing resource limits and user-profile safeguards.
 The currently observed hidden-extra-tmux-client issue must complete its inner
 workflow before the next freestyle acceptance round can qualify as a pass.
+
+## Harness-reliability stop condition
+
+If harness errors are not significantly less frequent than before the harness
+refactor, **stop the master workflow and alert the user**. This overrides the
+general instruction to keep iterating autonomously. Do not continue another
+repair/retry loop after this condition is established; await user direction.
+
+- Before the next full matrix, record a representative pre-refactor baseline
+  from existing logs and use comparable scenarios and enabled environments.
+  Compare harness-caused failures per attempted case and setup failures per
+  attempted run, separately for local and Windows Remote SSH. Record repair
+  interventions and time lost as supporting evidence, not just total errors.
+- Count real failed attempts and reruns even if a later retry passes. Include
+  preflight, transport, GUI-input, shutdown and cleanup failures; distinguish
+  product failures, unknown causes and deliberate failure-injection tests.
+  Preserve the refactor qualification failures in the record. Do not reset
+  the comparison after each harness edit or hide a failing environment by
+  averaging it with a healthy one.
+- Reassess after every harness-caused interruption and every completed or
+  aborted matrix. Require a clear, substantial reduction on comparable work;
+  a single successful smoke test is not evidence of improved error frequency.
+  State uncertainty when the evidence is insufficient; do not claim success.
+- When triggered, preserve evidence, safely wind down only scoped test jobs,
+  and immediately report the before/after rates, recurring failure categories,
+  time lost and relevant logs. Explicitly state that work stopped because the
+  harness refactor has not delivered the required reliability improvement.
 
 ## Mandatory test environment matrix
 
@@ -379,6 +407,9 @@ Tests must validate behavior, not merely whether VS Code stayed open. Relevant i
 
 ## Stress-test expectations
 
+- Apply the harness-reliability stop condition throughout the matrix, not only
+  at final acceptance. Frequent harness repairs are a reason to stop and alert
+  the user when the required pre/post-refactor improvement is absent.
 - Use `vscode-terminal-editor-restoration-issue/scripts/run-restoration-matrix.py`
   and an explicit candidate JSON manifest for new local and Windows Remote-SSH
   acceptance runs. The two release lines share that runner and its adapters.
