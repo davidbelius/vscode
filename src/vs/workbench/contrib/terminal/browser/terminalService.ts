@@ -696,7 +696,7 @@ export class TerminalService extends Disposable implements ITerminalService {
 								// 1.135 exposes layout publication separately from persistence.
 								// Publish the matching layout immediately before persisting the
 								// process state, so the backend cannot retain a stale layout.
-								this._primaryBackend.setTerminalLayoutInfo(this._getTerminalLayoutInfo());
+								await this._primaryBackend.setTerminalLayoutInfo(this._getTerminalLayoutInfo());
 								await this._primaryBackend.persistTerminalState(cancellation.token);
 							}
 						}

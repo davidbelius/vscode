@@ -140,6 +140,8 @@ suite('Workbench - TerminalService', () => {
 		// attachment finishes must not pair the new buffer with the old layout.
 		let savedProcesses = [5, 6, 7];
 		let savedLayout = [5, 6, 7];
+		let layoutAtProcessSnapshot: number[] | undefined;
+		const releaseLayoutPublication = new DeferredPromise<void>();
 		const currentIds = [8, 9, 10];
 		const instances = currentIds.map(id => ({
 			...createTerminalInstance(),
@@ -154,15 +156,26 @@ suite('Workbench - TerminalService', () => {
 		Reflect.set(terminalService, '_primaryBackend', {
 			whenReady: Promise.resolve(),
 			persistTerminalState: async () => {
+				layoutAtProcessSnapshot = [...savedLayout];
 				savedProcesses = [...currentIds];
 			},
-			setTerminalLayoutInfo: async layout => { savedLayout = layout?.tabs.flatMap(tab => tab.terminals.map(item => item.terminal)) ?? []; },
+			setTerminalLayoutInfo: async layout => {
+				await releaseLayoutPublication.p;
+				savedLayout = layout?.tabs.flatMap(tab => tab.terminals.map(item => item.terminal)) ?? [];
+			},
 		} satisfies Partial<ITerminalBackend>);
 		await runWithFakedTimers({}, async () => {
 			const shutdown = Reflect.get(terminalService, '_onBeforeShutdownAsync') as (reason: ShutdownReason) => Promise<boolean>;
-			await shutdown.call(terminalService, ShutdownReason.CLOSE);
+			const shutdownPromise = shutdown.call(terminalService, ShutdownReason.CLOSE);
+			await timeout(0);
+			releaseLayoutPublication.complete();
+			await shutdownPromise;
 		});
-		deepStrictEqual({ savedProcesses, savedLayout }, { savedProcesses: currentIds, savedLayout: currentIds });
+		deepStrictEqual({ savedProcesses, savedLayout, layoutAtProcessSnapshot }, {
+			savedProcesses: currentIds,
+			savedLayout: currentIds,
+			layoutAtProcessSnapshot: currentIds,
+		});
 	});
 
 	test('layout persistence does not publish an incompletely attached restored group', async () => {
