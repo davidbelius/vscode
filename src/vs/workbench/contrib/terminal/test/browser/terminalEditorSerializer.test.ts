@@ -56,6 +56,7 @@ suite('Workbench - TerminalEditorSerializer', () => {
 		const renameCalls: [string | undefined, TitleEventSource | undefined][] = [];
 		const revivedEditor = {
 			terminalInstance: {
+				processReady: Promise.resolve(),
 				shellLaunchConfig: {},
 				rename: (title?: string, source?: TitleEventSource) => renameCalls.push([title, source])
 			}
