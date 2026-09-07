@@ -361,7 +361,8 @@ class HarnessTests(unittest.TestCase):
         output = self.root / ('vscode-reh-linux-x64' if server else 'VSCode-linux-x64')
         product = output / ('product.json' if server else 'resources/app/product.json')
         product.parent.mkdir(parents=True)
-        harness.write_json(product, {'commit': self.config['commit'], 'version': '1.135.0'})
+        harness.write_json(product, {'commit': self.config['commit'], 'version': '1.135.0',
+                                     'serverApplicationName': 'code-server'})
         paths = (['node', 'bin/code-server', 'out/server-main.js', 'out/vs/platform/terminal/node/ptyHostMain.js'] if server
                  else ['code-oss', 'bin/code-oss', 'resources/app/out/vs/workbench/workbench.desktop.main.js'])
         for name in paths:
@@ -397,6 +398,40 @@ class HarnessTests(unittest.TestCase):
         (output / 'out/vs/platform/terminal/node/ptyHostMain.js').unlink()
         with self.assertRaisesRegex(harness.InfrastructureError, 'ptyHostMain'):
             builder.validate_build_output(self.config, source, 'vscode-reh-linux-x64')
+
+    def test_server_cli_uses_product_name_instead_of_stable_name(self):
+        _, output, _ = self.build_fixture(server=True)
+        product = harness.read_json(output / 'product.json')
+        product['serverApplicationName'] = 'code-server-insiders'
+        harness.write_json(output / 'product.json', product)
+        (output / 'bin/code-server').rename(output / 'bin/code-server-oss')
+        (output / 'bin/code-server-insiders').symlink_to('code-server-oss')
+        builder.validate_build_output(self.config, self.root / 'src', 'vscode-reh-linux-x64')
+        self.assertEqual(harness.server_cli(output), output / 'bin/code-server-insiders')
+
+    def test_server_cli_rejects_missing_declared_name_without_fallback(self):
+        _, output, _ = self.build_fixture(server=True)
+        product = harness.read_json(output / 'product.json')
+        product['serverApplicationName'] = 'code-server-insiders'
+        harness.write_json(output / 'product.json', product)
+        with self.assertRaisesRegex(harness.InfrastructureError, 'Missing executable'):
+            harness.server_cli(output)
+
+    def test_server_cli_rejects_path_traversal(self):
+        _, output, _ = self.build_fixture(server=True)
+        product = harness.read_json(output / 'product.json')
+        for name in (None, '../code-server', '/bin/true', 'code server'):
+            product['serverApplicationName'] = name
+            harness.write_json(output / 'product.json', product)
+            with self.assertRaisesRegex(harness.InfrastructureError, 'serverApplicationName'):
+                harness.server_cli(output)
+
+    def test_server_cli_rejects_link_outside_package(self):
+        _, output, _ = self.build_fixture(server=True)
+        (output / 'bin/code-server').unlink()
+        (output / 'bin/code-server').symlink_to('/bin/true')
+        with self.assertRaisesRegex(harness.InfrastructureError, 'outside the package'):
+            harness.server_cli(output)
 
     def test_source_checks_use_desktop_electron_for_shutdown_regressions(self):
         source = self.root / 'source'

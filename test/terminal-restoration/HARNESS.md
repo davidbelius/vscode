@@ -68,6 +68,18 @@ interactive helper tasks. A failed stop cannot skip the task cleanup attempts
 or be hidden by a preceding test pass. If cleanup is still live at the stop
 deadline, inspect that same controller instead of launching another run.
 
+Resolve a server CLI from its product metadata before moving or changing any
+extension installation:
+
+```bash
+python3 scripts/resolve-server-cli.py /absolute/path/to/server/commit
+```
+
+Stable, Insiders and OSS can declare different `serverApplicationName` values.
+The resolver, preflight and build-output validator use that exact name, require
+an executable inside the package and never silently substitute a Stable CLI.
+Validate the candidate/VSIX first and keep previous extensions recoverable.
+
 ## Build-output qualification
 
 Use `scripts/run-vscode-build.py` for pinned ArchSurface packages; it also
@@ -103,6 +115,12 @@ same ownership cleanup. This is supplemental source validation, not GUI
 acceptance. Do not run its Electron window alongside a local GUI matrix on
 the same display; run it while the GUI lanes are idle or while only the
 Windows GUI lane is active, and keep the account's memory headroom guard.
+
+`harness-candidates/stable-source-fixture-checks.json` is for `--task
+source-checks` only: it pins test-only revision ce33698d564 over package
+candidate 5c2e8e2. Its diff contains two test files and their documentation,
+with no production changes. The GUI package remains 5c2e8e2; do not relabel
+it as the test revision or use this source-only manifest for GUI acceptance.
 
 ## Configuration and preflight
 

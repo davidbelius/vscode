@@ -8,7 +8,7 @@ import sys
 import tempfile
 
 from harness_runtime import (InfrastructureError, Journal, acquire_lock, command, load_config,
-                             require_file, inspect_product, digest, read_json, write_json)
+                             require_file, inspect_product, digest, read_json, write_json, server_cli)
 from harness_lifecycle import RunInterrupted, controller_signals, detached, mark_started
 from importlib.util import module_from_spec, spec_from_file_location
 
@@ -47,7 +47,7 @@ def validate_build_output(config, source, task):
     facts = inspect_product(product, config['commit'], config['release'],
                             source_version=read_json(source / 'package.json')['version'])
     files = (['code-oss', 'bin/code-oss', 'resources/app/out/vs/workbench/workbench.desktop.main.js'] if desktop
-             else ['node', 'bin/code-server', 'out/server-main.js', 'out/vs/platform/terminal/node/ptyHostMain.js'])
+             else ['node', str(server_cli(output).relative_to(output)), 'out/server-main.js', 'out/vs/platform/terminal/node/ptyHostMain.js'])
     for index, name in enumerate(files):
         require_file(output / name, executable=index < 2)
     return {'output': str(output), 'task': task, 'product': facts,

@@ -153,6 +153,18 @@ def inspect_product(product_file, commit, release, *, source_version=None):
             "version": product.get('version'), "raw_quality": product.get("quality"), "sha256": digest(product_file)}
 
 
+def server_cli(root):
+    root = Path(root)
+    name = read_json(root / 'product.json').get('serverApplicationName')
+    if not isinstance(name, str) or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9._-]*', name):
+        raise InfrastructureError('Invalid or missing product serverApplicationName')
+    cli = root / 'bin' / name
+    require_file(cli, executable=True)
+    if not cli.resolve().is_relative_to(root.resolve()):
+        raise InfrastructureError('Declared server CLI resolves outside the package')
+    return cli
+
+
 def extension_identity(vsix):
     with zipfile.ZipFile(vsix) as archive:
         package = json.loads(archive.read("extension/package.json"))
@@ -254,8 +266,11 @@ def preflight(config, lane_name, scripts):
         require_file(lane["key"])
         target = Path(lane["server_data_dir"]) / "bin" / commit
         facts["server"] = inspect_product(target / "product.json", commit, config["release"], source_version=source_version)
-        for file in ("node", "out/server-main.js", "out/vs/platform/terminal/node/ptyHostMain.js", "bin/code-server"):
+        for file in ("node", "out/server-main.js", "out/vs/platform/terminal/node/ptyHostMain.js"):
             require_file(target / file)
+        cli = server_cli(target)
+        facts['server']['cli'] = str(cli)
+        facts['server']['cli_sha256'] = digest(cli)
         verify_installed_extension(Path(lane["server_data_dir"]) / "extensions", extension)
         if not Path(lane["remote_extensions"]).is_dir():
             raise InfrastructureError("Remote-SSH extension fixture directory is missing")
