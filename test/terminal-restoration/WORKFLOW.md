@@ -245,30 +245,34 @@ workflow before the next freestyle acceptance round can qualify as a pass.
 
 ## Harness-reliability stop condition
 
-If harness errors are not significantly less frequent than before the harness
-refactor, **stop the master workflow and alert the user**. This overrides the
-general instruction to keep iterating autonomously. Do not continue another
-repair/retry loop after this condition is established; await user direction.
+User override, 2026-09-07: **stop the master workflow and alert the user on
+the third harness failure within any rolling 30-minute period**. With zero,
+one or two failures in that period, continue the workflow, correcting harness
+problems and rerunning affected checks as needed. This replaces the earlier
+comparison with pre-refactor failure frequency.
 
-- Before the next full matrix, record a representative pre-refactor baseline
-  from existing logs and use comparable scenarios and enabled environments.
-  Compare harness-caused failures per attempted case and setup failures per
-  attempted run, separately for local and Windows Remote SSH. Record repair
-  interventions and time lost as supporting evidence, not just total errors.
-- Count real failed attempts and reruns even if a later retry passes. Include
-  preflight, transport, GUI-input, shutdown and cleanup failures; distinguish
-  product failures, unknown causes and deliberate failure-injection tests.
-  Preserve the refactor qualification failures in the record. Do not reset
-  the comparison after each harness edit or hide a failing environment by
-  averaging it with a healthy one.
-- Reassess after every harness-caused interruption and every completed or
-  aborted matrix. Require a clear, substantial reduction on comparable work;
-  a single successful smoke test is not evidence of improved error frequency.
-  State uncertainty when the evidence is insufficient; do not claim success.
-- When triggered, preserve evidence, safely wind down only scoped test jobs,
-  and immediately report the before/after rates, recurring failure categories,
-  time lost and relevant logs. Explicitly state that work stopped because the
-  harness refactor has not delivered the required reliability improvement.
+- Record each actual harness failure's timestamp, run/case, environment,
+  category and evidence path. Count failures across all enabled settings
+  together, including preflight, transport, GUI-input, shutdown and cleanup
+  failures. Count a failed attempt once, not once per duplicate log message.
+- Failed retries count as new failures; a later pass does not erase them.
+  Do not reset the rolling window after a harness edit, a new run, an
+  environment switch or an agent continuation. Use elapsed wall-clock time,
+  not a fixed half-hour bucket or time spent actively testing.
+- Distinguish harness failures from product failures, unresolved causes and
+  deliberate failure-injection tests. Do not count expected injected failures
+  or established product defects as harness failures. Investigate unknown
+  causes without treating them as passes; if classified as harness failures,
+  evaluate the threshold using their original failure timestamps.
+- Reassess after every harness failure and every completed or aborted matrix.
+  If three failures fall within a 30-minute interval, preserve evidence,
+  safely wind down only scoped test jobs, and immediately report the failure
+  timestamps, categories and relevant logs. Do not continue another repair/
+  retry loop or simply wait for the failures to age out; await user direction.
+- This stop condition overrides autonomous continuation once triggered.
+  Below the threshold, continue without routine confirmation, subject to the
+  other safety, authority and product-validation gates. A harness failure
+  never counts as a product pass.
 
 ## Mandatory test environment matrix
 
@@ -408,8 +412,8 @@ Tests must validate behavior, not merely whether VS Code stayed open. Relevant i
 ## Stress-test expectations
 
 - Apply the harness-reliability stop condition throughout the matrix, not only
-  at final acceptance. Frequent harness repairs are a reason to stop and alert
-  the user when the required pre/post-refactor improvement is absent.
+  at final acceptance: stop and alert the user on the third harness failure
+  within a rolling 30-minute period; continue with at most two.
 - Use `vscode-terminal-editor-restoration-issue/scripts/run-restoration-matrix.py`
   and an explicit candidate JSON manifest for new local and Windows Remote-SSH
   acceptance runs. The two release lines share that runner and its adapters.

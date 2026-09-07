@@ -1,5 +1,10 @@
 # Master workflow stopped: harness reliability did not improve — 2026-09-07
 
+Historical report: the user subsequently replaced this baseline-relative rule
+with a stop on the third harness failure within a rolling 30-minute period.
+Continue with at most two; see the current workflow for counting and reporting
+rules. The evidence below records the earlier stop, not an additional gate.
+
 The master workflow stopped under the user-directed harness-reliability stop
 condition in `AGENT.md`. No test or build process remains running.
 

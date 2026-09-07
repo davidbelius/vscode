@@ -87,14 +87,17 @@ current matrix case every 30 seconds. `passed`, `infrastructure_failure`,
 `unresolved_failure`, and `interrupted` are distinct outcomes. A scenario exit
 code alone does not establish whether VS Code or the harness failed.
 
-The master workflow has a **harness-reliability stop condition**: if harness
-errors are not significantly less frequent than before the refactor, stop and
-alert the user rather than continuing the repair/retry loop. Reassess after
-each harness interruption and attempted matrix using comparable per-lane
-failure rates, including failed attempts that later pass. Preserve the
-baseline, repair effort and evidence; smoke passes alone do not establish an
-improvement. See `AGENT.md` (the repository copy is `WORKFLOW.md`) for the full
-rule. This is a workflow decision, not an automatic threshold implemented by
+The master workflow has a **harness-reliability stop condition**: stop and
+alert the user on the third harness failure within any rolling 30-minute
+period; continue with zero, one or two. Count actual failed attempts across
+all enabled settings, including failed retries, using their timestamps.
+Duplicate messages about one attempt count once; expected injected failures
+and established product defects do not count. New runs, harness edits and
+later passes do not reset the window. Preserve evidence and await user
+direction once triggered, rather than waiting for failures to age out.
+This replaces the earlier pre-refactor frequency comparison.
+See `AGENT.md` (the repository copy is `WORKFLOW.md`) for the full rule.
+This is a workflow decision, not an automatic threshold implemented by
 the runner; it overrides autonomous continuation once triggered.
 
 Use `python3 scripts/harness-status.py /path/to/run` to check status. It verifies
