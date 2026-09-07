@@ -409,6 +409,16 @@ suite('Workbench - TerminalService', () => {
 			strictEqual(backend.lastIconUserInitiated, true);
 		});
 	});
+
+	test('starts persisting a changed terminal topology without a debounce window', () => {
+		const backend = new TestPersistentTerminalBackend();
+		(terminalService as unknown as { _primaryBackend: Partial<ITerminalBackend> })._primaryBackend = backend;
+		const saveTopologyState = Reflect.get(terminalService, '_saveTopologyState') as () => void;
+
+		saveTopologyState.call(terminalService);
+
+		strictEqual(backend.persistTerminalStateCount, 1);
+	});
 });
 
 async function setConfirmOnKill(configurationService: TestConfigurationService, value: 'never' | 'always' | 'panel' | 'editor') {
@@ -422,6 +432,7 @@ async function setConfirmOnKill(configurationService: TestConfigurationService, 
 class TestPersistentTerminalBackend implements Partial<ITerminalBackend> {
 	titleUpdateCount = 0;
 	iconUpdateCount = 0;
+	persistTerminalStateCount = 0;
 	lastTitle: string | undefined;
 	lastIconUserInitiated: boolean | undefined;
 
@@ -433,6 +444,10 @@ class TestPersistentTerminalBackend implements Partial<ITerminalBackend> {
 	async updateIcon(_id: number, userInitiated: boolean, _icon: TerminalIcon, _color?: string): Promise<void> {
 		this.iconUpdateCount++;
 		this.lastIconUserInitiated = userInitiated;
+	}
+
+	async persistTerminalState(): Promise<void> {
+		this.persistTerminalStateCount++;
 	}
 }
 

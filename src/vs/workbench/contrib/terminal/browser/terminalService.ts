@@ -581,10 +581,13 @@ export class TerminalService extends Disposable implements ITerminalService {
 	private _attachProcessLayoutListeners(): void {
 		this._register(this.onDidChangeActiveGroup(() => this._saveState()));
 		this._register(this.onDidChangeActiveInstance(() => this._saveState()));
-		this._register(this.onDidChangeInstances(() => this._saveState()));
+		// A topology change can be followed immediately by an abrupt renderer
+		// exit. Unlike active-terminal changes, it must therefore publish both the
+		// process snapshot and its layout without waiting for the normal debounce.
+		this._register(this.onDidChangeInstances(() => this._saveTopologyState()));
 		// The state must be updated when the terminal is relaunched, otherwise the persistent
 		// terminal ID will be stale and the process will be leaked.
-		this._register(this.onAnyInstanceProcessIdReady(() => this._saveState()));
+		this._register(this.onAnyInstanceProcessIdReady(() => this._saveTopologyState()));
 		this._register(this.onAnyInstanceTitleChange(instance => this._updateTitle(instance)));
 		this._register(this.onAnyInstanceIconChange(e => this._updateIcon(e.instance, e.userInitiated)));
 	}
@@ -778,7 +781,15 @@ export class TerminalService extends Disposable implements ITerminalService {
 	}
 
 	@debounce(500)
-	private async _saveState(): Promise<void> {
+	private _saveState(): void {
+		void this._saveStateNow();
+	}
+
+	private _saveTopologyState(): void {
+		void this._saveStateNow(true);
+	}
+
+	private async _saveStateNow(persistTerminalState: boolean = false): Promise<void> {
 		// Avoid saving state when shutting down as that would override process state to be revived
 		if (this._isShuttingDown || this._isRestoringTerminals) {
 			return;
@@ -807,7 +818,13 @@ export class TerminalService extends Disposable implements ITerminalService {
 			}
 			this._needsRestorationSnapshot = false;
 		}
-		this._primaryBackend?.setTerminalLayoutInfo(this._getTerminalLayoutInfo());
+		if (persistTerminalState) {
+			// Keep the revival buffer at least as new as the topology that refers to
+			// it. Otherwise a hard restart can retain the first two terminals while
+			// dropping a just-created or just-moved third terminal.
+			await this._primaryBackend?.persistTerminalState(this._restorationCancellation.token);
+		}
+		await this._primaryBackend?.setTerminalLayoutInfo(this._getTerminalLayoutInfo());
 	}
 
 	private _getTerminalLayoutInfo(): ITerminalsLayoutInfoById {
