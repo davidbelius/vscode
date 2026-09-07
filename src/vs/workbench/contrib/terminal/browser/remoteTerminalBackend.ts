@@ -3,7 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { DeferredPromise } from '../../../../base/common/async.js';
+import { DeferredPromise, raceCancellation } from '../../../../base/common/async.js';
+import { CancellationToken } from '../../../../base/common/cancellation.js';
 import { Emitter } from '../../../../base/common/event.js';
 import { revive } from '../../../../base/common/marshalling.js';
 import { PerformanceMark, mark } from '../../../../base/common/performance.js';
@@ -142,13 +143,31 @@ class RemoteTerminalBackend extends BaseTerminalBackend implements ITerminalBack
 		return this._remoteTerminalChannel.acceptDetachInstanceReply(requestId, persistentProcessId);
 	}
 
-	async persistTerminalState(): Promise<void> {
+	async persistTerminalState(token: CancellationToken = CancellationToken.None, layout?: ITerminalsLayoutInfoById): Promise<void> {
+		await raceCancellation(this.whenReady, token);
+		if (token.isCancellationRequested) {
+			return;
+		}
 		if (!this._remoteTerminalChannel) {
 			throw new Error(`Cannot persist terminal state when there is no remote!`);
 		}
 		const ids = Array.from(this._ptys.keys());
 		const serialized = await this._remoteTerminalChannel.serializeTerminalState(ids);
+		if (token.isCancellationRequested) {
+			return;
+		}
+		if (layout) {
+			await this._remoteTerminalChannel.setTerminalLayoutInfo(layout);
+			if (token.isCancellationRequested) {
+				return;
+			}
+		}
+		// Publish both recovery records without an intervening await. A canceled
+		// layout RPC must leave the previous complete pair intact on the client.
 		this._storageService.store(TerminalStorageKeys.TerminalBufferState, serialized, StorageScope.WORKSPACE, StorageTarget.MACHINE);
+		if (layout) {
+			this._storageService.store(TerminalStorageKeys.TerminalLayoutInfo, JSON.stringify(layout), StorageScope.WORKSPACE, StorageTarget.MACHINE);
+		}
 	}
 
 	async createProcess(
@@ -317,7 +336,12 @@ class RemoteTerminalBackend extends BaseTerminalBackend implements ITerminalBack
 			throw new Error(`Cannot call setActiveInstanceId when there is no remote`);
 		}
 
-		return this._remoteTerminalChannel.setTerminalLayoutInfo(layout, workspaceId);
+		await this._remoteTerminalChannel.setTerminalLayoutInfo(layout, workspaceId);
+		if (layout) {
+			this._storageService.store(TerminalStorageKeys.TerminalLayoutInfo, JSON.stringify(layout), StorageScope.WORKSPACE, StorageTarget.MACHINE);
+		} else {
+			this._storageService.remove(TerminalStorageKeys.TerminalLayoutInfo, StorageScope.WORKSPACE);
+		}
 	}
 
 	async reduceConnectionGraceTime(): Promise<void> {
@@ -344,7 +368,7 @@ class RemoteTerminalBackend extends BaseTerminalBackend implements ITerminalBack
 				mark('code/terminal/willReviveTerminalProcessesRemote');
 				await this._remoteTerminalChannel.reviveTerminalProcesses(workspaceId, reviveBufferState, Intl.DateTimeFormat().resolvedOptions().locale);
 				mark('code/terminal/didReviveTerminalProcessesRemote');
-				this._storageService.remove(TerminalStorageKeys.TerminalBufferState, StorageScope.WORKSPACE);
+				// Keep the recovery snapshot until attached processes can replace it.
 				// If reviving processes, send the terminal layout info back to the pty host as it
 				// will not have been persisted on application exit
 				const layoutInfo = this._storageService.get(TerminalStorageKeys.TerminalLayoutInfo, StorageScope.WORKSPACE);
@@ -352,7 +376,7 @@ class RemoteTerminalBackend extends BaseTerminalBackend implements ITerminalBack
 					mark('code/terminal/willSetTerminalLayoutInfoRemote');
 					await this._remoteTerminalChannel.setTerminalLayoutInfo(JSON.parse(layoutInfo));
 					mark('code/terminal/didSetTerminalLayoutInfoRemote');
-					this._storageService.remove(TerminalStorageKeys.TerminalLayoutInfo, StorageScope.WORKSPACE);
+					// The old layout and buffer remain the fallback until restoration commits.
 				}
 			} catch (e: unknown) {
 				this._logService.warn('RemoteTerminalBackend#getTerminalLayoutInfo Error', (<{ message?: string }>e).message ?? e);
