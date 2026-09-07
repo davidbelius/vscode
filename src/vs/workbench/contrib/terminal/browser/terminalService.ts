@@ -789,8 +789,10 @@ export class TerminalService extends Disposable implements ITerminalService {
 		// also start non-persistent; do not publish a layout that omits one while
 		// its persistent process id is still pending.
 		if (this.instances.some(instance => !instance.isDisposed
-			&& instance.persistentProcessId === undefined
-			&& (instance.shouldPersist || (!instance.shellLaunchConfig.isFeatureTerminal && !instance.shellLaunchConfig.isTransient && !instance.shellLaunchConfig.customPtyImplementation)))) {
+			&& !instance.shellLaunchConfig.isFeatureTerminal
+			&& !instance.shellLaunchConfig.isTransient
+			&& !instance.shellLaunchConfig.customPtyImplementation
+			&& (instance.persistentProcessId === undefined || !instance.shouldPersist))) {
 			return;
 		}
 		if (!this._terminalConfigurationService.config.enablePersistentSessions) {
