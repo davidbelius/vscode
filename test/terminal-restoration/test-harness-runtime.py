@@ -398,6 +398,26 @@ class HarnessTests(unittest.TestCase):
         with self.assertRaisesRegex(harness.InfrastructureError, 'ptyHostMain'):
             builder.validate_build_output(self.config, source, 'vscode-reh-linux-x64')
 
+    def test_source_checks_include_browser_and_electron_storage_regressions(self):
+        source = self.root / 'source'
+        source.mkdir()
+        (source / '.npmrc').write_text('target="42.8.1"\n')
+        toolchain, electron_dir = self.root / 'toolchain', self.root / 'electron'
+        toolchain.mkdir(); electron_dir.mkdir()
+        (toolchain / 'npm').write_text('fixture')
+        electron = electron_dir / 'code-oss'
+        electron.write_text('fixture'); electron.chmod(0o755)
+        (electron_dir / 'version').write_text('42.8.1')
+        self.config['node'] = str(toolchain / 'node')
+        checks = builder.source_check_commands(self.config, source, electron)
+        self.assertEqual([name for name, _ in checks],
+                         ['typecheck', 'layers', 'transpile', 'browser-regressions', 'electron-storage-regression'])
+        self.assertIn('**/{terminal,storage,extensions}/**/*.test.js', checks[3][1])
+        self.assertIn('src/vs/platform/storage/test/electron-main/storageMainService.test.ts', checks[4][1])
+        (electron_dir / 'version').write_text('wrong')
+        with self.assertRaisesRegex(harness.InfrastructureError, 'matching'):
+            builder.source_check_commands(self.config, source, electron)
+
     def test_archive_core_inputs_are_compared_to_pinned_source_not_synthetic_head(self):
         repo, source = self.root / 'repo', self.root / 'archive'
         repo.mkdir(); source.mkdir()

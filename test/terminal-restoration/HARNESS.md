@@ -92,6 +92,16 @@ counter events): `python3 scripts/test-harness-runtime.py` and
 `python3 scripts/test-harness-lifecycle.py`. These do not replace real GUI
 smoke or matrix tests.
 
+For source gates, the same guarded build runner supports `--task source-checks
+--electron /path/to/bare-electron/code-oss`. It checks Electron's version
+against the pinned source `.npmrc`, then runs typechecking, layer checks,
+transpilation, the terminal/storage/extensions Chromium unit suites and the
+Electron-only storage regression. Each stage has a log/deadline and uses the
+same ownership cleanup. This is supplemental source validation, not GUI
+acceptance. Do not run its Electron window alongside a local GUI matrix on
+the same display; run it while the GUI lanes are idle or while only the
+Windows GUI lane is active, and keep the account's memory headroom guard.
+
 ## Configuration and preflight
 
 The JSON manifest pins the full commit, the commits expected in its ancestry,

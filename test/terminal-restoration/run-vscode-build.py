@@ -2,6 +2,7 @@
 """Run a Linux package task with explicit cwd, Node, identity and resource checks."""
 import argparse
 import os
+import re
 from pathlib import Path
 import sys
 import tempfile
@@ -53,12 +54,32 @@ def validate_build_output(config, source, task):
             'sha256': {name: digest(output / name) for name in files}}
 
 
+def source_check_commands(config, source, electron):
+    node = config['node']
+    npm = Path(node).parent / 'npm'
+    require_file(npm)
+    require_file(electron, executable=True)
+    expected = re.search(r'^target="?([^"\s]+)', (source / '.npmrc').read_text(), re.MULTILINE)
+    if not expected or (electron.parent / 'version').read_text().strip() != expected.group(1):
+        raise InfrastructureError('Source checks require bare Electron matching the source .npmrc target')
+    return [
+        ('typecheck', [node, str(npm), 'run', 'typecheck-client']),
+        ('layers', [node, str(npm), 'run', 'valid-layers-check']),
+        ('transpile', [node, str(npm), 'run', 'transpile-client']),
+        ('browser-regressions', [node, str(source / 'test/unit/browser/index.js'), '--browser', 'chromium',
+                                 '--runGlob', '**/{terminal,storage,extensions}/**/*.test.js']),
+        ('electron-storage-regression', [str(electron), str(source / 'test/unit/electron/index.js'),
+                                         '--run', 'src/vs/platform/storage/test/electron-main/storageMainService.test.ts'])
+    ]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("manifest", type=Path)
     parser.add_argument("--source", type=Path, required=True)
     parser.add_argument("--run-root", type=Path, required=True)
-    parser.add_argument("--task", choices=("vscode-linux-x64", "vscode-reh-linux-x64"), required=True)
+    parser.add_argument("--task", choices=("vscode-linux-x64", "vscode-reh-linux-x64", "source-checks"), required=True)
+    parser.add_argument('--electron', type=Path, help='Bare Electron for source-checks (must match source .npmrc target)')
     parser.add_argument("--heap-mb", type=int, default=6144)
     parser.add_argument("--detach", action="store_true", help="Start with verified preflight and persistent controller logs")
     args = parser.parse_args()
@@ -101,8 +122,25 @@ def main():
         env.update(PATH=str(Path(config["node"]).parent) + os.pathsep + env.get("PATH", ""),
                    NODE_OPTIONS=f"--max-old-space-size={args.heap_mb}", VSCODE_QUALITY=config["release"],
                    BUILD_SOURCEVERSION=config["commit"])
+        checks = None
+        if args.task == 'source-checks':
+            if not args.electron:
+                raise InfrastructureError('source-checks requires --electron pointing to matching bare Electron')
+            checks = source_check_commands(config, source, args.electron.expanduser().absolute())
+            local = config['lanes']['local']
+            env.update(DISPLAY=local['display'], XAUTHORITY=local['xauthority'])
+            env['PATH'] = str(Path(config['node']).parent) + ':/bin:' + env.get('PATH', '')
         journal.record("build_preflight", "passed", source=str(source), node=config["node"], memory_current=current)
         mark_started(root)
+        if checks:
+            for name, check_args in checks:
+                result = runner.run_stage(name, check_args, env, root, journal, timeout=1800, cwd=source)
+                if result:
+                    return result
+            write_json(root / 'source-checks.json', {'commit': config['commit'], 'checks': [name for name, _ in checks],
+                                                   'source': validate_source_inputs(config, source)})
+            journal.record('source-checks', 'passed', commit=config['commit'])
+            return 0
         result = runner.run_stage("build", [config["node"], str(gulp), args.task],
                                   env, root, journal, timeout=7200, cwd=source)
         if result:
