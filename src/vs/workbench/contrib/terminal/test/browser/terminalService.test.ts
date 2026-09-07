@@ -177,7 +177,8 @@ suite('Workbench - TerminalService', () => {
 			...createTerminalInstance(),
 			onIconChanged: Event.None,
 			persistentProcessId: undefined,
-			shouldPersist: true,
+			// Before the process manager creates the process, Stable reports false.
+			shouldPersist: false,
 			shellLaunchConfig: {},
 		} as ITerminalInstance;
 		const group = { getLayoutInfo: () => ({ isActive: true, terminals: [] }) };
