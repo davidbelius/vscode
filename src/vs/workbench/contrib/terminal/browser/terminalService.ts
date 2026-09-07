@@ -588,6 +588,12 @@ export class TerminalService extends Disposable implements ITerminalService {
 		// The state must be updated when the terminal is relaunched, otherwise the persistent
 		// terminal ID will be stale and the process will be leaked.
 		this._register(this.onAnyInstanceProcessIdReady(() => this._saveTopologyState()));
+		// A newly created terminal can receive its first input immediately after its
+		// process ID becomes available. The pty host deliberately excludes an
+		// untouched process from its persistence snapshot, so publish the matching
+		// topology again once that input has made it eligible. Without this, a hard
+		// restart can retain a panel/editor layout entry with no revivable process.
+		this._register(this.onAnyInstanceDataInput(() => this._saveTopologyState()));
 		this._register(this.onAnyInstanceTitleChange(instance => this._updateTitle(instance)));
 		this._register(this.onAnyInstanceIconChange(e => this._updateIcon(e.instance, e.userInitiated)));
 	}
