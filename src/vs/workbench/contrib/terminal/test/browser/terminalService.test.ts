@@ -37,7 +37,11 @@ suite('Workbench - TerminalService', () => {
 			terminal: {
 				integrated: {
 					confirmOnKill: 'never',
-					enablePersistentSessions: true
+					enablePersistentSessions: true,
+					// The TestConfigurationService only overlays a dotted key after
+					// construction. Start the terminal configuration service with the
+					// policy required by the shutdown-revival cases.
+					persistentSessionReviveProcess: 'onExitAndWindowClose'
 				}
 			}
 		});
