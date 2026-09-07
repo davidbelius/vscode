@@ -87,6 +87,11 @@ supports `--detach`. It checks actual core sources and lockfiles against the
 manifest commit even for an archive tree with a synthetic Git HEAD (the
 checked scope is recorded in `source-inputs.json`; this is not a whole-tree
 attestation). Existing Node, cwd, memory-headroom and single-build guards apply.
+Build environments discard inherited release/Electron overrides, pin quality
+and source commit, and reserve `VSCODE_PUBLISH_COUNTER=0` for private Insiders
+packages (never Marketplace publication). The counter satisfies the pinned
+Copilot build's 0–99 prerelease contract. Only allowlisted nonsecret build
+values are recorded in `build-environment.json`.
 After the task exits successfully it requires the expected output directory,
 client/server entry points, and matching product commit/release, recording
 their hashes in `build-output.json`. Exit zero from gulp alone is not enough.

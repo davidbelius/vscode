@@ -75,6 +75,20 @@ def source_check_commands(config, source, electron):
     ]
 
 
+def build_environment(config, heap_mb):
+    # Do not inherit Electron CLI mode or somebody else's release variables.
+    env = {k: v for k, v in os.environ.items() if not k.startswith(('VSCODE_', 'ELECTRON_', 'npm_config_'))}
+    env.update(PATH=str(Path(config['node']).parent) + os.pathsep + env.get('PATH', ''),
+               NODE_OPTIONS=f'--max-old-space-size={heap_mb}', VSCODE_QUALITY=config['release'],
+               BUILD_SOURCEVERSION=config['commit'])
+    if config['release'] == 'insider':
+        # Copilot requires a decimal counter in [0, 99] for dated prerelease
+        # metadata. These private test packages are not Marketplace releases;
+        # reserve zero instead of borrowing a publishing pipeline's counter.
+        env['VSCODE_PUBLISH_COUNTER'] = '0'
+    return env
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("manifest", type=Path)
@@ -119,11 +133,9 @@ def main():
             raise InfrastructureError("Expected the ArchSurface account's <=10 GiB memory limit")
         if int(maximum) - current < (args.heap_mb + 1024) * 1024**2:
             raise InfrastructureError(f"Insufficient cgroup headroom for heap {args.heap_mb} MiB plus native allocations; current={current}")
-        # Do not inherit Electron CLI mode or somebody else's build variables.
-        env = {k: v for k, v in os.environ.items() if not k.startswith(("VSCODE_", "ELECTRON_", "npm_config_"))}
-        env.update(PATH=str(Path(config["node"]).parent) + os.pathsep + env.get("PATH", ""),
-                   NODE_OPTIONS=f"--max-old-space-size={args.heap_mb}", VSCODE_QUALITY=config["release"],
-                   BUILD_SOURCEVERSION=config["commit"])
+        env = build_environment(config, args.heap_mb)
+        write_json(root / 'build-environment.json', {key: env[key] for key in
+                   ('VSCODE_QUALITY', 'VSCODE_PUBLISH_COUNTER', 'BUILD_SOURCEVERSION', 'NODE_OPTIONS') if key in env})
         checks = None
         if args.task == 'source-checks':
             if not args.electron:

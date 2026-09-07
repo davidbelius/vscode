@@ -456,6 +456,21 @@ class HarnessTests(unittest.TestCase):
         with self.assertRaisesRegex(harness.InfrastructureError, 'matching'):
             builder.source_check_commands(self.config, source, electron)
 
+    def test_private_build_environment_pins_insiders_publish_counter(self):
+        self.config['release'] = 'insider'
+        inherited = {'PATH': '/usr/bin', 'VSCODE_PUBLISH_COUNTER': 'invalid',
+                     'ELECTRON_RUN_AS_NODE': '1', 'BUILD_SOURCEVERSION': 'wrong'}
+        with patch.dict(os.environ, inherited, clear=True):
+            env = builder.build_environment(self.config, 3072)
+        self.assertEqual({key: env.get(key) for key in ('VSCODE_QUALITY', 'VSCODE_PUBLISH_COUNTER',
+                          'BUILD_SOURCEVERSION', 'NODE_OPTIONS', 'ELECTRON_RUN_AS_NODE')},
+                         {'VSCODE_QUALITY': 'insider', 'VSCODE_PUBLISH_COUNTER': '0',
+                          'BUILD_SOURCEVERSION': self.config['commit'],
+                          'NODE_OPTIONS': '--max-old-space-size=3072', 'ELECTRON_RUN_AS_NODE': None})
+        self.config['release'] = 'stable'
+        with patch.dict(os.environ, inherited, clear=True):
+            self.assertNotIn('VSCODE_PUBLISH_COUNTER', builder.build_environment(self.config, 3072))
+
     def test_archive_core_inputs_are_compared_to_pinned_source_not_synthetic_head(self):
         repo, source = self.root / 'repo', self.root / 'archive'
         repo.mkdir(); source.mkdir()

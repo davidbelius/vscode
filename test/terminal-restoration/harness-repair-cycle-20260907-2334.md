@@ -47,3 +47,31 @@ interrupted Windows matrix. Local full 27/27 at
 runtime and VSIX; source/CLI validation changes do not alter its frozen GUI
 inputs. Insiders package requalification and fresh Windows freestyle remain.
 
+## Qualification and automatic resumption
+
+The 46 runtime tests passed on ArchSurface. The resolver identified both real
+server CLIs, the Insiders server installed VSIX 0.22.2 successfully, and fresh
+Windows Insiders GUI smoke passed at 23:41:17 UTC:
+`~/harness-cli-insiders-windows-20260907-r1` (134.9 seconds, four reloads,
+four normal closes and three reopens). This handled the trigger without
+erasing its history. The full Insiders Windows matrix and the matching Linux
+package build then started automatically.
+
+## Next trigger — 23:42:29 UTC
+
+The package build `~/master-package-insiders-20260907-r1` exited at 23:42:29
+because the clean build environment omitted `VSCODE_PUBLISH_COUNTER`.
+The pinned Copilot build requires a decimal counter in 0–99 only for
+prerelease quality. Stable therefore did not exercise this requirement.
+The retained 23:26:55 and approximately 23:34 failures plus this attempt
+triggered another repair. Full Insiders Windows r1 was stopped, with scoped
+cleanup complete at 23:44:34; it is interrupted, not accepted.
+
+The build environment now reserves counter zero for private, unpublished
+Insiders packages, removes inherited release/Electron settings and records
+allowlisted build metadata. Stable does not receive a prerelease counter.
+All 47 runtime tests pass on both hosts, including the new release-environment
+check. The other environment requirements in the pinned Copilot build and
+its SDK/ripgrep source directories were inspected. Package r2 is the actual
+repair qualification; remain in repair until it succeeds. Preserve the old
+Linux package backup and all failed runs. Do not reset the rolling history.
