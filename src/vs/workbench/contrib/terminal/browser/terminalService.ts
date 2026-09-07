@@ -1029,7 +1029,13 @@ export class TerminalService extends Disposable implements ITerminalService {
 		// before the dynamic service-wide event multiplexer has incorporated the
 		// new instance. Persist directly from the owned listener so its newly
 		// allocated persistent process is never absent from the next crash snapshot.
-		instanceDisposables.add(instance.onProcessIdReady(() => this._saveTopologyState()));
+		instanceDisposables.add(instance.onProcessIdReady(() => {
+			this._saveTopologyState();
+			// TerminalProcessManager emits the id event before all process traits,
+			// including shouldPersist, are visible through TerminalInstance. Retry on
+			// the next turn so a normal newly-created terminal is not omitted.
+			void timeout(0).then(() => this._saveTopologyState());
+		}));
 		instanceDisposables.add(instance.onRequestAddInstanceToGroup(async e => await this._addInstanceToGroup(instance, e)));
 		instanceDisposables.add(instance.onDidChangeShellType(() => this._extensionService.activateByEvent(`onTerminal:${instance.shellType}`)));
 		instanceDisposables.add(Event.runAndSubscribe(instance.capabilities.onDidAddCapability, (() => {
