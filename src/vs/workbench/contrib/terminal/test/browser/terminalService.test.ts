@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { fail, strictEqual } from 'assert';
+import { deepStrictEqual, fail, strictEqual } from 'assert';
 import { Emitter } from '../../../../../base/common/event.js';
 import { runWithFakedTimers } from '../../../../../base/test/common/timeTravelScheduler.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
@@ -230,13 +230,16 @@ suite('Workbench - TerminalService', () => {
 		});
 	});
 
-	test('dragging a panel terminal to an editor durably removes only that panel instance', async () => {
+	test('dragging one panel terminal to an editor preserves an independent panel terminal in the durable layout', async () => {
 		const backend = new TestPersistentTerminalBackend();
 		(terminalService as unknown as { _primaryBackend: Partial<ITerminalBackend> })._primaryBackend = backend;
 		const instance = createTerminalInstance();
 		let removed = false;
 		Reflect.set(terminalService, '_terminalGroupService', {
-			groups: [{ getLayoutInfo: () => ({ terminals: [{ terminal: 14 }] }) }],
+			// This is the remaining panel tab after persistent process 13 is
+			// detached for the native editor drop. It must not disappear merely
+			// because the dragged tab's editor memento is published afterwards.
+			groups: [{ getLayoutInfo: () => ({ terminals: [{ terminal: 14 }, { terminal: 15 }] }) }],
 			activeGroup: undefined,
 			getGroupForInstance: () => ({ removeInstance: () => { removed = true; } })
 		});
@@ -245,6 +248,10 @@ suite('Workbench - TerminalService', () => {
 		strictEqual(removed, true);
 		strictEqual(backend.persistTerminalStateCount, 1);
 		strictEqual(backend.layoutUpdateCount, 1);
+		deepStrictEqual(backend.lastLayout, {
+			tabs: [{ terminals: [{ terminal: 14 }, { terminal: 15 }] }],
+			background: []
+		}, 'the panel layout must retain every independent terminal while the dragged terminal becomes an editor');
 	});
 
 	test('dragging a panel terminal durably publishes the editor after the panel handoff', async () => {
@@ -287,6 +294,7 @@ class TestPersistentTerminalBackend implements Partial<ITerminalBackend> {
 	layoutUpdateCount = 0;
 	lastTitle: string | undefined;
 	lastIconUserInitiated: boolean | undefined;
+	lastLayout: unknown;
 
 	async updateTitle(_id: number, title: string, _titleSource: TitleEventSource): Promise<void> {
 		this.titleUpdateCount++;
@@ -302,8 +310,9 @@ class TestPersistentTerminalBackend implements Partial<ITerminalBackend> {
 		this.persistTerminalStateCount++;
 	}
 
-	async setTerminalLayoutInfo(): Promise<void> {
+	async setTerminalLayoutInfo(layout: unknown): Promise<void> {
 		this.layoutUpdateCount++;
+		this.lastLayout = layout;
 	}
 }
 
