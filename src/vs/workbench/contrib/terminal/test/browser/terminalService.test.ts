@@ -4,7 +4,8 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { fail, strictEqual } from 'assert';
-import { Emitter } from '../../../../../base/common/event.js';
+import { timeout } from '../../../../../base/common/async.js';
+import { Emitter, Event } from '../../../../../base/common/event.js';
 import { runWithFakedTimers } from '../../../../../base/test/common/timeTravelScheduler.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
 import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
@@ -48,6 +49,35 @@ suite('Workbench - TerminalService', () => {
 
 		terminalService = store.add(instantiationService.createInstance(TerminalService));
 		instantiationService.stub(ITerminalService, terminalService);
+	});
+
+	test('layout persistence does not publish a newly created persistent terminal before it has a process id', async () => {
+		await configurationService.setUserConfiguration(TERMINAL_CONFIG_SECTION, { enablePersistentSessions: true });
+		configurationService.onDidChangeConfigurationEmitter.fire({
+			source: undefined,
+			change: { keys: ['terminal.integrated.enablePersistentSessions'], overrides: [] },
+			affectsConfiguration: () => true,
+			affectedKeys: new Set(['terminal.integrated.enablePersistentSessions'])
+		});
+		const instance = {
+			...createTerminalInstance(),
+			onIconChanged: Event.None,
+			persistentProcessId: undefined,
+			shouldPersist: true,
+			shellLaunchConfig: {},
+		} as ITerminalInstance;
+		const group = { getLayoutInfo: () => ({ isActive: true, terminals: [] }) };
+		Reflect.set(terminalService, '_terminalGroupService', { instances: [instance], groups: [group], activeGroup: group });
+		let layoutWrites = 0;
+		Reflect.set(terminalService, '_primaryBackend', {
+			setTerminalLayoutInfo: async () => { layoutWrites++; },
+		} satisfies Partial<ITerminalBackend>);
+		await runWithFakedTimers({}, async () => {
+			const saveState = Reflect.get(terminalService, '_saveState') as () => void;
+			saveState.call(terminalService);
+			await timeout(600);
+		});
+		strictEqual(layoutWrites, 0, 'an empty new group must not replace its persistent layout before process startup');
 	});
 
 	suite('background terminals', () => {
