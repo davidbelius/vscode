@@ -90,22 +90,19 @@ suite('Workbench - TerminalService', () => {
 				// GUI trace: shutdown serialized [] before attachToProcess completed.
 				persistTerminalState: async () => { persistenceCalls++; persisted = attached ? [...expected] : []; },
 			} satisfies Partial<ITerminalBackend>);
-			const lifecycle = instantiationService.invokeFunction(accessor => accessor.get(ILifecycleService)) as TestLifecycleService;
-			const vetoes: Promise<boolean>[] = [];
 			await runWithFakedTimers({}, async () => {
 				const attachment = timeout(attachmentDelay).then(async () => {
 					attached = true;
 					await processReady.complete();
 				});
-				lifecycle.fireBeforeShutdown({
-					reason: ShutdownReason.CLOSE,
-					veto: value => { vetoes.push(Promise.resolve(value)); },
-					finalVeto: () => { throw new Error('unexpected final veto'); }
-				});
-				await Promise.all(vetoes);
+				// Browser unit tests set isWeb, whose public shutdown hook correctly
+				// does nothing. Exercise the desktop-only implementation directly.
+				const shutdown = Reflect.get(terminalService, '_onBeforeShutdownAsync') as (reason: ShutdownReason) => Promise<boolean>;
+				const shutdownPromise = shutdown.call(terminalService, ShutdownReason.CLOSE);
 				// A completion after the 2000ms shutdown deadline must not initiate a
 				// late replacement snapshot after the window has committed to closing.
 				await attachment;
+				await shutdownPromise;
 			});
 			deepStrictEqual({ persisted, persistenceCalls }, {
 				persisted: expected,
@@ -148,15 +145,9 @@ suite('Workbench - TerminalService', () => {
 			},
 			setTerminalLayoutInfo: async layout => { savedLayout = layout?.tabs.flatMap(tab => tab.terminals.map(item => item.terminal)) ?? []; },
 		} satisfies Partial<ITerminalBackend>);
-		const lifecycle = instantiationService.invokeFunction(accessor => accessor.get(ILifecycleService)) as TestLifecycleService;
-		const vetoes: Promise<boolean>[] = [];
 		await runWithFakedTimers({}, async () => {
-			lifecycle.fireBeforeShutdown({
-				reason: ShutdownReason.CLOSE,
-				veto: value => { vetoes.push(Promise.resolve(value)); },
-				finalVeto: () => { throw new Error('unexpected final veto'); }
-			});
-			await Promise.all(vetoes);
+			const shutdown = Reflect.get(terminalService, '_onBeforeShutdownAsync') as (reason: ShutdownReason) => Promise<boolean>;
+			await shutdown.call(terminalService, ShutdownReason.CLOSE);
 		});
 		deepStrictEqual({ savedProcesses, savedLayout }, { savedProcesses: currentIds, savedLayout: currentIds });
 	});
