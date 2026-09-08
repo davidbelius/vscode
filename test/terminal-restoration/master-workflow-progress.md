@@ -2,6 +2,25 @@
 
 ## Current outermost loop — automatic harness improvement (2026-09-07)
 
+2026-09-08 23:49UTC: independent824 Windows native-focused GUI PASS23:48:41,
+186.8s, own4smoke and fixture uninstall/cleanup PASS; controller2264828/
+start37471344 and child2267507 gone. Both new profiles were correctly selected
+and keyboard-focused without corrective input. Final original PNG inspected,
+SHAc518ac955e4d21e2c527d414a9915b0d8718f63708d09ca7de6279c71bfafc25;
+three rows and complete prompt. Native preflight has extension:null/no TS
+setup. Independent raw Windows RED versus independent fix GREEN is established.
+
+Integration966 Windows compatibility configuration PASS23:45:23, no production
+payload changed; productSHA6164ab25d2802b833bc073e12c7fe9a663ed3c3020a6d81630c02e5fcbd5fde5.
+Build/source/configuration receipts and log copied to workspace evidence. This
+cached build uses source-ready.json (no separate core-source-ready.json exists;
+an attempted optional copy reported that missing file, not a build/test failure).
+Integration focused Windows r1 is STARTING through the shared runner; only one
+GUI run at a time. Repair2329/tooling073144c7dd3 committed in canonical repo,
+staged and pushed only to Arch mirror. No new harness or product failure.
+Full Windows, separate hint/cursor investigation, Stable and fresh freestyle/
+personal handoff remain open; don't start Stable before Insiders gates.
+
 2026-09-08 23:44UTC: resumed goal after answering the user's historical-count
 repeat request (that answer-only turn made no workflow progress). Repair2329
 is QUALIFIED: blank-panel claims were misread screenshots, not product defects.

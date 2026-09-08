@@ -15,11 +15,12 @@ setup or activation. Separate diagnosis and both research gates are documented
 in the contributed-profile-focus notes; no credible current solving PR was found.
 
 The independent fix8241f4027d6d00e2f5b7886b8276c24d9fe9160d passes source and
-local GUI checks; its Windows package/configuration passed, GUI pending. Integration966d68056426fd743750419c9b876f13e4422486
+local GUI checks; its Windows focused GUI passed23:48:41 with its own smoke
+and no Terminal Sessions setup/activation. Integration966d68056426fd743750419c9b876f13e4422486
 combines only that fix andf884. Source1259Electron/15pending+11storage+6API,
 Linux desktop/server package and local focused GUI checks pass. The full33-case
 local matrix passed23:21:09. Its Windows package passed23:26:21, configuration
-and GUI pending. Windows independent/integration and its full matrix
+passed23:45:23, GUI pending. Windows integration focused/full matrix
 remain required before Stable backport; no new Stable focus branch yet. The
 separate hint/prompt-resize observation and its candidate-PR gate remain open.
 These updates supersede the table's identity only for the new pending Insiders

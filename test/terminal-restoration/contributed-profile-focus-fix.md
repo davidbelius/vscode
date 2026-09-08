@@ -7,7 +7,8 @@ its sequence instrumentation is not part of the fix. No Stable backport yet.
 
 Initial fix commits: `e3b6d7ba608` and `b33242b55dd` (additional concurrency coverage).
 Current source-tested fix: `8241f4027d6d00e2f5b7886b8276c24d9fe9160d`.
-This remains an implementation candidate, not an accepted GUI-tested fix.
+Independent source and both enabled packaged GUI checks now pass. Integration,
+Stable and outer freestyle acceptance are separate gates.
 
 Source run `source-contributed-profile-focus-fix-20260908-r3` passed at21:28:26UTC:
 compilation, layers, transpilation,1,200 Electron tests+15existing pending,
@@ -68,8 +69,15 @@ Independent8241 local GUI r2 PASS22:26:15 with no TS setup requirement; its
 full final image was reopened and the selected new row/complete prompt verified.
 The independent Windows package passed22:56:55; explicit Insiders package
 configuration passed22:57:57 and its native client/server/signing preflight
-passed. No Windows GUI GREEN is claimed yet; the GUI lane remains sequential
-with the current local matrix.
+passed. Independent Windows native-focused GUI r1 PASS23:48:41UTC, elapsed
+186.8seconds including its own four-cycle smoke and cleanup. Controller2264828/
+start37471344 and final child2267507 verified gone. Preflight records no TS
+setup requirement/extension, and the minimal fixture uninstalled afterward.
+Both dropdown creations selected/focused exactly the new terminal, with no
+corrective row click. The final original-resolution image is SHA256
+`c518ac955e4d21e2c527d414a9915b0d8718f63708d09ca7de6279c71bfafc25`;
+it shows three rows, the new third row selected and its full prompt/cursor.
+Evidence: `evidence/contributed-profile-focus-independent-windows-20260908-r1`.
 
 Integration branch `integration/terminal-restoration-contributed-profile-focus-current`
 now combines the previous f884 integration and independent8241 fix at
@@ -78,13 +86,16 @@ manual merge resolution; both existing and new test cases were preserved.
 Source gates PASS22:14:59 (1259Electron+15existing pending,11storage,6API).
 Matching Linux desktop/server packaging PASS22:32:13/22:40:57, and local
 focused GUI r2 PASS22:44:34 (both creations plus its own four-cycle smoke).
-Full local33-case matrix is live; these narrow passes do not accept the
-combination. The independent branch remains based directly on raw1512.
+Full local33-case matrix PASS23:21:09; controller2178554/start37110334 and child
+gone. Windows966 package PASS23:26:21; exact compatibility configuration
+PASS23:45:23, productSHA6164ab25d2802b833bc073e12c7fe9a663ed3c3020a6d81630c02e5fcbd5fde5.
+Receipts/log in `evidence/contributed-profile-focus-integration-windows-build-evidence-20260908`.
+Windows integration focused/full GUI remain pending. The independent branch
+remains based directly on raw1512.
 
 ## Gates still open
 
-Independent Windows packaged GUI GREEN and both enabled full Insiders matrices;
-then independent Stable
+Integration Windows focused/full GUI; then independent Stable
 backport and corresponding matrices. The separate initial-hint/resize overlap
 remains unresolved, including its upstream PR gate. Fresh Windows freestyle
 and exact personal installer/launcher tests must pass before handoff. No personal
