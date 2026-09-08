@@ -462,6 +462,34 @@ class HarnessTests(unittest.TestCase):
             self.assertIsNone(builder.validate_package_dependencies(self.config, self.root, 'source-checks'))
         invoke.assert_not_called()
 
+    def test_candidate_cache_release_never_follows_links_or_touches_neighbors(self):
+        source = self.root / 'candidate/src'
+        source.mkdir(parents=True)
+        (source / 'input.txt').write_text('input')
+        package = source.parent / 'VSCode-linux-x64'
+        package.mkdir()
+        (package / 'output.txt').write_text('output')
+        outside = self.root / 'unrelated'
+        outside.mkdir()
+        (outside / 'private.txt').write_text('untouched')
+        (source / 'linked-directory').symlink_to(outside, target_is_directory=True)
+        (source / 'linked-file').symlink_to(outside / 'private.txt')
+        advised = []
+        with patch.object(builder.os, 'posix_fadvise', side_effect=lambda fd, *_: advised.append(os.readlink(f'/proc/self/fd/{fd}'))):
+            facts = builder.release_candidate_file_cache(source)
+        self.assertCountEqual(advised, [str(source / 'input.txt'), str(package / 'output.txt')])
+        self.assertEqual(facts['files_advised'], 2)
+        self.assertTrue((outside / 'private.txt').is_file())
+
+    def test_candidate_cache_release_is_bounded(self):
+        source = self.root / 'src'
+        source.mkdir()
+        (source / 'input.txt').write_text('input')
+        with patch.object(builder.time, 'monotonic', side_effect=[0, 61]):
+            facts = builder.release_candidate_file_cache(source, timeout=60)
+        self.assertTrue(facts['deadline_reached'])
+        self.assertEqual(facts['files_advised'], 0)
+
     def test_missing_hook_fails_preflight(self):
         with self.assertRaises(harness.InfrastructureError): harness.validate_scripts(self.root)
 

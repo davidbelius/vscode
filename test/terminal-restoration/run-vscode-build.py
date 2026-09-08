@@ -4,9 +4,11 @@ import argparse
 import json
 import os
 import re
+import stat
 from pathlib import Path
 import sys
 import tempfile
+import time
 
 from harness_runtime import (InfrastructureError, Journal, acquire_lock, command, load_config,
                              require_file, inspect_product, digest, read_json, write_json, server_cli)
@@ -146,6 +148,41 @@ def build_environment(config, heap_mb):
     return env
 
 
+def release_candidate_file_cache(source, timeout=30):
+    """Advise only this inactive candidate's owned files; never drop global caches."""
+    source = source.resolve()
+    if source in {Path('/'), Path.home(), Path('/workspace')}:
+        raise InfrastructureError('Refusing a broad candidate file-cache target')
+    roots = [source, source.parent / 'VSCode-linux-x64', source.parent / 'vscode-reh-linux-x64']
+    facts = {'roots': [str(p) for p in roots], 'files_advised': 0, 'errors': 0, 'deadline_reached': False}
+    deadline = time.monotonic() + timeout
+    for root in roots:
+        if root.is_symlink() or not root.is_dir():
+            continue
+        for directory, directories, files in os.walk(root, followlinks=False):
+            directories[:] = [name for name in directories if not Path(directory, name).is_symlink()]
+            for name in files:
+                if time.monotonic() >= deadline:
+                    facts['deadline_reached'] = True
+                    return facts
+                path = Path(directory, name)
+                try:
+                    if not stat.S_ISREG(path.lstat().st_mode):
+                        continue
+                    fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+                    try:
+                        info = os.fstat(fd)
+                        if stat.S_ISREG(info.st_mode) and info.st_uid == os.getuid():
+                            os.fdatasync(fd)
+                            os.posix_fadvise(fd, 0, 0, os.POSIX_FADV_DONTNEED)
+                            facts['files_advised'] += 1
+                    finally:
+                        os.close(fd)
+                except OSError:
+                    facts['errors'] += 1
+    return facts
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("manifest", type=Path)
@@ -189,6 +226,13 @@ def main():
         current, maximum = int((group / "memory.current").read_text()), (group / "memory.max").read_text().strip()
         if maximum == "max" or int(maximum) > 10 * 1024**3:
             raise InfrastructureError("Expected the ArchSurface account's <=10 GiB memory limit")
+        if int(maximum) - current < (args.heap_mb + 1024) * 1024**2:
+            journal.record('build_preflight', 'running', detail='Releasing only inactive candidate source/package file-cache pages',
+                           memory_before=current)
+            cache = release_candidate_file_cache(source)
+            cache.update(memory_before=current, memory_after=int((group / 'memory.current').read_text()))
+            write_json(root / 'file-cache-release.json', cache)
+            current = cache['memory_after']
         if int(maximum) - current < (args.heap_mb + 1024) * 1024**2:
             raise InfrastructureError(f"Insufficient cgroup headroom for heap {args.heap_mb} MiB plus native allocations; current={current}")
         package_dependencies = validate_package_dependencies(config, source, args.task)

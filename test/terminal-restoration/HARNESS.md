@@ -173,7 +173,13 @@ materialized dependency roots. Package preflight invokes the real dependency
 enumerator and rejects paths resolving outside the source tree before ASAR
 packaging can fail. After staging large caches, check cgroup memory and release
 only explicitly scoped inactive file-cache pages if needed; never raise the
-memory limit. See `harness-repair-cycle-20260908-0506.md`.
+memory limit. If headroom is insufficient, preflight performs one bounded
+cache-advice pass over owned regular files in that source and its two exact
+package outputs, skipping links/nonregular files. It records
+`file-cache-release.json` and reapplies the original guard; persistent memory
+pressure still fails. No global caches, file bytes, permissions or unrelated
+processes are changed. See `harness-repair-cycle-20260908-0506.md` and
+`harness-repair-cycle-20260908-0526.md`.
 
 The shared PowerShell helper compresses larger encoded commands to stay below
 Windows' command-line limit while retaining Unicode and error propagation.
