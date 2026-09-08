@@ -103,7 +103,12 @@ to its packaged candidate. Preserve the source receipts under
   control result: 28/28 passed at 01:46:57 UTC,
   `~/master-complete-insiders-local-20260908-r2`; 2035.8 seconds, no harness
   failures. Receipts/artifacts: `evidence/master-complete-insiders-local-20260908-r2`.
-- [ ] Full expanded Insiders Windows 11 → Remote SSH matrix.
+- [x] Full expanded Insiders Windows 11 → Remote SSH matrix: f884 completed
+  all32 cases plus smoke at12:50:07 UTC,4768.2seconds, with no recorded harness
+  failures and successful cleanup. Run`~/launch-metadata-full-windows-20260908-r1`;
+  complete case evidence/status copied to the workspace, full profiles retained
+  on the test hosts. This does not close the warning-tooltip follow-up or
+  replace the remaining local/Stable/freestyle/personal gates.
 - [ ] Resolve the Stable-only readiness-guard composition audit through real
   GUI controls before accepting or changing that backport. See
   `stable-readiness-guard-composition-audit-20260908.md`; no new product defect

@@ -2,6 +2,26 @@
 
 ## Current outermost loop — automatic harness improvement (2026-09-07)
 
+2026-09-08 12:52 UTC checkpoint: full Windows f884 PASSED32/32 plus smoke,
+final12:50:07 UTC,4768.2seconds. Controller1548694 and child1551158 both gone;
+cleanup passed. No recorded failure, and retained command-log audit found no
+hidden harness failure/timeout markers. All case evidence, preflight identities
+and controller/status logs are copied to workspace. Final mixed/editor timing,
+profile panel close/reopen, missing-PTY and ordinary-revival images inspected.
+
+Started the sequential expanded local full matrix
+`~/launch-metadata-full-local-20260908-r2`: controller1637599/start33545015,
+currently smoke child1637680/start33545193. Same f884 candidate and matching
+server probe, no source/package changes. This is the ONLY active GUI job;
+no build active. Continue monitoring this exact controller, then stronger
+Settings→Reload readiness controls on Insiders/actual Stable in both enabled
+lanes, independent Stable RPC/metadata backports and source/focused/full gates,
+fresh final Windows freestyle, exact personal handoff. The yellow terminal
+warning-tooltip follow-up below remains open; do not call it harmless or a
+new defect without inspection. Disk9.5GiB; recovery archives retained. Last
+repair1109 remains qualified, no new actual harness failure since. Rule copies
+unchanged and previously verified identical. Personal installers unchanged.
+
 2026-09-08 12:21 UTC checkpoint: full Windows f884 run remains live under
 the same controller1548694/child1551158.20/32 cases passed, including native
 hard/graceful evolving layouts, all3 mixed-layout repeats and Terminal Sessions

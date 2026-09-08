@@ -1,6 +1,34 @@
 # Terminal restoration matrix validation status
 
-## Current candidate qualification — 2026-09-07
+## Latest candidate qualification — 2026-09-08
+
+Insiders candidate `f884968bbeeffc1c7bc850ff14c5b2d1a0393ce7`, with matching
+desktop/server packages and Terminal Sessions 0.22.2, passed the complete
+**32-case Windows 11 → Remote SSH matrix** at **12:50:07 UTC**.
+Run: `~/launch-metadata-full-windows-20260908-r1`; elapsed4768.2seconds.
+Both controller1548694 and matrix child1551158 exited; final status is passed,
+including cleanup. The run recorded no harness failures, and an additional
+scan of retained command logs found no harness-failure/timeout markers.
+
+Evidence is in `evidence/launch-metadata-full-windows-20260908-r1`, including
+preflight client/server/VSIX identities, status/controller logs, all32 case
+results and case artifacts. Full profiles remain on the test hosts. Native
+cases do not use Terminal Sessions; extension integration cases explicitly do.
+The strengthened causal missing-PTY regression and separate ordinary-revival
+control both passed. Restored screenshots were inspected, including those
+cases, the profile-created panel terminals and final editor early-close case.
+
+This is a Windows matrix pass, **not final release or handoff acceptance**.
+The expanded local32-case rerun is now running under
+`~/launch-metadata-full-local-20260908-r2` (controller1637599/start33545015).
+Its earlier31-case run and both focused causal checks passed, but do not
+substitute for this expanded full run. The Stable readiness-composition
+audit, independent Stable RPC/metadata backports and their gates, terminal
+warning-tooltip follow-up, fresh final Windows freestyle and exact personal
+installation checks remain pending. Linux → Remote SSH remains user-disabled.
+Use the live status journal rather than this dated entry to assess liveness.
+
+## Historical candidate qualification — 2026-09-07
 
 The historical twenty-fix passes below do **not** accept the newer candidates.
 Current runtime candidates are Insiders 08c61b7872fd56d98df0270a41294b6c0eea22a4
