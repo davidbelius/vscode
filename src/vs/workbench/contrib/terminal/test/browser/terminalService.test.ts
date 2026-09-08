@@ -65,6 +65,25 @@ suite('Workbench - TerminalService', () => {
 		await timeout(0);
 	});
 
+	test('a deliberately non-persistent ordinary terminal does not suppress another terminal layout', async () => {
+		await terminalService.whenConnected;
+		const instances = [
+			{ ...createTerminalInstance(), persistentProcessId: 41, shouldPersist: false },
+			{ ...createTerminalInstance(), persistentProcessId: 42, shouldPersist: true },
+		];
+		const group = { getLayoutInfo: () => ({ isActive: true, terminals: [{ terminal: 42, relativeSize: 1 }] }) };
+		Reflect.set(terminalService, '_terminalGroupService', { instances, groups: [group], activeGroup: group });
+		const layouts: ITerminalsLayoutInfoById[] = [];
+		Reflect.set(terminalService, '_primaryBackend', {
+			setTerminalLayoutInfo: async layout => { if (layout) { layouts.push(layout); } },
+		} satisfies Partial<ITerminalBackend>);
+		await runWithFakedTimers({}, async () => {
+			Reflect.apply(Reflect.get(terminalService, '_saveState'), terminalService, []);
+			await timeout(600);
+		});
+		deepStrictEqual(layouts.map(layout => layout.tabs.flatMap(tab => tab.terminals.map(item => item.terminal))), [[42]]);
+	});
+
 	test('persists terminal process state and topology after entering a saved workspace', async () => {
 		let persistCount = 0;
 		let layoutCount = 0;
@@ -214,6 +233,9 @@ suite('Workbench - TerminalService', () => {
 		// attachment finishes must not pair the new buffer with the old layout.
 		let savedProcesses = [5, 6, 7];
 		let savedLayout = [5, 6, 7];
+		let layoutAtProcessSnapshot: number[] | undefined;
+		let standaloneLayoutWrites = 0;
+		const releaseLayoutPublication = new DeferredPromise<void>();
 		const currentIds = [8, 9, 10];
 		const instances = currentIds.map(id => ({
 			...createTerminalInstance(),
@@ -228,24 +250,30 @@ suite('Workbench - TerminalService', () => {
 		Reflect.set(terminalService, '_primaryBackend', {
 			whenReady: Promise.resolve(),
 			persistTerminalState: async (_token, layout) => {
+				await releaseLayoutPublication.p;
 				savedProcesses = [...currentIds];
-				if (layout) {
-					savedLayout = layout.tabs.flatMap(tab => tab.terminals.map(item => item.terminal));
-				}
+				savedLayout = layout?.tabs.flatMap(tab => tab.terminals.map(item => item.terminal)) ?? [];
+				layoutAtProcessSnapshot = [...savedLayout];
 			},
-			setTerminalLayoutInfo: async layout => { savedLayout = layout?.tabs.flatMap(tab => tab.terminals.map(item => item.terminal)) ?? []; },
+			setTerminalLayoutInfo: async layout => {
+				standaloneLayoutWrites++;
+				await releaseLayoutPublication.p;
+				savedLayout = layout?.tabs.flatMap(tab => tab.terminals.map(item => item.terminal)) ?? [];
+			},
 		} satisfies Partial<ITerminalBackend>);
-		const lifecycle = instantiationService.invokeFunction(accessor => accessor.get(ILifecycleService)) as TestLifecycleService;
-		const vetoes: Promise<boolean>[] = [];
 		await runWithFakedTimers({}, async () => {
-			lifecycle.fireBeforeShutdown({
-				reason: ShutdownReason.CLOSE,
-				veto: value => { vetoes.push(Promise.resolve(value)); },
-				finalVeto: () => { throw new Error('unexpected final veto'); }
-			});
-			await Promise.all(vetoes);
+			const shutdown = Reflect.get(terminalService, '_onBeforeShutdownAsync') as (reason: ShutdownReason) => Promise<boolean>;
+			const shutdownPromise = shutdown.call(terminalService, ShutdownReason.CLOSE);
+			await timeout(0);
+			releaseLayoutPublication.complete();
+			await shutdownPromise;
 		});
-		deepStrictEqual({ savedProcesses, savedLayout }, { savedProcesses: currentIds, savedLayout: currentIds });
+		deepStrictEqual({ savedProcesses, savedLayout, layoutAtProcessSnapshot, standaloneLayoutWrites }, {
+			savedProcesses: currentIds,
+			savedLayout: currentIds,
+			layoutAtProcessSnapshot: currentIds,
+			standaloneLayoutWrites: 0,
+		});
 	});
 
 	test('terminal fixture supplies the icon event used by deferred editor styling', () => {
@@ -504,9 +532,18 @@ suite('Workbench - TerminalService', () => {
 	suite('persistent title and icon updates', () => {
 		let backend: TestPersistentTerminalBackend;
 
-		setup(() => {
+		setup(async () => {
+			await terminalService.whenConnected;
 			backend = new TestPersistentTerminalBackend();
 			(terminalService as unknown as { _primaryBackend: Partial<ITerminalBackend> })._primaryBackend = backend;
+		});
+
+		test('shared backend supports deferred layout publication', async () => {
+			await runWithFakedTimers({}, async () => {
+				Reflect.apply(Reflect.get(terminalService, '_saveState'), terminalService, []);
+				await timeout(600);
+			});
+			strictEqual(backend.layoutUpdateCount, 1);
 		});
 
 		test('should not update pty host metadata for custom pty terminals', async () => {
@@ -656,7 +693,7 @@ async function setConfirmOnKill(configurationService: TestConfigurationService, 
 	} as unknown as IConfigurationChangeEvent);
 }
 
-class TestPersistentTerminalBackend implements Partial<ITerminalBackend> {
+class TestPersistentTerminalBackend implements Pick<ITerminalBackend, 'updateTitle' | 'updateIcon' | 'setTerminalLayoutInfo' | 'persistTerminalState'> {
 	titleUpdateCount = 0;
 	iconUpdateCount = 0;
 	persistTerminalStateCount = 0;
