@@ -3,6 +3,20 @@
 Vibe coded regression investigation for an apparent VS Code bug. No new fix
 has been accepted, and no new defect number is assigned yet.
 
+## Automated GUI reduction
+
+`restored-panel-to-editor-regression.sh` preserves the observed one-terminal
+sequence on the isolated regression branch. The shared native harness supplies
+the qualified OS input and lifecycle helpers. It explicitly selects tmux with
+ordinary bash as default, renames to `a`, normally closes/reopens the panel,
+moves the restored terminal into an editor, and normally closes/reopens again.
+At each boundary it checks exact topology, exact visible label and one client
+of the original tmux session, retaining screenshots and SQLite backups.
+No Terminal Sessions command, internal service call or storage mutation is used.
+The comprehensive matrix includes it as `native-restored-panel-to-editor`.
+Automated local and Windows runs are pending; the manual native GUI RED below
+and the independent source-contract RED are already observed, not inferred.
+
 ## Observed GUI failure
 
 The full Insiders Windows → Remote SSH run
