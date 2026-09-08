@@ -102,15 +102,21 @@ to its packaged candidate. Preserve the source receipts under
   inspected. These do not substitute for the full32-case matrix.
 - [x] Stable Windows native nonpersistent-neighbor control r1:17:20:41 cleanup,
   names/one-client/original-shell checks pass; CDP and native desktop frames inspected.
-- [ ] Stable Windows focused11cases (r1 started17:20:54).
+- [x] Stable Windows focused11cases: r1 PASS17:48:48,1673.7seconds, including
+  its own GUI smoke and cleanup; controller1893887 and child1896301 gone.
+  Evidence copied; placement/relaunch/timing/fallback/buffer/early-close final
+  frames inspected, including missing-PTY native Windows capture. Early-close
+  first and no-input5s frames are identical and both show complete prompts.
 - [x] Qualify the namespace, saved-workspace lookup, profile-menu observation,
   creation readiness and run-profile isolation repairs in both enabled lanes.
   See `harness-workspace-lookup-20260908.md`.
-- [ ] Resolve the native restored-terminal relaunch profile failure (manual
+- [x] Resolve the native restored-terminal relaunch profile failure (manual
   and automated local+Windows GUI RED on cd2813; upstream source API RED at
   e674, and minimal Windows panel-only GUI RED). Preserve the
   separate missing-PTY coverage question and both research gates. See
-  `restored-terminal-relaunch-profile-failure-20260908.md`.
+  `restored-terminal-relaunch-profile-failure-20260908.md`. Independent/source
+  and focused GUI fixes now pass on both release lines in both enabled lanes;
+  remaining full Stable and freestyle acceptance are tracked separately below.
 - [x] Upstream source RED, two upstream research gates, separate diagnosis,
   independent launch-metadata fix and integration source validation. See
   `restored-terminal-launch-metadata-fix-20260908.md`; not GUI acceptance.

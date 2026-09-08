@@ -73,9 +73,17 @@ rather than inflating the issue count.
 
 ## Remaining acceptance gates
 
-Matching Linux desktop/server and Windows packaging; focused and comprehensive
-GUI suites in local and Windows-to-SSH; native nonpersistent-neighbor GUI
-reruns; fresh Windows freestyle with Terminal Sessions0.22.2; then exact personal installation
+Matching Linux desktop/server and Windows packaging now pass. All11 focused
+GUI cases and the native nonpersistent-neighbor control pass in both enabled
+lanes. Windows focused r1 completed17:48:48UTC,1673.7seconds, with clean
+process exit and inspected final frames. The immediate-close first/no-input5s
+images match SHA256c5cebc43af7e86ce00b945e9be4fa0c733cc768378729c31b02196cd80f43cd9
+and show complete panel/editor prompts. Evidence is retained under the
+same-named workspace directories. Windows setup repair1645 is qualified; its
+failed attempts and corrected bootstrap/signing checks remain documented.
+
+Remaining: comprehensive GUI suites in local and Windows-to-SSH, then fresh
+Windows freestyle with Terminal Sessions0.22.2; then exact personal installation
 testing and recoverable handoff. Linux-to-SSH is skipped by the user's override.
 No current personal installation/profile has been replaced.
 

@@ -2,6 +2,31 @@
 
 ## Current outermost loop — automatic harness improvement (2026-09-07)
 
+2026-09-08 17:50UTC checkpoint: Windows focused11-case run PASS17:48:48,
+1673.7seconds, including GUI smoke and successful scoped cleanup. Controller
+1893887/start35163254 and matrixchild1896301/start35179908 are gone. All11
+selected cases explicitly passed; evidence copied to workspace (original
+profiles retained on hosts). Final placement, panel/editor relaunch,0s/4s/
+settled timing, causal missing-PTY (including OS capture), buffer and initial-
+workspace early-close frames were inspected, with no anomaly observed.
+The early-close first and5s no-input frames are identical SHA256
+c5cebc43af7e86ce00b945e9be4fa0c733cc768378729c31b02196cd80f43cd9 and show
+both panel and editor prompts. All11 local focused cases plus both native
+neighbor controls already pass. Candidate50fa and VSIX0.22.2 are unchanged.
+
+Full32-case Stable LOCAL matrix is now LIVE:
+~/stable-verified-backports-full-local-20260908-r1,
+controller1918710/start35336657, smokechild1918771/start35336681.
+It is the sole GUI owner; no build is running. Windows full matrix must wait
+for this run and cleanup, then use the same manifest in a fresh Windows root.
+Repair1645 remains qualified; no additional harness failure since17:03:33.
+Disk2.9GiB free. Keep bounded live-process polling, inspect completed GUI
+evidence, preserve any failure before classification, and do not restart a
+quiet live run. Next gates: finish full local, full Windows, fresh Windows
+freestyle on this candidate, then exact profile-preserving personal
+installation/rollback/command handoff. Linux→SSH remains user-disabled.
+The master goal is not complete; no personal installation was replaced.
+
 2026-09-08 17:21UTC checkpoint: Stable50fa native neighbor control PASSED in
 both enabled GUIs. Local r2 finished17:14:09 (controller1883472 and child
 1885705 gone), Windows r1 finished17:20:41 (controller1888135 and child
