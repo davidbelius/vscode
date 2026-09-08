@@ -2,6 +2,18 @@
 
 ## Current outermost loop — automatic harness improvement (2026-09-07)
 
+2026-09-08 05:52 UTC: Windows build r2 is genuinely LIVE and has advanced
+past dependency loading/generated resources into the desktop bundle. Task
+`VSCodeRestoration-Build-cd2813-20260908-r2`, started05:49:27.083Z, PowerShell
+PID21532; current Node child7440 created05:51:03.263Z, command
+`build/next/index.ts bundle --nls --target desktop --out out-vscode`. CPU and
+I/O counters show activity. The extension-point generation took90.6 seconds;
+the quiet transcript was not a stopped build. Check fresh task/CIM/log receipts
+before acting. No Arch controller is live. Disk has21 GB free; keep resource
+checks before further packages. Current tooling/source tree is clean;
+all branches remain in the canonical repository and are pushed only to Arch.
+Latest logs/qualification evidence are now copied into workspace evidence/.
+
 2026-09-08 05:48 UTC checkpoint: latest toolingf7acbed14b9;71 runtime tests and
 real Windows copy-fixture pass. The05:26 repair cycle remains open for Windows
 build qualification; see `harness-repair-cycle-20260908-0526.md` for ALL retained
