@@ -48,7 +48,9 @@ that missing-PTY fallback ran. Initial-content screenshots are retained and
 must be inspected. Windows OS capture does not focus/redraw/input; the shared
 launcher still sends its normal Escape after workbench readiness.
 
-An earlier Windows blank initial surface remains an unresolved observation,
-with later marked and unmarked controls passing. Do not call that observation
-explained or the candidate accepted solely because these identity checks pass.
-See the workspace `missing-pty-initial-output-observation-20260908.md`.
+The earlier Windows blank-surface description was withdrawn11:21UTC after
+re-opening the original retained images: they show the complete prompt, and
+workspace hashes match ArchSurface originals. This was a mistaken visual
+interpretation, not an established product defect. Do not infer GUI content
+from an earlier prose summary instead of inspecting the actual frame. See the
+workspace `missing-pty-initial-output-observation-20260908.md` correction.
