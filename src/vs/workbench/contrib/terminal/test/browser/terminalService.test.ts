@@ -179,6 +179,11 @@ suite('Workbench - TerminalService', () => {
 		});
 	});
 
+	test('terminal fixture supplies the icon event used by deferred editor styling', () => {
+		const instance = createTerminalInstance();
+		store.add(instance.onIconChanged(() => {}));
+	});
+
 	test('cancelled shutdown serialization preserves the previous complete recovery pair', async () => {
 		await terminalService.whenConnected;
 		const oldIds = [5, 6, 7];
@@ -482,6 +487,7 @@ function createTerminalInstance(options?: { customPtyImplementation?: boolean })
 	return {
 		persistentProcessId: 13,
 		onDisposed: Event.None,
+		onIconChanged: Event.None,
 		title: 'terminal title',
 		titleSource: TitleEventSource.Process,
 		staticTitle: undefined,
