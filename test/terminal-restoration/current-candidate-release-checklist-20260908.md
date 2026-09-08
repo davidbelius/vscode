@@ -38,6 +38,10 @@ to its packaged candidate. Preserve the source receipts under
   `~/master-complete-insiders-local-20260908-r2`; 2035.8 seconds, no harness
   failures. Receipts/artifacts: `evidence/master-complete-insiders-local-20260908-r2`.
 - [ ] Full expanded Insiders Windows 11 → Remote SSH matrix.
+- [ ] Resolve the Stable-only readiness-guard composition audit through real
+  GUI controls before accepting or changing that backport. See
+  `stable-readiness-guard-composition-audit-20260908.md`; no new product defect
+  is confirmed by the audit alone.
 - [ ] Full expanded Stable local matrix.
 - [ ] Full expanded Stable Windows 11 → Remote SSH matrix.
 - [ ] Fresh Windows GUI freestyle on the same final Stable candidate and VSIX:
