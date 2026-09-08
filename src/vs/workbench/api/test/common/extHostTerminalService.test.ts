@@ -73,6 +73,47 @@ suite('ExtHostTerminalService', () => {
 	test('contributed profile completion waits for main-thread terminal creation', () => assertProfileCreationAcknowledged(false));
 	test('custom pty profile completion waits for main-thread terminal creation', () => assertProfileCreationAcknowledged(true));
 
+	test('concurrent profile creations return their own identities when completed in reverse order', async () => {
+		const requested = [new DeferredPromise<void>(), new DeferredPromise<void>()];
+		const release = [new DeferredPromise<void>(), new DeferredPromise<void>()];
+		const rpcProtocol = SingleProxyRPCProtocol(new class extends mock<MainThreadTerminalServiceShape>() {
+			override async $registerProcessSupport(): Promise<void> { }
+			override $registerProfileProvider(): void { }
+			override $unregisterProfileProvider(): void { }
+			override async $createTerminal(extHostTerminalId: string, options: { name?: string }): Promise<void> {
+				const index = Number(options.name);
+				await requested[index].complete();
+				await release[index].p;
+				service.$acceptTerminalOpened(42 + index, extHostTerminalId, options.name!, {} as IShellLaunchConfigDto);
+				store.add(service.getTerminalById(42 + index)!);
+			}
+		});
+		const commands = new class extends mock<ExtHostCommands>() {
+			override registerArgumentProcessor(_processor: ArgumentProcessor): void { }
+		};
+		const initData = new class extends mock<IExtHostInitDataService>() {
+			override readonly remote = { authority: 'test+remote', isRemote: true, connectionData: null };
+		};
+		const service = store.add(new WorkerExtHostTerminalService(commands, rpcProtocol, initData));
+		let counter = 0;
+		store.add(service.registerProfileProvider(nullExtensionDescription, 'regression.concurrent', {
+			provideTerminalProfile: () => new TerminalProfile({ name: String(counter++), shellPath: '/bin/bash' })
+		}));
+		const first = service.$createContributedProfileTerminal('regression.concurrent', {});
+		const second = service.$createContributedProfileTerminal('regression.concurrent', {});
+		try {
+			await Promise.all(requested.map(value => value.p));
+			await release[1].complete();
+			const secondId = await second;
+			await release[0].complete();
+			const firstId = await first;
+			assert.deepStrictEqual({ firstId, secondId }, { firstId: 42, secondId: 43 });
+		} finally {
+			await Promise.all(release.map(value => value.complete()));
+			await Promise.all([first, second]);
+		}
+	});
+
 	test('$acceptTerminalClosed cancels in-flight link providers and clears the link cache', async () => {
 		const rpcProtocol = new TestRPCProtocol();
 		rpcProtocol.set(MainContext.MainThreadTerminalService, new class extends mock<MainThreadTerminalServiceShape>() {

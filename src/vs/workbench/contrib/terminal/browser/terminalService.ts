@@ -1035,7 +1035,7 @@ export class TerminalService extends Disposable implements ITerminalService {
 				titleTemplate: contributedProfile.titleTemplate,
 			});
 			if (!instance) {
-				throw new Error('The contributed profile did not create a terminal');
+				throw new Error(nls.localize('terminal.profileCreationFailed', "The contributed profile did not create a terminal"));
 			}
 			this._terminalHasBeenCreated.set(true);
 			return instance;
