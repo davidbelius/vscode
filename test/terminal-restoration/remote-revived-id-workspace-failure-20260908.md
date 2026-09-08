@@ -41,9 +41,50 @@ accepts `(workspaceId, id)`. The server forwarding layer uses `apply`, so the
 missing workspace argument reaches the service without static type checking.
 Both signatures occur in unmodified current Insiders `1512d0c4bf14ee644cf3e8617930beae20999e00`
 as well as candidate `08c61b7872fd56d98df0270a41294b6c0eea22a4`.
-The omitted workspace argument is an upstream-source finding; the complete
-relationship to lost fallback launch metadata still needs a native reduction.
-Do not claim either mechanism fully diagnosed from this note alone.
+The omitted workspace argument is an upstream-source finding. The native
+reduction below now demonstrates the same missing lookup and the divergent
+fallback metadata; further diagnosis must determine the necessary independent
+fix boundaries rather than assuming one repair covers both invariants.
+
+## Native Windows GUI reduction confirmed
+
+On 2026-09-08, run `~/native-panel-roundtrip-windows-20260908-r3` reproduced
+the lost attachment with **one terminal, no Terminal Sessions**, using unchanged
+Insiders integration08c61 and its matching remote server. The fixture default
+is ordinary bash; its explicit native tmux profile points to session
+`native-handoff-19527-3aaa6d48b57ffbb12433e60f-1`.
+
+1. Use the GUI profile picker to create `Matrix native tmux 1`; rename it `a`.
+2. Close normally with the GUI at03:43:43 UTC; tmux remains with zero clients.
+3. Reopen at03:44:26; panel `a` has the original tmux session and one new client
+   (PID1216425). This first restoration works.
+4. Use the Command Palette to move the restored panel into an editor at03:45:13.
+5. Close normally at03:45:42. Preserve a read-only SQLite backup before reopening.
+6. Reopen at03:46:45. Editor `a` remains in place, but its tmux session has zero
+   clients. After explicitly focusing the terminal with the mouse, a real typed
+   shell check at03:50:06 prints `NATIVE_CHECK TMUX=unset` in the GUI.
+
+The pre-reopen database has workspace ID `8c97421751e8617ceb5d81cdf68c5ad2`.
+For the same PTY970 / title `a` / PID1216425:
+
+- `terminal.integrated.bufferState` retains executable `/usr/bin/tmux` and
+  `new-session -A -s native-handoff-19527-3aaa6d48b57ffbb12433e60f-1`.
+- `memento/workbench.parts.editor` records executable `/bin/bash` and no args.
+- At05:46:42.292 server local time, the trace is
+  `PtyService#getRevivedPtyNewId(970, )`, confirming the missing workspace argument.
+
+Workspace evidence is `evidence/native-panel-roundtrip-windows-20260908-r3/`:
+operator receipts and captures, the pre-reopen SQLite snapshot, candidate and
+preflight identities, and `server-ptyhost.log`. Initial, moved-editor, failed
+editor and focused-shell-check screenshots were visually inspected. Names and
+location alone would have missed this process-identity failure.
+
+A first optional shell-check input at03:47:31 did not reach the terminal
+because the restored editor had not acquired keyboard focus (active element
+BODY; no text appeared). This is a retained supplementary harness-input failure,
+not product evidence. Explicit OS mouse focus changed active element to the
+xterm textarea; the subsequent check is the valid one. The lost client and
+divergent database entries were established before either typing attempt.
 
 ## Retained artifacts and next gates
 
