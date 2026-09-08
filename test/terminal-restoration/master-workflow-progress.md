@@ -2,6 +2,20 @@
 
 ## Current outermost loop — automatic harness improvement (2026-09-07)
 
+2026-09-08 19:08UTC checkpoint: full Windows r1 is halfway through,16/32
+explicit case passes. Native overlap, post-revival move, drag-location race
+and hard/graceful evolving layouts have passed after the first11 cases below.
+Both evolving cases end with four editor terminals and verified expected
+tmux clients. Controller1990585/start35567413 and matrixchild1992893/
+start35580837 remain LIVE on native-hard-mixed-1. Continue that exact run;
+do not start a second GUI owner. No new failed attempt or product anomaly.
+Current memory about7.0GB/10GiB cap, anon1.5GB/file4.9GB, recent pressure0
+and max/oom/oom_kill counters0. Disk about1.8GiB, no build active.
+Partial evidence refreshed in workspace. Source50fa, VSIX0.22.2 and frozen
+harness code are unchanged; remaining full Windows/freestyle/exact personal
+installation gates remain required. Local and both Insiders full passes
+remain valid. Personal installations/profiles have not been replaced.
+
 2026-09-08 18:54UTC live update: Windows full r1 now has11/32 explicit case
 passes, adding causal missing-PTY fallback and ordinary buffer revival to the
 nine below. Same controller1990585/start35567413 and child1992893/start35580837
