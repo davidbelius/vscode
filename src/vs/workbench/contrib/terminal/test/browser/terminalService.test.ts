@@ -184,13 +184,14 @@ suite('Workbench - TerminalService', () => {
 		store.add(instance.onIconChanged(() => {}));
 	});
 
-	test('cancelled shutdown serialization preserves the previous complete recovery pair', async () => {
+	test('diagnosis: Stable publishes layout before cancellable serialization', async () => {
 		await terminalService.whenConnected;
 		const oldIds = [5, 6, 7];
 		const currentIds = [8, 9, 10];
 		let savedProcesses = [...oldIds];
 		let savedLayout = [...oldIds];
 		let cancelled = false;
+		const events: string[] = [];
 		const serializing = new DeferredPromise<void>();
 		const releaseSerialization = new DeferredPromise<void>();
 		const instances = currentIds.map(id => ({
@@ -204,9 +205,11 @@ suite('Workbench - TerminalService', () => {
 		Reflect.set(terminalService, '_primaryBackend', {
 			whenReady: Promise.resolve(),
 			persistTerminalState: async (token: CancellationToken = CancellationToken.None, layout?: ITerminalsLayoutInfoById) => {
+				events.push(layout ? 'serialize-with-layout' : 'serialize-without-layout');
 				await serializing.complete();
 				await releaseSerialization.p;
 				cancelled = token.isCancellationRequested;
+				events.push(cancelled ? 'serialization-cancelled' : 'serialization-committed');
 				if (!cancelled) {
 					savedProcesses = [...currentIds];
 					if (layout) {
@@ -216,16 +219,25 @@ suite('Workbench - TerminalService', () => {
 			},
 			// Both real backends publish the client layout after this standalone
 			// RPC, before a subsequent process serialization can be cancelled.
-			setTerminalLayoutInfo: async layout => { savedLayout = layout?.tabs.flatMap(tab => tab.terminals.map(item => item.terminal)) ?? []; },
+			setTerminalLayoutInfo: async layout => {
+				events.push('standalone-layout-publication');
+				savedLayout = layout?.tabs.flatMap(tab => tab.terminals.map(item => item.terminal)) ?? [];
+			},
 		} satisfies Partial<ITerminalBackend>);
 		await runWithFakedTimers({}, async () => {
 			const shutdown = Reflect.apply(Reflect.get(terminalService, '_onBeforeShutdownAsync'), terminalService, [ShutdownReason.CLOSE]) as Promise<boolean>;
 			await serializing.p;
 			await shutdown;
+			events.push('shutdown-returned');
 			await releaseSerialization.complete();
 			await timeout(0);
 		});
-		deepStrictEqual({ savedProcesses, savedLayout, cancelled }, { savedProcesses: oldIds, savedLayout: oldIds, cancelled: true });
+		deepStrictEqual({ savedProcesses, savedLayout, cancelled, events }, {
+			savedProcesses: oldIds,
+			savedLayout: currentIds,
+			cancelled: true,
+			events: ['standalone-layout-publication', 'serialize-without-layout', 'shutdown-returned', 'serialization-cancelled'],
+		});
 	});
 
 	test('layout persistence does not publish an incompletely attached restored group', async () => {
