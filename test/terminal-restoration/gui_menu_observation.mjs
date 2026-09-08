@@ -41,7 +41,8 @@ export function visibleTerminalLabels(documentRoot) {
 			if (element.classList.contains('single-terminal-tab')) {
 				// The single-tab toolbar renders title + separator + description as
 				// text/icon nodes, not an IconLabel with a .label-name child.
-				return [{ kind: 'single', label: element.textContent.trim() }];
+				// Use rendered text: CSS collapses doubled separator whitespace.
+				return [{ kind: 'single', label: element.innerText.trim() }];
 			}
 			const panel = element.classList.contains('terminal-tabs-entry');
 			if (!panel && !element.querySelector('.terminal-tab')) {

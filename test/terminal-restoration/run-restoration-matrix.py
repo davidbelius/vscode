@@ -76,9 +76,22 @@ def run_stage(stage, args, env, root, journal, *, timeout, lock_fd=None, cwd=Non
         finally:
             # Also covers GUI descendants which deliberately create a new
             # session and are no longer in the scenario process group.
-            terminate_owned(owner)
-            if child:
-                child.wait(timeout=5)
+            # Popen ownership remains authoritative for the direct child even
+            # if it re-execs with a sanitized environment and loses our marker.
+            if child and child.poll() is None:
+                child.terminate()
+            try:
+                terminate_owned(owner)
+            finally:
+                if child:
+                    try:
+                        child.wait(timeout=5)
+                    except subprocess.TimeoutExpired:
+                        child.kill()
+                        try:
+                            child.wait(timeout=5)
+                        except subprocess.TimeoutExpired as error:
+                            raise InfrastructureError(f'Could not reap the directly owned {stage} child {child.pid}') from error
 
 
 def cleanup_windows(config, env, scenario_started):

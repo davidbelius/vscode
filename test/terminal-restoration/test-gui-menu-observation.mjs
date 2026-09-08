@@ -49,15 +49,18 @@ console.log('PASS: palette labels exclude keybindings/separators/hidden rows; ab
 
 const terminalLabel = (kind, label, width = 100) => ({
 	textContent: kind === 'single' ? label : label + 'workspace',
+	innerText: label,
 	classList: { contains: value => value === (kind === 'single' ? 'single-terminal-tab' : kind === 'panel' ? 'terminal-tabs-entry' : 'tab') },
 	querySelector: selector => selector === '.terminal-tab' ? (kind === 'editor' ? {} : null) :
 		selector === '.label-name' && kind !== 'single' ? { textContent: label } : null,
 	getBoundingClientRect: () => ({ width, height: 20 })
 });
 assert.deepEqual(visibleTerminalLabels(root([terminalLabel('single', 'a - workspace')])), [{ kind: 'single', label: 'a - workspace' }]);
+assert.deepEqual(visibleTerminalLabels(root([{ ...terminalLabel('single', 'a - workspace'), textContent: 'a  -  workspace' }])),
+	[{ kind: 'single', label: 'a - workspace' }]);
 assert.deepEqual(visibleTerminalLabels(root([terminalLabel('panel', 'a'), terminalLabel('editor', 'b')])),
 	[{ kind: 'panel', label: 'a' }, { kind: 'editor', label: 'b' }]);
 assert.deepEqual(visibleTerminalLabels(root([terminalLabel('file', 'README.md'), terminalLabel('editor', 'hidden', 0)])), []);
 assert.deepEqual(visibleTerminalLabels(root([terminalLabel('panel', '')])), [{ kind: 'panel', label: '' }]);
 assert.deepEqual(visibleTerminalLabels(root([terminalLabel('single', 'bash - workspace')])), [{ kind: 'single', label: 'bash - workspace' }]);
-console.log('PASS: exact single-toolbar, panel and editor labels; hidden/nonterminal tabs excluded, blank/wrong names retained (5 cases)');
+console.log('PASS: exact rendered single-toolbar, panel and editor labels; collapsed whitespace; hidden/nonterminal tabs excluded, blank/wrong names retained (6 cases)');

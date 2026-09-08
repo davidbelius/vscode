@@ -11,7 +11,7 @@ import tempfile
 import unittest
 import venv
 import zipfile
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 import harness_runtime as harness
 from windows_profile_settings import case_settings
@@ -34,6 +34,25 @@ builder = module("run-vscode-build.py")
 
 
 class HarnessTests(unittest.TestCase):
+    def test_stage_cleanup_escalates_only_its_direct_child_and_preserves_interruption(self):
+        child = Mock(pid=987654321)
+        child.poll.return_value = None
+        child.wait.side_effect = [runner.RunInterrupted(15), subprocess.TimeoutExpired('fixture', 5), 0]
+        with patch.object(runner.subprocess, 'Popen', return_value=child), patch.object(runner, 'terminate_owned'):
+            with self.assertRaises(runner.RunInterrupted):
+                runner.run_stage('fixture', ['fixture'], {}, self.root, harness.Journal(self.root), timeout=1)
+        child.terminate.assert_called_once_with()
+        child.kill.assert_called_once_with()
+
+    def test_unreapable_direct_child_is_a_reportable_infrastructure_failure(self):
+        child = Mock(pid=987654321)
+        child.poll.return_value = None
+        child.wait.side_effect = [runner.RunInterrupted(15), subprocess.TimeoutExpired('fixture', 5),
+                                 subprocess.TimeoutExpired('fixture', 5)]
+        with patch.object(runner.subprocess, 'Popen', return_value=child), patch.object(runner, 'terminate_owned'):
+            with self.assertRaisesRegex(harness.InfrastructureError, 'directly owned fixture child'):
+                runner.run_stage('fixture', ['fixture'], {}, self.root, harness.Journal(self.root), timeout=1)
+
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.root = Path(self.tmp.name)

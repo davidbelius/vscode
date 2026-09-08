@@ -31,3 +31,25 @@ The new `remote-revived-id-workspace-source-fix.json` manifest is separately
 for source checks only. It pins independent RPC fix dae0b2f2f8f, not the GUI
 candidate08c61; its local paths only supply the source-test display. Never use
 that manifest to claim a matching GUI package exists or passes.
+
+## Third-failure trigger and second correction
+
+The fresh Windows r2 failed at04:20:17 UTC: the single-toolbar observer now
+found the element but returned raw `a  -  workspace`, while its screenshot and
+rendered GUI text show `a - workspace`. VS Code renders collapsed whitespace;
+the observer incorrectly compared raw textContent with the rendered label.
+This is another actual harness attempt failure, retained separately from r1.
+
+Together with04:13:20 (label structure) and04:17:58 (missing generated Electron
+types), this crosses the rolling threshold. On detecting it, enter the outer
+repair loop, preserve both GUI attempts, and request scoped termination of
+source-check r2. The source run already passed typechecking with the corrected
+declarations; an interruption is not full source acceptance. No active personal
+VS Code or unrelated tmux session is stopped.
+
+A new focused fixture reproduces the double-space mismatch and failed before
+the correction. The observer now reads the toolbar's rendered innerText, not
+raw textContent; exact-name, count and tmux assertions are unchanged. All15
+observer cases pass after correction. Both enabled GUI environments must
+qualify this observer on fresh smoke + focused runs before leaving repair.
+Preserve the failure history and rerun the interrupted source gate afterward.

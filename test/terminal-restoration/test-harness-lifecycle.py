@@ -116,6 +116,27 @@ with controller_signals():
         with self.assertRaisesRegex(harness.InfrastructureError, 'identity'):
             lifecycle.stop_controller(self.root, timeout=1)
 
+    def test_stage_timeout_reaps_direct_child_after_environment_replacement(self):
+        runner = self.module('run-restoration-matrix.py')
+        # A directly owned executable may re-exec with a sanitized environment.
+        # The marker scan can no longer find it, but Popen still owns that child.
+        code = 'import os,sys; os.execve(sys.executable, [sys.executable, "-c", "import time; time.sleep(120)"], {})'
+        try:
+            with self.assertRaisesRegex(harness.InfrastructureError, 'execution deadline'):
+                runner.run_stage('sanitized-child', [sys.executable, '-c', code],
+                                 os.environ.copy(), self.root, harness.Journal(self.root), timeout=.5)
+            child = harness.read_json(self.root / 'status.json')['child_pid']
+            self.assertIsNone(harness.process_identity(child))
+        finally:
+            record = harness.read_json(self.root / 'status.json')
+            child = record.get('child_pid')
+            if child and harness.process_identity(child) == record.get('child_start_ticks'):
+                os.kill(child, signal.SIGKILL)
+                try:
+                    os.waitpid(child, 0)
+                except ChildProcessError:
+                    pass
+
     def test_shared_tmux_daemon_and_its_children_are_not_generic_cleanup_targets(self):
         lifecycle = self.module('harness_lifecycle.py')
         owner = 'fixture-' + str(os.getpid())
