@@ -90,3 +90,14 @@ UTC the corrected real source/dependency probe passed on isolated regression
 2676994f6ac, checking both build metadata files, a real esbuild TypeScript
 transform and the default glob export. Build lock SHA256 is
 `a5817b2a610f8ca1aa485a58d0cfa38ad8151f42498d407ef2f03d87fdbaeccb`.
+
+After resumption, native r3's formerly failing qualified profile command also
+opened correctly at03:41:38. The product failure was then reproduced without
+Terminal Sessions. At03:47:31 an optional diagnostic type action missed an
+unfocused editor (BODY active). This is one new retained harness-input failure,
+not another product failure or duplicate of the earlier palette timeout.
+Explicit mouse focus plus checking the xterm textarea qualified the repeated
+check, which printed TMUX=unset. At that point only03:27 and03:47 lay within
+the last30 minutes, so no new repair trigger fired. HARNESS.md now requires
+focus verification before manual typing; the earlier product evidence was
+captured before the missed supplementary input.

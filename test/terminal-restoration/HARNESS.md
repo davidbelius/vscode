@@ -291,7 +291,13 @@ actions. The allowlist is `command`, `shortcut`, `type`, `click`, `drag`,
 `wait-ready`, `capture`, `close`, `reopen`, `crash`, and `finish`.
 Input goes through the existing OS-input helpers, not DOM activation; read-only
 DevTools may locate controls and inspect/capture the result. Inspect after
-every action. `type` means keystrokes, not clipboard paste: editor auto-closing
+every action. Before `type`, explicitly verify the intended input has focus;
+after reopening an editor, the active element can still be BODY. Click the
+intended visible terminal/editor/input with OS mouse input and verify its
+textarea/input focus before typing. A successful keystroke receipt alone does
+not establish that the intended field received text. See native r3's retained
+supplementary focus miss in `remote-revived-id-workspace-failure-20260908.md`.
+`type` means keystrokes, not clipboard paste: editor auto-closing
 and indentation still apply. For changing settings, prefer the settings GUI or
 a targeted edit to typing a whole JSON document. The native operator fixture
 starts with ordinary bash as default and three explicit independent tmux
