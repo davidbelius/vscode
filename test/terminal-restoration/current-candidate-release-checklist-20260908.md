@@ -63,10 +63,17 @@ They do not install the candidates above. The current README's historical
 handoff must be replaced with actually tested instructions only after these
 gates pass; do not tell the user that rerunning the old installer upgrades them.
 
+Payload completeness is also a gate: the Stable production diff includes
+`src/vs/platform/storage/electron-main/storageIpc.ts`, terminal-server code,
+and workbench code. The historical installer copies only the workbench bundle
+and localization files. Verify every affected runtime bundle against the
+tested full package; changing `product.commit` alone does not supply missing
+main-process or server changes. Preserve native-module/Electron compatibility
+if assembling an official-client copy, and test that exact assembled client.
+
 Keep the permanent Linux command `code-stable-terminal-fix` and the existing
 Windows launcher `code-win11-archsurface-terminal-fix.cmd`. Do not introduce
 another generation-specific user command or claim a nonexistent launch `.ps1`.
 Preserve the persistent personal profile, dark theme and large editor-title
 scrollbar. Record client/server commit and payload hashes, installed VSIX,
 successful full/freestyle artifacts and recoverable backup paths at handoff.
-

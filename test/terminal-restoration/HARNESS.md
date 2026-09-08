@@ -5,6 +5,11 @@ Windows → Remote SSH use the same existing GUI scenarios. Release lines and
 builds are data in a candidate manifest, not copied shell environments. Linux
 → Remote SSH remains disabled at the user's request.
 
+The pending candidate gates and historical personal-installer safeguards are
+listed in `current-candidate-release-checklist-20260908.md`. A passing harness
+qualification is not product acceptance or permission to advertise an older
+payload installer as installing a newer candidate.
+
 Run these on ArchSurface as `vscode-patch-agent`, using the staged workspace
 scripts. Always choose a fresh evidence directory:
 
