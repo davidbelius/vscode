@@ -13,8 +13,11 @@ Sessions 0.22.2 (d126675ff9cf2093199006855fc3106a842f9638).
   Source evidence: `evidence/source-validation-20260907`.
 - Stable local full matrix passed all 27 cases at
   `~/master-complete-local-20260907-r1`.
-- Fresh Insiders local full is running at
-  `~/master-complete-insiders-local-20260907-r1`.
+- Insiders local full `~/master-complete-insiders-local-20260907-r1` stopped
+  at 00:07:34 UTC on September 8: an interrupted older Windows test's tmux
+  client contaminated the reused port-only session namespace. It is not a
+  pass. See `harness-session-isolation-20260908.md`; repair qualification
+  and a fresh full run remain required.
 - Full Windows matrices on both release lines remain outstanding after
   deliberate interruptions under the harness-improvement loop. Interrupted
   runs and successful smoke checks are not matrix acceptance.
@@ -191,4 +194,3 @@ fails. These harness changes are syntax-checked and ShellCheck-clean and are
 installed in `~/vscode-source-terminal-restore-test` on ArchSurface.
 
 This historical blocker is resolved.
-

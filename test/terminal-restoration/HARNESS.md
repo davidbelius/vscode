@@ -68,6 +68,15 @@ interactive helper tasks. A failed stop cannot skip the task cleanup attempts
 or be hidden by a preceding test pass. If cleanup is still live at the stop
 deadline, inspect that same controller instead of launching another run.
 
+Native tmux session names also include the fresh case workspace's digest.
+Ports alone are not an isolation boundary: a deliberately surviving remote
+PTY from an interrupted run can remain attached while the next lane reuses
+that port. Preserve the initial namespace in staged launch settings across
+restarts and Save Workspace As, record it in the artifacts, and retain exact
+per-session client-count checks. Never detach or kill an unrelated client to
+make that assertion pass. Run `test-native-tmux-namespace.py` and
+`test-tmux-client-counts.py` when changing this boundary.
+
 Resolve a server CLI from its product metadata before moving or changing any
 extension installation:
 

@@ -9,6 +9,7 @@ import subprocess
 import sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from windows_matrix_processes import inspect_desktops, profile_from_args
+from native_tmux_namespace import require_native_profile
 
 
 parser = argparse.ArgumentParser()
@@ -55,14 +56,7 @@ if staged_settings.exists():
     staged_settings.unlink()
 settings["window.restoreWindows"] = "none"
 if args.native_profile:
-    profile_name = "Matrix native tmux"
-    settings["terminal.integrated.profiles.linux"] = {
-        profile_name: {
-            "path": "/usr/bin/tmux",
-            "args": ["new-session", "-A", "-s", f"native-handoff-{args.debug_port}"],
-        }
-    }
-    settings["terminal.integrated.defaultProfile.linux"] = profile_name
+    require_native_profile(settings)
 settings_path.write_text(json.dumps(settings, indent=2), encoding="utf-8")
 
 arguments = [

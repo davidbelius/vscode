@@ -21,7 +21,9 @@ remote_ssh_extensions=${VSCODE_REMOTE_SSH_EXTENSIONS_SOURCE:-}
 remote_ssh_config=${VSCODE_REMOTE_SSH_CONFIG:-}
 remote_server_install_path=${VSCODE_REMOTE_SERVER_INSTALL_PATH:-}
 state_workspace_root=${VSCODE_STATE_WORKSPACE_ROOT:-$profile/User/workspaceStorage}
-session="native-handoff-${port}"
+# A detached PTY can survive an interrupted earlier matrix on the same port.
+# Keep one identity through this case's restarts, never across fresh case roots.
+session="$(python3 "$(dirname "${BASH_SOURCE[0]}")/native_tmux_namespace.py" "$workspace" "$port")"
 separate_tmux_sessions=false
 if [[ ${VSCODE_TEST_MODE:-} == save-workspace-mixed-close-reopen || ${VSCODE_RAPID_CLOSE_MIXED_WORKSPACE:-0} == 1 ]]; then
   separate_tmux_sessions=true
@@ -109,20 +111,20 @@ source "$(dirname "${BASH_SOURCE[0]}")/graceful-test-window-close.sh"
 
 cleanup() {
   kill_build
-  tmux kill-session -t "$session" 2>/dev/null || true
+  tmux kill-session -t "=$session" 2>/dev/null || true
   if [[ $separate_tmux_sessions == true ]]; then
     while IFS= read -r generated_session; do
       [[ -z $generated_session ]] || tmux kill-session -t "=$generated_session" 2>/dev/null || true
     done < <(tmux list-sessions -F '#{session_name}' 2>/dev/null | grep -E "^${session}-[0-9]+$" || true)
   fi
 }
-trap cleanup EXIT
-
 if [[ -e "$base" ]]; then
   printf 'Refusing to reuse %s; choose a fresh VSCODE_NATIVE_HANDOFF_BASE.\n' "$base" >&2
   exit 2
 fi
 mkdir -p "$profile/User" "$extensions" "$workspace" "$artifacts"
+trap cleanup EXIT
+printf '%s\n' "$session" >"$artifacts/tmux-session-namespace.txt"
 mkdir -p "$process_home"
 if [[ -n $minimal_terminal_extension ]]; then
   cp -a "$minimal_terminal_extension" "$extensions/vscode-regression-test.minimal-terminal-creator-0.0.1"

@@ -75,3 +75,12 @@ check. The other environment requirements in the pinned Copilot build and
 its SDK/ripgrep source directories were inspected. Package r2 is the actual
 repair qualification; remain in repair until it succeeds. Preserve the old
 Linux package backup and all failed runs. Do not reset the rolling history.
+
+Package r2 subsequently passed at 23:52:23 UTC (342.2 seconds). Its receipt
+under `evidence/source-validation-20260907/insiders-build-output.json` verifies
+the rebuilt Linux desktop at 08c61b7872fd56d98df0270a41294b6c0eea22a4.
+The workflow resumed automatically with a fresh Insiders local matrix.
+That run later stopped at 00:07:34 UTC on a separate, proven cross-run tmux
+namespace contamination. See `harness-session-isolation-20260908.md` for
+original failure accounting and repair qualification; it does not invalidate
+the successful package build or erase this cycle's failure history.
