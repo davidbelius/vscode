@@ -2,6 +2,28 @@
 
 ## Current outermost loop — automatic harness improvement (2026-09-07)
 
+2026-09-08 21:18UTC: new automated plain-bash contributed-profile GUI case
+PASS locally21:10:22 and RED on Windows→SSH21:14:07, same unchangedf884.
+Windows retains bash active and new regression-bash-1 inactive; exact input
+and readonly samples/screenshots preserved and visually inspected. Both own
+smokes PASS; controllers2113267/2116597 and children gone; fixtures uninstalled.
+Full suite now requires this new invariant plus a manifest-pinned fixture.
+
+Independent Insiders fix branch exists on direct1512; commitb33242b55dd joins
+creation acknowledgement and returns exact instance ID, including custom PTY,
+default/fallback/AgentHost providers. Original regression is preserved/strengthened;
+new tests cover reverse-order concurrent completion and target identity.
+Source-fix run `~/source-contributed-profile-focus-fix-20260908-r1` starting;
+verify its live controller before proceeding. No other GUI/heavy build active.
+No Stable changes or personal handoff. See contributed-profile-focus-fix.md.
+
+One authoring/qualification check at21:05:59 found the new fixture preflight
+guard shadowed the existing server-required error assertion; fixed guard order
+and added its own missing-fixture coverage.91 runner tests now PASS locally
+and on Arch, plus new observer/scenario failure-injection checks. Retain the
+failed attempt; no third-in-30-minute or same-repaired-mechanism trigger arose.
+Today's actual repair-cycle count remains19 plus1 retrospective old trigger.
+
 2026-09-08 21:04UTC: revalidated diagnostic run2106400/child2108005 terminal,
 completed20:52:14. Trace proves profile caller resumes before main-thread
 terminal creation; exactly one intended API assertion RED,3 API controls and
