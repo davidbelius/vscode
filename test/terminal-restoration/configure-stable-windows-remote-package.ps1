@@ -3,7 +3,8 @@ param(
     [Parameter(Mandatory=$true)][ValidatePattern('^vscode-[a-z0-9-]+$')][string]$RootName,
     [Parameter(Mandatory=$true)][ValidatePattern('^[a-f0-9]{40}$')][string]$ExpectedCommit,
     [Parameter(Mandatory=$true)][string]$OfficialProductJson,
-    [Parameter(Mandatory=$true)][ValidatePattern('^[a-f0-9]{64}$')][string]$OfficialProductSha256
+    [Parameter(Mandatory=$true)][ValidatePattern('^[a-f0-9]{64}$')][string]$OfficialProductSha256,
+    [ValidateSet('stable', 'insider')][string]$Quality = 'stable'
 )
 $ErrorActionPreference = 'Stop'
 $root = Join-Path $env:LOCALAPPDATA $RootName
@@ -18,8 +19,9 @@ if ((Get-Content (Join-Path $root 'build-ready.json') -Raw | ConvertFrom-Json).s
 }
 $product = Get-Content $productPath -Raw | ConvertFrom-Json
 $packageJson = Get-Content (Join-Path $app 'package.json') -Raw | ConvertFrom-Json
-if ($product.commit -ne $ExpectedCommit -or $packageJson.version -ne '1.135.0') {
-    throw 'Actual package identity is not the expected maintained Stable candidate.'
+$expectedVersion = if ($Quality -eq 'insider') { '1.138.0' } else { '1.135.0' }
+if ($product.commit -ne $ExpectedCommit -or $packageJson.version -ne $expectedVersion) {
+    throw 'Actual package identity is not the expected maintained release-line candidate.'
 }
 if (Get-CimInstance Win32_Process -Filter "Name='Code - OSS.exe'" |
     Where-Object { $_.ExecutablePath -and [IO.Path]::GetFullPath($_.ExecutablePath) -eq [IO.Path]::GetFullPath($executable) }) {
@@ -46,7 +48,12 @@ $targetVsda = Join-Path $app 'node_modules/vsda'
 if (!(Test-Path $sourceVsda -PathType Container)) { throw 'Official compatibility module is missing.' }
 Copy-Item $productPath $backup
 $compat.commit = $ExpectedCommit
-$compat | Add-Member -NotePropertyName version -NotePropertyValue '1.135.0' -Force
+$compat | Add-Member -NotePropertyName version -NotePropertyValue $expectedVersion -Force
+$compat.quality = $Quality
+if ($Quality -eq 'insider') {
+    $compat | Add-Member -NotePropertyName serverDataFolderName -NotePropertyValue '.vscode-server-oss' -Force
+    $compat | Add-Member -NotePropertyName serverApplicationName -NotePropertyValue 'code-server-insiders' -Force
+}
 $compat | Add-Member -NotePropertyName win32VersionedUpdate -NotePropertyValue $false -Force
 $compat.PSObject.Properties.Remove('checksums')
 $compat.PSObject.Properties.Remove('checksumFailMoreInfoUrl')
@@ -61,7 +68,7 @@ foreach ($entry in $payloads.GetEnumerator()) {
 }
 $verified = Get-Content $productPath -Raw | ConvertFrom-Json
 if ($verified.commit -ne $ExpectedCommit -or $verified.win32VersionedUpdate) { throw 'Configured product mismatch.' }
-$receipt = @{commit=$ExpectedCommit; version=$packageJson.version; main=$packageJson.main; quality='stable';
+$receipt = @{commit=$ExpectedCommit; version=$packageJson.version; main=$packageJson.main; quality=$Quality;
     payloadSha256=$payloads; productSha256=(Get-FileHash $productPath -Algorithm SHA256).Hash.ToLower();
     originalProduct=$backup; officialProductSha256=$OfficialProductSha256;
     configured=(Get-Date).ToUniversalTime().ToString('o')}

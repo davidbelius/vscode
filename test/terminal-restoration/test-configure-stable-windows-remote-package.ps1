@@ -21,6 +21,11 @@ foreach ($path in @((Join-Path $root 'VSCode-win32-x64/Code - OSS.exe'),
 $template = Join-Path $official 'product.json'
 $hash = (Get-FileHash $template -Algorithm SHA256).Hash.ToLower()
 $argsMap = @{RootName=$name;ExpectedCommit=$commit;OfficialProductJson=$template;OfficialProductSha256=$hash}
+$insiderName = $name + '-insider'
+$insiderRoot = Join-Path $env:LOCALAPPDATA $insiderName
+Copy-Item -LiteralPath $root -Destination $insiderRoot -Recurse
+$insiderApp = Join-Path $insiderRoot 'VSCode-win32-x64/resources/app'
+@{version='1.138.0';main='./out/main.js'} | ConvertTo-Json | Set-Content -Encoding ascii (Join-Path $insiderApp 'package.json')
 $originalHash = (Get-FileHash (Join-Path $app 'product.json') -Algorithm SHA256).Hash
 function Expect-Rejection([hashtable]$Parameters, [string]$Message) {
     $rejected = $false
@@ -47,5 +52,15 @@ if ((Get-FileHash (Join-Path $root 'packaged-product-original.json') -Algorithm 
 }
 if ([IO.File]::ReadAllBytes((Join-Path $app 'product.json'))[0] -ne 123) { throw 'Product JSON has a BOM.' }
 Expect-Rejection $argsMap 'already configured'
-Write-Output "PASS: mismatched build/template refusal, unchanged payloads, original backup, BOM-free configuration and repeated-call refusal. Evidence: $root"
+$insiderArgs = $argsMap.Clone(); $insiderArgs.RootName = $insiderName
+Expect-Rejection $insiderArgs 'release-line candidate'
+$insiderArgs.Quality = 'insider'
+& $Configurer @insiderArgs | Out-Null
+$insiderActual = Get-Content (Join-Path $insiderApp 'product.json') -Raw | ConvertFrom-Json
+$insiderReceipt = Get-Content (Join-Path $insiderRoot 'package-qualified.json') -Raw | ConvertFrom-Json
+if ($insiderActual.quality -ne 'insider' -or $insiderActual.version -ne '1.138.0' -or
+    $insiderActual.commit -ne $commit -or $insiderActual.serverDataFolderName -ne '.vscode-server-oss' -or
+    $insiderActual.serverApplicationName -ne 'code-server-insiders' -or $insiderActual.win32VersionedUpdate -or
+    $insiderReceipt.quality -ne 'insider') { throw 'Insiders identity/bootstrap configuration mismatch.' }
+Write-Output "PASS: mismatched build/template/release refusal, unchanged payloads, original backup, BOM-free configuration, repeated-call refusal and explicit Insiders server identity. Evidence: $root"
 exit 0

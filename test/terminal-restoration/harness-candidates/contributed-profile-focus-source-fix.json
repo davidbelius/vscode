@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "release": "insider",
-  "commit": "ecb24dc3926d1cfc4ce2712151a9c438df8e2a98",
+  "commit": "8241f4027d6d00e2f5b7886b8276c24d9fe9160d",
   "source_repository": "/home/vscode-patch-agent/src/vscode-insiders-gui-red",
   "required_commits": ["1512d0c4bf14ee644cf3e8617930beae20999e00"],
   "inactive_build_cache_sources": ["/home/vscode-patch-agent/src/vscode-restored-terminal-relaunch-test/src"],

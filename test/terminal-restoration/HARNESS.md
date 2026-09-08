@@ -28,6 +28,23 @@ remote filesystem connection; the real GUI smoke must pass as well.
 Run these on ArchSurface as `vscode-patch-agent`, using the staged workspace
 scripts. Always choose a fresh evidence directory:
 
+The workspace stores scripts under `scripts/`; the current ArchSurface staging
+directory is flat. On ArchSurface run
+`python3 ~/vscode-terminal-editor-restoration-issue/run-restoration-matrix.py`,
+without inserting `scripts/`. Invoke staged shell helpers as
+`bash ~/vscode-terminal-editor-restoration-issue/install-insiders-matrix-server.sh ...`;
+do not assume a previous file transfer preserved executable permissions.
+Copy scripts with their modes when staging, and inspect the resolved entry
+point before invoking a long-running job. Do not create a second controller
+because an observation command failed.
+
+For Windows build/copy tasks, use `query-windows-build-task.ps1 -TaskName ...
+-Log ...`. It obtains actual task state first and reads only a bounded shared
+log tail. Missing/exclusively locked logs produce a separate `logWarning`,
+not a fictitious stopped build. Its plain-string JSON avoids PowerShell
+provider-metadata expansion. Run `test-query-windows-build-task.ps1` on Windows
+when changing this observation boundary.
+
 In the canonical Git repo these files live directly in
 `test/terminal-restoration`; from that directory omit the `scripts/` prefix
 in the examples. The workspace/staged copy retains its `scripts/` directory.
@@ -151,6 +168,14 @@ preserves original metadata, and records unchanged production payload hashes.
 Run `test-configure-stable-windows-remote-package.ps1` on Windows when changing
 it. See `harness-repair-cycle-20260908-1645.md`; a configured package still needs
 real GUI smoke/focused/full acceptance and does not replace personal installs.
+
+The same configurer also accepts explicit `-Quality insider` for the maintained
+1.138.0 source line; Stable1.135.0 remains its unchanged default. Both modes use
+the pinned official compatibility template and verify the actual package's
+commit/version before mutation. Insiders declares `.vscode-server-oss` and
+`code-server-insiders`, matching its installed Remote-SSH bootstrap. The fixture
+suite checks both release lines and rejects an implicit Stable/Insiders mismatch.
+Do not substitute unverified inline product edits for this shared configurer.
 
 ## Build-output qualification
 

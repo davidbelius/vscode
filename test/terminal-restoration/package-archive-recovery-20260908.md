@@ -180,3 +180,36 @@ all source/history, personal profiles and failure artifacts are untouched.
 Restore either archive with the documented tar ACL/xattr extraction procedure
 in this parent, only after validating its hash, available space and absence
 of the original destination. Do not extract over another package.
+
+## Inactive pre-pending-persistence package archived —21:25UTC
+
+- Parent: `/home/vscode-patch-agent/src/vscode-stable-paired-revival-current-r2`.
+- Removed unpacked directory: `VSCode-linux-x64-before-pending-persist-fix`.
+- Retained read-only archive: `VSCode-linux-x64-before-pending-persist-fix.tar.zst`.
+- Product commit: `d22cd533be85f7e6be7dc7c034038fcb0fed792d`, version1.135.0.
+- Archive SHA256: `87082859953dfa438e20f3898e9e891efc8ab5a19ba9cd84fc45c3c42c75a0b2`.
+- Archive size:1,168,365,175 bytes, replacing about4.4GiB unpacked.
+
+Physical path, ownership, no-portable-data and executable-use guards passed.
+The full tar ACL/xattr comparison passed twice, including immediately before
+exact-path removal. Archive compression used one low-priority worker. Current
+packages, personal profiles, source worktrees and failure evidence were not
+removed. Available disk afterward5.4GiB. Restore in this parent with the same
+hash/absent-target/space checks and tar extraction procedure documented above.
+
+## Inactive pre-layout-await package archived —21:55UTC
+
+- Parent: `/home/vscode-patch-agent/src/vscode-stable-paired-revival-current-r2`.
+- Removed unpacked directory: `VSCode-linux-x64-before-layout-await`.
+- Retained read-only archive: `VSCode-linux-x64-before-layout-await.tar.zst`.
+- Product commit: `dacc979dc17a4f729d6a5c00619d15ba4a7ad7c3`.
+- Archive SHA256: `789d7c0d5e734bd2a656af85250ff593dbf49b3918ca295b2f4f3add0cb9b28e`.
+- Archive size:753,387,963 bytes, replacing about2.8GiB unpacked.
+
+Verified the explicit physical/owned directory, no portable data and no process
+using its executable. Single-threaded low-priority compression and two full
+tar ACL/xattr comparisons succeeded before exact-path removal. Free space
+afterward4.2GiB. No active package, source tree or test/user profile removed.
+The archive in the same parent is recoverable using the documented hash,
+absent-target and space checks before tar extraction. Do not extract over a
+newer output.

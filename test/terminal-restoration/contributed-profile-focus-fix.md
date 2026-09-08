@@ -6,7 +6,16 @@ issue's test/documentation commits. The diagnostic branch is retained separately
 its sequence instrumentation is not part of the fix. No Stable backport yet.
 
 Initial fix commits: `e3b6d7ba608` and `b33242b55dd` (additional concurrency coverage).
-These are implementation candidates, not accepted GUI-tested fixes.
+Current source-tested fix: `8241f4027d6d00e2f5b7886b8276c24d9fe9160d`.
+This remains an implementation candidate, not an accepted GUI-tested fix.
+
+Source run `source-contributed-profile-focus-fix-20260908-r3` passed at21:28:26UTC:
+compilation, layers, transpilation,1,200 Electron tests+15existing pending,
+10 storage tests and6 terminal API tests. Controller2123953 and final child
+2124831 were verified gone. Both ordinary-shell and custom-PTY acknowledgement
+checks, reverse-order concurrent identities and the target-selection/cancellation
+tests passed. R1's explicit-return compile error and R2's custom-PTY fixture
+cleanup failure are retained; they are not silently counted as successful runs.
 
 ## Boundary and implementation
 
@@ -49,11 +58,20 @@ the workspace evidence directory with those run names. Screenshots were
 visually inspected. This local/remote difference is the manifestation of the
 diagnosed race, not evidence that a source assertion can substitute for GUI
 acceptance. The raw-upstream source RED is documented separately; a packaged
-raw-upstream GUI baseline has not yet been established for this issue.
+raw-upstream Windows GUI baseline remains pending. The raw-upstream local
+GUI control f7de0d02fdf passed at21:41:24UTC with both new terminals correctly
+selected. See contributed-profile-focus-package-controls-20260908.md.
+
+Integration branch `integration/terminal-restoration-contributed-profile-focus-current`
+now combines the previous f884 integration and independent8241 fix at
+`966d68056426fd743750419c9b876f13e4422486`. Only overlapping test imports needed
+manual merge resolution; both existing and new test cases were preserved.
+This merge has not yet passed its source/GUI gates and is not an accepted
+candidate. The independent branch remains based directly on raw1512.
 
 ## Gates still open
 
-Independent source-fix checks, independent packaged GUI controls, integration
+Independent packaged GUI controls, integration
 compilation and both enabled full Insiders matrices; then independent Stable
 backport and corresponding matrices. The separate initial-hint/resize overlap
 remains unresolved, including its upstream PR gate. Fresh Windows freestyle

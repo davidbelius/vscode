@@ -2,6 +2,100 @@
 
 ## Current outermost loop — automatic harness improvement (2026-09-07)
 
+2026-09-08 22:04UTC: independent Linux package8241 PASS22:03:27;
+controller2142077/child2142180 gone. Starting its focused local GUI check in
+contributed-profile-focus-independent-local-20260908-r1; verify the new handle.
+Raw Windows build taskVSCodeRestoration-Build-f7de0d-20260908-r1 remains live,
+started21:55:35, core bundling; no log warning from repaired observation helper.
+Its raw core replacement/archive hash receipt is retained, old core backed up.
+
+Canonical integration branch integration/terminal-restoration-contributed-profile-focus-current
+created at966d68056426fd743750419c9b876f13e4422486, mergingf884+independent8241.
+Only test imports conflicted, both old/new tests retained; no integration source
+or GUI pass yet. Independent branch and integration pushed to the actual Arch
+build mirror, with no GitHub push. No Stable backport.
+
+The shared Windows metadata configurer now accepts explicitInsiders1.138.0,
+keeping Stable1.135.0 as default. Its real Windows fixtures PASS for both lines,
+including wrong-line refusal, backup/hash preservation and Insiders server
+bootstrap identity. No production payload changed by those fixtures. Actual
+Windows package configuration waits for its existing build's terminal result.
+Repair2148 remains qualified,20actual cycles+1retrospective, no new failed
+qualification. Another inactive2.8GiB package was archived/compared twice and
+removed recoverably; see recovery note. Current disk7.2GiB. Goal remains open:
+independent Windows RED/GREEN, integration/full matrices, Stable, hint/PR,
+fresh freestyle and personal handoff all remain required.
+
+2026-09-08 21:53UTC: repair2148 qualified: six actual Windows observer fixtures
+PASS, real copy task Ready/result0 (completed21:50:27), no log warning. New
+explicit Bash server installation PASS and fresh vsda challenge validated `ok`.
+No controller/build/GUI is live at this instant. This is20 actual repair cycles
+today plus1 retrospective; see repair2148 for all retained timestamps. No new
+VS Code or Terminal Sessions defect was inferred from these infrastructure
+mistakes. Resume Windows source preparation in its existing scoped new root;
+do not recopy into a second candidate merely because an earlier poll failed.
+
+Raw server package completed21:46:19, controller2135457 and child gone; build
+and local GUI receipts copied into workspace. Installed matching server:
+~/.vscode-server-oss-contributed-profile-focus-upstream/.vscode-server-oss/bin/f7de0d02fdfb66cf37722476a2cbfc97a4c4ff3a.
+Its branded CLI and signature module are valid. Windows raw-upstream build/GUI
+remain pending, as do independent fix GUI, integration, Stable and hint/PR gates.
+Disk2.1GiB; preserve/reclaim inactive artifacts before another large Linux output.
+
+2026-09-08 21:46UTC: resumed after answering the user's count-repeat request;
+that status-only turn made no workflow progress. Revalidated the existing raw
+upstream Linux build: controller2125581/child2125662 gone, package PASS21:36:12,
+exactf7de0d02fdf source (unmodified1512 production plus regression/docs).
+Raw upstream local GUI r1 PASS21:41:24, own4-cycle smoke and both contributed
+profile creations; controller2130285 gone. Evidence copied and second-created
+full screenshot inspected: new row active, complete prompt and input cursor.
+The raw upstream Windows GUI baseline is still pending; no independent GUI RED
+is claimed from the source-only assertion or the earlier f884 integration RED.
+
+Raw matching server build is LIVE:2135457/start36740218, last observed child
+2138835/start36743232, server-copilot stage. Windows source-cache copy task
+VSCodeRestoration-Prepare-f7de0d-20260908-r1 is being polled; VM has no other
+builder and178GB free. Exact new root vscode-contributed-profile-focus-upstream
+preserves existing f884 and Stable clients. Do not restart either live handle.
+
+One failed test-launch attempt at approximately21:39 used the workspace's
+scripts/ prefix on Arch's flat staging directory; no controller was created.
+Corrected to the existing flat entry point and the same fresh run root passed.
+Retain this startup mistake as a harness failure, not a product failure or a
+whole-scenario retry. With21:23:36 there are two failures in that rolling30min;
+21:05:59 is outside it. No third-failure or proven repaired-mechanism recurrence
+triggered another cycle. Count remains19 actual cycles plus1 retrospective.
+
+Reused build-source and preserved control package paths are documented in
+contributed-profile-focus-package-controls-20260908.md. Personal profiles and
+permanent launchers remain untouched; no Stable focus backport yet.
+
+2026-09-08 21:30UTC: source fix8241 r3 PASS21:28:26, all six stages;
+1200 Electron+15pending,10 storage,6API including shell/customPTY/reversed
+concurrent IDs. Controller2123953/finalchild2124831 gone. Fixture cleanup
+qualified; source-input identity and memory guards passed, no OOM/max events.
+Evidence to copy, then independent packaged GUI baseline/fix and integration
+gates. No new accepted GUI candidate or Stable backport; hint/PR gate pending.
+Archived exact inactive pre-pending-persist package recoverably; disk5.4GiB.
+Plan to reuse the idle, materialized Insiders build worktree after preserving
+its generated Copilot manifest and currentf884 desktop output. Do not duplicate
+its7GiB dependency tree or overwrite the acceptedf884 package in place.
+
+2026-09-08 21:26UTC: independent fix source r1 stopped21:20:03 on TS7030
+(new error branch omitted an explicit return); corrected inecb24. R2 compiled,
+passed layers/transpile,1200 other Electron tests+15pending, and the original
+shell acknowledgement assertion is GREEN. The new custom-PTY assertion also
+passed, but its fixture missed the normal renderer-close notification; a
+process-listener DisposableStore leaked at afterEach21:23:36 and aborted the
+remaining API suite. Count this as one fixture/harness failed attempt, not
+two for its secondary unexpected-console diagnostic. Fixed in8241f4027d6 by
+closing the created terminal through $acceptTerminalClosed in finally; no
+product assertion weakened. R3 remains to run/qualify. Together with21:05:59,
+there are two actual harness failures in the rolling30-minute interval; the
+compile error is product implementation work, not a harness failure. This is
+not recurrence of07:11's direct-console logging mechanism. No extra repair
+cycle triggered yet. Both original runs/logs retained, no source job live now.
+
 2026-09-08 21:18UTC: new automated plain-bash contributed-profile GUI case
 PASS locally21:10:22 and RED on Windows→SSH21:14:07, same unchangedf884.
 Windows retains bash active and new regression-bash-1 inactive; exact input
