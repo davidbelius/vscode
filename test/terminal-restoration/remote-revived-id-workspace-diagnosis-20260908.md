@@ -40,3 +40,19 @@ and serialized launch metadata at each boundary, without Terminal Sessions.
 The running r3 operator uses unchanged integration08c61, not this instrumented
 branch. After diagnosis, repeat upstream issue/PR research and test any credible
 candidate before creating an independent Insiders fix. Stable remains later.
+
+## Native reduction result
+
+R3 reproduced the failure with one native tmux profile terminal, renamed `a`,
+first restored successfully in the panel, then moved to an editor and normally
+closed/reopened again. See the companion failure note for exact actions and
+receipts. Terminal Sessions was disabled and no extension commands were invoked.
+Before the second reopen, one SQLite snapshot contains contradictory launch
+metadata for PTY970: the process buffer preserves tmux, while the editor
+memento stores bash. The server then logs the missing-workspace lookup for970;
+the resulting editor's focused GUI shell check prints TMUX=unset.
+
+This confirms both observed boundaries without relying on extension behavior.
+It does not yet establish whether correcting the remote lookup alone provides
+sufficient recovery when the original remote PTY really is unavailable. Keep
+that fallback-metadata invariant separate during diagnosis and fix evaluation.
