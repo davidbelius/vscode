@@ -27,10 +27,14 @@ Sessions 0.22.2 (d126675ff9cf2093199006855fc3106a842f9638).
 September 8 update: harness repair qualification passed locally and on
 Windows → Remote SSH, including the new explicit profile-dropdown/panel-name
 case with reload and GUI close/reopen. The expanded suite has 28 cases.
-Fresh Insiders local full is running at
-`~/master-complete-insiders-local-20260908-r2`; its status must be checked,
-not inferred from this document. Both release lines still require complete
-expanded matrices. Details: `harness-workspace-lookup-20260908.md`.
+Fresh Insiders local full PASSED all 28 cases at 01:46:57 UTC under
+`~/master-complete-insiders-local-20260908-r2` (2035.8 seconds, no harness
+failures; controller and child exited). Receipts/artifacts are copied to
+`evidence/master-complete-insiders-local-20260908-r2`.
+Fresh full Insiders Windows is running at
+`~/master-complete-insiders-windows-20260908-r2`; check its actual status.
+Insiders Windows and both Stable expanded matrices still require full passes.
+Repair details: `harness-workspace-lookup-20260908.md`.
 
 Use `master-workflow-progress.md` and identity-checked run status for current
 jobs; this file does not prove a process remains live. No newer personal

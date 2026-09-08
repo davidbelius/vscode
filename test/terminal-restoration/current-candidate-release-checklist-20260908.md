@@ -34,7 +34,9 @@ to its packaged candidate. Preserve the source receipts under
 - [x] Qualify the namespace, saved-workspace lookup, profile-menu observation,
   creation readiness and run-profile isolation repairs in both enabled lanes.
   See `harness-workspace-lookup-20260908.md`.
-- [ ] Full expanded Insiders local matrix.
+- [x] Full expanded Insiders local matrix: 28/28 passed at 01:46:57 UTC,
+  `~/master-complete-insiders-local-20260908-r2`; 2035.8 seconds, no harness
+  failures. Receipts/artifacts: `evidence/master-complete-insiders-local-20260908-r2`.
 - [ ] Full expanded Insiders Windows 11 → Remote SSH matrix.
 - [ ] Full expanded Stable local matrix.
 - [ ] Full expanded Stable Windows 11 → Remote SSH matrix.
