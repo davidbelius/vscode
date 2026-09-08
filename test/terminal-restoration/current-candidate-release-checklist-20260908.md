@@ -9,19 +9,28 @@ current runs.
 
 | Component | Candidate |
 | --- | --- |
-| Insiders source candidate (packages pending) | `cd2813d0f10dc65ea7c0dc4ffe336e53a8247eb9` |
+| Insiders source candidate | `cd2813d0f10dc65ea7c0dc4ffe336e53a8247eb9` |
 | Insiders branch | `integration/terminal-restoration-fixes-revival-workspace-current` |
 | Stable client/server | `5c2e8e2eb17082abeae7f45c689eb36ee9c9b8f1` |
 | Stable branch | `stable/integration-terminal-restoration-fixes-complete-current` |
 | Terminal Sessions | `d126675ff9cf2093199006855fc3106a842f9638`, VSIX `0.22.2` |
 | VSIX SHA-256 | `9e3cdfe008350a9b8c3e00243016a3fa7382a2cfb815ba01aeb5a576e0883b0c` |
-| Expanded GUI harness code | tooling `477870f6560`, 29 cases |
+| Expanded GUI harness code | tooling `442289f51ef`, 29 cases |
 
 The previous Insiders package `08c61b7872fd56d98df0270a41294b6c0eea22a4`
 is retained as the failing control. The new integration adds the independently
 tested workspace-ID RPC correction. Its source gate passed at 04:44:25 UTC
 (1245 Electron tests, 15 pending, plus 11 desktop storage tests). Matching
-Linux/server/Windows packages and GUI gates are still pending; the candidate
+Linux desktop packaging passed at 05:24:00 UTC and matching server packaging
+passed at 05:42:23 UTC, with verified commit and payload receipts. The matching
+server and verified Terminal Sessions 0.22.2 are installed in the isolated
+`.vscode-server-oss-revival-workspace-current` tree. Windows build task
+`VSCodeRestoration-Build-cd2813-20260908-r2` passed at 06:04:34 UTC; source,
+product and runtime payload receipts are in
+`evidence/build-revival-workspace-windows-20260908-r2-evidence`.
+The native local panel→editor focused round trip passed at 06:03:12 UTC,
+including its mandatory GUI smoke; final screenshot inspected. Windows GUI
+acceptance and the metadata/fallback question remain pending. The candidate
 manifest is `harness-candidates/insiders-revival-workspace-current.json`.
 Stable has not received this new correction. The separate launch-metadata
 continuity question remains unresolved, as does the Stable composition audit.

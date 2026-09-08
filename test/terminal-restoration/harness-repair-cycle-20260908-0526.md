@@ -85,3 +85,31 @@ do not invent an observed exit status from that late output. Potentially slow
 Gulp imports belong in the tracked build task with its proper environment and
 durable completion result, not in short synchronous diagnostic transports.
 The repaired Windows build r2 is now the remaining full-build qualification.
+
+## Full-build qualification and resumption
+
+Windows build r2 passed at 06:04:34.6539892 UTC (task result 0), with canonical
+source commit cd2813d0f10dc65ea7c0dc4ffe336e53a8247eb9. Packaging took about
+eleven minutes; repeated PID/start-time and CPU/I/O checks established activity
+through its quiet interval. Do not count that interval as a stopped build.
+
+A follow-up inventory failed at 06:05:46 because the ad-hoc probe assumed the
+source-tree path `out/vs/code/electron-main/main.js`. This is a retained
+qualification error, not a package failure. Read `package.json.main` instead:
+it declares `./out/main.js`. The corrected check verifies the resolved path
+remains inside the app before hashing it. Metadata preparation had already
+succeeded; it was not replayed or its backups overwritten.
+
+At 06:07:36.9863704 UTC the corrected inventory verified the exact product,
+main/workbench/extension-host payload hashes and disabled unsupported updater.
+`test-package-ready.json` records these facts in the isolated Windows build
+root; original product metadata and the earlier source/build receipts remain.
+Together with the passing actual Linux desktop/server builds, 71 runtime tests,
+seven lifecycle tests, real Windows cache fixture and the two previous GUI
+smokes, this qualifies the repair cycle. Resume automatically with this history
+retained; each new failure is still evaluated against its original timestamps.
+
+The new candidate's local native panel→editor round trip passed at 06:03:12 UTC,
+including its own fresh GUI smoke. The final screenshot was inspected and
+artifacts copied into workspace evidence. This is a focused pass, not the full
+matrix or fallback-metadata acceptance. No Stable or personal install changed.

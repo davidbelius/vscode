@@ -34,6 +34,7 @@ sha256sum "$0" "$native" "$terminal_sessions" \
   "$script_dir/reload-close-during-startup.sh" "$script_dir/x11_keys.py" \
   "$script_dir/reopen-close-during-startup.sh" \
   "$script_dir/restored-panel-to-editor-regression.sh" \
+  "$script_dir/restored-terminal-relaunch-regression.sh" \
   "$script_dir/windows-vm-gui-input.py" "$script_dir/windows-vm-process-observer.py" \
   "$script_dir/windows-vm-process-observer.sh" \
   "$script_dir/desktop-process-observer.py" \
@@ -97,6 +98,11 @@ run_case native-restored-panel-to-editor env "${common[@]}" \
   VSCODE_RESTART_MODE=graceful VSCODE_TEST_MODE=restored-panel-to-editor \
   VSCODE_NATIVE_HANDOFF_BASE="$root/native-restored-panel-to-editor-state" \
   "$native" 19528
+
+run_case native-restored-terminal-relaunch env "${common[@]}" \
+  VSCODE_RESTART_MODE=graceful VSCODE_TEST_MODE=restored-terminal-relaunch \
+  VSCODE_NATIVE_HANDOFF_BASE="$root/native-restored-terminal-relaunch-state" \
+  "$native" 19529
 
 # Preserve the failing Windows action sequence as a required regression, not
 # just a one-off diagnostic. Include early timings and a settled control on
