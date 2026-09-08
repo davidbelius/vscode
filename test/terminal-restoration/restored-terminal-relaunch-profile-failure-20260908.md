@@ -52,3 +52,34 @@ reopen can therefore be ordinary buffer revival, not proof that the editor's
 missing-PTY relaunch path was exercised. Preserve its historical receipts as
 observations, not as verified coverage of that path. No assertions are weakened
 and no old gate is silently dropped by adding the explicit relaunch regression.
+
+## Initial upstream research — 2026-09-08
+
+After the manual GUI RED and test-only branch, searched GitHub issues/PRs in
+`microsoft/vscode` for `relaunch terminal profile`, `resolvedShellLaunchConfig`,
+`attachPersistentProcess relaunch`, `relaunch in:title terminal`, and PRs for
+`terminal profile restore`; also searched the web for restored-terminal
+relaunch/profile and the exact launch-configuration symbols. Repeat this gate
+after the independent upstream regression and again after diagnosis.
+
+The strong nearby result is [PR276420](https://github.com/microsoft/vscode/pull/276420),
+which fixes [issue228359](https://github.com/microsoft/vscode/issues/228359).
+It was merged on 2025-11-12; exact head
+`3325f30050b3cdc52c7f55b73bb6f2e746fd83f2`, base
+`6644d4f0cbf3461f99f35405c921bf213af10069`, merge
+`b625e085b7488af53cd5c3528714b67f5476a983`.
+
+- problem: Relaunch can close a restored terminal because it tries to attach
+  to the same process it is shutting down.
+- similarity: Both failures follow restoration and the native Relaunch action.
+- difference: That fix removes the stale attachment request, whereas our tab
+  remains present but relaunches bash instead of its original tmux command.
+- verdict: not same bug (closely related relaunch path).
+
+An ancestry check confirms the PR merge is already in the pinned unmodified
+Insiders base; its exact relaunch change is present in the current tested
+source. No standalone execution on its historical head is claimed. It does
+not claim to preserve the lost original profile, and is not a solving
+candidate for that demonstrated invariant. No credible solving PR was found
+in this initial search. Other generic relaunch/hidden-pane reports are omitted
+to avoid collecting merely topical matches.

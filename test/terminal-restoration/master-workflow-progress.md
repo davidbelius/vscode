@@ -2,6 +2,50 @@
 
 ## Current outermost loop — automatic harness improvement (2026-09-07)
 
+2026-09-08 06:26 UTC checkpoint: all three matching cd2813 packages are now
+built, but no full new-candidate matrix is accepted. Windows r2 finished
+06:04:34.654 UTC (task0); exact source/product/payload receipts are copied to
+`evidence/build-revival-workspace-windows-20260908-r2-evidence`. Test metadata
+and VSDA are prepared, unsupported versioned updater disabled; unbranded and
+previous product files preserved. Do not rebuild these packages unnecessarily.
+
+The05:26 harness repair qualified06:07:36, then a conservative new retained-
+history trigger followed the06:11 exploratory fault precondition (see
+`harness-repair-cycle-20260908-0611.md`). Local normal GUI close had already
+detached tmux, so no missing-PTY fault was injected. The old missing-PTY GUI
+case's tolerated no-op detach needs a coverage audit; do not silently treat
+ordinary buffer revival as a verified fallback-path pass.
+
+The manual native local GUI exposed the metadata loss without that assumption:
+after panel restore→editor move→second close/reopen, native Relaunch Active
+Terminal retains label `a` but launches bash, original tmux clients0, focused
+GUI printfTMUX=unset. Local operatorr1 evidence/screenshot preserved; operator
+finished06:15:37, all scoped controller/child processes gone.
+
+New isolated test branch `test/restored-terminal-relaunch-profile-current`
+atb5f6e290a25, worktree `/home/dev/vscode-restored-terminal-relaunch-test`, direct
+upstreambase1512d0c4bf1. Only test-only GUI reduction/docs so far; no independent
+upstream RED or production fix yet. New harnesscase
+`native-restored-terminal-relaunch` port19529 adds native Relaunch to the
+existing round trip. Tooling5bb3ac5c399; five deliberate fixturevariants pass,
+existing ten labelvariants pass. Full matrix now30cases. Local automated
+`~/native-restored-relaunch-local-20260908-r1` produced intended productRED
+06:22:14 (all initial roundtrip checks pass, then0/1 originaltmuxclients).
+Source/GUI metadata diagnosis, both formal research gates and independent fix
+remain. Initial research found PR276420/issue228359 related but different;
+PRmerge is already in upstreambase. No historical-head run claimed.
+
+Windows focused run is LIVE: `~/native-restored-relaunch-windows-20260908-r1`,
+controller1312690/start31215449, child1315092/start31228672 at06:25:38.
+Fresh Windows smoke PASSED; firstcase is native-restored-panel-to-editor to
+qualify the RPC correction, followed by the new relaunch regression. Inspect
+actual status/logs, don't start a concurrent GUI lane. Local focused RPC-case
+alreadyPASS06:03:12 (`~/native-panel-roundtrip-fixed-local-20260908-r1`).
+The latest repair cycle remains open through Windows scenario qualification;
+product RED is not product acceptance. No build is running. Stable composition
+audit/backport/fullmatrices/freestyle/exact personal handoff remain OPEN;
+Stable and personal installations are untouched. Linux→SSH stays user-disabled.
+
 2026-09-08 05:52 UTC: Windows build r2 is genuinely LIVE and has advanced
 past dependency loading/generated resources into the desktop bundle. Task
 `VSCodeRestoration-Build-cd2813-20260908-r2`, started05:49:27.083Z, PowerShell

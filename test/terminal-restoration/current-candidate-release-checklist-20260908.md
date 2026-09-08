@@ -15,7 +15,7 @@ current runs.
 | Stable branch | `stable/integration-terminal-restoration-fixes-complete-current` |
 | Terminal Sessions | `d126675ff9cf2093199006855fc3106a842f9638`, VSIX `0.22.2` |
 | VSIX SHA-256 | `9e3cdfe008350a9b8c3e00243016a3fa7382a2cfb815ba01aeb5a576e0883b0c` |
-| Expanded GUI harness code | tooling `442289f51ef`, 29 cases |
+| Expanded GUI harness code | tooling `5bb3ac5c399`, 30 cases |
 
 The previous Insiders package `08c61b7872fd56d98df0270a41294b6c0eea22a4`
 is retained as the failing control. The new integration adds the independently
@@ -52,7 +52,11 @@ to its packaged candidate. Preserve the source receipts under
 - [x] Qualify the namespace, saved-workspace lookup, profile-menu observation,
   creation readiness and run-profile isolation repairs in both enabled lanes.
   See `harness-workspace-lookup-20260908.md`.
-- [ ] Full 29-case Insiders local matrix on the new candidate. Historical
+- [ ] Resolve the native restored-terminal relaunch profile failure (manual
+  and automated local GUI RED on cd2813; Windows run pending). Preserve the
+  separate missing-PTY coverage question and both research gates. See
+  `restored-terminal-relaunch-profile-failure-20260908.md`.
+- [ ] Full 30-case Insiders local matrix on the new candidate. Historical
   control result: 28/28 passed at 01:46:57 UTC,
   `~/master-complete-insiders-local-20260908-r2`; 2035.8 seconds, no harness
   failures. Receipts/artifacts: `evidence/master-complete-insiders-local-20260908-r2`.
