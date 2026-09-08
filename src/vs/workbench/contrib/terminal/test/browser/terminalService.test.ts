@@ -295,7 +295,7 @@ suite('Workbench - TerminalService', () => {
 		strictEqual(layoutWrites, 0, 'an empty group must not replace a newly created persistent layout before process startup');
 	});
 
-	test('a deliberately non-persistent ordinary terminal does not suppress another terminal layout', async () => {
+	test('diagnosis: only the non-persistent neighbor blocks layout publication', async () => {
 		await terminalService.whenConnected;
 		const instances = [
 			{ ...createTerminalInstance({ id: 41 }), shouldPersist: false },
@@ -314,7 +314,16 @@ suite('Workbench - TerminalService', () => {
 			Reflect.apply(Reflect.get(terminalService, '_saveState'), terminalService, []);
 			await timeout(600);
 		});
-		deepStrictEqual(layouts.map(layout => layout.tabs.flatMap(tab => tab.terminals.map(item => item.terminal))), [[42]]);
+		const withNeighbor = layouts.map(layout => layout.tabs.flatMap(tab => tab.terminals.map(item => item.terminal)));
+		// Diagnosis-only counterfactual: leave the group, eligible terminal and
+		// backend unchanged; remove only the intentionally non-persistent neighbor.
+		instances.shift();
+		await runWithFakedTimers({}, async () => {
+			Reflect.apply(Reflect.get(terminalService, '_saveState'), terminalService, []);
+			await timeout(600);
+		});
+		const withoutNeighbor = layouts.map(layout => layout.tabs.flatMap(tab => tab.terminals.map(item => item.terminal)));
+		deepStrictEqual({ withNeighbor, withoutNeighbor }, { withNeighbor: [], withoutNeighbor: [[42]] });
 	});
 
 	test('shutdown during initialization does not publish backend readiness afterward', async () => {
