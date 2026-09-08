@@ -80,10 +80,47 @@ implementing any hint fix, isolate its resize invariant, check ancestry and
 current behavior, and test this candidate head as required by the workflow.
 The separate hint PR gate is PENDING, not waived by the profile regression.
 
-## Next gate
+## Diagnosis-stage search — September 8, 20:52–21:04 UTC
 
-Create the separate profile diagnosis branch; confirm the creation/RPC/focus
-ordering and explain the passing JavaScript Debug Terminal control. Repeat
-the upstream search against the diagnosed mechanism and test any newly found
-claiming PR before our fix. Preserve independent GUI/source baseline evidence
-and both enabled local/Windows acceptance lanes. No production fix yet.
+The diagnostic assertion now records the outer profile RPC completing before
+main-thread terminal creation. See contributed-profile-focus-diagnosis.md.
+GitHub repository-scoped searches for `createContributedProfileTerminal` (2),
+`createTerminalFromOptions` (6), `createContributedTerminalProfile` (4), and
+`terminal profile "race"` (58; all returned titles reviewed) were followed up
+by inspecting the relevant PR bodies. Narrow acknowledgement/await and
+terminal/profile/focus-title queries found no additional candidate. Broad
+contributed/focus searches were noisy and are not claimed exhaustively reviewed.
+
+Three code-path matches were checked and excluded; this short audit is retained
+to explain why no PR test was skipped on the basis of its title alone:
+
+[PR #129261](https://github.com/microsoft/vscode/pull/129261), merged July 2021,
+head `9080c9c90536032a5dfe47ef6dcc22f8eabf6e41`:
+
+- problem: Default contributed profiles were not consistently used for editor-targeted terminal creation.
+- similarity: The change routes contributed-profile creation through TerminalService.
+- difference: It fixes profile/target selection, not acknowledgement of asynchronous instance creation.
+- verdict: not same bug (historical creation-route change, not a claimed focus-race fix).
+
+[PR #309141](https://github.com/microsoft/vscode/pull/309141), open,
+head `07cd03c37e34c369f1ab472e0e823c5799ee9564`:
+
+- problem: Profile-provider registration wraps provider and extension metadata together unnecessarily.
+- similarity: Its refactor touches the same extension-host profile RPC.
+- difference: It reorganizes lookup maps without claiming to await terminal creation or select its identity.
+- verdict: not same bug (data-structure cleanup).
+
+[PR #334100](https://github.com/microsoft/vscode/pull/334100), merged,
+head `2f03f2e7c12340a812966ca10f19a818d39667cb`:
+
+- problem: Disposing a profile-provider registration removes the wrong map key and retains the provider.
+- similarity: The leaked callback is a contributed-terminal profile provider.
+- difference: Our live-provider regression does not dispose or re-register its provider.
+- verdict: not same bug (registration-disposal leak).
+
+No reviewed PR claims to fix the demonstrated missing creation acknowledgement
+and previous-terminal selection. These excluded PRs were not tested as fixes;
+the exact historical focus commits remain included in the failing baseline.
+Independent baseline GUI confirmation and automated GUI regression coverage
+remain required before accepting a new fix. The separate hint PR gate above
+remains pending and is not waived by this result.
