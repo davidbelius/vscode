@@ -71,3 +71,21 @@ Linux r1/r2 logs and status receipts are copied to workspace `evidence/`.
 Do not resume full product matrices or declare this cycle qualified until the
 remaining affected checks complete. After qualification, resume automatically
 with the same cd2813 Insiders candidate; preserve all retained failure history.
+
+## Qualified and automatically resumed — 05:24:02 UTC
+
+The Windows file-based preparation succeeded05:18:25.534Z with task result0
+and matching canonical archive/changed-source hashes. Windows GUI smoke on
+unchanged08c61 then passed05:24:02 (four reloads, native keyboard/mouse, four
+normal closes and three reopens), `~/harness-package-repair-windows-smoke-20260908-r1`.
+The new cd2813 Linux package passed05:24:00, including payload/commit validation,
+`~/build-revival-workspace-linux-20260908-r3`. Both controllers and children
+were verified gone. Materializing dependencies reduced final packaging from
+the earlier failing six-minute phase to about26 seconds; full build4.72 minutes.
+
+This qualifies the repair cycle and handles its trigger. Automatically resume
+at matching server/Windows packaging and the new candidate's focused/full GUI
+gates. Retain all timestamps, including qualification failures; any new failed
+attempt is assessed against retained history. Neither the old08c61 GUI smoke
+nor the new Linux package alone accepts cd2813 as a product fix. Metadata,
+Stable composition, full matrices, fresh freestyle and personal handoff remain.

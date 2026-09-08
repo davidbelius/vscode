@@ -2,6 +2,17 @@
 
 ## Current outermost loop — automatic harness improvement (2026-09-07)
 
+2026-09-08 05:24:02 UTC: the05:06 harness repair cycle QUALIFIED and is handled.
+Linux cd2813 package r3 PASS05:24:00 with exact payload/commit receipts;
+Windows GUI smoke on old08c61 PASS05:24:02. Both controllers/children gone.
+Source preparation in Windows PASS05:18:25.534Z, task0, canonical hashes.
+The source-only symlink cache remains valid for source checks; packages now
+use copied roots and contained production paths. Toolingb0323c13cb8 contains
+the guard/transport fixes and their67 passing units;7 lifecycle fixtures pass.
+Automatically resumed at new matching server/Windows package preparation,
+then focused/full GUI gates. No new GUI product acceptance yet; preserve
+old08c61 controls, metadata/audit questions and all retained harness history.
+
 2026-09-08 05:19 UTC: a NEW three-failure trigger at05:06:56 entered automatic
 harness repair. See `harness-repair-cycle-20260908-0506.md`; do not treat the
 earlier repair as covering this cycle. Two further qualification/setup failures
