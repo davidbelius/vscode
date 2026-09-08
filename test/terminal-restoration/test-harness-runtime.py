@@ -409,6 +409,17 @@ class HarnessTests(unittest.TestCase):
             str(Path('20260908T090000/ptyhost.log')): [revival, '[credential-bearing log line omitted]'],
         })
 
+    def test_client_logs_retain_actual_vscode_warning_prefix(self):
+        session = self.root / 'logs' / '20260908T112334'
+        session.mkdir(parents=True)
+        # Prefix copied from the real local missing-PTY GUI probe. VS Code's
+        # logger spells this severity "warning", not the earlier fixture's "warn".
+        warning = '2026-09-08 11:23:36.183 [warning] [497fd58] Attach to process failed for terminal [{"id":1}]'
+        (session / 'terminal.log').write_text(warning + '\n')
+        self.assertEqual(client_logs.collect(self.root), {
+            str(Path('20260908T112334/terminal.log')): [warning],
+        })
+
     def test_real_existing_matrix_lock_blocks_new_controller(self):
         with patch.dict(os.environ, {"XDG_RUNTIME_DIR": str(self.root)}):
             lock = harness.acquire_lock()
