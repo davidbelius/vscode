@@ -61,6 +61,20 @@ console.log('build-dependencies-ready');"""
             'checked': ['esbuild TypeScript transform', 'glob default export']}
 
 
+def validate_test_diagnostics(config, source):
+    # Only new direct console calls in changed Electron test modules are
+    # rejected. Existing upstream calls and standalone child fixtures remain
+    # untouched; comments/string literals are parsed correctly by TypeScript.
+    facts = json.loads(command([config['node'], str(Path(__file__).with_name('check-source-test-console.mjs')),
+                                config['source_repository'], str(source), config['required_commits'][0],
+                                config['commit']], timeout=60))
+    if facts['violations']:
+        locations = ', '.join(f"{v['file']}:{v['line']} console.{v['method']}" for v in facts['violations'])
+        raise InfrastructureError('New console output in Electron tests would abort the suite; '
+                                  'put diagnosis details in assertion messages instead: ' + locations)
+    return facts
+
+
 def validate_build_output(config, source, task):
     desktop = task == 'vscode-linux-x64'
     output = source.parent / ('VSCode-linux-x64' if desktop else 'vscode-reh-linux-x64')
@@ -265,6 +279,7 @@ def main():
         if args.task == 'source-checks':
             if not args.electron:
                 raise InfrastructureError('source-checks requires --electron pointing to matching bare Electron')
+            write_json(root / 'test-diagnostics.json', validate_test_diagnostics(config, source))
             checks = source_check_commands(config, source, args.electron.expanduser().absolute())
             write_json(root / 'electron-typings.json', {'path': str(source / '.build/typings/electron.d.ts'),
                        'sha256': digest(source / '.build/typings/electron.d.ts')})

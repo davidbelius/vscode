@@ -49,6 +49,13 @@ not a product RED; e674 corrected it. Retain it in harness failure history;
 it does not trigger the three-in-30-minute threshold on its own. The earlier
 06:11 repair was already qualified at 06:28:50, with history preserved.
 
+The new consumer-regression attempt r3 stopped in preflight at 07:03:46 UTC:
+its candidate manifest mistakenly used an abbreviated commit. The existing
+full-40-character guard correctly rejected it before compilation. Corrected
+the manifest to `8982f850ae5d39c173c1776f40c7aa7e39ddb479`; this is the second
+actual test-setup failure within 30 minutes (after 06:46:27), so continue under
+the current rule. Preserve r3 rather than reusing its directory.
+
 Automated reproduction now matches in both enabled GUI environments on cd2813:
 
 - Local `~/native-restored-relaunch-local-20260908-r1`, product RED06:22:14 UTC.

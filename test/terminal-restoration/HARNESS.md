@@ -161,6 +161,15 @@ acceptance. Do not run its Electron window alongside a local GUI matrix on
 the same display; run it while the GUI lanes are idle or while only the
 Windows GUI lane is active, and keep the account's memory headroom guard.
 
+Source diagnosis must respect Electron's no-unexpected-console-output rule.
+Put captured facts in assertion messages, not console.log/warn/error calls
+inside test modules: an afterEach failure can abort the rest of the suite.
+Source preflight compares changed `src/**/*.test.ts` files to the manifest's
+first `required_commits` ancestor using the pinned TypeScript parser, rejecting
+new direct console calls while leaving comments, string literals, unchanged
+upstream calls and standalone child fixtures alone. `test-diagnostics.json`
+records the inspected scope; this does not replace the runtime output gate.
+
 An archive checkout needs generated `.build/typings/electron.d.ts` as well as
 both dependency trees and a matching bare Electron executable. Source preflight
 verifies those declarations against the pinned `build/checksums/electron.txt`

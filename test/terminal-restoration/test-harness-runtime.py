@@ -140,6 +140,16 @@ class HarnessTests(unittest.TestCase):
         self.config["commit"] = "abcdef12345"
         with self.assertRaises(harness.InfrastructureError): self.load()
 
+    def test_source_diagnostic_guard_rejects_new_console_output_before_electron(self):
+        facts = {'baseline': 'b' * 40, 'commit': 'a' * 40, 'files_checked': 1,
+                 'violations': [{'file': 'src/test/fixture.test.ts', 'line': 12, 'method': 'log'}]}
+        with patch.object(builder, 'command', return_value=json.dumps(facts)):
+            with self.assertRaisesRegex(harness.InfrastructureError, 'assertion messages'):
+                builder.validate_test_diagnostics(self.config, self.root)
+        facts['violations'] = []
+        with patch.object(builder, 'command', return_value=json.dumps(facts)):
+            self.assertEqual(builder.validate_test_diagnostics(self.config, self.root), facts)
+
     def test_disabled_linux_remote_lane_rejected(self):
         self.config["lanes"]["linux-remote"] = {}
         with self.assertRaises(harness.InfrastructureError): self.load()
