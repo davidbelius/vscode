@@ -747,6 +747,11 @@ initial_session_count=$(indexed_session_count)
 
 phase=create-and-move
 launch
+if [[ ${VSCODE_TS_TEST_MODE:-} == operator ]]; then
+  source "$(dirname "${BASH_SOURCE[0]}")/operator-workbench.sh"
+  operator_workbench
+  exit 0
+fi
 target_sessions=2
 case ${VSCODE_TS_TEST_MODE:-basic} in
   comprehensive|duplicate-id|exact-gui-workflow|save-workspace-panel-layout|profile-panel-restarts) target_sessions=3 ;;

@@ -104,12 +104,16 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("manifest", type=Path)
     parser.add_argument("--lane", choices=("local", "windows-remote"), required=True)
-    parser.add_argument("--mode", choices=("preflight", "smoke", "focused", "full"), default="full")
+    parser.add_argument("--mode", choices=("preflight", "smoke", "focused", "full", "operator"), default="full")
+    parser.add_argument("--operator-kind", choices=("native", "terminal-sessions"),
+                        help="Hold an isolated GUI for explicit manual actions; never grants acceptance")
     parser.add_argument("--case", action="append", default=[], help="Exact case name; repeat for focused mode")
     parser.add_argument("--require-release", choices=("stable", "insider"))
     parser.add_argument("--run-root", required=True, type=Path)
     parser.add_argument("--detach", action="store_true", help="Start with a verified preflight handshake and persistent logs")
     args = parser.parse_args()
+    if args.operator_kind and args.mode != "operator":
+        parser.error("--operator-kind requires --mode operator")
     if bool(args.case) != (args.mode == "focused"):
         parser.error("focused mode requires --case; other modes run their complete scope")
     if any(not re.fullmatch(r"[a-z0-9-]+", name) for name in args.case):
@@ -184,6 +188,18 @@ def main():
         if args.mode in ("focused", "full"):
             result = run_stage("matrix", ["bash", str(scripts / "comprehensive-restoration-stress.sh")],
                                env, root, journal, timeout=21600, lock_fd=lock.fileno())
+        elif args.mode == "operator":
+            kind = args.operator_kind or "native"
+            operator_env = {**env, "VSCODE_OPERATOR_ROOT": str(root),
+                            "VSCODE_TEST_MODE": "operator", "VSCODE_TS_TEST_MODE": "operator"}
+            # The Windows adapter uses the native base as the explicit signal
+            # to disable Terminal Sessions. Never set both fixture selectors.
+            base_key = "VSCODE_NATIVE_HANDOFF_BASE" if kind == "native" else "VSCODE_TS_HANDOFF_BASE"
+            operator_env[base_key] = str(root / "operator-state")
+            script = ("native-tmux-bidirectional-restart.sh" if kind == "native"
+                      else "terminal-sessions-bidirectional-restart.sh")
+            result = run_stage("operator", ["bash", str(scripts / script), "19527"],
+                               operator_env, root, journal, timeout=21600)
         verify_snapshot(scripts, hashes)
         if args.lane == "windows-remote":
             verify_windows(config, env)

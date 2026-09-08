@@ -25,7 +25,7 @@ state_workspace_root=${VSCODE_STATE_WORKSPACE_ROOT:-$profile/User/workspaceStora
 # Keep one identity through this case's restarts, never across fresh case roots.
 session="$(python3 "$(dirname "${BASH_SOURCE[0]}")/native_tmux_namespace.py" "$workspace" "$port")"
 separate_tmux_sessions=false
-if [[ ${VSCODE_TEST_MODE:-} == save-workspace-mixed-close-reopen || ${VSCODE_RAPID_CLOSE_MIXED_WORKSPACE:-0} == 1 ]]; then
+if [[ ${VSCODE_TEST_MODE:-} == save-workspace-mixed-close-reopen || ${VSCODE_TEST_MODE:-} == operator || ${VSCODE_RAPID_CLOSE_MIXED_WORKSPACE:-0} == 1 ]]; then
   separate_tmux_sessions=true
 fi
 external_launch=${VSCODE_EXTERNAL_LAUNCH:-}
@@ -163,6 +163,12 @@ fi
 if [[ $minimal_terminal_profile == true ]]; then
   tmp_settings="$profile/User/settings.json.tmp"
   jq '."terminal.integrated.defaultProfile.linux" = "Minimal API Profile"' \
+    "$profile/User/settings.json" >"$tmp_settings"
+  mv "$tmp_settings" "$profile/User/settings.json"
+fi
+if [[ ${VSCODE_TEST_MODE:-} == operator ]]; then
+  tmp_settings="$profile/User/settings.json.tmp"
+  jq '."terminal.integrated.profiles.linux"["Matrix ordinary bash"] = {"path":"/bin/bash"}' \
     "$profile/User/settings.json" >"$tmp_settings"
   mv "$tmp_settings" "$profile/User/settings.json"
 fi
@@ -773,6 +779,12 @@ if [[ ${VSCODE_RAPID_CLOSE_INITIAL_WORKSPACE_FILE:-0} == 1 ]]; then
   workspace=$initial_workspace_file
 fi
 launch
+
+if [[ ${VSCODE_TEST_MODE:-} == operator ]]; then
+  source "$(dirname "${BASH_SOURCE[0]}")/operator-workbench.sh"
+  operator_workbench
+  exit 0
+fi
 
 if [[ ${VSCODE_TEST_MODE:-} == harness-smoke ]]; then
   # Exercise the same native-input and lifecycle adapters without seeding

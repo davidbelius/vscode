@@ -258,6 +258,48 @@ See `AGENT.md` (the repository copy is `WORKFLOW.md`) for the full rule.
 This loop is executed by the agent under the workflow instructions; the runner
 does not itself diagnose, edit or autonomously retry the harness.
 
+### Manual GUI operator mode
+
+For a new observed workflow or a fresh freestyle round, reuse the same runner
+with `--mode operator --operator-kind native` (or `terminal-sessions`). This
+still verifies candidate identity, acquires the shared matrix lock, freezes
+the harness, and passes the ordinary GUI smoke gate first. Do not overlap it
+with a matrix. It opens an empty isolated workbench on port 19527, without
+creating terminals or scripting an exploration in advance.
+
+```bash
+python3 run-restoration-matrix.py harness-candidates/insiders-complete-current.json \
+  --lane local --mode operator --operator-kind native \
+  --run-root "$HOME/native-operator-example" --detach
+python3 harness-status.py "$HOME/native-operator-example"
+python3 "$HOME/native-operator-example/harness/operator_workbench.py" \
+  send "$HOME/native-operator-example" command 'View: Toggle Terminal'
+python3 "$HOME/native-operator-example/harness/operator_workbench.py" \
+  send "$HOME/native-operator-example" capture
+```
+
+Wait for the `operator` stage and `operator/state.json` before submitting
+actions. The allowlist is `command`, `shortcut`, `type`, `click`, `drag`,
+`wait-ready`, `capture`, `close`, `reopen`, `crash`, and `finish`.
+Input goes through the existing OS-input helpers, not DOM activation; read-only
+DevTools may locate controls and inspect/capture the result. Inspect after
+every action. `reopen` retains the initial workspace unless given an existing
+path within this isolated case (for example a workspace file saved via GUI).
+Use `close` for an observed normal GUI close, then `reopen`; `crash` is only an
+explicit diagnostic hard-stop stimulus and does not replace a normal close.
+`finish` exits the operator session and performs scoped infrastructure cleanup.
+
+Each request has a unique matching receipt, log and verified live process
+identity. An outstanding/timed-out request is never silently replayed. An
+unexpected input/lifecycle failure preserves its receipt and stops that attempt
+for diagnosis and the ordinary harness-failure accounting. This mode always
+records `acceptance_passed: false`: the operator must separately document the
+explored actions, observations and evidence before any freestyle acceptance.
+No prewritten script or manual-mode exit code alone certifies a product pass.
+
+`test-operator-workbench.py` exercises the protocol with fake GUI helpers;
+these checks do not replace live qualification on either enabled environment.
+
 Use `python3 scripts/harness-status.py /path/to/run` to check status. It verifies
 the controller PID **and process start time** against the live kernel state;
 a stale `running` file or a reused PID does not count as an active job.
