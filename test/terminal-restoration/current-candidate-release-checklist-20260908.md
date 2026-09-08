@@ -11,7 +11,7 @@ current runs.
 | --- | --- |
 | Insiders source candidate | `f884968bbeeffc1c7bc850ff14c5b2d1a0393ce7` |
 | Insiders branch | `integration/terminal-restoration-fixes-launch-metadata-current` |
-| Stable source candidate (packages pending) | `50faeb0d141850041688e5fc8f8f97bc05938517` |
+| Stable source/package candidate | `50faeb0d141850041688e5fc8f8f97bc05938517` |
 | Stable branch | `stable/integration-terminal-restoration-verified-backports-current` |
 | Terminal Sessions | `d126675ff9cf2093199006855fc3106a842f9638`, VSIX `0.22.2` |
 | VSIX SHA-256 | `9e3cdfe008350a9b8c3e00243016a3fa7382a2cfb815ba01aeb5a576e0883b0c` |
@@ -192,6 +192,11 @@ An isolated new product defect instead enters the regression/research/
 diagnosis/research/fix workflow. Neither type of interruption is acceptance.
 
 ## Personal handoff guard
+
+The read-only script audit and remaining exact-upgrade requirements are in
+`personal-handoff-audit-20260908.md`. No personal installation was changed by
+that audit; neither the old installer nor a direct executable launch qualifies
+the permanent-command handoff.
 
 The existing workspace Windows scripts still contain historical thirteen-fix
 identities: `install-tested-stable-thirteen.ps1`, `install-full-archsurface-server.sh`
