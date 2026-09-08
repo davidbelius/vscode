@@ -559,6 +559,22 @@ class HarnessTests(unittest.TestCase):
         with patch.dict(os.environ, inherited, clear=True):
             self.assertNotIn('VSCODE_PUBLISH_COUNTER', builder.build_environment(self.config, 3072))
 
+    def test_build_dependencies_are_probed_from_build_package_before_compile(self):
+        source = self.root / 'source'
+        (source / 'build').mkdir(parents=True)
+        (source / 'build/package-lock.json').write_text('{}')
+        with patch.object(builder, 'command', return_value='build-dependencies-ready') as probe:
+            facts = builder.validate_build_dependencies(self.config, source)
+        self.assertEqual(probe.call_args.kwargs, {'cwd': source / 'build', 'timeout': 30})
+        self.assertIn("import { transform } from 'esbuild'", probe.call_args.args[0][-1])
+        self.assertEqual(facts['build_lock_sha256'], harness.digest(source / 'build/package-lock.json'))
+        with patch.object(builder, 'command', side_effect=harness.InfrastructureError('esbuild missing')):
+            with self.assertRaisesRegex(harness.InfrastructureError, 'build/node_modules'):
+                builder.validate_build_dependencies(self.config, source)
+        with patch.object(builder, 'command', return_value=''):
+            with self.assertRaisesRegex(harness.InfrastructureError, 'acknowledge'):
+                builder.validate_build_dependencies(self.config, source)
+
     def test_archive_core_inputs_are_compared_to_pinned_source_not_synthetic_head(self):
         repo, source = self.root / 'repo', self.root / 'archive'
         repo.mkdir(); source.mkdir()
@@ -567,11 +583,17 @@ class HarnessTests(unittest.TestCase):
         for base in (repo, source):
             (base / 'src').mkdir()
             (base / 'src/core.ts').write_text('original\n')
+            (base / 'build').mkdir()
+            (base / 'build/package-lock.json').write_text('{"lockfileVersion":3}\n')
         harness.command([*git, 'add', '.'])
         harness.command([*git, '-c', 'user.name=Harness Test', '-c', 'user.email=harness@example.invalid',
                          'commit', '-qm', 'base'])
         self.config.update(source_repository=str(repo), commit=harness.command([*git, 'rev-parse', 'HEAD']))
         builder.validate_source_inputs(self.config, source)
+        (source / 'build/package-lock.json').write_text('{"lockfileVersion":2}\n')
+        with self.assertRaisesRegex(harness.InfrastructureError, 'build/package-lock.json'):
+            builder.validate_source_inputs(self.config, source)
+        (source / 'build/package-lock.json').write_text('{"lockfileVersion":3}\n')
         (source / 'src/core.ts').write_text('wrong\n')
         with self.assertRaisesRegex(harness.InfrastructureError, 'core.ts'):
             builder.validate_source_inputs(self.config, source)

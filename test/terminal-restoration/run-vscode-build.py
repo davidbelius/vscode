@@ -21,7 +21,8 @@ def validate_source_inputs(config, source):
     # Archive-based build trees may use a synthetic Git HEAD. Compare actual
     # core code and lockfiles against the authoritative repository's commit.
     git = ['git', '-C', config['source_repository'], '--work-tree=' + str(source)]
-    paths = ['src', '.nvmrc', 'package.json', 'package-lock.json', 'product.json']
+    paths = ['src', '.nvmrc', 'package.json', 'package-lock.json', 'product.json',
+             'build/package.json', 'build/package-lock.json']
     # Never borrow or modify the mirror's checked-out index: it may belong to
     # Stable while this pinned archive is Insiders (or vice versa).
     with tempfile.TemporaryDirectory(prefix='vscode-source-index-') as index_root:
@@ -33,6 +34,28 @@ def validate_source_inputs(config, source):
         raise InfrastructureError('Build core source/lockfiles differ from pinned commit: ' +
                                   ', '.join((changed + '\n' + added).splitlines()[:20]))
     return {'commit': config['commit'], 'checked_paths': paths}
+
+
+def validate_build_dependencies(config, source):
+    # Root node_modules alone is insufficient: build/next imports from the
+    # separately installed build package. Check resolution and esbuild's native
+    # executable before starting a long compile, without installing anything.
+    require_file(source / 'build/package-lock.json')
+    probe = """import { transform } from 'esbuild';
+import { globSync } from 'glob';
+await transform('const n: number = 1;', { loader: 'ts' });
+if (typeof globSync !== 'function') throw new Error('globSync unavailable');
+console.log('build-dependencies-ready');"""
+    try:
+        result = command([config['node'], '--input-type=module', '--eval', probe],
+                         cwd=source / 'build', timeout=30)
+    except InfrastructureError as error:
+        raise InfrastructureError('Build dependency preflight failed (check build/node_modules against '
+                                  'build/package-lock.json): ' + str(error)) from error
+    if result.strip() != 'build-dependencies-ready':
+        raise InfrastructureError('Build dependency probe did not acknowledge readiness')
+    return {'build_lock_sha256': digest(source / 'build/package-lock.json'),
+            'checked': ['esbuild TypeScript transform', 'globSync export']}
 
 
 def validate_build_output(config, source, task):
@@ -125,6 +148,7 @@ def main():
         expected = (source / ".nvmrc").read_text().strip().lstrip("v")
         if command([config["node"], "--version"]).lstrip("v") != expected:
             raise InfrastructureError("Configured Node does not match the build source .nvmrc")
+        write_json(root / 'build-dependencies.json', validate_build_dependencies(config, source))
         group = Path(f"/sys/fs/cgroup/user.slice/user-{os.getuid()}.slice")
         require_file(group / "memory.current")
         require_file(group / "memory.max")
