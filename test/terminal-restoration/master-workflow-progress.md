@@ -1,0 +1,2474 @@
+# Active master-workflow checkpoint — 2026-09-06
+
+## Current outermost loop — automatic harness improvement (2026-09-07)
+
+2026-09-08 04:40 UTC checkpoint (supersedes the historical entries below):
+
+- The requested automatic harness outer loop is recorded in AGENT.md and the
+  byte-identical canonical WORKFLOW.md. A real third-failure trigger at04:20:17
+  entered repair; that cycle qualified both enabled GUI lanes and real source
+  cancellation at04:36:51 and resumed automatically. History is retained in
+  `harness-repair-cycle-20260908-0420.md`, including later qualification failures.
+- Stale local Windows0.22.1 registration was backed up and removed through the
+  real GUI. Fresh native screenshots have no warning badge. Remote0.22.2 and
+  personal profiles were untouched. The old r3 operator is finished, not live.
+- Automated native regression `native-restored-panel-to-editor` is added to
+  the comprehensive matrix (now29 cases with the server probe). It uses ordinary
+  bash as default, explicit native tmux creation, rename `a`, normal panel
+  restart, move to editor, normal restart. Local r2 PASS04:31:42; Windows r3
+  intended product RED04:36:50 (right name/location, zero original tmux clients).
+  Both unchanged08c61. Earlier GUI attempt failures are harness errors, not REDs.
+- Independent source regression branch7be7d1af0d3 contains the test-only GUI
+  reduction and actual upstream RED2676994f6ac. Diagnosis54c7b72983c establishes
+  the missing workspace RPC argument and records both upstream-research gates.
+  No credible solving PR was found. Remaining stored launch metadata also
+  contradicts the process buffer in the passing local control; not yet fixed.
+- Independent Insiders fix branch `fix/remote-revived-id-workspace-current`,
+  worktree `/home/dev/vscode-remote-revived-id-workspace-fix`: productiondae0b2f2f8f,
+  latest4f8823c6bcd (docs). Full guarded source r3 PASS04:38:52: typecheck, layers,
+  transpile,1198 Electron tests/15 pending and10 storage tests. Evidence copied
+  to workspace. This supersedes its earlier interrupted source attempts.
+- New separate integration branch
+  `integration/terminal-restoration-fixes-revival-workspace-current`, worktree
+  `/home/dev/vscode-revival-workspace-integration`, commitcd2813d0f10, based08c61
+  plus only the regression and independent RPC correction. Not built or GUI
+  accepted yet. Source-only manifest `revival-workspace-integration-source.json`
+  is for the guarded source gate, not a matching packaged GUI manifest. That
+  gate has now started as `~/source-revival-workspace-integration-20260908-r1`,
+  source `~/src/vscode-revival-workspace-integration/src`; check its live PID
+  status before starting another heavy build or local GUI session.
+- Next validate/package the new Insiders integration, run focused and full
+  enabled GUI gates, and resolve the metadata/fallback invariant before any
+  Stable acceptance. The separate Stable readiness-guard composition audit,
+  full Stable gates, fresh Windows freestyle and exact personal handoff remain.
+  No personal installation or Stable source was updated here. Check live
+  controller receipts before scheduling another build or GUI job.
+
+2026-09-08 03:59 UTC commit checkpoint: canonical tooling2bbcace2c48,
+isolated regression branch9ec9eb9dfb3 (actual tested sourceRED267699 unchanged;
+later commits docs only), diagnosis3157fb825ef. All committed/pushed to Arch
+mirror. Workspace evidence for r3 now includes latest operator receipts and
+the invalid-extension detail capture d0334f6302214a11949b1f5ab442f7c1. R3 GUI
+remains open at that detail, awaiting manual continuation; no automatic full
+matrix or build is live. Next resume the03:57 checkpoint, preserving the stale
+local extension index before cleanup and keeping product diagnosis separate.
+
+2026-09-08 03:57 UTC: Native reduction/evidence are complete for this run;
+next work is cleanup of a diagnosed stale test registration, then automated
+native regression/remaining diagnosis/secondresearch/independent Insiders fix.
+R3 operator still LIVE on Extensions detail (controller1211075/start30229435,
+operator1213889/start30242780, port19527). No automated matrix/build running.
+Latest capture receipt d0334f6302214a11949b1f5ab442f7c1 records warning detail.
+The yellow badge is EXPLAINED: invalid LOCAL registry reference to nonexistent
+codex-local.terminal-sessions-native-first-0.22.1/package.json under the shared
+isolated Windows profile/extensions. See
+`windows-stale-extension-registration-20260908.md`. Both TS IDs are explicitly
+disabled by native launch flags; current remote0.22.2 is a separate install.
+Preserve the local index/read exact target before scoped recoverable cleanup;
+do NOT delete/change current remote0.22.2 or personal test installations.
+
+Five retained harness-failure times:02:47:18 End,02:57 build deps,03:12:29 palette
+timeout (trigger handled/qualifiedbothlanes),03:27 bad new glob probe (fixed,
+real probe pass03:30),03:47:31 supplemental unfocused typing (explicitfocus
+check passed03:50). No new trigger since repair qualification; stale registration
+is the explained pre-existing badge/environment cleanup, not another failed
+GUI dispatch. Keep historical timestamps across next goal continuation.
+
+2026-09-08 03:52 UTC: Native GUI RED established in r3, with ONE explicit
+tmux-profile terminal and Terminal Sessions disabled. Rename `a`, normal close,
+reopen panel successfully (client1216425), move restored panel to editor, normal
+close/reopen. Editor `a` remains but original tmux session has zero clients.
+Pre-reopen DB workspace8c97421751e8617ceb5d81cdf68c5ad2 has PTY970/tmux in
+terminal.integrated.bufferState but PTY970/bash in editor memento. Server trace
+05:46:42.292 says getRevivedPtyNewId(970, ). Focused real GUI printf at03:50:06
+prints NATIVE_CHECK TMUX=unset. Screenshots and DB/server logs copied workspace
+`evidence/native-panel-roundtrip-windows-20260908-r3/`; see updated failure/
+diagnosis notes. No fix yet. Need add the native sequence to isolated regression
+and complete diagnosis/second upstream search, then independent Insiders fix.
+Do not assume fixing RPC alone resolves actual-missing-PTY fallback metadata.
+
+Supplementary diagnostic typing at03:47:31 missed the unfocused terminal
+(active BODY), a NEW retained harness input failure. Clicking terminal and
+verifying xterm textarea focus qualified the repeated optional check; no new
+trigger (only03:27 probe and03:47 focus miss within current30m). Prior product
+evidence predates this miss and remains valid. Future manual type must verify
+input focus explicitly; HARNESS.md records this.
+
+R3 operator still live, same controller1211075/child1213889; latest action is
+Ctrl+Shift+X to inspect the yellow extension warning badge. Read its returned
+GUI state before further input. Preserve profile before finish/cleanup. This
+native-mode badge was absent from the TS qualification screenshot; explanation
+still pending, and no full matrix/freestyle/handoff is accepted.
+
+2026-09-08 03:42 UTC: Native operator r3 LIVE, controller1211075/ticks30229435,
+operator1213889/ticks30242780, port19527. Its smoke passed. The exact formerly
+failed `Terminal: Create New Terminal (With Profile)` request now succeeded
+at03:41:38 (receipt a23b4ba9dd104e9791a7156be35f8a8c); the GUI displays native
+profiles. Current next action is selecting `Matrix native tmux 1` using OS
+mouse input after reading its coordinates. No terminal has been created yet.
+Default is verified `Matrix ordinary bash`; tmux namespace
+`native-handoff-19527-3aaa6d48b57ffbb12433e60f`, profiles suffix-1,-2,-3.
+Do not send another profile-opening command; inspect current picker first.
+
+Separate diagnosis branch is CREATED and pushed canonical→Arch mirror:
+`diagnose/remote-revived-id-workspace-current`, commit94bd79c10bf, worktree
+`/home/dev/vscode-remote-revived-id-workspace-diagnose`, based08c61 integration.
+It includes regression+first-search docs and diagnosis-only trace of expected
+workspace ID vs unchanged wire[id]. NOT built/run, no fix. Workspace note
+`remote-revived-id-workspace-diagnosis-20260908.md` records established routing
+and unresolved successful-attachment/fallback-metadata relationship. R3 uses
+unchanged candidate08c61, not this instrumented branch. Next reproduce panel
+reattach→editor→normal close/reopen; then diagnosis/secondresearch/independentfix.
+
+2026-09-08 03:38 UTC: Harness repair QUALIFIED; automatic resumption now.
+Local qualification ended03:28:16 and Windows ended03:37:44, each passing
+four-cycle GUI smoke plus TS profile-panel restarts and native mixed SaveAs/
+reload/close-reopen. Windows1202218/1204926 verified gone. Final TS screenshots
+for both lanes inspected; exact-name/tmux assertions pass. Real dependency
+probe also passes; all four prior harness failures stay retained. See repair
+note. These are qualification/focused passes, NOT full product acceptance.
+
+Start fresh native Windows operator
+`~/native-panel-roundtrip-windows-20260908-r3` via shared runner with native
+kind and current Insiders manifest, then perform the interrupted extension-free
+reduction. First try one explicit tmux-profile panel terminal with bash default:
+rename, normal GUI close/reopen, move restored panel into editor, normal GUI
+close/reopen, inspect name/placement and exact tmux client/session identity.
+If insufficient, replicate original three-terminal evolving sequence. Inspect
+after every OS input; operator receipts are not product assertions. Current
+product branch remains isolated sourceRED267699 (+docs0d23c); no diagnosis/fix
+branch yet. Complete native reduction then diagnosis/research/fix sequence.
+Stable guard-composition audit, full remaining matrices, fresh freestyle and
+exact personal handoff remain outstanding. No personal install changed.
+
+2026-09-08 03:32 UTC: Harness repair qualification LOCAL PASSED at03:28:16
+(`~/harness-command-palette-local-20260908-r1`, helper e8ea440d9e3), smoke plus
+TS profile-panel restarts and native mixed SaveAs/close-reopen. Final TS panel
+screenshot copied/visually inspected (three visible rows; exact names/session
+identities passed the assertions). Windows qualification now LIVE:
+`~/harness-command-palette-windows-20260908-r1`, controller1202218/ticks30180152,
+smoke1202298/ticks30181060. Latest tooling715578b7d84; no parallel GUI run.
+
+The source-dependency guard's initial real probe failed around03:27 because
+it assumed globSync, unlike pinned build/next/index.ts's CommonJS default glob.
+This is a FOURTH retained harness failure, an unexpected qualification failure,
+not product RED. Actual module-resolution unit proves RED/GREEN; corrected
+guard passed on actual isolated source at03:30:22 with build lock
+a5817b2a610f8ca1aa485a58d0cfa38ad8151f42498d407ef2f03d87fdbaeccb.
+58 runtime tests pass both locally and ArchSurface. Repair remains active until
+Windows GUI qualification passes; then automatically resume native operator
+reduction (new r3 root, not stopped r2). Product267699 RED/PR search retained;
+no diagnosis/fix branch yet. Stable composition audit and all release gates
+remain outstanding. Personal install unchanged.
+
+2026-09-08 03:22 UTC: Outermost harness REPAIR phase. Third failure at03:12:29
+joins02:47:18 unsupported End and02:57 missing source-build deps. Native r2's
+qualified profile command name did not match the unqualified visible title;
+the old helper's20 lookup retries outlived the180-second operator request.
+Scoped controller1161552 interruption/cleanup ended03:13:37; controller and
+operator1164222 are gone. No terminal creation/reduction action occurred.
+Evidence copied workspace; see `harness-command-palette-repair-20260908.md`.
+
+Shared exact-row OS-click helper replaces native/TS duplicated helpers; alias
+is explicit, lookup bounded, activation never retried. Four shell-helper tests,
+nine DOM cases, seven operator,56 runtime and profile/syntax checks pass here.
+Corrected old-helper exact-row test RED. Need commit/push/stage the repair,
+then qualify live locally and Windows sequentially before automatic resumption.
+Do not count the source267699 intended RED as a fourth harness failure.
+No product fix/diagnosis branch or personal installation change yet.
+
+2026-09-08 03:09 UTC: Source regression2676994f6ac is now CONFIRMED intended
+RED on isolated upstream1512, run `~/source-remote-revived-id-workspace-red-20260908-r2`.
+Transpile passed; the actual channel omits workspace ID from RPC arguments.
+First upstream research found only historical PR151852 with the old matching
+single-ID API, not a candidate for this mismatch. See the issue note.
+No production change/diagnosis branch yet; native GUI reduction remains next.
+
+Native Windows operator r2 is live (controller1161552/start29957851,
+operator1164222/start29974260, port19527). Real End/Home/Backspace/Undo input
+qualification passed with visible cursor-position observations. It is opening
+the native terminal profile menu now; inspect before further input.
+Two recent harness failures remain: r1 unsupported End at02:47:18 and isolated
+source dependency preparation at02:57. The latter was corrected by checking
+both lockfiles and linking build/node_modules; r2 executed the intended RED.
+No third trigger. Full Windows product failure and Stable guard audit remain
+unresolved; personal installation unchanged. Do not overlap a GUI matrix.
+
+2026-09-08 02:54 UTC: LIVE native operator r2 qualification/reduction,
+`~/native-panel-roundtrip-windows-20260908-r2`. Controller1161552/ticks29957851,
+smoke child1161634/ticks29958747 were identity-verified live. Frozen tooling
+b5221865da3 includes the repaired Windows key dictionary/extended-key flags,
+plus native fixture bash default and explicit tmux profiles. It is committed
+in canonical tooling, pushed to Arch mirror and staged. Ten Windows input
+checks pass both here and on Arch; 7 operator/56 runtime also pass locally.
+Next, wait for operator/state.json, qualify real Ctrl+End/Home/Backspace using
+GUI on an expendable fixture file, then perform native tmux panel→editor
+roundtrip/graceful reopen reduction. Do not change frozen files or overlap
+another matrix. R1 remains a single retained harness failure at02:47:18.
+
+Fresh isolated source archive for regression2676994f6ac is prepared at
+`~/src/vscode-remote-revived-id-workspace-test/src`, with ONLY upstream1512
+and the new channel test. Its node_modules symlinks the current Insiders build
+dependencies; package-lock SHA62f46a0a... matches. It has NOT been transpiled
+or tested yet. Use an isolated output and exact Electron42.10.0 for focused
+source red validation (don't alter the existing integration build output).
+No heavy build is running now. Cached bare Electron archive is
+`~/.cache/electron/0226144f8dfca6e6f441565b05a54593f8909a06cea79ab9f3588656bb294d73/electron-v42.10.0-linux-x64.zip`.
+
+2026-09-08 02:51 UTC: native operator r1 STOPPED. At 02:47:18 its Ctrl+End
+request hit the Windows adapter's unsupported End key; cleanup ended02:47:26.
+This is ONE new harness failure in the rolling window, not a third trigger;
+subsequent missing-page/rejected-request messages are the same stopped attempt.
+No product actions were performed in r1. Its malformed setup JSON remains
+evidence only. The missing-key regression is red on the prior helper and ten
+input unit checks pass on the repaired helper. See
+`operator-input-qualification-20260908.md`. Operator fixture now starts with
+bash default plus three explicit tmux profiles, matching the intended native
+control without requiring whole-file settings typing.
+
+Source regression is committed as2676994f6ac and pushed canonical→Arch mirror;
+still NOT executed. The old directory named unmodified-current-remote-rewrite
+has a different lockfile and no compiled output, so do not reuse it blindly.
+The current hidden-client integration build source has the SAME lockfile as
+upstream1512 (62f46a0a...), making its installed dependencies a suitable
+read-only shared dependency source for a fresh upstream-based test archive.
+No production fix was made. Reread the latest run status before any GUI input.
+
+2026-09-08 02:43 UTC: CURRENT NEXT ACTION OVERRIDES THE OLDER PASS PLAN.
+Insiders Windows full r2 ended at 02:31:58 UTC: 16 cases passed, then
+`terminal-sessions-graceful-evolving` failed on its second normal close/reopen.
+The controller and matrix child are gone. Three visible names/locations remain,
+but tmux session `handofftest-af944f7a-2` has no client; `-1` and `-3` each have
+one. Server/client logs prove editor workspace#2 was relaunched as /bin/bash,
+not its earlier tmux command. This is not a tmux-filter or GUI-input miss.
+The Windows full run is NOT accepted. Evidence, including a zipped Windows
+profile/logs and server PTY logs, is now in the workspace evidence tree.
+See `remote-revived-id-workspace-failure-20260908.md`.
+
+The remote channel sends only [id], while PtyService expects (workspaceId,id);
+this mismatch exists in upstream1512 as well as candidate08c61. A minimal
+Terminal Sessions-free source regression is ADDED but not executed yet on
+`test/remote-revived-id-workspace-argument-current`, worktree
+`/home/dev/vscode-remote-revived-id-workspace-test`, directly from upstream1512.
+Do not implement until red validation, research and separate diagnosis gates.
+The relationship to the changed editor fallback launch config still needs
+native GUI reduction. No new logical defect number assigned yet.
+
+LIVE: isolated native GUI operator run
+`~/native-panel-roundtrip-windows-20260908-r1`, controller1153728/ticks29875996,
+operator child1156412/ticks29891982, port19527. Smoke passed; manually
+opening workspace settings JSON through native input. Revalidate state before
+sending input. Native mode disables Terminal Sessions. New shared operator
+mode is tooling8a8bb07c967, committed/pushed canonical→Arch mirror and staged;
+7 operator,56 runtime,6 lifecycle units pass (operator also on Arch).
+Manual mode reuses preflight/smoke/lock/native input/lifecycle; never grants
+product acceptance. Use its frozen `harness/operator_workbench.py send RUN
+ACTION VALUE` and preserve per-action receipts. No parallel matrix now.
+
+Next: reproduce the observed panel→editor→restart loss natively (explicit
+tmux profiles with ordinary bash as default), prove the source regression red,
+research/diagnose per workflow. The Stable-only readiness audit remains open;
+do not lose it, and do not backport/accept Stable before resolving both
+findings. Personal installation is unchanged. No new established harness
+failure occurred in full Windows r2; this is a product-behavior investigation.
+
+2026-09-08 02:16 UTC: Insiders Windows full r2 remains live (controller
+1101346/ticks29562527, matrix1104010/ticks29575845). Eleven cases passed,
+including both early-close timings, their settled control, missing-PTY title,
+overlap, post-revival move, drag/drop and hard evolving layouts. Graceful
+evolving layouts are running. No harness failure in this attempt. The four-
+second early-close final screenshot and artifacts are copied to
+`evidence/master-complete-insiders-windows-20260908-r2/native-reopen-close-4`
+and visually inspected; three panel terminals are present. Its yellow extension
+warning badge remains visible and must be explained in freestyle; do not
+assume the navigator diagnostic accounts for that badge.
+
+IMPORTANT next-checkpoint change: the branch-provenance audit found extra
+Stable-only readiness guards e4caf/067ba/dacc in candidate5c2, not present in
+the pinned Insiders candidate or its independent paired-revival fix. The
+corresponding Stable test replaces the original attachment fixture and assumes
+an allocated ordinary PTY with shouldPersist=false is temporarily starting.
+Actual BasePty constructs readonly id/shouldPersist together; an intentionally
+non-persistent older terminal can retain false. See
+`stable-readiness-guard-composition-audit-20260908.md` (toolingc06e042fbf2).
+This is an unresolved release-composition finding, not a GUI-confirmed new bug.
+No production code/manifests changed. Let the current matrix finish, then
+perform the documented native GUI non-persistent-neighbor controls on Insiders
+and Stable in both enabled settings BEFORE accepting/changing the Stable
+backport. Do not automatically proceed to a claimed final Stable acceptance
+without resolving it. If a downstream failure is confirmed, preserve the
+passing upstream/Insiders controls and follow research/diagnosis/correction
+gates; never manufacture an upstream RED. The full Stable, fresh freestyle
+and exact personal handoff requirements remain intact.
+
+2026-09-08 01:59 UTC: Insiders Windows full r2 is still live, verified by
+controller 1101346/ticks29562527 and matrix child 1104010/ticks29575845.
+Smoke passed; four cases have passed (packaged server, hidden client,
+title/process reattach, and zero-delay close during restoration). The
+four-second early-close variant is running. No harness failure in this run.
+Do not schedule Stable or another matrix until this run's final full result
+and cleanup have been verified.
+
+Read-only log audit: `windows-log-audit-20260908.md`. Sampled Windows main
+logs have no appUpdate startup error. Renderer navigator compatibility
+diagnostics identify GitHub authentication and Remote SSH; the pinned getter
+reports and returns undefined rather than aborting activation. A singular
+missing-PTY error was a late orphan reply 43ms after a short-lived `Check remote`
+shell433 exited, not the actual tmux terminal439. Hidden-client checks pass.
+The visible warning-badge question still belongs in fresh freestyle inspection;
+do not describe all logs as clean. No new numbered product issue was inferred.
+
+The pinned unmodified official Stable Windows template and cached archive are
+already present in the dedicated VM test root. Their identity is recorded in
+`current-candidate-release-checklist-20260908.md`; no download or personal
+installation mutation was needed. Tooling/source worktree remains separate
+from the frozen active harness.
+
+2026-09-08 01:48 UTC: expanded full Insiders local matrix PASSED all 28 cases
+at 01:46:57 UTC (2035.8 seconds), with no harness failures in this attempt.
+Root: `~/master-complete-insiders-local-20260908-r2`. Controller 1033969
+and child 1036164 are both gone; terminal status records full acceptance.
+Frozen harness receipts, candidate/preflight metadata, logs and case artifacts
+are copied to `evidence/master-complete-insiders-local-20260908-r2`.
+Early-close and native-profile panel-name final screenshots were visually
+inspected; names also pass exact DOM checks. This accepts the local lane,
+not the still-pending Windows, Stable, freestyle or personal handoff gates.
+
+Fresh full Insiders Windows run is live at
+`~/master-complete-insiders-windows-20260908-r2`, controller 1101346,
+start ticks 29562527. Preflight passed and smoke is running (child 1101419,
+ticks 29563438 at the last check). Revalidate identities before relying on
+this checkpoint. Do not overlap another matrix. On full pass, run expanded
+Stable local and Windows sequentially, then fresh Windows freestyle and the
+exact personal handoff. Linux → Remote SSH remains user-disabled.
+
+Audit checklist: `current-candidate-release-checklist-20260908.md`. Historical
+Windows thirteen-fix installers are not installers for this candidate; the
+new handoff must include all affected client/server bundles, not merely the
+workbench bundle. No personal installation changed. Latest tooling docs
+commit is 1b3956784b4; executable harness code remains 1f7660f4051. Preserve
+the earlier failure history across this successful repair/resumption cycle.
+
+2026-09-08 01:12 UTC: repair qualification PASSED on both enabled lanes.
+Windows r4 passed both selected cases at 01:05:43 UTC; local r1 passed the
+same cases at 01:11:24 UTC. Both include real dropdown creation, exact names
+and tmux identities after reload/full GUI close, plus native mixed Save As/
+reload/close-reopen. Their controllers are terminal, not still running.
+Artifacts and final screenshot/identity receipts were copied and inspected;
+see `harness-workspace-lookup-20260908.md`. Tooling 1f7660f4051 is committed
+in the canonical repo and pushed to the ArchSurface mirror.
+
+Automatic resumption: new full Insiders local run
+`~/master-complete-insiders-local-20260908-r2` is starting with 28 cases.
+Do not overlap another matrix. After it passes, run full Insiders Windows,
+then both full Stable lanes with the same expanded frozen harness, followed
+by fresh Windows freestyle and exact personal handoff. Retain failure
+history; a qualified repair is not product acceptance. No personal install
+changed, and no new product defect was established in this repair cycle.
+
+2026-09-08 01:00 UTC: combined repair qualification r4 is live at
+`~/harness-workspace-profile-insiders-windows-20260908-r4`, controller
+1017832 (verify current ticks/status). It selects explicit profile-menu
+creation/panel-name/reload/GUI-close and native mixed Save As/close-reopen,
+after its fresh Windows GUI smoke gate. It is a qualification run, not full
+acceptance. No other matrix/build should overlap.
+
+R2 ended 00:42:47 because the new profile-menu locator omitted shadow DOM.
+R3 selected the menu successfully twice, but ended 00:52:35 before any
+restart: relying on index creation let Rename hit the preceding terminal;
+the capture also included a hidden empty list template. Screenshots preserve
+the preceding terminal's new name and the new terminal's default name.
+Fixes now inspect shadow roots read-only, click the new visible row before
+renaming, and filter hidden templates without accepting visible blank names.
+Retain both unexpected qualification failures in the current repair cycle.
+
+The audit also found stale case settings in the shared Windows profile.
+New runs now have run-specific user data, state transfer/logs follow it,
+and new staged cases carry only VM SSH/compatibility settings forward.
+Restarts within the case retain their exact state. Personal and legacy test
+profiles were not erased. All 56 runtime, 6 lifecycle, 4 profile-input and
+7 DOM checks pass in the workspace; runtime/input/DOM also pass on ArchSurface.
+See `harness-workspace-lookup-20260908.md` for details and evidence.
+After r4 qualifies, qualify the profile case locally, then run fresh full
+28-case Insiders and Stable matrices sequentially in both enabled lanes,
+then fresh Windows freestyle and the exact personal handoff. None are yet
+accepted by these partial/qualification results.
+
+2026-09-08 00:41 UTC: another repair qualification is live. Windows isolation
+r1 passed smoke and hard-evolving, but stopped at 00:30:51 when its strict
+database lookup could not find optional `workspace.json` metadata after Save
+Workspace As. The real saved-workspace database was identified exactly as
+1fed9dee43c3baa4da7ddc8f6103c8e0 using the pinned source's Windows URI/MD5
+calculation and the main log. No terminal product fix was made. Evidence:
+`harness-workspace-lookup-20260908.md` and `evidence/harness-workspace-lookup-20260908`.
+That report records the third-failure trigger, conservatively including the
+container's missing-jq helper qualification attempt; history remains retained.
+
+The repaired lookup/transfer preserves exact workspace identity even without
+optional metadata, with a separate JSON receipt, ambiguity/conflict guards,
+and no newest-file fallback. Actual preserved Windows DB snapshot succeeded;
+53 runtime tests pass in the workspace. Fresh Windows qualification is live
+at `~/harness-workspace-profile-insiders-windows-20260908-r2`, controller
+1004670, selecting mixed native Save As/close-reopen and the newly added
+explicit persistent-profile dropdown/panel-name/reload/close-reopen case.
+Revalidate PID/ticks before relying on this note. The full suite now has 28
+cases; no candidate is accepted until the expanded full gates and freestyle
+pass. The same new profile-menu case still needs local GUI qualification.
+
+2026-09-08 00:24 UTC: Insiders local full r1 ended at 00:07:34 with five tmux
+clients for four visible terminals. This is now confirmed harness contamination:
+PID 939656 is recorded in the interrupted Stable Windows r1 ptyhost log with
+that earlier workspace's cwd. Both cases reused the port-only session name.
+Evidence/profile/screenshot copied to `evidence/harness-session-isolation-20260908`.
+See `harness-session-isolation-20260908.md` for the original-time failure count.
+
+Native sessions now include a run-workspace digest, preserve it in staged
+settings across restarts/Save As, and keep exact client-count assertions.
+Nine namespace and eight client-oracle checks pass locally and on ArchSurface;
+47 runtime checks pass locally. Local GUI qualification passed at 00:23:22
+under `~/harness-isolation-insiders-local-20260908-r1` (smoke plus the previously
+failing three-hard-restart scenario). Windows focused qualification is starting
+at `~/harness-isolation-insiders-windows-20260908-r1` (hard evolving plus
+mixed Save Workspace As/full close-reopen). Check actual controller identity.
+
+The Insiders package build did pass at 23:52:23, producing exact 08c61 runtime;
+source gates on both lines remain passed. Full Insiders local and both Windows
+matrices, fresh freestyle, and final personal handoff are not yet accepted.
+Older live-job statements below are historical. No personal install changed.
+
+23:49 UTC: package repair qualification r2 is live (controller 952578,
+start ticks 28837951; gulp 952631, ticks 28838147) under
+`~/master-package-insiders-20260907-r2`. It passed the previously failing
+Copilot stage and is bundling the desktop; account memory is about 6 GiB
+of 10 GiB. No GUI matrix is active during this repair. Tooling commit
+270cf23c11b (including the outer-loop docs and subsequent harness corrections)
+is committed in the canonical repo and pushed to the ArchSurface mirror.
+All 47 runtime checks passed there. The qualifying CLI smoke's final screenshot
+was copied to `evidence/harness-cli-20260907` and inspected: remote workbench
+connected, no connection dialog. The yellow extension warning badge remains
+to be explained during the fresh GUI/freestyle checks; smoke is not product
+acceptance. Revalidate build status, do not infer completion from this note.
+
+23:46 UTC: another repair cycle is active. Insiders package r1 failed at
+23:42:29 UTC because the guarded build environment omitted the prerelease
+`VSCODE_PUBLISH_COUNTER`. Together with retained failures at 23:26:55 and
+approximately 23:34, this triggers repair again. Windows Insiders full r1
+was deliberately stopped at 23:44:34, before matrix acceptance; both its
+controller and child are gone. The successful prior smoke is preserved.
+
+The package runner now sets private, unpublished Insiders counter zero (the
+source contract accepts integers 0–99), sanitizes inherited release values,
+and records only allowlisted nonsecret build metadata. The other Copilot
+environment requirements and expected SDK/ripgrep source directories were
+checked against the actual pinned source. Unit checks pass 47/47 locally;
+ArchSurface checks and guarded package r2 are being launched for qualification.
+Do not restart a GUI acceptance matrix until this repair qualifies. The
+previous 08553 Linux package remains in its timestamped backup. No production
+code was changed and no personal installation was replaced.
+
+23:42 UTC: the 23:34 harness repair cycle qualified and resumed automatically.
+See `harness-repair-cycle-20260907-2334.md`; retain its three triggering
+timestamps across resumption. No product change was made. Source gates pass
+on Insiders 08c61 (1,244 tests, 15 pending) and on test-only Stable revision
+ce33698 over runtime 5c2e8e2 (1,213 tests, 15 pending, plus 11 storage tests).
+Source receipts/logs are copied under `evidence/source-validation-20260907`.
+The server CLI resolver passes 46 runtime tests on both hosts; Windows
+Insiders GUI smoke passed at `~/harness-cli-insiders-windows-20260907-r1`.
+Modified extension 0.22.2 is installed on that exact Insiders server, with
+0.22.1 retained in the extension backup described in the repair report.
+
+Active jobs: full Insiders Windows matrix
+`~/master-complete-insiders-windows-20260907-r1` (945745) and the guarded
+Insiders Linux desktop build `~/master-package-insiders-20260907-r1` (945800,
+3072 MiB heap). Previous Linux package is recoverable at
+`~/src/vscode-hidden-client-integration-work/VSCode-linux-x64.previous-08553-20260907-2342`.
+Do not overlap another matrix or heavy build. After these pass, complete the
+Insiders local matrix and rerun the interrupted Stable Windows full matrix;
+then run fresh Windows freestyle on the final Stable candidate. The original
+Stable Windows r1 ended deliberately interrupted (not passed), with no live
+controller/child. The user's personal installation/profile is unchanged.
+
+23:27 UTC: Windows full remains live (910355/914276), with the settled
+close/reopen control in progress. Stable source validation stopped at 23:12:09
+UTC: typecheck, layers and transpilation passed; Chromium ran 777 passing,
+6 pending and 5 failing tests. Initial diagnosis identifies incomplete Stable
+test fixtures (missing `processReady`, group `instances`, and backend
+`whenReady`), with the corresponding Insiders fixture changes already present.
+The shutdown assertion also needs to distinguish the intentional Stable
+pre-snapshot layout publication from a later disposal-driven overwrite.
+Do not accept this source gate or call it a new product bug without verification.
+Insiders source checks are now running at `~/master-source-insiders-20260907-r1`
+(927902); this is the only active heavy source task. Count the Stable source
+run as one failed harness attempt once its fixture diagnosis is verified,
+using 23:12:09 UTC, not five failures for its five failing assertions. The
+current GUI run remains frozen and has not been modified.
+
+23:10 UTC: Stable local full run PASSED all 27 cases at 23:07:40 UTC, with
+`acceptance_passed=true` and both recorded processes gone. Its frozen harness
+is preserved at `~/master-complete-local-20260907-r1`; there were no harness
+failures in that run. Critical local screenshots (early close, hard and
+graceful extension layouts) were copied to the lifecycle evidence directory
+and visually inspected. Windows full is now live at
+`~/master-complete-windows-20260907-r1` (controller 910355). Stable source
+validation is also live at `~/master-source-stable-20260907-r1` (910422), with
+a 3072 MiB heap and the account's 10 GiB guard. Typecheck passed; layers are
+running. Its later Chromium/Electron unit checks are supplemental source
+gates; its local Electron window cannot disturb the Windows GUI. Do not
+start another heavy build until source validation exits and releases its
+build lock. Insiders Linux rebuild/requalification and freestyle remain.
+
+22:47 UTC: full Stable local run `~/master-complete-local-20260907-r1` is live
+(controller 816491, matrix 818892), with 5c2e8e2 and integrated VSIX 0.22.2.
+Ten gates passed; hard-evolving is in progress. Do not launch another matrix
+while it owns the shared lock. Windows full follows, then remaining Insiders
+requalification with the complete VSIX and fresh Windows freestyle. The
+Insiders Windows package/server are already 08c61; Linux is still 08553 and
+requires an exact-commit rebuild, preserving its prior package. Two proactive
+cross-release preflight corrections now pass 41 runtime tests; they are not
+yet staged into any active run. See the lifecycle hardening report. No product
+failure or new build is currently running; no personal profile was changed.
+
+22:33 UTC checkpoint: lifecycle repair `92679dee975` passed 44 harness checks
+on both the container and ArchSurface and passed first-attempt local and
+Windows GUI smoke (`harness-lifecycle-{local,windows}-20260907-r1`). Both runs
+are terminal. The input audit corrected a marker-only VSIX that omitted two
+accepted extension fixes: integrated 0.22.2 is `d126675` in the canonical
+Terminal Sessions repo, compiled with 9/9 unit checks. The full runner now
+requires the packaged-server probe instead of silently omitting it. Enabling
+its profile-payload check exposed and corrected one caller-side cancellation
+failure (about 22:27 UTC); ordinary and persistent payload probes now pass.
+Next: stage the complete candidate, run fresh full local and Windows matrices,
+requalify the integrated extension with Insiders as needed, then freestyle.
+No matrix is presently running and no personal installation has changed.
+See `harness-lifecycle-hardening-20260907.md` for evidence and rolling history.
+
+The latest user instruction replaces stop-and-await-user with automatic
+repair/resume. Run the existing master workflow (including Windows GUI
+freestyle) until it passes or the third harness failure in a rolling
+30-minute period triggers a repair cycle. Preserve evidence, stop scoped
+test jobs, improve and qualify the harness, then resume the interrupted
+workflow without routine confirmation. Retain failure timestamps across
+cycles; a qualified repair handles its trigger without erasing the history.
+All product, release-line, GUI, resource and acceptance gates remain intact.
+The full rule is in `AGENT.md`, the repository's `WORKFLOW.md`, and `HARNESS.md`.
+
+The failures below are the input to the current lifecycle/build-preflight
+hardening work. That work is in progress; this documentation change does not
+claim a new matrix or freestyle pass. The older stop descriptions below are
+historical and no longer require waiting for the user to resume after repair.
+
+## Historical harness stop triggered — 2026-09-07 21:46 UTC
+
+The then-current rolling 30-minute stop condition was triggered. Three distinct
+harness failures occurred between 21:37 and 21:46 UTC:
+
+1. Local preflight could not find the pinned 5c2e8e2 Linux desktop package.
+2. Local preflight rejected that correctly built Stable desktop because its
+   product JSON represents Stable as a missing/null quality field.
+3. The full-matrix launch wrapper tried to create its controller-PID file
+   before the runner created its run root.
+
+The first two were corrected and covered by the 33-test harness suite, but
+they still count as failed attempts. The third triggered the user rule, so the
+started local smoke was deliberately stopped and its exact scoped process
+groups were terminated. No Windows run started, no matrix result is accepted,
+and no test/build process remained for that run. The rule then required
+awaiting user direction; the latest automatic repair loop above supersedes it.
+
+## Historical harness stop rule — 2026-09-07 (superseded)
+
+The user replaced the baseline-relative reliability rule: stop and alert on
+the third harness failure within any rolling 30-minute period; continue with
+at most two. Count actual failed attempts across enabled settings, retaining
+their timestamps across retries, edits and run boundaries. The full rule is
+in `AGENT.md` and the repository copy `WORKFLOW.md`; `HARNESS.md` is aligned.
+The earlier reliability rule and stop report below are historical, not an
+additional active gate. This documentation update does not launch a test run
+or claim that the outstanding full-matrix and acceptance gates have passed.
+
+## User-authorized harness improvements — 2026-09-07
+
+The user requested "improve harness robustness" after the reliability stop.
+The new tooling commits `9c799f47093` and `8e64ae933ac` consolidate normal
+launch/reload readiness, remove focus changes from read-only probes, extend
+smoke to four reloads and three reopens, and collect Windows failure logs.
+See `harness-readiness-hardening-20260907.md`.
+
+Local and Windows smoke both passed on their first attempt. The full Windows
+qualification run at `~/harness-readiness-windows-full-20260907-r1` passed
+eight cases, then exposed a one-shot panel-tab focus assumption. Commit
+`7e064479626` adds a bounded wait for that visible input target and a focused
+mode in the shared runner. Fresh focused runs passed the drag regression and
+Terminal Sessions exact GUI workflow on both platforms:
+`~/harness-readiness-windows-focused-20260907-r1` and
+`~/harness-readiness-local-focused-20260907-r1`.
+Windows uses matching 5c2e8e2 client/server; local uses the explicit older
+6129346 harness baseline. All runs are terminal, with no runner left active.
+This completes the authorized harness improvement/qualification round.
+The full matrix has not been rerun on the final harness, overall reliability
+improvement remains unproven, and master-workflow acceptance remains paused.
+No personal build was replaced.
+
+Correction to the earlier r2 failure report: the first close/reopen succeeded;
+the following reload stalled for about 95 seconds. A missing remote-readiness
+check is established, but the resolver stall's root cause is still unknown.
+The stop report contains the corrected interpretation.
+
+## Historical harness-reliability stop rule — 2026-09-07 (superseded)
+
+Earlier user instruction: if harness errors are not significantly less frequent
+than before the refactor, stop the master workflow and alert the user; do not
+keep repairing/retrying autonomously. The full rule is in `AGENT.md` and the
+canonical tooling branch's `test/terminal-restoration/WORKFLOW.md`.
+Before the next full matrix, record a representative pre-refactor baseline
+from the retained logs. Review comparable per-lane rates after each harness
+interruption and attempted matrix, preserving failed attempts and repair cost.
+The existing smoke passes do not establish that this frequency gate passed.
+This instruction changes the workflow; it does not resume the paused run or
+claim that the stop threshold has already been measured or triggered.
+
+### Stop triggered — 2026-09-07
+
+The threshold is now measured and triggered. The frozen full Windows run
+`~/harness-windows-full-20260907-r1` passed smoke and
+`native-hidden-tmux-client`, then stopped before product assertions in
+`native-title-process-reattach`: strict workspace lookup did not decode the
+`%2B` in the stored Remote-SSH authority. This is a harness defect. The
+pre-refactor comparable sequence had one harness abort then a 26-case pass;
+the refactor qualification plus full attempt has 3/5 failed Windows attempts
+and 2/3 failed Local attempts. That is materially worse, not significantly
+less frequent. Under the user rule, **stop**: do not repair/retry, do not run
+the master workflow, and alert the user. Evidence and exact counts are in
+`harness-reliability-stop-20260907.md` and its evidence directory. No test or
+build process remains live; no candidate is accepted.
+
+## Harness consolidation — 2026-09-07
+
+At the user's request, implementation is underway to consolidate the harness
+before resuming the main workflow with it. `HARNESS.md` and
+`scripts/run-restoration-matrix.py` are the new entry point/documentation.
+The old Windows run was deliberately not modified while live:
+`~/vscode-windows-remote-full-5c2e-r2-20260907-185305`, dispatcher 536099.
+It has now completed: **all 26 cases passed**, verified on 2026-09-07 at
+19:13 UTC. The dispatcher is no longer running. This was the old harness;
+do not call it a full-suite validation of the new controller.
+
+- New shared runner: strict candidate manifest, complete platform hook set,
+  explicit Node/client/server/extension identity, required-commit ancestry,
+  frozen Arch/Windows harness copies and run-specific Windows tasks, GUI smoke
+  gate, shared matrix lock, bounded stages, timestamped results and PID/start
+  identity status checks. Old main Stable/Insiders wrappers now delegate.
+- 29 runner checks passed locally and on Arch, plus 7 Windows input checks,
+  3 scoped local-helper cleanup checks, and the existing scope/close/topology
+  checks. Windows build-wrapper
+  tests passed 4 real PowerShell fixtures; evidence on the VM:
+  `AppData/Local/Temp/restoration-build-wrapper-09f45f8d86da485a8f6a2658e1ed0c95`.
+- Real Windows preflight passed in `~/harness-preflight-20260907-r2`.
+  Local preflight correctly rejected the still-missing 5c2e local client in
+  `~/harness-local-missing-build-20260907-r1`.
+- Windows GUI smoke **passed** in `~/harness-windows-smoke-20260907-r3`.
+  Local GUI smoke **passed** in `~/harness-local-smoke-20260907-r3`, using the
+  explicitly pinned older 6129346 local package for harness qualification
+  only. Both tested native keyboard/mouse, screenshot, normal close and reopen;
+  this does not validate restoration on the missing newer local package.
+  Final Windows smoke `~/harness-windows-smoke-20260907-r4` also **passed** at
+  19:28 UTC after the local correction. Both lanes now qualify the basic
+  harness lifecycle. No full comprehensive run through the new controller has
+  yet completed. Screenshots and metadata are copied under workspace
+  `evidence/harness-qualification-20260907/`.
+- Preserved setup failures: Windows r1 lacked a process-local execution-policy
+  flag; Windows r2 parsed a forward-slash path through cmd.exe's `type` command.
+  Local r1 exposed virtualenv symlink resolution; local r2 exposed a dconf
+  process retaining the debug listener after normal exit. Each boundary was
+  corrected and covered by tests. r2 runs were intentionally interrupted once
+  their harness cause was established, never counted as product failures.
+- Local normal-close cleanup captures only same-user dconf proxy watchers
+  parented by the exact desktop and holding its debug listener. It requires
+  proven desktop exit before retiring the captured helper; PID/start-time,
+  executable and pidfd checks prevent cleanup of a reused/unrelated process.
+- Windows and server candidate is full commit
+  `5c2e8e2eb17082abeae7f45c689eb36ee9c9b8f1`, an integration merge combining
+  accepted stack 6129346 and the newer 929a75 stack. The omitted fallback-title
+  fix caused an existing regression to fail on 929; that case has now passed
+  in the live 5c2e run. This is an integration-composition correction, not a
+  newly established upstream bug. The new manifest requires both stacks.
+- The Windows package itself built successfully; its old wrapper mistook
+  Robocopy success 1 for failure. The corrected wrapper validates a separate
+  child process and the build/finalizer normalize successful native status.
+  The attempted local build did not compile: first a stale Node path, then a
+  missing explicit cwd. The new build runner rejects those conditions before
+  building and checks the hard 10 GiB account limit/headroom.
+
+No new candidate is accepted or handed off yet. The master-workflow goal is
+currently paused (verified with the goal state); do not describe a full matrix
+or build as running without checking its process. Preserve the original
+Insiders-first, Stable, enabled-lane and outer freestyle requirements. The
+tooling worktree is `/home/dev/vscode-harness-runtime`, owned by the canonical
+repo on branch `tooling/terminal-restoration-harness`.
+The implementation and validation documentation are committed there as
+`da1ec97f55d`, followed by executable-mode preservation for clean Git archives.
+
+## Active matrix override — 2026-09-06
+
+At the user's request, Linux → Remote SSH is temporarily disabled for the
+master workflow until explicitly re-enabled. Required lanes are local Linux
+and Windows 11 → Remote SSH on ArchSurface, for both Insiders and Stable and
+for Terminal Sessions integration. Record the disabled lane as
+`SKIPPED (user-disabled)`, not passed; preserve its tests and evidence. The
+Windows GUI freestyle outer loop and all other gates remain required. This
+overrides historical three-environment requirements in the checkpoints below;
+see `/workspace/AGENT.md` for the authoritative workflow.
+
+## Latest verified checkpoint
+
+- Update 19:34 UTC: Windows resume92053 remains live; core bundle passed
+  (143058ms,24bundles, syntax checks) and packaging started. Verified node18108
+  at21:33:47 local time, CPU5.984375s. Previous build82128 is terminal, do not
+  resume its handle. No Arch build/test is live. Independent branch HEAD
+  63d2ba6c774 adds documentation/scripts only over tested/runtime b63e9f4cc48.
+  Local GUI13934 passed and screenshot was inspected. Before integration,
+  add/verify cancellation during the initialization replay/performance-marks
+  awaits so backend readiness cannot be signaled after a later shutdown;
+  documented in panel-incomplete-revival-fix.md. Matching independent server
+  build remains ready to run after Windows heavy packaging finishes.
+
+- Update 19:31 UTC (21:31 Arch/Windows local time): local independent GUI13934
+  PASSED, including exact names and tmux clients; screenshot inspected and
+  artifacts copied to `evidence/panel-revival-independent-local-r1/`.
+  Windows82128 failed at core bundling because fresh src lacked generated
+  codicon.ttf. This was a staging error, not a GUI/product failure. Updated
+  RebuildCoreOnly to run upstream copy-codicons, API-name and extension-point
+  generated-resource tasks. Resume92053 is live and generated-resource tasks
+  are progressing. No Arch GUI or heavy build is live. Matching server build
+  remains prepared/not started. Earlier checkpoint times below that were
+  labeled UTC in this session actually used Arch/Windows UTC+02 log time.
+
+- Update 21:29 UTC: candidate independent fix b63e9f4cc483306cf4fcb09b501a6fbddb928ac5
+  PASSED full client typecheck, layer checks, transpile, and15source tests
+  (14585 exit0). Includes real-backend retention, canceled-before-ready,
+  canceled-in-flight, and successful replacement tests. Earlier typecheck
+  failures were fixture type errors, corrected before this pass. The fix now
+  waits for attachment before backend readiness/persistence, retains recovery
+  records until replacement, refreshes the initial snapshot after readiness,
+  and uses cancellation to reject late storage writes.
+  Local GUI probe13934 is running in
+  `~/vscode-native-panel-reopen-close-local-independent-20260906-r1`, native
+  close/reopen/early-close/reopen, zero delay. Both closes completed; final
+  assertions running. Windows independent build82128 is running from canonical
+  archive SHA2561e6e93fb6c54aebb5aa91b57ef5eff4b02c4e1fe73616a40976865b50dffef89.
+  Stager preserves3c833 app and old src subtree; dependency/build/extension
+  manifests match3c833. Matching server script is prepared, not yet run:
+  `scripts/build-panel-revival-independent-server.sh`. Arch server build source
+  mirror is detached b63e9f4cc48; do not build while Windows heavy build runs.
+  No integration or Stable acceptance yet. Regression branch7a3e6781037 has
+  type-correct fixtures; its earlier behavioral RED is preserved. Revalidate
+  current handles before assuming any job is live or complete.
+
+- Update 21:16 UTC: surrounding TerminalService suite84307 PASSED11tests
+  on partial fix2bc43408e27. New real-backend regression3da09bd36e2 is clean
+  RED (30247 exit1, one expected assertion, no fixture failure):
+  `RemoteTerminalBackend.getTerminalLayoutInfo()` removes both buffer and
+  layout before any attachment. The regression branch adds only an export
+  of the existing backend class for testing, not a behavioral change.
+  Actual backend is constructed through workbench test DI; only transport
+  RPCs/events are faked. This confirms why the three passing service tests
+  are not full fallback coverage. No source/build/GUI job is currently live.
+  Next: preserve the previous coherent records until complete replacement,
+  refresh them after successful attachment so a retained old snapshot cannot
+  create duplicates on a subsequent reload, and add corresponding backend
+  tests. Do not call2bc434 a complete fix or build/handoff it as accepted.
+
+- Update 21:13 UTC: independent implementation2bc43408e27 now passes all
+  three focused source regressions (87442 exit0; transpile4442ms, tests3pass).
+  It bounds attachment waiting by the existing2000ms deadline, prevents a
+  late attachment from initiating shutdown persistence, and skips empty
+  layout publication while a restored process lacks its persistent ID.
+  Regression branchdb58df8c8a7 is verified clean RED (56058 exit1, three
+  assertions) on upstream production, including corrected missing-ID fixture.
+  The first implementation test failed from a mistakenly removed timeout
+  import; corrected in3a0450bded8, then successfully rerun. Both branches
+  mirrored to Arch. No GUI/build has been run for this partial implementation.
+  Next required code work is real backend fallback preservation: both backends
+  currently consume saved buffer/layout before attachment; simply waiting or
+  skipping an empty write does not retain those records at a shutdown timeout.
+  Retain coherent recovery data until a complete replacement is published,
+  without allowing stale state to revive duplicate processes on later reloads.
+  Add actual backend coverage rather than treating the fake-backend source
+  tests as proof of the full data path. Surrounding TerminalService tests are
+  now being run. Stable and personal installations remain unchanged.
+
+- Update 21:03 UTC: diagnostic GUI43002 completed RED (expected3, stored1,
+  visible1). Screenshot inspected; full Windows logs/workspace storage and
+  server ptyhost log copied to
+  `evidence/windows-panel-incomplete-revival-diagnosis-r1/`.
+  The trace proves that restored panel attachments8/9/10 were still pending
+  when shutdown wrote only background11/12; next launch read11/12. An empty
+  panel layout had already been written before shutdown. Diagnosis and second
+  upstream research are documented and committed on diagnosis branch
+  aa073fce2c4 (mirrored). No credible matching PR was found.
+  Extended isolated source regression79e0a947e3f confirms both1ms and3000ms
+  attachment cases RED, tool25348 exited1 with two expected assertions and no
+  fixture failure; transpile passed. The late case rejects writes initiated
+  after the2000ms shutdown deadline. Independent fix branch
+  `fix/terminal-panel-incomplete-revival-current` is created directly from1512,
+  HEAD5a2051ca92d contains only the regression commits. No production fix yet.
+  All GUI/build/source-test handles mentioned here are terminal; no test is
+  currently running. Next: implement restoration-aware snapshot/layout
+  publication with bounded shutdown and retained fallback state, then focused
+  source and both enabled GUI lanes before integration/full matrices.
+
+- Update 20:55 UTC: Windows diagnostic build31599 completed successfully;
+  matching server build56432 completed and installed3c8330bd096 in the new
+  isolated `.vscode-server-oss-panel-revival-diagnosis` root. The previous
+  packaged server was verified as5c600 and preserved as
+  `vscode-reh-linux-x64-pending-editor-control-5c600f8a6f`; the first preflight
+  rejected a stale071c assumption without changing it. Native Windows GUI
+  diagnostic rerun is starting in
+  `~/vscode-native-panel-reopen-close-windows-diagnosis-20260906-r1`.
+  Regression branch13ecc8bb240 adds exact original-name assertions and is
+  mirrored to Arch. Earlier passing controls predate that added assertion.
+
+- Newest activity: upstream early close during process revival is now GUI RED
+  without Save As or Terminal Sessions. Tool41030 exited1 in
+  `~/vscode-native-panel-reopen-close-windows-upstream-20260906-delay4`:
+  three named terminals became one fresh terminal. Upstream settled control
+  59307 PASSED in `~/vscode-native-panel-reopen-close-windows-upstream-20260906-settled-r1`.
+  Both used ade8 (unmodified production relative to1512), matching server.
+  Preserved RED evidence: `evidence/windows-reopen-early-close-upstream-delay4/`.
+  Candidate renamed Save As control53432 also FAILED (one fresh terminal),
+  with trace evidence `evidence/windows-save-early-close-renamed-r1/`.
+  Source regression b68fc530ce8 is clean RED (99935): expected41,42,43, got[].
+  Local source GUI probe3332 PASSED in
+  `~/vscode-native-panel-reopen-close-local-upstream-20260906-delay0`;
+  local evidence `evidence/local-reopen-early-close-upstream-delay0/`.
+  Diagnosis branch `diagnose/terminal-panel-incomplete-revival-current`
+  has instrumentation3c8330bd096 (only client terminal files). Windows build
+  tool31599 is RUNNING from its verified canonical archive; it preserves5c600
+  in `VSCode-win32-x64-pending-editor-control-5c600f8a6f`.
+  No heavy Arch build is running. Matching diagnostic server packaging and
+  instrumented Windows GUI rerun are next. All previous GUI handles, and
+  source-transpile/test handles85486,44236,99935, are terminal. No production
+  fix or Stable backport yet. See `panel-incomplete-revival-diagnosis.md`.
+
+- Goal remains incomplete. Candidate Insiders integration is
+  `5c600f8a6f101337444d519286c0e064b7c68422` (twenty accepted fixes plus two
+  pending fixes). Independent branches for the pending fixes are
+  `fix/terminal-revive-live-process-current` (`f487eff2255`) and
+  `fix/terminal-editor-pending-attachment-current` (`e023308edc0`).
+- Corrected Windows GUI matrix FAILED: tool session40171 exited1; Arch
+  dispatcher3007489, evidence root
+  `~/vscode-pending-editor-guard-windows-matrix-20260906-r2`, outer log
+  `~/vscode-pending-editor-guard-windows-matrix-r2.log`. Revalidate this process
+  has no live dispatcher3007489. Both Windows client and remote server
+  identify5c600. Preserve this failed run; do not resume it as a passing matrix.
+- Passed so far: packaged-server check, hidden-client cycles, title/process
+  reattachment, missing-PTY editor title, supplementary seeded overlap,
+  post-restoration editor-to-panel move, drag-and-drop, and native hard
+  evolving layouts (all three restarts), and native graceful evolving (normal
+  desktop exits verified), and all three hard mixed-ID repetitions.
+  Terminal Sessions hard evolving also passed all three restarts with VSIX0.22.1
+  (final four-session topology and delayed checks). Its final screenshot is
+  preserved as `evidence/pending-editor-guard-windows-matrix-r2/ts-hard-final.png`
+  and visually checked. Terminal Sessions graceful evolving also passed all
+  three restarts, with normal exits verified and final four-session topology;
+  screenshot `ts-graceful-final.png` is saved in the same evidence directory.
+  The Terminal Sessions exact GUI Save Workspace As / reload / close-reopen
+  workflow also passed. Both renamed-panel-terminal restart cases passed,
+  preserving exact names and tmux sessions. Native Save Workspace As panel
+  layout FAILED: expected three panel terminals after normal close/reopen,
+  observed one. Later workspace/startup-close cases did not run.
+- New failure evidence is saved in
+  `evidence/windows-native-save-panel-failure-r2/`: before/after GUI captures,
+  failed screenshot (visually confirmed one terminal), full isolated Windows
+  logs/workspaceStorage, and relevant remote-server log sets. The pre-close
+  new-renderer capture has no visible terminals yet. Investigate rapid normal
+  close during Save Workspace As restoration; do not yet call this a new
+  defect or a harness failure. No Terminal Sessions is involved in this case.
+  Create an isolated reproduction branch, reproduce on current upstream
+  Insiders, then follow the research/diagnosis gates if a product failure is
+  established. All release/backport/handoff gates remain paused.
+- Isolated test branch `test/terminal-save-workspace-early-close-current` is
+  now b5a6e4200e9, mirrored to Arch. It inherits test-only infrastructure over
+  upstream1512, not production fixes. Safe Windows helper and exact-count
+  checks pass. New wrapper `save-workspace-early-close-windows.sh` supports a
+  settled control via `VSCODE_SAVE_CLOSE_WAIT_FOR_TERMINALS=1` and holds the
+  matrix lock. Candidate focused repeats94273/r1 and49015/r2 both passed, so
+  the matrix failure is intermittent. Removed the extra pre-close CDP topology
+  read after r1 to avoid shifting the original timing. Failure log
+  `logs/20260906T193243/window1/renderer.log` reports missing PTY348 after
+  reopening; this is a lead, not a diagnosis.
+  Upstream focused run28383 (Arch wrapper3070448, native child3070453) finished in
+  `~/vscode-save-workspace-early-close-windows-upstream-20260906-r1`, using
+  Windows control `VSCode-win32-x64-upstream-control-ade8b90918` and matching
+  server in `~/.vscode-server-oss-hidden-current`. ade8 changes only test files
+  relative to1512. It exited2 because Save Workspace As did not complete the
+  renderer/remote reconnection; this is not a discriminating RED for the new
+  post-close failure. Artifacts copied to `evidence/windows-save-early-close-upstream-r1/`.
+  Read-only GUI inspection during28383 shows Disconnected from SSH immediately
+  after Save Workspace As, before the intended close step. A screenshot is
+  preserved in that run's artifacts as `upstream-disconnected-before-close.png`.
+  This earlier failure boundary must not be conflated with the candidate's
+  missing-panel-after-close failure; a discriminating upstream reproducer is
+  still needed.
+- Next reduction25044 completed PASS:
+  `~/vscode-native-panel-startup-close-windows-upstream-20260906-r1`, log
+  `~/vscode-native-panel-startup-close-windows-upstream-r1.log`, port19522.
+  Same upstream ade8 client/server; existing native reload-close mode with
+  `VSCODE_RAPID_CLOSE_INITIAL_WORKSPACE_FILE=1`, three panel terminals, no
+  Save Workspace As and no Terminal Sessions. This avoids the earlier Save As
+  disconnection. Inspect its actual result rather than attributing every
+  upstream failure to the newly observed candidate anomaly.
+  It retained all three panel terminals after ordinary reload/early close, so
+  this does not establish a new upstream RED. Candidate settled-close control
+  completed PASS in
+  `~/vscode-save-workspace-settled-close-windows-candidate-20260906-r1`, log
+  `~/vscode-save-workspace-settled-close-windows-candidate-r1.log`, with
+  `VSCODE_SAVE_CLOSE_WAIT_FOR_TERMINALS=1`. Same5c600 client/server. Continue
+  reducing/repeating the actual failure; do not claim the missing-PTY title
+  error, startup timing, or a previous fix as the cause without evidence.
+  Settled control55848 is terminal. Candidate early-close repeat r3 FAILED
+  (tool38233 exited1) in `~/vscode-save-workspace-early-close-windows-candidate-20260906-r3`.
+  Exact result: two panel terminals instead of three, confirmed by screenshot.
+  Evidence is copied to `evidence/windows-save-early-close-candidate-r3/`.
+  Upstream no-Save-As timing probe45333 is running in
+  `~/vscode-native-panel-startup-close-windows-upstream-20260906-delay2` with
+  a two-second delay after renderer reload, ade8 client/server, port19522.
+  Matrix40171 and focused handles94273,49015,28383,25044 are terminal; do not
+  poll them as live jobs. Preliminary upstream research is recorded in
+  `save-workspace-early-close-regression.md`; no exact candidate PR identified.
+- Visual follow-up before handoff: the hard Terminal Sessions final screenshot
+  has yellow warning badges on terminal labels (and crowded panel-title text).
+  Identify the warning tooltip through native GUI hover after the active matrix
+  finishes; do not assume the badges harmless or a new defect. Read-only
+  inspection of the ongoing fresh graceful case did not show those badges.
+  Do not perturb its input sequence to inspect a previous case.
+- Do not run local GUI tests concurrently with this matrix: shared ports.
+  The packaged local production control is `VSCode-linux-x64-control-5c600f8a6f`
+  under `~/src/vscode-hidden-client-integration-work`; the unsuffixed package
+  there is diagnostic071c, not the production candidate.
+- Earlier local panel-loss anomaly remains unexplained. Evidence and caveats:
+  `local-layout-consumption-regression.md`. No speculative fix23. Preserve
+  original failing artifacts. New diagnostic/test documentation is in
+  `ef00664a258` / `0bdd94626f0`; these do not change the runtime.
+- Prepared diagnostic probe in test branch9894058291e (mirrored to Arch):
+  `local-layout-gap-crash-probe.sh`, invoked via `VSCODE_RAPID_CLOSE_SCRIPT`
+  in the native harness's reload-close mode. Its helper reads SQLite and
+  deliberately crashes the exact local desktop at an observed missing-layout
+  gap, then the GUI harness reopens and checks identity. Diagnostic only, not
+  release acceptance or a claimed cause. Four pidfd targeting/timeout/exit
+  helper tests passed both here and on Arch. New files are staged in Arch's
+  harness directory, but the GUI probe has not run: wait for Windows40171 to
+  finish before using diagnostic071c in a fresh isolated local profile.
+- Still required: complete/inspect the enabled Insiders matrices and resolve
+  the anomaly; Stable backports of the two pending fixes and both enabled
+  Stable matrices; then the Windows freestyle outer gate. No personal build
+  replacement or new freestyle acceptance is claimed.
+
+## Historical checkpoints (chronological)
+
+The entries below preserve the investigation as it happened. Their uses of
+“current” and “running” refer to the time of each entry, not current liveness;
+consult the latest verified checkpoint and actual processes first.
+
+## Current issue
+
+Hidden extra tmux client after native terminal move editor → panel and Reload
+Window. Reproduced twice using GUI mouse/keyboard on Windows → ArchSurface
+with stock tmux and Terminal Sessions disabled. Second run captured both
+clients for 30 additional seconds, with exactly one visible panel terminal.
+See `hidden-tmux-client-regression.md` and `evidence/hidden-client-windows-r2`.
+
+## Source and builds
+
+- Current upstream main verified at `1512d0c4bf14ee644cf3e8617930beae20999e00`.
+- Canonical isolated branch `test/terminal-hidden-tmux-client-current` contains
+  only the test/harness additions on that upstream base.
+- ArchSurface's build mirror has been recreated at
+  `~/src/vscode-terminal-editor-fix`; canonical branches remain in the workspace.
+- Isolated Linux source: `~/src/vscode-hidden-client-current-work/src`.
+  Build logs: `~/src/vscode-hidden-client-current-work/logs/`.
+  Build was started with `build-hidden-client-current-linux.sh`; revalidate
+  live process and exit file before taking further build actions. Initial
+  invocation lacked BUILD_SOURCEVERSION; the workspace script now sets it.
+  If package commit is missing, rebuild packaging with the canonical source
+  commit explicitly exported. Do not accept unidentified binaries.
+  Update: initial client packaging passed, but had null commit. Repackaging
+  with explicit BUILD_SOURCEVERSION passed and reports `ade8b90918b...`.
+  Server compilation first regenerated stale upstream `monaco.d.ts`, then
+  failed an unrelated protected-property mangler assertion (`getTooltip` in
+  sessionChangesEditor). The supported `compile-build-without-mangling` path
+  is now running via `build-hidden-client-server-unmangled.sh`, followed by
+  server bundle/package tasks. No application visibility patch was made.
+  Update: legacy no-mangle compilation exhausted its 6 GB heap (exit 134).
+  The upstream esbuild server CI lane completed successfully via
+  `build-hidden-client-server-esbuild.sh`; its source tree is clean again
+  after reversing only the generated monaco declaration change. Both Linux
+  packages identify commit `ade8b90918bbe1738b94fbb60e84509208da567b`.
+  Matching server staged at
+  `~/.vscode-server-oss-hidden-current/.vscode-server-oss/bin/ade8b90918bbe1738b94fbb60e84509208da567b`.
+  Installer preserves actual source package version (1.138.0), rather than
+  inheriting 1.135.0 from the compatibility product metadata template.
+- Isolated Windows source/output root:
+  `%LOCALAPPDATA%\vscode-hidden-client-current`.
+  `build-hidden-client-current-windows.ps1` runs through SSH, leaves the old
+  accepted installation intact, and writes `build.log`/`build-ready.json`.
+  Source archive was generated from canonical commit
+  `ade8b90918bbe1738b94fbb60e84509208da567b` (test-only changes on current main).
+
+## Next gates
+
+1. Finish and verify current-Insiders client/server build provenance.
+2. Reproduce the native Windows failure on that unmodified production source;
+   exercise the local and Linux-remote settings too.
+3. Upstream research, diagnosis branch, second research/PR checks, independent
+   fix only after red evidence; follow the full inner workflow and matrices.
+4. Only then run the new outer freestyle acceptance loop.
+
+Exploratory local r4 passed all three reload/close-reopen cycles on the older
+available package; Windows r1/r2 failed on accepted Stable integration. Neither
+result substitutes for the current-Insiders gate.
+
+No-move reduction `vscode-hidden-client-windows-no-move-20260906-r1` stopped
+with a Windows GUI task timeout during Ctrl+A before terminal creation.
+This is a harness/infrastructure failure, not a product result. Retry after
+the Windows build has completed to avoid competing desktop/build activity.
+
+Current-source local GUI run:
+`~/vscode-hidden-client-current-local-20260906-r1` (debug port 19812).
+It passed all three reload/close-reopen cycles with exact client counts.
+Linux → Remote SSH current-source run is now
+`~/vscode-hidden-client-current-linux-remote-20260906-r1` (port 19812).
+It passed all three reload/full-close-reopen cycles with exact client counts.
+The actual server process path was verified to contain the matching commit,
+and its installed ptyHostMain.js SHA-256 matches the fresh packaged file:
+`c200ca1ee3388fb1489a007b0e6427687ec0aa25c1c783c0651be40ff9d25b4e`.
+The isolated Linux client uses the existing Remote SSH compatibility product
+metadata template, with correct source version/commit, and VSDA. Application
+JavaScript remains the fresh unmodified-production-source build.
+Windows npm ci completed after 16 minutes; the existing build handle then
+continues into packaging. Do not restart that live handle merely because logs
+are quiet.
+Update: that packaging attempt exited 1 because the Copilot build requires
+VSCODE_PUBLISH_COUNTER for Insiders. The build script now sets local counter 1
+and supports `-Resume`; the resumed packaging skips npm ci and preserves the
+isolated source. Check the resumed process/build-ready marker, not the earlier
+failed attempt, before taking the next action.
+
+Comparison branch prepared in the canonical repository:
+`test/terminal-hidden-client-integration-current`, worktree
+`/home/dev/vscode-test-hidden-client-integration-current`. It merges current
+upstream into the accepted 20-fix Insiders integration without conflicts.
+This is for an upstream-vs-integration regression comparison, not a new fix.
+If the native Windows test passes upstream but fails integration, classify
+the failure as downstream rather than claiming an upstream-red regression.
+Comparison commit `4b8816e32ad` has been pushed to the ArchSurface build mirror
+and is building at `~/src/vscode-hidden-client-integration-work/src` using
+`build-hidden-client-integration-linux.sh`; logs are under that root's `logs`.
+Dependency reuse is guarded by an empty diff of all manifests/lockfiles versus
+the exact same current upstream base. The mirror needed repository-local
+`receive.shallowUpdate=true` to accept the preserved shallow source history.
+No accepted build or personal profile was replaced.
+
+Windows resumed build remains live: node PID 11880 CPU time increased on
+successive probes and `.build/extensions/copilot/dist/extension.js` was written
+at 11:32:03 (19,647,132 bytes). Quiet logs alone are not a stalled-build result.
+The Copilot packaging task completed at 11:39:34 after 703,916 ms; Windows
+continued into extension-media compilation. Do not repeat npm ci or kill it.
+The integration bundle initially lacked generated codicon.ttf; the build
+entry point now includes upstream `copy-codicons` preparation and supports
+resuming with staged dependencies (`VSCODE_REUSE_STAGED_DEPS=1`). The resumed
+build logs remain in the same integration root; inspect actual process and
+log timestamps because the earlier build.exit still contains the first error
+until the new attempt finishes.
+Update: integration client/server build completed with exit 0 and both package
+identity checks passed at `4b8816e32addd4a9cbd3b43a575c3576e477e001`.
+Matching server is staged under `~/.vscode-server-oss-hidden-integration`.
+The initial staging command had a mistyped commit suffix; this was corrected
+and all three product identities checked before launching any test.
+Current integration Linux → Remote SSH run:
+`~/vscode-hidden-client-integration-linux-remote-20260906-r1` (port 19812).
+This is a comparison/red-gate run, not a production fix or acceptance pass.
+Result: this integration run FAILS on the first reload with one rendered
+panel terminal and two tmux clients persisting across the 30-second follow-up.
+The same current upstream production source passed this exact Linux remote
+case. The issue is therefore demonstrated downstream; do not force or claim
+an upstream-red result. Selected GUI evidence is in
+`evidence/hidden-client-integration-linux-r1`.
+
+Regression-stage upstream research is saved in
+`hidden-client-upstream-research.md`; no credible candidate PR was found.
+Canonical diagnosis branch/worktree:
+`diagnose/terminal-hidden-client-current` /
+`/home/dev/vscode-diagnose-hidden-client-current`, logging commit `d3eb5ba2497`.
+It logs remote attachment IDs, revived-ID lookup and fallback only.
+The remote integration-work source worktree has switched to that diagnosis
+branch for a new build. Control client/server packages were moved to
+`VSCode-linux-x64-control` and `vscode-reh-linux-x64-control` in the same root.
+The next packages produced there are DIAGNOSIS packages, not accepted fixes.
+Diagnose with the GUI regression, then do the second research gate before
+implementing a fix. Windows upstream packaging remains a live separate job.
+
+### Confirmed live-snapshot duplication (2026-09-06 continuation)
+
+Windows packaging completed successfully after adding the installed SDK
+signtool directory to PATH and using the package-only resume. The new current
+upstream client passed all three native reload/full-close cycles on Windows
+Remote SSH: `~/vscode-hidden-client-current-windows-20260906-r1`. All three
+unmodified-production-source GUI controls now pass this reproducer.
+
+Diagnosis commit `1bd1a984952fc119c2c7f428c1a1d15e8e513f6c` fails Linux Remote
+SSH in `~/vscode-hidden-client-diagnose-linux-remote-20260906-r2`. Its log proves
+saved ID 5 has the same live PID 2416273, workspace and nonce, but revival
+still creates ID 6. Attachment succeeds; fallback is not involved. See
+`hidden-client-diagnosis.md` and updated mechanism-stage research. No credible
+candidate upstream PR was identified. Diagnosis documentation is committed
+as `1cef58ce6ce` in the canonical diagnosis branch.
+
+Added a real-shell public-service boundary regression on isolated upstream
+branch `test/terminal-revive-live-process-current`, commit `4aec2f9bc5f`, local
+worktree `/home/dev/vscode-test-revive-live-process-current`. Unlike the GUI
+control, this explicitly supplies the live snapshot generated by our patches.
+Do not conflate the two results. The remote integration-work source is now
+on this test-only branch; its installed diagnostic server/package is still
+the prior diagnostic build. Source transpilation passed in four seconds.
+First unit-run attempt had no development Electron binary (exit 127); rerun
+with normal test-runner prelaunch to obtain it. Logs:
+`~/src/vscode-hidden-client-integration-work/logs/live-revival-test.log`.
+
+No new production fix or Stable backport has been made, and no personal
+installation/profile has been replaced. Next: establish the boundary test's
+red result, then independent Insiders fix and all remaining master gates.
+
+### Independent fix and integration build (later 2026-09-06)
+
+The real-shell boundary regression was red on unmodified Insiders (PTY 2
+allocated rather than keeping live PTY 1). The final isolated test branch is
+`test/terminal-revive-live-process-current` at `0119514fbfe`. It hosts the real
+PtyService in a child process, mirroring production host lifetime, and waits
+for all shell exits. An earlier in-process version hit existing service-owned
+subscription/addon disposable bookkeeping in the test tracker; the test does
+not disable global tracking or change unrelated production disposal behavior.
+
+Seven safety cases: matching live identity, repeated/concurrent live revival,
+missing original process, mismatched PID, nonce, workspace, and empty nonce.
+Upstream: 5 passing, 2 failing (the two live reuse cases). Independent fix
+`fix/terminal-revive-live-process-current` at `f487eff2255`: all 7 passing.
+Logs copied to `evidence/live-process-revival-20260906` in this workspace.
+Production change reuses a PTY only with matching positive PID, workspace and
+nonempty nonce; otherwise normal revival remains intact.
+
+New candidate integration:
+`integration/terminal-restoration-fixes-live-process-current`, commit
+`2e6e8d3254163d76dc06ec1b2e00c3c2143cc6b2`, worktree
+`/home/dev/vscode-integration-live-process-current`. Contains the prior twenty
+fixes plus this independent candidate; diagnosis logging is not merged.
+The comprehensive dispatcher now starts with the hidden-client GUI case.
+
+Full integration typecheck passed after running upstream
+`node build/npm/electronTypes.ts` to obtain the missing checksum-verified
+Electron declarations. Layer check and Linux client/server packaging are
+running on ArchSurface in the existing integration build root. The source
+there is now the integration candidate, not the isolated test/fix branch.
+
+Windows source archive SHA256:
+`67abd461e868ae374a556ab6d1a0d96e6ba1dc09ecf80944d225784378c7c211`.
+The staging script preserves the upstream control package and marker, checks
+the archive hash and baseline marker, overlays the canonical archive, then
+rebuilds core and repackages. Canonical diff proved no deletions or changes to
+build tooling, extensions or dependency manifests/lockfiles before reuse.
+Windows root remains `%LOCALAPPDATA%/vscode-hidden-client-current`;
+upstream control is `VSCode-win32-x64-upstream-control-ade8b90918`.
+Build handle 82816 is live; do not restart solely for quiet output.
+All GUI and comprehensive gates for this new integration, all Stable gates,
+and the next outer freestyle round remain outstanding. Personal setup intact.
+
+Update: integration layer check and Linux desktop/server packaging passed;
+both package commits are exactly `2e6e8d3254163d76dc06ec1b2e00c3c2143cc6b2`.
+All nine changed source-test files were selected by the focused test glob:
+67 tests passed (including the 7 new boundary cases). Logs are copied into
+the workspace evidence directory. The matching server is staged in
+`~/.vscode-server-oss-live-process-current/.vscode-server-oss/bin/2e6e8d3254163d76dc06ec1b2e00c3c2143cc6b2`.
+Linux Remote SSH native GUI run is live at
+`~/vscode-live-process-current-linux-remote-20260906-r1`, handle 68145.
+Its first reload has retained one tmux client; wait for all cycles before
+claiming the focused GUI gate. Windows core bundling completed and packaging
+is continuing under handle 82816 (Node PID 13372).
+
+Do not run full three-setting stress suites concurrently without assigning
+distinct backend tmux session/port namespaces: their default ports coincide.
+The current focused Linux and Windows runners use distinct ports 19812/19813.
+
+The integration Linux Remote SSH GUI run completed successfully: all three
+reload and full GUI close/reopen cycles retained one visible panel terminal
+and exactly one attached tmux client. The installed ptyHostMain.js SHA256
+matches the packaged file:
+`3207a72866af21c37d4fdc06d5bbb28d235c271f3d9128a6a5c3ca99993f6e51`.
+Local integration GUI run started in
+`~/vscode-live-process-current-local-20260906-r1` on port 19812.
+Windows package job remains live (PID 13372 CPU time advanced from 126.98 to
+165.31 to 269.08 seconds); quiet package logs are not a stopped process.
+
+Update: Windows packaging completed successfully at 12:36:44 CEST. Both its
+build-ready marker and raw product commit matched candidate `2e6e8d32541`
+before applying Remote SSH compatibility metadata. Matching Windows → Remote
+SSH native GUI regression started as handle 57811, with evidence directory
+`~/vscode-live-process-current-windows-remote-20260906-r1`, port 19813. It uses
+the new Windows binary at `%LOCALAPPDATA%/vscode-hidden-client-current/VSCode-win32-x64/Code - OSS.exe`
+and `~/.vscode-server-oss-live-process-current` on ArchSurface (do not use the
+older wrapper's hardcoded hidden-current server root).
+Local GUI handle is 70894, evidence `~/vscode-live-process-current-local-20260906-r1`.
+Once these complete, run the complete comprehensive Insiders suites in all
+three settings, sequentially unless ports/session names are isolated. No
+Stable backport until those gates pass. All three builds/tests still use the
+candidate `2e6e8d3254163d76dc06ec1b2e00c3c2143cc6b2`; no new accepted release yet.
+
+Local focused GUI completed successfully: three reload/full-close cycles,
+one panel terminal and one tmux client throughout. Comprehensive local
+Insiders matrix started in
+`~/vscode-matrix-insiders-local-live-process-20260906-r1`, using the exact
+candidate client/server/source and native-first VSIX 0.22.1 (live handle 66224).
+Its packaged-server gate has passed and its hidden-client GUI case is running.
+The Windows
+focused test remains live on its separate port 19813 and has passed its first
+reload. Do not start another full matrix with the same default case ports
+until the local matrix has completed or stopped.
+
+Update: Windows focused GUI completed successfully (handle 57811 exited 0).
+All three settings now pass the hidden-client regression on integration
+`2e6e8d3254163d76dc06ec1b2e00c3c2143cc6b2`: local, Linux Remote SSH and Windows
+Remote SSH, each with three reload/full-close cycles. Comprehensive local
+matrix handle 66224 remains live. Full comprehensive matrices are still
+required in all three settings before Stable work.
+
+For the next Linux Remote SSH comprehensive run, invoke the generic dispatcher
+with the current candidate binary/launcher/source/server package, explicit
+`VSCODE_REMOTE_AUTHORITY=ssh-remote+vscode-patch-agent-self`, self-SSH config,
+`VSCODE_REMOTE_SERVER_INSTALL_PATH=$HOME/.vscode-server-oss-live-process-current`,
+data dir ending in `/.vscode-server-oss`, and server commit `2e6e8d32541...`.
+Do not use the Stable convenience wrapper: it overwrites the server commit
+with the older accepted Stable commit. For Windows, the Insiders Windows
+wrapper accepts overrides; set `VSCODE_WINDOWS_APP` to the new candidate path,
+the same new server root/data dir/commit, and a fresh comprehensive root.
+
+### Stress-oracle strengthening while local r1 finishes
+
+Auditing older native cases found that several final checkpoints only checked
+`tmux has-session`, and startup attachment checks used a lower bound. Added
+exact final client-count checks to ordinary native cases without delaying
+their deliberate crash/move stimulus. These use the existing Python oracle;
+its eight self-tests pass, including equal total count with wrong distribution.
+
+The previously optional Save Workspace As + mixed-layout + full-close case
+used `$PPID` as a supposedly unique stable identity. Replaced it with three
+fixed tmux profiles selected through the native GUI, so each original session
+can be checked independently after reload/close. The case now verifies native
+Ctrl+Shift+W actually closes the client and is included in the dispatcher.
+Seeded-overlap remains explicitly supplementary diagnosis, not a substitute
+for the real GUI cases. The dispatcher records harness SHA256s per run.
+
+Canonical test-only harness branch `test/terminal-hidden-tmux-client-current`
+now has code commit `c5ff7896006` and documentation commit `267937fa8be`.
+Workspace copies are updated and shell syntax/oracle self-tests pass. Do not
+overwrite the ArchSurface runnable scripts while local matrix r1 is executing;
+it still uses the earlier harness. Let r1 finish, preserve its results, then
+copy the strengthened native/dispatcher/oracle files and run a fresh complete
+local matrix r2. Subsequent Linux/Windows remote matrices must use the same
+strengthened harness. Candidate application code remains `2e6e8d32541` and
+requires no rebuild for these test-only improvements. Stable remains gated.
+
+### Strengthened matrix r2 and gated remote coordinator
+
+The local r1 matrix finished successfully. Strengthened local r2 is now live
+as ArchSurface PID 2496606, root
+`~/vscode-matrix-insiders-local-live-process-20260906-r2`. At 13:10 CEST it
+passed packaged-server, hidden-client, and title/process-reattach cases and
+started missing-PTY editor-title coverage.
+
+Workspace script `scripts/run-live-process-current-remote-matrices.sh` is
+copied to the ArchSurface harness directory and running as tool handle 82705.
+It waits for this exact local matrix process, requires the final all-pass
+marker and unchanged harness hashes, verifies source/client/server identities
+and matching installed ptyHostMain, then runs Linux Remote SSH followed by
+Windows Remote SSH. Any failure stops progression; it never backports or
+replaces the personal installation. The fresh remote roots are
+`~/vscode-matrix-insiders-linux-remote-live-process-20260906-r1` and
+`~/vscode-matrix-insiders-windows-remote-live-process-20260906-r1`.
+Continue monitoring handle 82705 and authoritative process/results state;
+do not start duplicate full suites while this coordinator is live.
+
+Coordinator committed on the canonical test branch as `4f4b9cc492c` (no
+production changes). At 13:12 CEST a direct Windows SSH check reconfirmed
+`build-ready.json.sourceCommit` and packaged `product.json.commit` both equal
+`2e6e8d3254163d76dc06ec1b2e00c3c2143cc6b2`, quality `insider`, version
+`1.138.0`. At 13:14 local r2 had passed through the drag-location-race case
+and was actively running native hard evolving-layout coverage; local PID
+2496606 and waiting coordinator PID 2504290 were both live. Remote tool handle
+82705 remains the coordinator monitor. No Stable backport has started.
+
+### Extension-case oracle gap found during r2 audit
+
+Stopped only waiting coordinator PID 2504290 at 13:21 CEST; its handle 82705
+is now terminal (exit 255 from the scoped SSH termination). Local r2 PID
+2496606 continues undisturbed. Do not treat coordinator exit as a product
+failure or restart it against the old harness.
+
+Auditing the Terminal Sessions cases found several early successful exits
+before exact client checks, and `wait_for_tmux_clients` accepted a lower bound.
+Strengthened the workspace script to freeze the original per-test session
+names, assert one client per original session (not merely the right total),
+retain the original session working-directory scope through Save Workspace As,
+and preserve every settling sample. Added checks to all success paths, and
+made exact GUI close/reopen require the native close shortcut to actually
+close the client rather than silently falling through to forced cleanup.
+Shell syntax and eight shared oracle unit tests pass. The jq identity-set
+expression and list-clients session_path format were verified on ArchSurface.
+
+Do not overwrite the active r2 script. After r2 finishes, install this updated
+TS harness and run fresh local r3, then remote matrices. Runtime candidate
+is unchanged. R2 remains evidence for its original assertions, not proof of
+the strengthened TS gate. No new product failure has been observed yet.
+
+TS harness saved on canonical test branch as `d45a65b5b11`; coordinator update
+is `ee40cb253df`. Its staged Arch copy is
+`terminal-sessions-bidirectional-restart.next.sh`, not the active r2 script.
+New continuation handle **3016** runs
+`continue-strengthened-live-process-matrices.sh 2496606`: wait for r2 success,
+verify its harness has not changed, install staged TS script, run full fresh
+local r3, then the two full remote matrices. Any failure stops the chain.
+Remote coordinator now accepts `VSCODE_LOCAL_MATRIX_ROOT` and defaults to r3.
+At 13:25 CEST r2 had passed both panel-name cases and was running native Save
+Workspace As. Old handle82705 is terminal; monitor3016 going forward. Stable
+and freestyle gates remain pending.
+
+### r2 close/reopen failure — acceptance paused
+
+At 13:28 r2 failed `native-save-workspace-mixed-close-reopen`: expected two
+panel terminals and one editor, observed one panel terminal/no editor. The
+coordinator handle3016 correctly exited1; neither local r3 nor remote matrices
+started. Preserve the r2 profile and artifacts. All earlier r2 cases passed,
+but this does not establish full acceptance.
+
+Evidence of a harness readiness gap: `mixed-after-reload-ui.txt` is blank,
+while `wait_for` on local Linux accepted the old SQLite topology. Renderer log
+records reload at13:27:29.158, lifecycle phase3 at13:27:33.598, and GUI close
+at13:27:33.605. This is a rapid close during startup, not a verified settled
+window close. It may also expose a genuine separate rapid-reload-close defect;
+do not dismiss it or proceed to Stable until classified and covered.
+
+Workspace native harness now requires both stored topology and visible GUI
+topology in `wait_for`. The old Arch script remains unchanged to preserve the
+original reproduction. Updated runnable copy has suffix `.readycheck.sh`.
+Focused settled-close rerun is in
+`~/vscode-native-save-close-readycheck-20260906-r1`, port19519, candidate2e6.
+Next: inspect that result, reproduce/minimize the rapid-close sequence on an
+isolated regression branch if it remains a product anomaly, then resume the
+complete matrices with both the native-readiness and TS-oracle improvements.
+
+Settled-close readycheck handle65173 completed PASS: mixed layout and all
+three original tmux sessions survived Save Workspace As, Reload Window and
+GUI close/reopen with the visible-readiness check. The blank-GUI readiness
+gap is therefore confirmed, but rapid-close behavior still needs classification.
+
+Created independent upstream-based branch
+`test/terminal-reload-close-during-startup`, worktree
+`/home/dev/vscode-test-reload-close-current`, commit `4892a2125fb`, directly
+based on1512 with test-only changes. It probes three native panel terminals,
+reload, immediate native GUI close of the new renderer, and reopen; no
+Terminal Sessions and no forced cleanup between close/reopen. This reduction
+omits Save Workspace As and editor placement to distinguish the timing issue
+from earlier defects. A red upstream result is not yet established.
+
+Current live handle **98388** runs this probe on the vanilla1512 production
+control package (test-only build ade8), root
+`~/vscode-native-rapid-close-upstream-20260906-r1`, port19520. The remote runner
+is `native-tmux-bidirectional-restart.rapid-close.sh`; main Arch native script
+remains the historical r2 version. Monitor98388; both matrix coordinators
+82705/3016 are terminal. No matrices/backports are running in the background.
+
+Rapid-close upstream r1/handle98388 ended HARNESS FAIL: Ctrl+Shift+W was
+ignored before keybindings loaded. Changed the probe to native WM Alt+F4 and
+normalized X11 function-key aliases (branch now02c4e58cb18). Upstream r2,
+handle91245, closed and reopened but then exited1 without a final assertion
+message; this is not yet a classified product red. A traced fresh r3 is now
+running, with log `~/vscode-native-rapid-close-upstream-20260906-r3-trace.log`.
+Inspect its exact exit point before classifying or moving to diagnosis.
+
+Traced upstream r3/handle26942 showed a harness exit at
+`reveal_panel_if_hidden`: the CDP query produced no usable page, and `set -e`
+aborted before any terminal assertion. Removed that unnecessary panel-toggle
+probe (the original test panel is already visible), and now require the exact
+scoped original desktop PID to finish normal GUI shutdown before reopening.
+No forced termination was added. The minimal probe currently refuses external
+Windows launch until an equivalent Windows process-exit observer is supplied;
+it is not yet part of the accepted matrix.
+
+Branch `test/terminal-reload-close-during-startup` is now `35d36059c26`.
+Current live handle **53954** is upstream rapid-close r4, with trace
+`~/vscode-native-rapid-close-upstream-20260906-r4-trace.log`. Earlier handles
+98388/91245/26942 are terminal. No product red has been established yet;
+do not call these harness errors VS Code regressions.
+
+Upstream r4/handle53954 completed a genuine topology red: both stored and
+visible state had one panel terminal instead of three. Screenshot captured
+and visually inspected; original desktop exit was verified and no force kill
+occurred between GUI close/reopen. See `rapid-reload-close-regression.md` for
+the full minimized sequence and first upstream issue/PR research gate.
+No credible candidate PR for this exact scenario was found; nearby188191 is
+already merged in the failing base,307472 requires multiple open windows,
+and312482 adds opt-in daemon terminals rather than fixing this normal path.
+
+Current live handle **94580** runs the same rapid-close probe on integration
+2e6, root `~/vscode-native-rapid-close-integration-20260906-r1`, port19520.
+Determine whether this still requires a new fix or is already covered by the
+integration before proceeding. All matrices remain stopped; Stable is gated.
+
+Integration rapid-close r1/handle94580 completed PASS: all three visible panel
+terminals and exactly three tmux clients survived native close during reload,
+normal desktop exit, and reopen. Thus the minimized upstream defect is already
+covered by current integration2e6; do not add a new production fix/count merely
+because the new probe is red upstream. Preserve it as additional coverage and
+check its relationship to existing shutdown/topology fixes. Also finish
+classifying the original mixed SaveAs early-close case without forced cleanup.
+No test/build/coordinator remains live at this checkpoint. Next action is
+coverage/diagnosis and resuming the strengthened matrices, not polling94580.
+
+### Strengthened matrix resumed after rapid-close classification
+
+Mixed SaveAs + editor placement + three distinct tmux sessions + rapid GUI
+close also passes integration2e6, root
+`~/vscode-native-rapid-close-mixed-integration-20260906-r1`, handle31396 exit0.
+No additional production fix is justified by these probes. Both variants are
+now included in the comprehensive dispatcher (ports19520/19521).
+
+Updated native and TS topology waits now require visible GUI state, not only
+stored topology. TS cases also check frozen original session identities and
+exact one-client-per-session counts. Full local r3 is live as handle **37138**,
+Arch PID2584248, root `~/vscode-matrix-insiders-local-live-process-20260906-r3`.
+It started with a passing packaged-server gate. Do not overwrite its scripts.
+
+Added read-only Windows process observer (capture scoped PID+creation time,
+wait for its exit without signalling it) and native Alt+F4 support. Windows
+native launches now explicitly disable both Terminal Sessions extension IDs
+without changing the configured tmux profiles. The Windows launcher changes
+do not affect the running Linux local matrix.
+
+A separate focused Windows rapid-close run is starting on port19522 in
+`~/vscode-native-rapid-close-windows-integration-20260906-r1`; it uses the same
+candidate Windows client/server and validates the new Windows observer before
+the full remote suites. Its namespace/GUI is separate from local r3. No remote
+full-matrix coordinator has been restarted yet; start it only after verifying
+these new hooks. Runtime candidate remains2e6; Stable work has not started.
+
+Canonical strengthened harness commit is `f3705a7d0d4`. Focused Windows
+rapid-close handle1606 completed exit0 in
+`~/vscode-native-rapid-close-windows-integration-20260906-r1`. Its process
+observer confirmed original desktop exit and all three terminals returned.
+Direct Windows `launch-request.json` inspection confirms both Terminal
+Sessions IDs are explicitly disabled for this native case, with the correct
+candidate executable and SSH workspace path.
+
+Current live handles:
+
+- **37138**: full local r3, PID2584248, passed hidden-client/title reattach
+  and running missing-PTY editor-title at13:59 CEST.
+- **15943**: focused Windows mixed SaveAs rapid-close variant, root
+  `~/vscode-native-rapid-close-mixed-windows-integration-20260906-r1`, port19522.
+- **51134**: restarted sequential remote coordinator, waiting for local r3
+  complete pass and unchanged harness hashes, then Linux Remote SSH and
+  Windows Remote SSH full matrices. Do not duplicate those suites.
+
+The Windows wrapper now supports explicit focused-native mode without running
+the whole dispatcher. Old handles1606/31396 and prior coordinators are terminal.
+No Stable backport yet. Keep monitoring all three live handles and stop queued
+progress if a genuine new failure appears.
+
+### Windows mixed rapid-close fails; all acceptance progression stopped
+
+Windows mixed rapid-close handle15943 ended exit1: after reopening the two
+panel terminals returned but the editor terminal was absent. Failed UI shows
+the correct `rapid-close-mixed` SSH workspace and the named a/b panel tabs.
+Original desktop process exit had been observed. This is unresolved; do not
+carry over the local mixed pass as a Windows pass or proceed to Stable.
+
+Authoritative state rechecked at14:57 CEST (old tool handles expired):
+local full r3 completed **all cases PASS**, including both rapid-close variants.
+The queued Linux Remote SSH full matrix ran through all earlier cases, then
+stopped at `native-reload-close-during-startup` with HARNESS FAIL expected one
+scoped desktop process. No Windows full matrix started and no coordinator is
+still running. Local evidence remains valid for its recorded harness.
+
+Windows profile logs and workspaceStorage were copied before reuse into
+`evidence/rapid-close-mixed-windows-20260906-r1` in the workspace; copy handle
+21886 completed successfully. These are isolated test-profile artifacts.
+
+Added Linux read-only process observer resolving `/proc/PID/exe`, matching
+the exact user-data argument, and checking process start time to reject PID
+reuse. Four unit tests pass (alias matching, ambiguous identity rejection,
+wait without kill, PID-reuse guard). Its real Linux SSH check is now starting,
+alongside a separate-GUI upstream Windows mixed comparison using matched
+vanilla ade8 desktop/server. No production edits or Stable work started.
+
+### 2026-09-06 15:26 CEST: reduced editor failure confirmed on both builds
+
+The no-Save-As Windows variant (initial saved workspace file, three native
+tmux terminals, move third to editor, reload, native Alt+F4, verified desktop
+exit, reopen) is red on both vanilla ade8 and integration2e6. Both restore
+two panel terminals but no editor. Upstream root:
+`~/vscode-native-rapid-close-editor-windows-upstream-20260906-r1`.
+Integration root: `~/vscode-native-rapid-close-editor-windows-integration-20260906-r1`,
+tool95166 ended1. Logs and workspaceStorage for each were copied to the
+correspondingly named workspace evidence directory before reusing the VM.
+Copy97080 completed exit0. This remains an acceptance blocker, not a pass.
+
+Independent regression branch `test/terminal-reload-close-during-startup`
+now contains the reduced fixture and Linux observer at `a6e0efb7398`.
+Linux observer also handles Electron's flattened single-argument cmdline;
+all six selftests pass, and real Linux Remote plain rapid-close r3 passed.
+Linux Remote mixed rapid-close is currently live as tool19530, root
+`~/vscode-native-rapid-close-mixed-linux-remote-integration-20260906-r1`.
+
+Logging-only diagnosis branch
+`diagnose/terminal-editor-close-during-startup-current` at
+`603419dddec9425f311725e8efc8262cb1ad67c9` records terminal serializer eligibility,
+deserialization and editorPart saveState. Pending remote attachment is only
+a hypothesis until logging proves it. A scoped Windows core rebuild is live
+as tool88832. Original integration package is preserved as
+`VSCode-win32-x64-integration-control-2e6e8d3254`, alongside the older vanilla
+control. The unchanged integration server is aliased under diagnostic commit
+603419 for this logging probe; this is diagnosis evidence, not a matching
+packaged acceptance matrix. No personal build/profile or Stable source changed.
+
+Additional regression-stage upstream research is recorded in
+`rapid-reload-close-regression.md`; neither PR96820 nor PR331860 claims to fix
+ordinary rapid GUI-close loss. Repeat research after diagnosis.
+
+### 2026-09-06 15:40 CEST: diagnostic replay connected and creating terminals
+
+Linux Remote mixed tool19530 completed PASS. Regression branch is now
+`69bfae1cc5a`; shared comprehensive harness branch is `11253d014c9`, adding
+the already-saved-workspace editor case at port19524 and hashing the Linux
+desktop observer. Screenshot capture is now automatic before the rapid reload
+and on topology failure. No full suite has been rerun with these latest changes.
+
+Windows diagnostic build88832 completed exit0 at15:32:54, source603419.
+Diagnosis branch later added documentation only at804180c7d03. Setup attempts
+r1/r2 do not constitute regression runs: fresh packaging omitted the established
+official product/VSDA configuration, then a server commit alias was rejected by
+the version handshake. Both failed before terminal creation and were stopped.
+The stage script now reapplies the existing product configuration. A separate
+server root `~/.vscode-server-oss-editor-startup-diagnosis` contains a copy of
+the unchanged integration backend with diagnostic commit metadata (603419).
+The backend bytes retain SHA2563207a72866af21c37d4fdc06d5bbb28d235c271f3d9128a6a5c3ca99993f6e51.
+This is an explicitly incremental logging probe, not a release acceptance build.
+
+Actual connected GUI replay r3 is live as **17092**, root
+`~/vscode-native-rapid-close-editor-windows-diagnosis-20260906-r3`.
+Read-only console observer **98156** writes the sibling `-console.jsonl`;
+console warnings are not present in renderer.log, so this event capture is
+required. Older read-only observers40978/29937 expire automatically after600s;
+their output spans setup attempts and is not the canonical r3 trace.
+No product cause has yet been claimed, and no independent fix has started.
+
+### 2026-09-06 15:57 CEST: cause proven, independent fix green, integration builds live
+
+Diagnostic GUI r3/tool17092 finished red: two panel terminals returned, editor
+missing. Before/after PNGs were visually inspected. Console trace proves that
+saved editor7 is deserialized into instance1, then serialized during shutdown
+with shouldPersistfalse and no persistentProcessId, although attachId7 remains
+and isDisposedfalse. EditorGroupModel omits it. Evidence is fully copied to
+`evidence/editor-startup-close-diagnosis-r3`. See
+`editor-startup-close-diagnosis.md` for code path and second upstream search.
+PR168887 fixes an attached-editor disposal ordering bug, not this pending
+initial-attachment interval; its merged code is already in our red base.
+
+Independent regression `test/terminal-reload-close-during-startup` at
+a6a88cd91e2 adds terminalEditorStartupClose.test.ts. Its source test is red on
+unmodified Insiders (tool65173 and repeated69923), log on ArchSurface
+`~/vscode-native-editor-startup-close-source-red.log`.
+Independent fix `fix/terminal-editor-pending-attachment-current` at
+84cb29c2f55 is directly based on1512, with no other production fixes. It retains
+the original serialized editor only while initial attachment is pending and
+drops it after processReady. Disposed/detached/transient inputs are excluded.
+Seven behavior tests plus the runner cleanliness check passed at08b177151d7;
+the later84cb change limits lookup to cached inputs and passed integrated tests.
+
+New unaccepted Insiders integration:
+`integration/terminal-restoration-fixes-pending-editor-current`
+**4e2d5516a9437cbff53d44e93d40d78101abfa85**.
+Canonical worktree `/home/dev/vscode-integration-pending-editor-current`.
+The title-restoration merge is preserved; its test fixture now supplies the
+real processReady contract. All74 changed-source tests passed (tool16896),
+TypeScript and layer checks passed (tool42756). The new full GUI gate has
+NOT run yet. No Stable backport of fixes21/this pending-editor fix exists yet.
+
+Live builds, verified started after source gates:
+
+- **34723**: Arch desktop/server build at
+  `~/src/vscode-hidden-client-integration-work`, source detached4e2d.
+  Reused identical staged dependencies, heap6GiB, no other heavy Arch build.
+  Prior2e6 packages preserved as `VSCode-linux-x64-control-2e6e8d3254` and
+  `vscode-reh-linux-x64-control-2e6e8d3254` within that root. Logs under logs/.
+- **6166**: upload and Windows build via
+  `stage-pending-editor-windows-candidate.ps1`. Full canonical archive hash
+  7761ba8e780dceec4c6ab8c9abe3c0d24331a1c43facd6a4b4d2dff4ad1cf072.
+  Preserves diagnostic603419 app; rebuilds core, packages, reapplies the
+  established official product/VSDA configuration for commit4e2d. Same isolated
+  `%LOCALAPPDATA%/vscode-hidden-client-current` build root.
+
+Arch upstream-control *source* worktree was temporarily advanced to the
+independent source test/fix to run unit tests, now detached08b177; its packaged
+vanilla GUI control remainsade8. Do not confuse source identity with that
+preserved package. Its `.build/electron` is a symlink to the integration's
+downloaded Electron runtime, not the integration application source.
+
+Next: verify both builds, stage a real matching4e2d remote server in a new
+isolated server root, sync latest canonical harnesses to the Arch runnable
+folder (main native script still predates initial-file fixture; staged
+`.initial-workspace` variants have it), then focused GUI and full three-setting
+Insiders matrices. Windows test profile still points at diagnostic root;
+override it for candidate runs. All Stable and outer freestyle gates remain.
+Canonical main worktree's unrelated user deletion is untouched. No personal
+installation/profile was replaced. Do not mark the goal complete.
+
+### 2026-09-06 16:09 CEST: both Linux focused GUIs pass; task-policy guard added
+
+Initial candidate4e2d desktop/server build34723 passed and its real matching
+server was installed in `~/.vscode-server-oss-pending-editor-current`.
+Established product metadata/VSDA setup applied to the Linux client as well.
+Linux Remote focused GUI7446 passed in
+`~/vscode-pending-editor-linux-remote-focused-20260906-r1`; local GUI30070
+passed in `~/vscode-pending-editor-local-focused-20260906-r1`.
+Windows4e2d build6166 completed exit0, including product/VSDA finalization,
+but no Windows GUI run of4e2d has started. No full matrices started.
+
+During negative-case review, a new unit check proved the initial candidate
+overrode disabled task reconnection while waiting for attachment. This is a
+regression introduced by the candidate fix, not a newly counted upstream bug.
+Test-only fix-branch commit9ef7e0fec7c is red (81899, log
+`~/vscode-pending-editor-task-policy-red.log`); one-line guard at e023308edc0
+is green (15573, 9 total checks), log `~/vscode-pending-editor-task-policy-fix.log`.
+
+Current independent fix: `fix/terminal-editor-pending-attachment-current`
+**e023308edc0**. Current unaccepted integration:
+**5c600f8a6f101337444d519286c0e064b7c68422**, same pending-editor integration
+branch/worktree. Arch integration source is detached5c600; existing packaged
+clients/server remain4e2d until rebuilt. Do not conflate those identities.
+
+Live now: **2044** reruns all changed-source tests on5c600, and **87920** runs
+TypeScript then layer checks. Archive8620 completed: canonical full source
+`evidence/pending-editor-guard-integration-source.tar.gz`, SHA256
+7236a2d2d539834786f61c00d5093b2e11f4c0a62fd89cc80dfa3743dcdc753c.
+`stage-pending-editor-windows-candidate.ps1` now stages5c600 from4e2d, with
+archive hash verification and a separate4e2d backup. It has NOT been uploaded
+or run in this revision yet. After source gates, rebuild both OS clients and
+server for5c600, then run the matching GUI matrices. Prior4e2d focused passes
+are not final5c600 acceptance evidence.
+
+Harness follow-up before comprehensive acceptance: the r3 diagnostic setup
+screenshot shows leftover command-palette query text in the shell despite the
+correct eventual names and topology. This does not explain the proven serializer
+failure, but palette input focus/retries need tightening so stray input is not
+silently tolerated. Also retain final success screenshots, not only setup and
+failure screenshots. Make these test-only changes on the shared harness branch
+and preserve their checksums separately from runtime build identities.
+
+Update: corrected integration5c600 passed all75 changed-source tests and both
+TypeScript/layer checks. Both packaging jobs have now been launched for5c600:
+one Arch desktop/server build and one Windows core rebuild/package/finalize.
+Prior4e2d Linux artifacts are preserved with `-control-4e2d5516a9` suffixes.
+Arch build handle **76148**; Windows build/upload handle **92152**. No full
+GUI suite or freestyle round is running yet. Previous builds34723/6166 and
+source-check handles2044/87920 have finished; do not poll or restart them.
+
+### 2026-09-06: resumed candidate GUI gates and verified completed packaging
+
+Revalidated actual processes after continuation rather than relying on expired
+tool handles. Arch packaging completed; current Windows packaging completed at
+16:22:28 CEST. Windows `build-ready.json` and packaged `product.json` both name
+`5c600f8a6f101337444d519286c0e064b7c68422`; product quality is insider.
+
+The current local focused GUI run in
+`~/vscode-pending-editor-guard-local-focused-20260906-r1` records PASS for all
+three native terminals after reload and immediate GUI close/reopen. Before and
+after screenshots and per-session client-count evidence are retained there.
+
+Shared harness branch `test/terminal-hidden-tmux-client-current` is now
+`4f819d5602579239faea55eae610ea30bbf86837`. It adds atomic native palette
+input replacement, a console-free Windows input worker with no one-minute
+scheduled-task cutoff, three input-order unit checks, and final success
+screenshots. These are harness changes, not a different runtime candidate.
+
+Running focused GUI checks (not comprehensive acceptance yet):
+
+- Linux Remote SSH: handle97041,
+  `~/vscode-pending-editor-guard-linux-remote-focused-20260906-r1`.
+- Windows Remote SSH: handle13672,
+  `~/vscode-pending-editor-guard-windows-focused-20260906-r1`.
+
+Both use candidate5c600 and the matching server under
+`~/.vscode-server-oss-pending-editor-current`. All full matrices, Stable
+backports of the two newest fixes, and outer freestyle acceptance remain
+outstanding. No personal profile or installation has been replaced.
+
+Update: focused Linux Remote97041 and Windows Remote13672 both completed
+exit0. Final screenshots in all three focused evidence roots were visually
+inspected: one editor terminal, two panel terminals, clean visible shell
+prompts. The Windows input worker PID27148 stayed alive beyond its former
+one-minute cutoff during this run. Shared harness4f819 was pushed to the
+Arch build/test mirror (not GitHub).
+
+Full local comprehensive suite is running as handle47049 in
+`~/vscode-pending-editor-guard-local-matrix-20260906-r1`; packaged-server
+check passed. Full Windows comprehensive suite has also been launched in
+`~/vscode-pending-editor-guard-windows-matrix-20260906-r1`. These run on
+different physical GUIs. The full Linux Remote matrix must follow the local
+matrix because they share the Arch X11 desktop. No full-matrix pass is claimed.
+
+Correction: full matrices cannot run concurrently even on different GUIs.
+Local47049 failed its first GUI case when the Windows launcher reclaimed the
+same19518 loopback port (`windows-vm-launch.sh` uses `fuser -k`). The local
+topology changed from panel1 to panel0 during that overlapping launch.
+Windows27767 was stopped; neither r1 matrix is valid product evidence.
+Both roots are preserved. The prior focused runs used different ports and
+finished before this conflict; their evidence remains valid.
+
+Added a shared nonblocking matrix lock before any setup/cleanup in harness
+commit `db7543aedb1`. Bash syntax and a held-lock refusal test pass. Synced the
+dispatcher to ArchSurface and documented sequential matrices in AGENT.md.
+Scoped Windows teardown completed with the current VM account. A fresh local
+matrix r2 is now running; Windows and Linux Remote matrices must wait for it.
+
+Active local r2 handle: **8331** (Arch dispatcher PID2809990). The packaged
+server gate passed; hidden-client GUI cycles are progressing. New lock commit
+db7543aedb1 is also retained in the Arch mirror. Source validation logs (75
+passing tests, TypeScript, layer checks) are copied into workspace
+`evidence/pending-editor-guard-source-validation/`. Do not resume the cancelled
+r1 Windows or local matrices or count their results toward acceptance.
+
+Local r2 has now passed `native-hidden-tmux-client` through all three reload
+and GUI close/reopen cycles, and started `native-title-process-reattach`.
+Focused artifacts from all three settings were copied to workspace
+`evidence/pending-editor-guard-focused/{local,linux-remote,windows-remote}`.
+
+Follow-up harness commit `4bb497c277c` closes the lock descriptor in each
+child case so surviving PTYs/SSH helpers cannot retain the dispatcher's lock.
+Syntax validation passes. It is committed locally but intentionally NOT yet
+copied over the live Arch dispatcher file; sync after r2 finishes. Runtime
+candidate remains5c600. Current r2 runs harnessdb754, whose assertion logic is
+identical; inspect any remaining lock owners after its exit before starting
+the next sequential matrix. Do not delete/recreate a lock file to bypass owners.
+
+Local r2 progress at 16:41 CEST: packaged-server, hidden-client, title-process
+reattach, missing-PTY editor title, overlapping revival, post-revival move,
+drag-location race, hard evolving topology, graceful evolving topology, and
+the first mixed-ID repetition all passed. Second mixed repetition is running
+under the same live handle8331. No new product defect found in this valid run
+so far; all remaining matrix/backport/freestyle gates remain required.
+
+### Local r2 stopped: late panel-layout anomaly needs classification
+
+All three mixed-ID repetitions and Terminal Sessions hard-evolving passed.
+The graceful-evolving script reported PASS, but its final snapshot explicitly
+says `panel=none editor=1,2,4` after expecting `panel=3 editor=1,2,4`.
+Its last topology assertion preceded a three-sample tmux client wait and its
+final snapshot was logged without asserting topology again. Direct inspection
+after case shutdown finds no `terminal.integrated.layoutInfo` key. This is
+not accepted as a pass; current evidence cannot yet distinguish a product
+failure from a storage-observation/harness problem.
+
+Stopped dispatcher2809990 and current next-case child2844833. No further
+matrix or backport may proceed until this discrepancy is classified.
+Artifacts and closed-profile workspace databases are preserved locally in
+`evidence/ts-graceful-panel-anomaly-r2/`; original complete profile remains
+on Arch under the r2 `terminal-sessions-graceful-evolving-state` directory.
+Next: test-only isolated branch for late topology observation, reproduce
+with GUI snapshots after the tmux settle interval, then reduce without
+Terminal Sessions if this is a genuine product failure. No new defect number
+or diagnosis is claimed yet.
+
+Created canonical test-only branch `test/terminal-late-panel-layout-loss-current`
+at `50be5177156`, inheriting only regression harness commits (no production
+changes) over unmodified Insiders1512. It adds ten seconds of GUI/storage
+topology assertions after each tmux settle wait, and success/failure screenshots.
+Focused replay of the same candidate5c600 with modified TS0.22.1 is running
+as handle **67350**, root `~/vscode-late-panel-topology-local-20260906-r1`,
+port19507. This is still classification of an integration anomaly, not an
+extension-independent VS Code regression or a proven upstream defect.
+
+Focused strengthened replay67350 completed green in all three rounds; its
+final saved SQLite layout still contains panel3. Second fresh replay is live
+as **75472**, root `~/vscode-late-panel-topology-local-20260906-r2`.
+Do not treat the first green replay as resolving the earlier inconsistency.
+Inspection found the local backend intentionally consumes/removes a saved
+layout during revival, then stores fresh layouts asynchronously. The old
+failure's PTY log shows panel3 layouts submitted through16:46:49.156, while
+the final SQLite snapshot lacks the key. This is a hypothesis lead only;
+no logging diagnosis or production fix has been made. Full matrices remain
+paused pending classification and a reliable reproducer.
+
+Second strengthened TS replay75472 also passed. Found an important legacy
+harness limitation: its `graceful` cleanup signals launch_pid then can hard-kill
+the actual desktop. The anomalous final main.log contains no normal shutdown
+trace. Do not describe that run as a proven GUI-graceful defect.
+
+Test branch now `bdceef8c21b`: optional repeated mixed native restarts with
+post-settle GUI/storage sampling. An extension-free classification probe is
+running on candidate5c600 in
+`~/vscode-native-late-panel-topology-local-20260906-r1`, port19505, three
+cycles. This remains exploratory: no upstream-red claim or fix yet.
+
+Extension-free probe **4393** completed green through three mixed restarts
+and all late topology samples. Two TS legacy-lifecycle replays also passed;
+the original missing stored panel key remains unexplained, so acceptance has
+not resumed.
+
+Test-only branch advanced to `bd18890d231`: TS comprehensive restart stimuli
+now use native Alt+F4 plus the existing exact-process observer, with no forced
+fallback. Cleanup is separate. This correction currently covers the three
+evolving TS restart steps; other legacy graceful cases still need the same
+lifecycle audit before full acceptance. No production changes.
+First genuine GUI-graceful TS replay is running in
+`~/vscode-late-panel-topology-gui-local-20260906-r1`, port19507, with the same
+candidate5c600 and TS0.22.1. Native4393 has finished; no other GUI test runs
+concurrently.
+
+Lifecycle audit changes committed as test-only `ff11b83b618`: native evolving
+and mixed restart stimuli, saved-workspace restart, TS panel-name and saved-
+workspace cases now dispatch graceful mode to native close plus exact-process
+wait. Explicit GUI close/reopen cases no longer force cleanup between close
+and reopen. The new helper is included in matrix checksums. Forced cleanup
+remains for setup/failure/final teardown and explicitly hard-restart cases.
+These latest changes have NOT been synced over the still-running Arch TS
+replay; its loaded bd188 helper has already verified all three normal desktop
+exits. Live handle **33693**, final restored round currently settling.
+
+Update: GUI-graceful replay33693 completed PASS including the final ten-second
+topology checks. Synced ff11 harness files to Arch only after it finished.
+Next probe is ten extension-free **hard** restart cycles in
+`~/vscode-native-late-panel-topology-hard-local-20260906-r1` (port19505), to
+cover the lifecycle that the legacy helper actually exercised. It runs the
+same candidate5c600. Full acceptance remains paused pending classification.
+
+Ten-cycle native hard-restart probe **47629** passed (all panel/editor and
+late-layout samples). Latest test-only branch is `c093e94265a`, mirrored to
+Arch. Added optional final-round-only late sampling so the earlier two rounds
+retain the original timing; default strengthened coverage remains unchanged.
+A closer four-session TS hard-restart replay now runs in
+`~/vscode-late-panel-topology-final-only-hard-local-20260906-r1`, port19507,
+with `VSCODE_LATE_TOPOLOGY_FINAL_ONLY=1`. Original anomalous final-start logs
+are now copied under `evidence/ts-graceful-panel-anomaly-r2/20260906T164630`.
+No source fix, Stable backport, full-matrix acceptance, or freestyle pass has
+been claimed for this unresolved discrepancy.
+
+Closer four-session final-only replay5794 passed. After preserving the original
+workspace DB and logs, reopened the original anomalous profile with its same
+workspace and extension. GUI screenshot confirms three editor terminals and
+an empty terminal panel; the missing disk key therefore has a visible next-
+open consequence in that preserved profile. Screenshot saved as
+`evidence/ts-graceful-panel-anomaly-r2/original-profile-reopened.png`.
+Original profile is currently open on Arch port19507; no automated suite is
+running. This is not yet a reliable fresh-profile reproducer or upstream-red
+regression. Do not silently count the earlier graceful case as passing.
+
+Source regression **70981** is now RED on unmodified Insiders production code
+(test-only commitb1eec): delaying an old layout-consumption RPC, persisting a
+new layout, and completing the old RPC deletes the new value. Failure is the
+intended null-versus-new-layout assertion, not test setup. Copied full log to
+`evidence/ts-graceful-panel-anomaly-r2/source-layout-consumption-red.log`.
+Regression-stage upstream research is documented in
+`local-layout-consumption-regression.md` and canonical test branch6f26e9f0d58.
+No credible exact candidate PR was found. Historical117496 is already an
+ancestor of the red base;187282 has a distinct documented mechanism.
+
+Created `diagnose/local-terminal-layout-consumption-current` from candidate
+integration5c600, with the source test and request/publication/removal logging.
+It logs layout IDs/state only, not shell environments or arguments. Runtime
+link to the original GUI loss is still UNPROVEN. Next: validate diagnostic
+build and collect a fresh GUI trace, then the second upstream-research gate.
+Do not implement a production fix or backport before that diagnosis gate.
+
+Diagnosis branch head **8ffbb3e4ba4** is pushed to the Arch mirror. Original
+investigation profile was closed via Alt+F4 and exact-process wait54120 (pass).
+`scripts/build-local-layout-diagnosis.sh` preserves the5c600 desktop package,
+checks unchanged dependencies/build/extension sources, then rebuilds core and
+packages only the diagnostic Linux client with heap6GiB. Matching remote
+server remains5c600 because this is a local-backend diagnosis, not a remote
+acceptance build. No parallel heavy build is running. Build has been launched;
+inspect `~/vscode-local-layout-diagnosis-build.log` before any retry.
+
+Diagnostic desktop build completed successfully at 17:23:35 CEST, identifying
+`8ffbb3e4ba4ba4a51318e4be0571ff7d153d1fb5`, quality `insider`. Cgroup reports
+zero OOM/kill events. The fresh local GUI replay is running as tool session
+79072 in `~/vscode-local-layout-consumption-diagnosis-20260906-r2`, port19507,
+with hard restarts and final-only late topology sampling. First two rounds
+preserved expected placement; their consumption traces show matching old and
+current values, not the hypothesized overwrite. No causal claim yet. Initial
+r1 used the nonexistent `code` binary path; its harness was stopped and r2
+uses verified `code-oss`. Do not count r1 as a product result.
+
+The four graceful-close helper unit cases passed again locally (ordering and
+capture/input/wait failure propagation). No full acceptance claim follows from
+these supplemental harness checks. Linux → Remote SSH remains user-disabled;
+local and Windows → Remote SSH gates and Windows freestyle remain required.
+
+Replay79072 completed PASS through all three hard restarts and final late
+sampling. Final screenshot was copied to
+`evidence/local-layout-consumption-diagnosis-r2/` and visually inspected:
+panel #1, editor #2/#3/#4, four tmux sessions. Captured consumption events had
+equal consumed/current values, so this replay does not link the source race
+to the original loss. The preserved anomalous profile remains unresolved.
+
+Source-test typechecking exposed a fixture-only factory cast error; replaced
+it with the standard mock helper and explicit service brand in test-only
+branch `2a47c91ecd6`. Third typecheck is running as session4883, log
+`~/vscode-layout-consumption-test-typecheck-r3.log`. Diagnostic source branch
+also carries the mock correction plus source-test event logging. No production
+fix has been implemented for this layout-consumption investigation.
+
+Typecheck4883 passed. Corrected source regression23358 remains RED at the
+intended assertion on upstream production code. Diagnostic source run86379
+has exactly the intended failure with event sequence attached to the assertion
+(initial diagnostic console logging triggered the test framework's unexpected-
+console hook and was corrected). Canonical diagnostic head is90704802129;
+Arch source-test worktree is detached there, with freshly transpiled diagnostic
+local backend and test. Do not mistake this diagnostic output for upstream.
+
+Normal GUI-close diagnostic replay58538 completed PASS through three evolving
+restarts, with original-process normal exits verified each time. Final GUI
+screenshot inspected: panel #1 and editor #2/#3/#4. Workspace evidence is
+`evidence/local-layout-consumption-diagnosis-gui-r1/`. No test/build remains
+running at this checkpoint. Next investigation: establish whether real proxy
+ordering can produce the source mock's reordered completions, and explain the
+original missing disk layout without assuming this is its cause. The current
+source hypothesis, additional search and transport caveat are documented in
+`local-layout-consumption-regression.md`; no fix/backport/acceptance claim.
+
+Next diagnostic run now active: comprehensive **local GUI** suite with
+packaged logging-only desktop8ffbb, root
+`~/vscode-local-layout-diagnosis-matrix-20260906-r1`, tool session72098,
+log `~/vscode-local-layout-diagnosis-matrix-r1.log`. The shared matrix lock was
+acquired; no overlapping GUI suite/build was started. This is a broader
+reproduction attempt, not acceptance: packaged-server gate was not requested,
+and the desktop contains diagnosis instrumentation. Poll this exact session
+and its results/process before retrying or launching another GUI matrix.
+
+Diagnostic matrix72098 remains live (dispatcher2918644), with hidden-client,
+title reattachment and missing-PTY editor title passed so far. Prepared but
+NOT built: diagnostic head071c0e89ba8 adds RPC route labels and main-process
+storage update-start/update-complete logging restricted to the layout key.
+It is pushed to the Arch mirror. The running matrix still uses8ffbb and is
+unaffected. Build helper now accepts explicit previous/diagnostic commits and
+retains a commit-specific backup; bash syntax check passes. Arch disk has
+170GB free, and the running GUI suite used about3.7GB cgroup memory.
+
+Original trace ordering weakens the reordered-RPC hypothesis: PTY layout
+consumption request/response at16:46:42.712, local reconnection log at44.903,
+then newer layout writes at45.932–49.156. The original final result file was
+written at50.681. Since consumption completes before reconnection, it cannot
+by itself explain deletion of these subsequent writes. Investigate renderer
+and main storage publication/flush rather than treating the mocked interleave
+as the established cause. The original legacy teardown was not a verified
+normal GUI close. No new logical fix has been accepted for this anomaly.
+
+Harness audit found an independent false-pass mechanism: Bash glob `[0-9]*`
+also matches comma-separated extra terminal IDs. New test-only commitfa223fa
+reproduces acceptance of two panel terminals when one is required. Commit
+`c892448ca8d` replaces count-pattern checks with anchored numeric regexes in
+native/TS wait and late-sampling gates, adds `layout-matches.sh` to matrix
+fingerprints, and passes nine matcher unit cases. Branch pushed to Arch mirror;
+workspace scripts and canonical test branch agree. **Not yet copied to Arch's
+runnable harness directory**, because matrix72098 is still live using its
+original scripts. Sync the helper and all changed callers together after it
+finishes. Future acceptance matrices must use the corrected matcher. Current
+diagnostic run has passed seven cases through native-hard-evolving, and is
+running native-graceful-evolving. This is a harness correction, not another
+accepted VS Code defect or production fix.
+
+Diagnostic matrix72098 is still live and has passed native-graceful-evolving
+and the first hard mixed-layout repetition; second repetition running. Further
+GitHub REST search `repo:microsoft/vscode whenFlushed` returned only PR311317
+(application-shared storage scope); `is:pr storage flush terminal` returned
+five unrelated agent/webview/chat results. No exact storage-flush candidate
+PR was identified. Do not treat this search as a diagnosis of the original
+failure. The new logging build and exact-count harness remain prepared, not
+deployed over the running test.
+
+Matrix72098 now passed all three mixed-ID repetitions and TS hard evolving;
+TS graceful evolving is live. Inspected the hard-case final screenshot copied
+to `evidence/local-layout-diagnosis-matrix-r1/ts-hard-final.png`: panel #1,
+editor #2/#3/#4, matching the final recorded topology and four tmux sessions.
+An interim parse of 21 consumption-removal events found no differing
+consumed/current values. This supports neither a source-race GUI reproduction
+nor final acceptance; the original anomaly and pending strengthened-harness
+reruns remain outstanding.
+
+Prepared next diagnostic source071c0e89ba8 passes the full client typecheck
+(session47884, log `~/vscode-layout-storage-diagnosis-typecheck.log`); no OOM
+events. The separate Arch source-test worktree is now detached at071c, while
+the live GUI matrix still uses packaged8ffbb and its original harness. Matrix
+has passed Save Workspace As panel-layout and mixed-reload cases; mixed
+close/reopen is running. Commit identity remains David Belius as requested.
+
+Matrix72098 passed TS graceful evolving and the exact GUI workflow; panel-name
+hard-restart case is running. Copied all six hard/graceful evolving late-
+topology sample files into `evidence/local-layout-diagnosis-matrix-r1/ts-hard`
+and `ts-graceful`. Offline re-evaluation with the corrected exact-count helper
+passed all60 samples (both stored and visible counts). Visually inspected
+`ts-graceful-final.png`: one panel and three editor terminals with expected
+labels. Thus the glob weakness did not conceal extra terminals in these60
+samples; it does not retroactively validate all other earlier gates.
+
+Matrix72098 passed every Save Workspace As case (native panel, mixed reload,
+mixed close/reopen, TS panel) and is running the three rapid reload/close
+variants. Read-only Windows preflight succeeded: agentuser@10.73.42.138 is
+reachable; build-ready and product both identify candidate5c600f8a6f, quality
+insider, built16:22:28 CEST. No Windows GUI/forward was launched alongside the
+local suite. New diagnosis071c typechecks; its package is still not built.
+
+Matrix72098 completed exit0 with **23/23 GUI cases PASS**. Copied results and
+original harness fingerprints to `evidence/local-layout-diagnosis-matrix-r1/`.
+No desktop or matrix process remained when checked. This diagnostic run omitted
+the packaged-server gate and predates the exact-count helper deployment; it is
+not release acceptance, and did not reproduce the earlier missing layout.
+
+After completion, synced c892 exact-count helper/callers/dispatcher to Arch's
+runnable harness directory. Its nine unit checks passed on Arch too. Started
+next diagnostic desktop build, tool session36608, PID2990972 while core bundle
+is running. Source and target commit071c0e89ba8; log
+`~/vscode-layout-storage-diagnosis-build.log`. Prior8ffbb package is preserved
+as `VSCode-linux-x64-control-8ffbb3e4ba`, alongside the earlier5c600 control.
+No GUI suite or other heavy build overlaps it; initial memory about3.1GB.
+Check the same build session/process before retrying. Next gate: verify this
+package, run focused GUI diagnosis with storage/RPC logs and exact counts,
+then classify the original anomaly before resuming production acceptance.
+
+Build36608 completed exit0 at18:14:27 CEST. Verified packaged commit
+`071c0e89ba8e28705c5a7f9409def3e1fe7507d2`, qualityinsider. Started focused
+TS hard evolving replay with exact-count helper and final-only late sampling:
+`~/vscode-layout-storage-diagnosis-hard-20260906-r1`, port19507,
+log `~/vscode-layout-storage-diagnosis-hard-r1.log`. This now includes renderer
+RPC route/publication logs and main-process storage update/commit logs. The
+finished broader8ffbb matrix had37 consumption events, none with a different
+current value; saved aggregate `consumption-summary.json` under its workspace
+evidence directory. Do not substitute those passes for explaining the original
+legacy-teardown artifact or for production acceptance.
+
+Focused071c replay68925 completed PASS with strict topology counts. Main
+storage traces show temporary deleted-layout intervals of632,653,726ms across
+the three restarts, each followed by a durable nonempty panel layout; no
+unclosed deletion. This demonstrates why one early disk sample is insufficient,
+but does not reconstruct the original legacy-kill timing. No product fix23.
+
+Before Windows acceptance, audit found two unresolved harness problems in
+workspace `windows-vm-stop.sh` / `launch-windows-vm-matrix.py`: the hard-stop
+hook first calls DevTools Browser.close (actually graceful), then suppresses
+fallback stop errors; the launcher uses broad `taskkill /IM` for all Code and
+SSH images. Do NOT run a new Windows acceptance matrix with these unchanged.
+Next bounded task: add regression coverage, implement executable/profile-scoped
+cleanup and distinct real GUI-close versus hard-crash stimuli, verify exact
+process exit, and test the helpers live on the Windows VM. Preserve GUI mouse/
+keyboard interaction for acceptance actions (e.g. Run dialog for a scoped
+crash command), and use read-only process inspection for target selection.
+The existing GUI worker supports native input and process-observer tokens;
+inspect those helpers rather than introducing unscoped cleanup. Windows
+candidate remains5c600 and matching remote server is available. No local GUI
+suite or build job remains running at this checkpoint. AGENT safety rules now make
+the stop-scope/lifecycle distinction explicit. Goal remains incomplete.
+
+Windows harness scope regression7640b950c0a exposed image-name selection of
+unrelated/prefix-profile processes. Fix5d80ca01eb4 adds exact executable/profile
+matching using Windows argument parsing, PID+creation-time validation, GUI Run
+dialog `taskkill /PID ... /T /F` crash input, fail-closed launch preflight, and
+stop-error propagation. No DevTools Browser.close or `/IM` cleanup remains in
+the active Windows stop/launch paths. All18 local scope/input/stop unit cases
+pass. Additional support/evidence commit follows on the same test-only branch:
+embedded Python script-local imports, quiet CIM queries, crash exit-code journal,
+and a screenshot inside the process-reattach case before EXIT cleanup.
+
+Deployed helpers to Arch and Windows Downloads only while test desktop/worker
+were stopped. Empty-desktop stop preflight43121 passed. Live Windows→Arch
+stock-tmux smoke79418 passed hard-stop/reopen with preserved explicit title
+and one client. Its EXIT cleanup closed the window, so a later screenshot
+attempt correctly found no DevTools listener; no product failure inferred.
+Rerun59147 is live in `~/vscode-windows-scoped-crash-smoke-20260906-r2` on19522,
+log `~/vscode-windows-scoped-crash-smoke-r2.log`, now with in-case screenshot
+and `%LOCALAPPDATA%/vscode-terminal-restoration-insiders-test/gui-lifecycle-events.jsonl`.
+Both client and remote server identify5c600f8a6f. No local GUI/build overlaps.
+Next: inspect this rerun and its exit-code/GUI evidence, test normal GUI close
+separately, then resume enabled production-candidate matrices with the corrected
+harness. The original local late-layout anomaly is still not a proven new
+production defect; preserve its caveats and do not claim a new fix for it.
+
+Rerun59147 completed PASS. Inspected its screenshot: the visible panel terminal
+is named `native-reattach-marker`, connected to ArchSurface. The lifecycle
+journal records both scoped GUI Run/taskkill stops with exitCode1 and
+`method: native-run-taskkill`; this was a genuine forced exit. Evidence is in
+`evidence/windows-scoped-stop-smoke-r2/` (screenshot, results, lifecycle journal).
+Started the separate native GUI close/reopen check, session84516,
+`~/vscode-windows-scoped-graceful-smoke-20260906-r1`, port19522, on the same
+5c600 candidate/server. Process3005089 was confirmed live, and read-only GUI
+inspection shows terminal creation/renaming progressing. LinuxRemote remains
+SKIPPED (user-disabled); no other matrix is running concurrently.
+
+GUI close/reopen smoke84516 completed exit0. The original desktop exited after
+native Alt+F4 (no forced stop between close and reopen), and all three native
+panel terminals returned. Inspected the final screenshot, now preserved with
+results in `evidence/windows-scoped-graceful-smoke-r1/`.
+
+Started the full corrected Windows matrix, handle40171, dispatcher3007489:
+`~/vscode-pending-editor-guard-windows-matrix-20260906-r2`, log
+`~/vscode-pending-editor-guard-windows-matrix-r2.log`. Runtime is still5c600
+on both client and server, with source IPC support from the diagnostic build
+worktree only for the supplemental packaged-server check. That gate passed;
+the first GUI hidden-client case is running. No production diagnosis logging
+was installed into the Windows candidate. Local production matrix, Stable
+backports/matrices, and outer freestyle remain outstanding.
+
+Windows matrix40171 remains live (dispatcher3007489 confirmed). It has now
+passed the packaged-server gate and the complete hidden-client regression:
+three GUI reload plus close/reopen cycles, with native placement moves and
+exactly one attached tmux client throughout the observation intervals. It has
+started `native-title-process-reattach`; do not launch a concurrent matrix.
+About6GB cgroup usage, no OOM events. Local diagnostic timing/cache exclusions
+are recorded in workspace `local-layout-consumption-regression.md` and in
+canonical test0bdd94626f0 / diagnosisef00664a258, both pushed only to the Arch
+mirror. These are documentation commits, not a new runtime fix or build.
+
+Windows40171 subsequently passed native title/process reattachment and
+missing-PTY editor-title fallback. The former's final screenshot was copied
+to `evidence/pending-editor-guard-windows-matrix-r2/` with the harness hashes
+and visually checked: `native-reattach-marker` is retained in the panel.
+Dispatcher3007489 is still live and has started the supplementary seeded
+overlap case. Four gates have passed including packaged-server; the full
+matrix has not finished. Continue polling40171/the same dispatcher, not a new
+run. No backport, local concurrent matrix, or personal installation change.
+
+## Current checkpoint — 2026-09-06 19:48 UTC
+
+The preceding matrix subsequently failed during early close/revival. Its
+diagnosis and the independent candidate are recorded in
+`panel-incomplete-revival-diagnosis.md` and `panel-incomplete-revival-fix.md`.
+Do not infer that the older dispatcher above remains live.
+
+Independent Insiders candidate2689ba4015d:16 focused unit tests passed. The
+latest local GUI r2 completed PASS (three named native terminals, close,
+reopen, immediate close, reopen). Results and inspected screenshot are in
+`evidence/panel-revival-independent-local-r2/`.
+
+Windows base packageb63e9f4cc48 completed successfully. Refresh7188 is live,
+with Windows node4656 confirmed compiling the2689 desktop core after all295
+baseline packaged core files matched their compiled sources. The matching
+server mirror is clean at2689; server build waits for Windows compilation to
+finish to avoid overlapping heavy builds. No GUI test is currently running.
+Windows independent GUI, integration/full matrices, Stable backports/matrices,
+and final Windows freestyle remain outstanding. Linux Remote is skipped by
+user request. The personal installation has not been replaced.
+
+19:51 UTC: Windows refresh7188 and matching server build14529 both completed
+successfully. Client build-ready and installed server version identify2689.
+Windows focused GUI regression87036 is live in
+`~/vscode-native-panel-reopen-close-windows-independent-20260906-r1`.
+Source validation40996 is running typecheck-client with a4GB heap, followed by
+layer checks, transpile, and the16 focused unit tests. Server build is no longer
+running. Both jobs use isolated test/build state; no personal profile changes.
+
+19:58 UTC: Source40996 completed PASS (typecheck, layers, transpile,16 tests).
+Typed upstream regression12107 also completed: typecheck/transpile pass and
+four expected assertion failures, not fixture/runtime errors. The build mirror
+`vscode-hidden-client-current-work/src` is consequently at upstream test7a3,
+not2689; restore/transpile before any further local candidate GUI run.
+
+Windows87036 completed FAIL: expected three panel terminals, stored and visible
+counts both one. The screenshot shows a fresh `tmux - workspace` terminal;
+storage contains background Check remote IDs21/22/23 and fresh tmux25, not the
+three original names. Evidence: `evidence/panel-revival-independent-windows-r1/`.
+No integration/backport gate may advance on this candidate.
+
+Separate iterative diagnosis branch
+`diagnose/terminal-panel-revival-candidate-current` at0224842c601 adds11 logging
+statements/lines to candidate2689, no behavior change, and is mirrored to Arch.
+Windows diagnostic core refresh4706 is live. Matching server mirror is prepared
+at022484 but its build must wait for4706. Original candidate/app-core backups
+and all failed-profile evidence are preserved. Next: matching diagnostic server,
+repeat the native Windows reproducer, identify the missed snapshot transition,
+then extend the regression before revising the independent fix.
+
+20:05 UTC: Diagnostic refresh4706 and matching server40244 completed PASS;
+new GUI run56795 is live in
+`~/vscode-native-panel-reopen-close-windows-candidate-diagnosis-20260906-r1`.
+The original candidate server trace already identifies a mismatch: at21:52:46
+UTC+02 it serialized8/9/10, but the next restore sent layout5/6/7 and received
+empty tabs. This overlaps existing layout-rewrite behavior; no new numbered
+defect claimed. Regression branchf76fdc18c3c adds a focused shutdown assertion
+for matching buffer/layout identities. Upstream source check4521 is live on
+that commit, in `~/vscode-panel-revival-upstream-source-checks-f76fdc18c3c`.
+The diagnostic mirror is022484; the source-check mirror isf76fdc. No build
+is running, and no Stable or integration changes have been made.
+
+20:09 UTC: Diagnostic56795 completed FAIL, same three-to-one GUI loss. Both
+source runs also finished:4521 produced five expected upstream failures after
+typecheck/transpile passed;23707 proves the new identity-pair assertion is RED
+on candidate6665abb99e5. No build or test remains running at this checkpoint.
+
+The exact missed transition is now documented in `panel-incomplete-revival-fix.md`:
+readiness succeeds and shutdown serializes the new IDs, but willShutdown arrives
+before the500ms debounced first layout save. Next startup reads mismatched IDs.
+Separate diagnosis branch327a29c53d3 (runtime022484) preserves that evidence.
+The independent fix remains6665abb99e5 (runtime2689) and needs revision; no
+production fix for this follow-on transition has been implemented yet.
+
+Next safe action: extend the independent candidate to commit matching buffer
+and layout during the bounded shutdown save, retaining the old pair on timeout.
+Consider an optional layout argument on the backend snapshot API so both
+client-storage writes happen together only after async serialization/layout RPC
+completion and a cancellation check. Capture the current layout only after
+backend readiness, not when shutdown begins while groups are still appearing.
+Add cancellation-during-layout coverage before accepting it. Keep this minimum
+support independent, then reconcile it with existing atomic/topology machinery
+on the integration branch only after enabled independent GUI gates pass.
+
+Arch source-check mirror:6665abb99e5. Arch server-build mirror:0224842c601.
+Windows isolated diagnostic app and matching installed server:0224842c601.
+All failed GUI artifacts have workspace copies. Personal test installation,
+Stable, and integration branches remain unchanged; LinuxRemote stays skipped.
+
+## Revised paired-save candidate — 2026-09-06 20:17 UTC
+
+Independent fixcfad4545ccc475040f8a94b9554ac2e6baf9cd80 now passes18 focused
+tests plus typecheck, layers, and transpile (4472). Before implementation,
+5142 proved paired-save success RED; corrected cancellation scheduling33153
+also proved that the prior code replaced the buffer while retaining the old
+layout. The fix accepts an optional layout with backend persistence, waits for
+the layout RPC, rechecks cancellation, then publishes both client recovery
+records without an intervening await. Shutdown captures layout only after
+backend readiness; the first restoration save uses the same paired API.
+
+Local GUI32581 PASS with immediate reopen/close, full names and three tmux
+clients. Screenshot inspected and copied to `evidence/panel-revival-paired-local-r1/`.
+A second local four-second-delay case is running in
+`~/vscode-native-panel-reopen-close-local-paired-20260906-delay4`.
+Windows refresh21009 is live oncfad; matching server mirror prepared atcfad,
+but its build waits for Windows bundling. No other heavy build is running.
+
+Test branchab45fb2f31b adds the zero-delay, four-second-delay, and settled
+reopen/close cases to comprehensive-restoration-stress.sh. Workspace and Arch
+harness copies updated, shell syntax passed. Merge that test-only commit into
+the next integration; the runtimecfad package does not yet include that newer
+harness commit, and acceptance uses the recorded external harness files.
+
+20:21 UTC: Second local case58958 PASS at four-second delay; screenshot
+inspected in `evidence/panel-revival-paired-local-delay4/`. Windows21009 and
+matching server16787 both finished successfully oncfad. Windows paired GUI
+run is now live in `~/vscode-native-panel-reopen-close-windows-paired-20260906-r1`.
+The two build mirrors remaincfad, and no heavy build is running. Keep the GUI
+matrix lock sequential; do not start a local matrix during this Windows run.
+
+## Paired-revival integration validation — 2026-09-06 20:44 UTC
+
+Independent cfad4545ccc passed both local GUI reopen/close timings (0s, 4s)
+and all three Windows → Remote SSH variants (0s, 4s, settled control), with
+three named terminals and exactly three tmux clients retained. Windows evidence:
+`evidence/panel-revival-paired-windows-r1/`,
+`evidence/panel-revival-paired-windows-delay0/`, and
+`evidence/panel-revival-paired-windows-settled/`.
+
+Combined branch `integration/terminal-restoration-fixes-paired-revival-current`
+now contains the independent fix and the comprehensive GUI cases. Initial
+1114dd116c8 passed typecheck, layers, and transpile but its unit run failed
+because three older terminal-group fixtures omitted `instances`. Commit
+08553e67e096bcc1829af629388971f704119806 supplies the missing fixture property;
+no production guard or assertion was removed. Fresh transpilation and all 26
+focused TerminalService/RemoteTerminalBackend tests passed (session 62240).
+The broader terminal/storage/extension source suite is running (69649), log
+`~/vscode-paired-integration-08553-all-regressions.log` on ArchSurface.
+
+Full packaged integration GUI stress, Stable backports, Stable stress, and
+the final Windows freestyle gate remain outstanding. The personal installation
+is unchanged. Linux → Remote SSH remains SKIPPED (user-disabled).
+
+20:46 UTC: Broader integration run69649 produced968 passes,3 pending and2
+failures in the unchanged TerminalProfiles `/etc/shells` tests. The tests use
+fake `/bin/fakeshell*` paths but the SSH environment PATH omitted `/bin`.
+Rerunning the identical suite with `/bin` added (27289) passed970 tests,
+3 pending, zero failures; no source or test assertions changed for this rerun.
+Log: `~/vscode-paired-integration-08553-all-regressions-path.log`.
+Windows core-refresh66097 is compiling08553 from verified canonical archive
+SHA256 `9255d98b03efae09e1dc2839e4c11c0c35c6bf5cba466968021715b7946ac329`.
+Linux build wrapper `scripts/build-paired-revival-integration-linux.sh` is
+staged on Arch; it must run only after the Windows heavy build finishes.
+The wrapper preserves previous packages and logs before building the matching
+client/server and installs under `.vscode-server-oss-paired-integration`.
+The independent Windows zero-delay final screenshot has now also been viewed:
+three named panel terminals are present (names visually truncated by width;
+full names verified by the GUI DOM assertions). The extension activity warning
+badge is visible; inspect it during the integration GUI run rather than
+silently ignoring an unexplained warning at final acceptance.
+
+20:49 UTC: Windows66097 completed successfully: all295 core files verified,
+packaged product/build-ready now08553e67e096bcc1829af629388971f704119806.
+Matching Linux client/server build56644 is running on Arch, initial cgroup
+memory2.15GB. Previous071c Linux client,cfad server, and build logs were moved
+to the explicit `*-before-paired-integration-08553` backups in
+`~/src/vscode-hidden-client-integration-work/`. Monitor
+`logs/client-bundle.log`, `client-package.log`, `server-bundle.log`,
+`server-package.log`, and `build.exit`; do not overlap another heavy build.
+After success, run `scripts/run-paired-revival-local-matrix.sh` on Arch;
+the Windows matrix follows sequentially using the matching installed server.
+The local wrapper has not yet run. No full integration GUI pass is claimed.
+
+The3 pending broader-source tests are two Windows-only environment case tests
+on Linux and an already-skipped wide-character terminal-link test.
+
+20:53 UTC: Linux build56644 PASS; packaged client and installed remote server
+both identify08553e67e096bcc1829af629388971f704119806 /1.138.0. Local full GUI
+matrix66113 is live at `~/vscode-paired-revival-local-matrix-20260906-r1`.
+Packaged-server-create-process passed; native-hidden-tmux-client is running.
+The Windows wrapper `scripts/run-paired-revival-windows-matrix.sh` is staged
+for the subsequent sequential matrix, not running concurrently. No other build
+is active. Monitor66113 and `results.log` without restarting on an observation
+timeout; inspect the exact case log and native GUI if a gate fails.
+
+20:58 UTC: Local r1/66113 stopped at hidden-client first full close/reopen.
+The GUI had passed initial and first-reload25-sample single-client checks.
+The old helper used port disappearance as the close criterion; new launch log
+mtime was22:54:55.151 local while original main.log still records shutdown
+through22:54:55.448. The new desktop never exposed a renderer; therefore the
+later `panel=none` assertion does not demonstrate lost terminal storage.
+This is a launcher/shutdown race in the test stimulus, not yet a product
+restoration regression. Keep r1 evidence; do not count it as passing.
+
+Test-only branch `test/hidden-client-gui-close-observer-current`
+58ca09c3143127d2918ec23661efadf3dfb72a3f replaces that port-only close with the
+existing native Alt+F4/exact-process-exit helper. Runtime08553 is unchanged;
+workspace and Arch harness copies match. Worktree for this test branch is
+`/home/dev/vscode-test-save-workspace-early-close-current`; the previous
+`test/terminal-save-workspace-early-close-current` branch remains preserved.
+Full local rerun22736 is live at
+`~/vscode-paired-revival-local-matrix-20260906-r2`, packaged-server gate PASS.
+Use the corrected harness for Windows as well; verify r2 before concluding
+that the close/reopen harness issue is resolved. The corrected test-only commit
+must eventually be merged into integration documentation/harness history,
+without pretending a different production payload was validated.
+
+21:00 UTC: Corrected r2 has passed the first full native close/reopen:
+`PASS: original desktop process exited`, then fresh `hidden-client-1-close-reopen`
+GUI/client samples show one panel terminal and one tmux client. The observed
+r1 launch race no longer occurs at that boundary. Matrix22736 remains live;
+remaining hidden-client cycles and subsequent cases are not yet complete.
+
+21:04 UTC: Local r2/22736 completed all three hidden-client reload/native-close
+cycles PASS, with exact desktop exits and single tmux-client checks throughout.
+The third-reopen GUI screenshot was inspected and copied to
+`evidence/paired-revival-integration-source-08553/third-close-reopen-inspected.png`.
+Native-title-process-reattach also PASS. The same matrix is now executing
+`native-reopen-close-0`; this is the new independent regression combined with
+the other production fixes. The 4-second and settled variants follow it.
+
+21:07 UTC: r2/22736 stopped in the zero-delay close observer before the second
+native close: two matching Electron processes were found. The packaged
+`bin/code-oss` launcher invokes Electron with `ELECTRON_RUN_AS_NODE=1` for
+`resources/app/out/cli.js`, briefly sharing executable/profile arguments with
+the actual desktop. This differs from the source-launcher independent test.
+No restoration assertion was reached; do not classify this as a VS Code
+failure. Test-only37fa6d2d013 extends the observer to ignore that CLI helper.
+A new real-process unit regression was RED before the change and all7 observer
+tests are now GREEN. Both source files are retained on
+`test/hidden-client-gui-close-observer-current` and in workspace/Arch harnesses.
+Focused packaged-local zero-delay rerun6373 is live at
+`~/vscode-paired-revival-local-earlyclose-observer-r1`. After it passes, rerun
+the complete local matrix in fresh r3. Runtime client/server remain08553.
+
+21:09 UTC: Focused packaged zero-delay6373 PASS, with both exact desktop exits
+and all three named native terminals retained after the second reopen. Full
+local r3 is now started with the corrected observer. Prior r1/r2 failures remain
+preserved as harness evidence; they are not product failures or matrix passes.
+
+Current full local r3 handle is58844, root
+`~/vscode-paired-revival-local-matrix-20260906-r3`. At21:10 UTC its first
+hidden-client reload has passed the repeated samples and native full reopen is
+in progress. The packaged-zero-delay focused screenshot has been inspected and
+saved in `evidence/paired-revival-packaged-local-zero-delay/` with results.log.
+
+21:18 UTC: Local full r3/58844 has now passed six gates:
+packaged-server-create-process, native-hidden-tmux-client (three cycles),
+native-title-process-reattach, and all three native-reopen-close variants
+(0s,4s,settled). Thus the new paired-revival fix passes these packaged-local
+GUI timing cases when combined with the other fixes, not just independently.
+The matrix remains live on `native-missing-pty-editor-title`; do not start the
+Windows matrix while it owns the shared lock. No new product issue has been
+established in r3. Complete remaining placement/layout/Terminal Sessions/
+SaveWorkspace/early-shutdown gates before any Stable backport.
+
+21:25 UTC: Local r3/58844 also passed native-missing-pty-editor-title,
+native-overlap-revival, native-post-revival-move, native-drag-location-race,
+and native-hard-evolving. Eleven gates now PASS; native-graceful-evolving is
+live. The three timing-case final screenshots were copied to
+`evidence/paired-revival-local-matrix-r3/` and visually inspected: three panel
+terminals present, no unexpected duplicate editor or dialog. Their full names
+and exact tmux-client counts are additionally checked by the harness.
+
+21:31 UTC: r3/58844 stopped in native-hard-mixed-2 before its restart. Thirteen
+gates passed (including graceful evolving and mixed-1). The failed move
+assertion found one panel terminal, no editor. Screenshot
+`evidence/paired-revival-local-r3-mixed2/failed-ui.png` shows the first-run
+Welcome/Copilot onboarding overlay; renderer.log never executes the terminal
+move command. The command-palette query exists but is hidden under the modal,
+and the Enter input instead starts the onboarding sign-in prompt. This is
+test input interference, not a demonstrated restoration regression.
+
+Upstream `welcomeGettingStarted/browser/startupPage.ts::tryShowOnboarding`
+checks `workbench.welcomePage.experimentalOnboarding` (not the separate
+`onboarding.enabled` switch). Test-onlye78c6b14209 sets this normal setting to
+false in native and Terminal Sessions isolated-profile fixtures. No internal
+state injection or product code change; actual terminal operations still use
+native GUI input. Workspace, test branch, and Arch copies are updated. Failed
+r3 evidence remains in its original profile/log root.
+Focused packaged mixed-layout rerun is starting at
+`~/vscode-paired-revival-local-mixed-onboarding-r1`; after it passes, start a
+complete fresh local r4 with this final fixture configuration. Runtime remains
+08553, and Windows/Stable/freestyle gates remain outstanding.
+
+21:35 UTC: Focused mixed-layout78228 PASS after disabling experimental
+onboarding: panel3/editor1,2 before and after hard restart, unique identities.
+The actual generated profile setting was checked and is false. Fresh full
+local r4 is now launched with the same production08553 and corrected harness.
+Live handle26816; root`~/vscode-paired-revival-local-matrix-20260906-r4`.
+Packaged-server gate passed; hidden-client cycles are running. No heavy build
+is active. All prior matrix handles are terminal; do not poll58844 as live.
+
+21:46 UTC: r4/26816 has passed packaged-server, hidden-client (all three native
+reload/close cycles), title-process-reattach, and zero-delay close-during-revival.
+The four-second case is active; its initial create/profile GUI artifacts are
+advancing. No failure is reported. Keep polling26816; do not restart on quiet
+logs. Resource use remains under the10GB cap, and no other build/matrix runs.
+
+21:53 UTC: Fresh r4/26816 has passed ten gates through native-drag-location-race,
+including all three paired-revival timing cases. Native-hard-evolving is now
+running. No new failures so far with the corrected fixture configuration.
+Continue sequentially; Windows matrix is still not started.
+
+22:00 UTC: r4/26816 has passed fifteen gates, including hard and graceful
+evolving layouts and all three mixed-ID repetitions. The previously interrupted
+mixed-2 case passes with onboarding disabled. Current gate is
+`terminal-sessions-hard-evolving`, using the modified packaged extension in
+its own isolated profile. This is the first Terminal Sessions integration
+gate in r4; subsequent graceful/rename/SaveWorkspace/early-close cases remain.
+No production failure has been found in r4. Keep watching the same live handle.
+
+22:06 UTC: r4/26816 passed both Terminal Sessions hard and graceful evolving
+stress (three rounds each, ending panel1/editor2,3,4 and four tmux sessions).
+Both final GUI screenshots were copied to
+`evidence/paired-revival-local-matrix-r4/ts-hard-final.png` and
+`ts-graceful-final.png` and visually inspected. The earlier local graceful
+panel-loss anomaly did not recur in this genuine native-close run; the older
+signal-based harness evidence remains preserved and is not itself a valid
+normal-GUI-close acceptance result. Do not erase that distinction or claim
+every possible shutdown schedule has been proved correct.
+Seventeen gates now PASS; exact Terminal Sessions GUI workflow is live.
+
+22:09 UTC: Exact Terminal Sessions GUI workflow PASS in r4, including native
+Save Workspace As, Reload Window, and full close/reopen with terminal topology
+and tmux-client identity retained. Eighteen gates PASS; current gate is
+`terminal-sessions-panel-name-hard`, followed by the graceful name case.
+Handle26816 remains live. No handoff or Stable backport is authorized by this
+partial local pass; the rest of the required matrix and Windows lane remain.
