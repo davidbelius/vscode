@@ -17,6 +17,14 @@ The f884 local comprehensive run started08:42UTC with a frozen copy of this
 case. Its eventual result cannot close this audit, even if the runner reports
 all cases passed. Do not mutate that snapshot or erase historical receipts.
 
+The current case reported PASS at approximately08:54UTC. Read-only log
+inspection afterward found ordinary buffer revival at
+`user-data/logs/20260908T105358/ptyhost.log:8`:
+`Revived process, old id e24d02f04d13b270d0c709dbae9665bd-1 -> new id 1`.
+No `Attach to process failed for terminal` warning appears in its logs. This
+confirms that this run does not demonstrate the unavailable-PTY branch; retain
+its visible restoration result without accepting it as fallback coverage.
+
 ## Source-guided reduction to verify in the real GUI
 
 The initially considered `persistentSessionReviveProcess: never` setting alone
