@@ -35,8 +35,13 @@ Exact inspected head:575c29b9def73055355f2022d3626c384ed7f913. No upstream PR
 test pass is claimed. Detailed GUI evidence and both research gates are kept
 in the workspace issue directory and test/diagnosis branches.
 
-Validation is in progress. Guarded source r2 passed typechecking, layers and
-transpilation, and its Electron log printed1198 passing/15 pending, but a
-requested interruption exposed a harness cleanup failure before the final
-source gate. Do not report this as completed validation. No integration GUI
+Guarded independent source validation r3 passed at2026-09-08T04:38:52Z:
+typechecking, layers, transpilation,1198 Electron tests/15 pending and10 desktop
+storage tests. It includes the previously RED workspace-ID regression, now
+GREEN. Evidence: `evidence/source-remote-revived-id-workspace-fix-20260908-r3`.
+This complete run supersedes the earlier interrupted attempts, whose original
+failure/interruption records remain preserved.
+
+The separate integration branch adds this correction and regression to08c61,
+commitcd2813d0f10. Its validation remains separate. No integration GUI
 acceptance, Stable backport, release package or personal handoff is claimed.
