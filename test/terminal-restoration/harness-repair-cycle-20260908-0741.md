@@ -37,6 +37,17 @@ actual harness failure during the open repair cycle, not an injected failure
 or product result. Added a loader-level regression (RED before correction)
 and explicit field/path validation; do not relax rejection of unknown keys.
 
+At approximately07:47, Windows copy-task registration failed with “No mapping
+between account names and security IDs.” No task or new source tree was created;
+the staged archive/helpers remain. The ad hoc registration constructed an
+identity from SSH environment variables instead of using the proven GUI
+harness's WindowsIdentity.GetCurrent().Name. This is a third retained attempt
+within30minutes while this repair cycle is already open. A shared build-task
+helper now uses that actual token identity and named parameter splatting,
+refuses existing task names, records a script hash, and preserves task logs.
+No permission change or manual Windows intervention is required. Qualify it
+with the actual copy/preparation tasks before accepting Windows staging.
+
 Three new focused fixtures were intentionally RED before implementation.
 They cover donor inclusion without touching its source/product, dependency
 mismatch rejection, and broad/symlink donor rejection. Existing boundedness and
