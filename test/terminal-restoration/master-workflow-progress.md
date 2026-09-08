@@ -2,6 +2,31 @@
 
 ## Current outermost loop — automatic harness improvement (2026-09-07)
 
+2026-09-08 14:50 UTC checkpoint: actual Stable5c2 native persistence-neighbor
+GUI control is RED in both local and Windows→SSH; corresponding Insidersf884
+controls passed both. Windows shows only bash after Reload, losing a/b while
+original remote tmux clients still exist. Local original clients were gone;
+both retain original tmux shells. Full captures inspected and retained. This
+is a downstream Stable backport/integration regression, not another upstream
+bug or a Terminal Sessions failure. Windows operator cleanup14:47:32; no GUI
+owner remains. See stable-nonpersistent-neighbor-regression-20260908.md.
+
+Isolated test branch test/stable-nonpersistent-neighbor-current now467e0fa
+contains the new source assertion and existing test-only fixture compatibility;
+production exactly5c2. Guarded source RED run is starting at
+~/source-stable-nonpersistent-neighbor-red-20260908-r1, heap4096. Verify its
+live controller/stage before relying on this note. First upstream research
+found no exact candidate PR and is documented. No diagnosis/fix branch yet.
+
+New harness repair1447 handled retained14:30,~14:46 download404,~14:46–14:47
+optional-argument parser failure. Four parser tests and79 runtime tests pass
+locally/Arch; actual Windows traces collect and actual Stable Electron types
+match the pinned hash. Qualified14:49:41, resumed automatically. No input code
+or product assertions weakened. Retain history; do not recount a handled
+trigger merely because its old timestamps remain. Stable paired API audit,
+local panel-paint observation, independent RPC/metadata backports, full Stable
+gates, fresh Windows freestyle and exact personal handoff remain required.
+
 2026-09-08 14:24 UTC checkpoint: label-observer repair1404 QUALIFIED in both
 enabled GUI lanes. Insiders f884 native persistence-neighbor controls pass
 Settings→old nonpersistent bash→tmux a/b→Reload→normal close/reopen, with

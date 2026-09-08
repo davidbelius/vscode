@@ -195,7 +195,10 @@ repository's normal preparation step; the preflight itself does not download
 or install it. See `harness-electron-typings-repair-20260908.md`.
 
 Source-only checks may use a symlinked dependency cache; packaging must use
-materialized dependency roots. Package preflight invokes the real dependency
+materialized dependency roots. Declare every linked root/build/remote dependency
+donor in `inactive_build_cache_sources` even for source-only checks; the runner
+validates the exact target before importing dependency code. Never assume
+destination cache advice traverses external links. Package preflight invokes the real dependency
 enumerator and rejects paths resolving outside the source tree before ASAR
 packaging can fail. After staging large caches, check cgroup memory and release
 only explicitly scoped inactive file-cache pages if needed; never raise the

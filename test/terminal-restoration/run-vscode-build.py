@@ -131,7 +131,9 @@ def source_check_commands(config, source, electron):
     typings = source / '.build/typings/electron.d.ts'
     checksums = source / 'build/checksums/electron.txt'
     if not typings.is_file() or not checksums.is_file():
-        raise InfrastructureError('Electron typings are missing; prepare .build/typings/electron.d.ts for this source before checking it')
+        raise InfrastructureError('Electron typings are missing; prepare .build/typings/electron.d.ts for this source before checking it. '
+                                  'Use the pinned Electron release asset at ' + electron_typings_url(expected.group(1)) +
+                                  ' and verify its SHA-256 against build/checksums/electron.txt; do not use the Node headers endpoint.')
     checksum = re.search(r'^([a-f0-9]{64}) \*electron\.d\.ts$', checksums.read_text(), re.MULTILINE)
     if not checksum or digest(typings) != checksum.group(1):
         raise InfrastructureError('Electron typings do not match the pinned build/checksums/electron.txt')
@@ -146,6 +148,12 @@ def source_check_commands(config, source, electron):
         ('electron-storage-regression', [str(electron), str(source / 'test/unit/electron/index.js'),
                                          '--run', 'src/vs/platform/storage/test/electron-main/storageMainService.test.ts'])
     ]
+
+
+def electron_typings_url(version):
+    if not re.fullmatch(r'\d+\.\d+\.\d+(?:-[A-Za-z0-9.]+)?', version):
+        raise InfrastructureError('Invalid pinned Electron version')
+    return f'https://github.com/electron/electron/releases/download/v{version}/electron.d.ts'
 
 
 def build_environment(config, heap_mb):
@@ -226,6 +234,22 @@ def release_candidate_file_cache(source, timeout=30, cache_sources=()):
     return facts
 
 
+def validate_linked_dependency_caches(source, cache_sources):
+    # Source-only links still warm their donor pages. Require explicit scoped
+    # donors before importing/building anything from the external cache.
+    dependency_cache_roots(source, cache_sources)
+    links = {}
+    for name in ('node_modules', 'build/node_modules', 'remote/node_modules'):
+        link = source / name
+        if not link.is_symlink():
+            continue
+        target = link.resolve()
+        if not any(target == Path(donor) / name for donor in cache_sources):
+            raise InfrastructureError('Linked dependency cache must be declared in inactive_build_cache_sources: ' + str(link))
+        links[name] = str(target)
+    return links
+
+
 def package_build_commands(config, source, task):
     node = config['node']
     gulp = str(source / 'node_modules/gulp/bin/gulp.js')
@@ -282,11 +306,11 @@ def main():
         expected = (source / ".nvmrc").read_text().strip().lstrip("v")
         if command([config["node"], "--version"]).lstrip("v") != expected:
             raise InfrastructureError("Configured Node does not match the build source .nvmrc")
-        write_json(root / 'build-dependencies.json', validate_build_dependencies(config, source))
         cache_sources = config.get('inactive_build_cache_sources', [])
         if not isinstance(cache_sources, list) or any(not isinstance(p, str) for p in cache_sources):
             raise InfrastructureError('inactive_build_cache_sources must be an explicit list of paths')
-        dependency_cache_roots(source, cache_sources)
+        write_json(root / 'linked-dependency-caches.json', validate_linked_dependency_caches(source, cache_sources))
+        write_json(root / 'build-dependencies.json', validate_build_dependencies(config, source))
         group = Path(f"/sys/fs/cgroup/user.slice/user-{os.getuid()}.slice")
         require_file(group / "memory.current")
         require_file(group / "memory.max")

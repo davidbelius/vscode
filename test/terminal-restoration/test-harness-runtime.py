@@ -37,6 +37,14 @@ builder = module("run-vscode-build.py")
 
 
 class HarnessTests(unittest.TestCase):
+    def test_electron_typings_use_pinned_release_asset_not_node_headers(self):
+        for version in ('42.8.1', '42.10.0'):
+            self.assertEqual(builder.electron_typings_url(version),
+                             f'https://github.com/electron/electron/releases/download/v{version}/electron.d.ts')
+        for invalid in ('../latest', '', '42.8.1/other'):
+            with self.assertRaises(harness.InfrastructureError):
+                builder.electron_typings_url(invalid)
+
     def test_stage_cleanup_escalates_only_its_direct_child_and_preserves_interruption(self):
         child = Mock(pid=987654321)
         child.poll.return_value = None
@@ -559,6 +567,19 @@ class HarnessTests(unittest.TestCase):
         self.assertNotIn(str(donor / 'source.txt'), advised)
         self.assertNotIn(str(product), advised)
         self.assertEqual(facts['cache_sources'], [str(donor)])
+
+    def test_source_links_require_exact_declared_dependency_donor(self):
+        source, donor = self.prepare_dependency_cache_fixture()
+        for name in ('node_modules', 'build/node_modules'):
+            (donor / name).mkdir()
+            (source / name).symlink_to(donor / name, target_is_directory=True)
+        with self.assertRaisesRegex(harness.InfrastructureError, 'must be declared'):
+            builder.validate_linked_dependency_caches(source, [])
+        self.assertEqual(builder.validate_linked_dependency_caches(source, [str(donor)]), {
+            name: str(donor / name) for name in ('node_modules', 'build/node_modules')})
+        (source / 'remote/node_modules').symlink_to(donor / 'node_modules', target_is_directory=True)
+        with self.assertRaisesRegex(harness.InfrastructureError, 'must be declared'):
+            builder.validate_linked_dependency_caches(source, [str(donor)])
 
     def test_cache_release_rejects_dependency_mismatch_before_any_advice(self):
         source, donor = self.prepare_dependency_cache_fixture()
