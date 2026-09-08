@@ -2,6 +2,34 @@
 
 ## Current outermost loop — automatic harness improvement (2026-09-07)
 
+2026-09-08 07:01 UTC checkpoint: no build or GUI run is live. Source regression
+r2 at e6740231c6c completed06:52:05: typecheck/layers/transpile PASS, 1197 Electron
+tests PASS/15pending, exactly the new original-launch-property assertion RED.
+It returns undefined instead of the original config on unchanged upstream
+1512 production code. Evidence copied locally; this API test does not alone
+establish the entire GUI cause. r1's06:46:27 compiler failure was an incomplete
+new test fixture, corrected in e674; retained as one test-setup failure, not
+product RED and not a new three-in30min trigger.
+
+Windows panel-only operator reduction completed06:44:55; controller1319312
+and operator1321832 gone. Create explicit native tmux profile→renamea→Reload
+Window keeps the same client1323179; native Relaunch leaves labela but zero
+original clients, focused GUI printfTMUX=unset. No editor/TS used. Screenshot
+operator-4463965c92f543fd9a19a697865e335f-capture.png inspected and copied under
+evidence/native-panel-relaunch-reduction-windows-20260908-r1. Both prior full
+editor-sequence GUI REDs remain preserved. Shared GUI harness now retains
+separate panel-only and editor-relaunch cases (31-case matrix); ten deliberate
+relaunch fixturevariants and ten labelvariants pass, not product acceptance.
+
+First post-upstream-RED issue/PR research is saved in the relaunch failure note.
+No credible solving PR; nearby276420 already merged,312482 is a different
+daemon terminal mode,123959/123188 concern early default-profile discovery.
+Diagnosis branch diagnose/restored-terminal-relaunch-profile-current created
+from cd2813 in canonical repo, worktree/home/dev/vscode-restored-terminal-
+relaunch-diagnose. No production fix yet. Continue consumer-boundary diagnosis,
+secondresearch, independentfix and remaining gates. Stable composition audit,
+missing-PTY coverage audit, fullmatrices/freestyle/personalhandoff stay OPEN.
+
 2026-09-08 06:30 UTC: Windows focused run has completed, NOT live. Existing
 native-restored-panel-to-editor PASSED on cd2813, so the RPC correction now
 has matching local+Windows focused GUI passes. New native relaunch regression

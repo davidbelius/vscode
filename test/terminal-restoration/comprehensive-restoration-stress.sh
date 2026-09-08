@@ -35,6 +35,7 @@ sha256sum "$0" "$native" "$terminal_sessions" \
   "$script_dir/reopen-close-during-startup.sh" \
   "$script_dir/restored-panel-to-editor-regression.sh" \
   "$script_dir/restored-terminal-relaunch-regression.sh" \
+  "$script_dir/native-restored-terminal-observation.sh" \
   "$script_dir/windows-vm-gui-input.py" "$script_dir/windows-vm-process-observer.py" \
   "$script_dir/windows-vm-process-observer.sh" \
   "$script_dir/desktop-process-observer.py" \
@@ -103,6 +104,13 @@ run_case native-restored-terminal-relaunch env "${common[@]}" \
   VSCODE_RESTART_MODE=graceful VSCODE_TEST_MODE=restored-terminal-relaunch \
   VSCODE_NATIVE_HANDOFF_BASE="$root/native-restored-terminal-relaunch-state" \
   "$native" 19529
+
+# Keep the originally observed editor variant as well as the smaller panel-only
+# reproduction, so a fix cannot pass merely by special-casing the panel.
+run_case native-restored-editor-relaunch env "${common[@]}" \
+  VSCODE_RESTART_MODE=graceful VSCODE_TEST_MODE=restored-editor-relaunch \
+  VSCODE_NATIVE_HANDOFF_BASE="$root/native-restored-editor-relaunch-state" \
+  "$native" 19530
 
 # Preserve the failing Windows action sequence as a required regression, not
 # just a one-off diagnostic. Include early timings and a settled control on

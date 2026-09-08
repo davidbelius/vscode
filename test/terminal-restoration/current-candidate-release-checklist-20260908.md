@@ -15,7 +15,7 @@ current runs.
 | Stable branch | `stable/integration-terminal-restoration-fixes-complete-current` |
 | Terminal Sessions | `d126675ff9cf2093199006855fc3106a842f9638`, VSIX `0.22.2` |
 | VSIX SHA-256 | `9e3cdfe008350a9b8c3e00243016a3fa7382a2cfb815ba01aeb5a576e0883b0c` |
-| Expanded GUI harness code | tooling `5bb3ac5c399`, 30 cases |
+| Expanded GUI harness code | 31 cases including separate panel/editor relaunch regressions; see tooling branch |
 
 The previous Insiders package `08c61b7872fd56d98df0270a41294b6c0eea22a4`
 is retained as the failing control. The new integration adds the independently
@@ -29,7 +29,8 @@ server and verified Terminal Sessions 0.22.2 are installed in the isolated
 product and runtime payload receipts are in
 `evidence/build-revival-workspace-windows-20260908-r2-evidence`.
 The native local panel→editor focused round trip passed at 06:03:12 UTC,
-including its mandatory GUI smoke; final screenshot inspected. Windows GUI
+including its mandatory GUI smoke; final screenshot inspected. The matching
+Windows focused round trip also passed (run finished06:28:50); full GUI
 acceptance and the metadata/fallback question remain pending. The candidate
 manifest is `harness-candidates/insiders-revival-workspace-current.json`.
 Stable has not received this new correction. The separate launch-metadata
@@ -53,10 +54,11 @@ to its packaged candidate. Preserve the source receipts under
   creation readiness and run-profile isolation repairs in both enabled lanes.
   See `harness-workspace-lookup-20260908.md`.
 - [ ] Resolve the native restored-terminal relaunch profile failure (manual
-  and automated local GUI RED on cd2813; Windows run pending). Preserve the
+  and automated local+Windows GUI RED on cd2813; upstream source API RED at
+  e674, and minimal Windows panel-only GUI RED). Preserve the
   separate missing-PTY coverage question and both research gates. See
   `restored-terminal-relaunch-profile-failure-20260908.md`.
-- [ ] Full 30-case Insiders local matrix on the new candidate. Historical
+- [ ] Full 31-case Insiders local matrix on the new candidate. Historical
   control result: 28/28 passed at 01:46:57 UTC,
   `~/master-complete-insiders-local-20260908-r2`; 2035.8 seconds, no harness
   failures. Receipts/artifacts: `evidence/master-complete-insiders-local-20260908-r2`.

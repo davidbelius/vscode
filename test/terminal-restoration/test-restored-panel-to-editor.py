@@ -19,8 +19,7 @@ class RoundtripLabelTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             fixture = root / 'scenario-functions.sh'
-            fixture.write_text((SCRIPTS / 'restored-panel-to-editor-regression.sh').read_text()
-                               .split('\nphase=roundtrip-created-panel\n')[0])
+            fixture.write_text((SCRIPTS / 'native-restored-terminal-observation.sh').read_text())
             shutil.copy2(SCRIPTS / 'gui_menu_observation.mjs', root)
             driver = root / 'driver'
             driver.write_text('#!/bin/sh\nprintf "%s\\n" "$OBSERVATION"\n')

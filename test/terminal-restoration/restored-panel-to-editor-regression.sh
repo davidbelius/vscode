@@ -5,32 +5,7 @@
 # ordinary bash as default, no Terminal Sessions and no storage mutation.
 # Mirrors the Windows operator's observed normal-close round trip exactly.
 
-roundtrip_snapshot() {
-  local db
-  "$driver" --port "$port" screenshot "$artifacts/$phase.png"
-  "$driver" --port "$port" text >"$artifacts/$phase-ui.txt"
-  db=$(workspace_db)
-  sqlite3 -cmd '.timeout 5000' "$db" ".backup '$artifacts/$phase-state.vscdb'"
-}
-
-roundtrip_assert_title() {
-  local observation observer expected
-  # Require the exact visible label, not a substring such as 'a' in 'bash'.
-  observer=$(sed 's/^export //' "$(dirname "${BASH_SOURCE[0]}")/gui_menu_observation.mjs")
-  observation=$("$driver" --port "$port" eval \
-    "(()=>{$observer; return visibleTerminalLabels(document)})()")
-  printf '%s\n' "$observation" >"$artifacts/$phase-labels.json"
-  if [[ $phase == *panel ]]; then
-    expected=$(jq -cn --arg label "a${remote_authority:+ - workspace}" '[{kind:"single",label:$label}]')
-  else
-    expected='[{"kind":"editor","label":"a"}]'
-  fi
-  if ! jq -e --argjson expected "$expected" '.result.result.value == $expected' <<<"$observation" >/dev/null; then
-    printf 'FAIL: %s did not retain exactly one visible terminal named a\n' "$phase" |
-      tee -a "$artifacts/results.log"
-    return 1
-  fi
-}
+source "$(dirname "${BASH_SOURCE[0]}")/native-restored-terminal-observation.sh"
 
 phase=roundtrip-created-panel
 create_terminal
