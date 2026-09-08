@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Run a Linux package task with explicit cwd, Node, identity and resource checks."""
 import argparse
+import json
 import os
 import re
 from pathlib import Path
@@ -75,6 +76,32 @@ def validate_build_output(config, source, task):
         require_file(output / name, executable=index < 2)
     return {'output': str(output), 'task': task, 'product': facts,
             'sha256': {name: digest(output / name) for name in files}}
+
+
+def validate_package_dependencies(config, source, task):
+    if task == 'source-checks':
+        return None
+    package = source if task == 'vscode-linux-x64' else source / 'remote'
+    for directory in {source / 'node_modules', package / 'node_modules'}:
+        if directory.is_symlink() or not directory.is_dir():
+            raise InfrastructureError('Packaging requires materialized dependency directories, not '
+                                      f'source-check cache symlinks: {directory}')
+    # npm resolves nested packages through real paths. A symlinked dependency
+    # tree can therefore feed ../ paths to ASAR even when imports compile.
+    # Use the actual package build's dependency enumerator before bundling.
+    probe = ("import { getProductionDependencies } from './build/lib/dependencies.ts'; "
+             "console.log(JSON.stringify(getProductionDependencies(process.argv[1])));")
+    raw = command([config['node'], '--input-type=module', '--eval', probe, str(package)],
+                  cwd=source, env=build_environment(config, 1024), timeout=60)
+    dependencies = json.loads(raw)
+    if not isinstance(dependencies, list) or not dependencies:
+        raise InfrastructureError('Packaging dependency probe returned no package paths')
+    for dependency in dependencies:
+        if (not isinstance(dependency, str) or not Path(dependency).is_absolute()
+                or not Path(dependency).resolve().is_relative_to(source.resolve())):
+            raise InfrastructureError(f'Packaging dependency resolves outside the source tree: {dependency}')
+    return {'package': str(package), 'dependency_count': len(dependencies),
+            'checked': 'materialized roots and production dependency containment'}
 
 
 def source_check_commands(config, source, electron):
@@ -164,6 +191,9 @@ def main():
             raise InfrastructureError("Expected the ArchSurface account's <=10 GiB memory limit")
         if int(maximum) - current < (args.heap_mb + 1024) * 1024**2:
             raise InfrastructureError(f"Insufficient cgroup headroom for heap {args.heap_mb} MiB plus native allocations; current={current}")
+        package_dependencies = validate_package_dependencies(config, source, args.task)
+        if package_dependencies:
+            write_json(root / 'package-dependencies.json', package_dependencies)
         env = build_environment(config, args.heap_mb)
         write_json(root / 'build-environment.json', {key: env[key] for key in
                    ('VSCODE_QUALITY', 'VSCODE_PUBLISH_COUNTER', 'BUILD_SOURCEVERSION', 'NODE_OPTIONS') if key in env})

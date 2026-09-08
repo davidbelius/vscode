@@ -168,6 +168,20 @@ and records their hash. Copy a checksum-matching cached declaration or use the
 repository's normal preparation step; the preflight itself does not download
 or install it. See `harness-electron-typings-repair-20260908.md`.
 
+Source-only checks may use a symlinked dependency cache; packaging must use
+materialized dependency roots. Package preflight invokes the real dependency
+enumerator and rejects paths resolving outside the source tree before ASAR
+packaging can fail. After staging large caches, check cgroup memory and release
+only explicitly scoped inactive file-cache pages if needed; never raise the
+memory limit. See `harness-repair-cycle-20260908-0506.md`.
+
+The shared PowerShell helper compresses larger encoded commands to stay below
+Windows' command-line limit while retaining Unicode and error propagation.
+If a payload still exceeds the bound, stage a scoped script file and invoke
+its path. Do not inline arbitrarily large scripts or depend on stdin/EOF.
+`prepare-cached-windows-source.ps1` supports this for verified build-cache
+staging, using a separate explicit source-input manifest.
+
 Stage cleanup retains direct Popen-child ownership even if that executable
 sanitizes its environment, with bounded terminate/reap/escalation alongside
 the existing descendant-marker checks. Cancellation must produce a final

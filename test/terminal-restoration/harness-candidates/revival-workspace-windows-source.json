@@ -1,0 +1,14 @@
+{
+  "rootName": "vscode-revival-workspace-current",
+  "cacheRootName": "vscode-paired-revival-current",
+  "copyTask": "VSCodeRestoration-Prepare-cd2813-20260908",
+  "commit": "cd2813d0f10dc65ea7c0dc4ffe336e53a8247eb9",
+  "cacheCommit": "08c61b7872fd56d98df0270a41294b6c0eea22a4",
+  "archiveName": "vscode-revival-workspace-current-windows.tar.gz",
+  "archiveSha256": "6a09723aab3de392dc99f6065bed651b10a0dcffc0d08396be276eb6c6ddfae7",
+  "builderSha256": "73a32fe3a11fae4bf8bf7779cedbefcd34f6bc8d8d017548055bb6de3d1dc79f",
+  "changedFileSha256": {
+    "src/vs/workbench/contrib/terminal/common/remote/remoteTerminalChannel.ts": "dd2df30dd0a2dcf8b0afb16876db41ed581919a30014c94940978533a54f6232",
+    "src/vs/workbench/contrib/terminal/test/browser/remoteTerminalChannel.test.ts": "689dfdd3c8217ca96f55b989301b6a60925e6326c4cf037d5eb42112e109f050"
+  }
+}

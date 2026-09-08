@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """Failure-injection checks for runner boundaries, independent of VS Code."""
 import importlib.util
+import base64
+import gzip
+import re
 import json
 import os
 from pathlib import Path
@@ -403,6 +406,61 @@ class HarnessTests(unittest.TestCase):
         self.assertIn("-ExecutionPolicy", args)
         self.assertEqual(args[args.index("-ExecutionPolicy") + 1], "Bypass")
         self.assertNotIn("Set-ExecutionPolicy", args)
+
+    def test_long_powershell_payload_bypasses_windows_command_line_limit(self):
+        code = "$value = 'Unicode: ∑';\n" + ('# padding\n' * 1500) + 'Write-Output $value'
+        with patch.object(harness, 'command', return_value='Unicode: ∑') as invoke:
+            result = harness.powershell(self.config['lanes']['windows-remote'], code, timeout=17)
+        args = invoke.call_args.args[0]
+        self.assertLess(len(' '.join(args)), 8000)
+        loader = base64.b64decode(args[-1]).decode('utf-16le')
+        compressed = re.search("FromBase64String\\('([A-Za-z0-9+/=]+)'\\)", loader).group(1)
+        payload = gzip.decompress(base64.b64decode(compressed)).decode('utf-16le')
+        self.assertIn(code, payload)
+        self.assertIn('exit 1', payload)
+        self.assertNotIn('input', invoke.call_args.kwargs)
+        self.assertEqual(invoke.call_args.kwargs['timeout'], 17)
+        self.assertEqual(result, 'Unicode: ∑')
+
+    def test_short_powershell_payload_keeps_existing_inline_transport(self):
+        with patch.object(harness, 'command', return_value='ok') as invoke:
+            harness.powershell(self.config['lanes']['windows-remote'], "Write-Output 'ok'")
+        self.assertNotIn('input', invoke.call_args.kwargs)
+
+    def test_incompressible_powershell_payload_requires_explicit_file_transport(self):
+        code = '# ' + base64.b64encode(os.urandom(12000)).decode()
+        with patch.object(harness, 'command') as invoke:
+            with self.assertRaisesRegex(harness.InfrastructureError, 'scoped .ps1 file'):
+                harness.powershell(self.config['lanes']['windows-remote'], code)
+        invoke.assert_not_called()
+
+    def test_package_preflight_rejects_symlinked_root_dependencies(self):
+        source = self.root / 'source'
+        source.mkdir()
+        cached = self.root / 'cache'
+        cached.mkdir()
+        (source / 'node_modules').symlink_to(cached, target_is_directory=True)
+        with self.assertRaisesRegex(harness.InfrastructureError, 'materialized'):
+            builder.validate_package_dependencies(self.config, source, 'vscode-linux-x64')
+
+    def test_package_preflight_rejects_dependency_paths_outside_source(self):
+        source = self.root / 'source'
+        (source / 'node_modules').mkdir(parents=True)
+        with patch.object(builder, 'command', return_value=json.dumps([str(self.root / 'outside/pkg')])):
+            with self.assertRaisesRegex(harness.InfrastructureError, 'outside'):
+                builder.validate_package_dependencies(self.config, source, 'vscode-linux-x64')
+
+    def test_package_preflight_records_only_contained_dependency_paths(self):
+        source = self.root / 'source'
+        (source / 'node_modules').mkdir(parents=True)
+        with patch.object(builder, 'command', return_value=json.dumps([str(source / 'node_modules/pkg')])):
+            facts = builder.validate_package_dependencies(self.config, source, 'vscode-linux-x64')
+        self.assertEqual(facts['dependency_count'], 1)
+
+    def test_source_checks_do_not_require_materialized_package_dependencies(self):
+        with patch.object(builder, 'command') as invoke:
+            self.assertIsNone(builder.validate_package_dependencies(self.config, self.root, 'source-checks'))
+        invoke.assert_not_called()
 
     def test_missing_hook_fails_preflight(self):
         with self.assertRaises(harness.InfrastructureError): harness.validate_scripts(self.root)

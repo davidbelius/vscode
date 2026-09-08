@@ -124,11 +124,30 @@ def ssh_args(lane):
 
 def powershell(lane, code, timeout=60):
     import base64
+    import gzip
     wrapped = "$ErrorActionPreference='Stop'; $ProgressPreference='SilentlyContinue'; try {\n" + code + "\n} catch { [Console]::Error.WriteLine($_.Exception.Message); exit 1 }; exit 0"
     encoded = base64.b64encode(wrapped.encode("utf-16le")).decode()
     # Permit the checksum-verified run scripts in this child process without
     # changing the user's or machine's persistent execution policy.
-    return command([*ssh_args(lane), "powershell.exe", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-OutputFormat", "Text", "-EncodedCommand", encoded], timeout=timeout)
+    args = [*ssh_args(lane), "powershell.exe", "-NoProfile", "-NonInteractive",
+            "-ExecutionPolicy", "Bypass", "-OutputFormat", "Text", "-EncodedCommand"]
+    if len(encoded) <= 6000:
+        return command([*args, encoded], timeout=timeout)
+    # Windows OpenSSH's cmd.exe boundary has a smaller command-line limit than
+    # CreateProcess. Compress larger payloads while retaining EncodedCommand's
+    # established quoting/encoding boundary. Do not depend on redirected stdin:
+    # Windows PowerShell's host can consume it or wait indefinitely for EOF.
+    compressed = base64.b64encode(gzip.compress(wrapped.encode('utf-16le'), mtime=0)).decode()
+    loader = ("$m=[IO.MemoryStream]::new([Convert]::FromBase64String('" + compressed + "'));"
+              "$z=[IO.Compression.GZipStream]::new($m,[IO.Compression.CompressionMode]::Decompress);"
+              "$r=[IO.StreamReader]::new($z,[Text.Encoding]::Unicode);"
+              "try { & ([ScriptBlock]::Create($r.ReadToEnd())) } "
+              "finally { $r.Dispose(); $z.Dispose(); $m.Dispose() }")
+    bootstrap = base64.b64encode(loader.encode('utf-16le')).decode()
+    if len(bootstrap) > 7200:
+        raise InfrastructureError('PowerShell script exceeds the safe Windows command-line limit even '
+                                  'when compressed; stage it as a scoped .ps1 file and invoke that path')
+    return command([*args, bootstrap], timeout=timeout)
 
 
 def ps_quote(value):

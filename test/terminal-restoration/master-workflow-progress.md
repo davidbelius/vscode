@@ -2,6 +2,29 @@
 
 ## Current outermost loop — automatic harness improvement (2026-09-07)
 
+2026-09-08 05:19 UTC: a NEW three-failure trigger at05:06:56 entered automatic
+harness repair. See `harness-repair-cycle-20260908-0506.md`; do not treat the
+earlier repair as covering this cycle. Two further qualification/setup failures
+are retained there. Linux r2 failed packaging because symlinked root dependencies
+produced376 external npm paths; its source compilation was successful, but no
+package pass. Root dependencies are now physically copied (old link preserved),
+and new package preflight confirms232 contained paths before compiling. The
+fresh guarded Linux qualification r3 is LIVE: controller1277357/start30833045,
+child1277438/start30833363, memory4.09 GB at05:19:45. No full matrix is live.
+
+67 runtime tests and7 process lifecycle tests pass; Windows long compressed
+command/Unicode/intentional-error propagation qualifies. The rejected stdin
+prototype's exact leftover process17224 was stopped after identity checking.
+Local GUI smoke passed05:15:41 on unchanged08c61. Windows file-based source
+preparation task `VSCodeRestoration-Source-cd2813-20260908` is active; query
+its result/source-ready.json before starting a build or Windows GUI smoke.
+Its generic helper and input manifest are in workspace scripts/ and
+harness-candidates/. The oversized inline registration never executed.
+Remaining qualification: Windows GUI smoke, actual new Linux package, and
+source preparation receipt. Then resume the product gates automatically;
+do not call this cycle or cd2813 accepted yet. The Windows new package and
+new remote server remain unbuilt, Stable unchanged, metadata/audit unresolved.
+
 2026-09-08 04:57 UTC: preparing the new cd2813 integration packages under
 separate paths. The old08c61 packages are untouched failing controls. New
 manifest: `harness-candidates/insiders-revival-workspace-current.json`.
