@@ -61,6 +61,38 @@ but the initial-display anomaly is not resolved by the later prompt.
 
 ## Next checks
 
+### Fresh marked control, 10:55 UTC
+
+Windows native operator `~/missing-pty-setting-windows-20260908-r3`, samef884
+client/server, passed the causal fallback and initial-display checks. Before
+closing, ordinary GUI terminal input printed `OS-CAPTURE-MARKER`; OS capture
+c5bb96f754c74d5d9b27f0ecbbf24906 and CDP4825ea386a18470da59c2eb85c9b48a4
+both showed it. The OS observer was also qualified on the empty workbench.
+
+The named editor retained tmux session
+`native-handoff-19527-038023d0728bf66d824ce9fc-1`, old client1520322
+(start32725019), pane%1667/shell1520324. Workspace persistence was disabled
+through Settings, acknowledged a37bd95d8d5f46aaae45e3324e38c2da10:53:06.
+Native Escape closed Settings. Before-close snapshot10:54:05 retained editor
+ID250/PID1520322/title`fallback-a` and the original executable/arguments.
+OS captureceb0dae3ebc945d9801d7efeaf226ffc showed marker and editor correctly.
+
+Normal GUI closebe3f6bcad5a44c308ef024671d594c02 finished10:54:19;
+closed-state10:54:47 proved the client gone, zero attached clients, same
+pane/shell/cwd, and unchanged saved editor. Reopen28a7806c12ee44269e40dee4d4b602cc
+finished10:54:57. Before any post-reopen focus/input, OS capture
+75f45ca07653480e828ff45a48f71f5910:55:01 and CDP223e317818d049b09f7c28668d404a93
+both showed the complete marker/prompt in the single correctly named editor.
+The actual Windows terminal warning12:54:55.827 explicitly ties failed
+attachment to oldID250/PID1520322. Replacement client1529060/start32847477
+is the only client; original pane/shell/cwd survived. Read-only capture-pane
+also contains the marker. Receipts, snapshots, logs and screenshots retained.
+
+This is a positive control, not an explanation of r2. Repeat the earlier
+unmarked sequence with OS capture before classifying the initial blank as
+either product failure or screenshot behavior. No production change has been
+made and no candidate acceptance is claimed.
+
 Strengthen the existing missing-PTY GUI regression using the demonstrated
 native Settings sequence and causal attachment warning, keeping normal revival
 coverage separate. Reproduce the initial-display observation in a fresh

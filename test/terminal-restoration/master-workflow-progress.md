@@ -2,6 +2,25 @@
 
 ## Current outermost loop — automatic harness improvement (2026-09-07)
 
+2026-09-08 10:52 UTC checkpoint: Windows native operatorr3 is running,
+controller1516534/start32694947, operator1518904/start32708223, port19527.
+The OS-level no-focus capture qualified on the actual empty workbench10:32:54
+and healthy terminal content10:51:05; both compared visually with CDP captures.
+The terminal contains visible `OS-CAPTURE-MARKER`, exact native tmux session
+`native-handoff-19527-038023d0728bf66d824ce9fc-1`. It is being renamed
+`fallback-a` and moved into an editor before the native Settings/close/reopen
+probe. Capture OS pixels before any post-reopen focus/input. No other GUI or
+build is running. The r2 initial-display anomaly remains unclassified.
+
+One additional harness-side diagnostic invocation failed around10:50UTC:
+an ad-hoc read-only command used nonexistent `cdp-driver.mjs`, exit127 before
+any GUI action. The inspected scenario actually configures `cdp_driver.py`;
+using that existing driver returned the focused xterm textarea successfully.
+This is an invocation/path mistake, not the earlier Settings geometry/quoting
+mechanism or a product failure. It is the only new actual harness failure
+after repair0948 qualified10:05:32; retained historical failures are not reset.
+No third-in30min trigger or established repaired-mechanism recurrence.
+
 2026-09-08 10:28 UTC checkpoint: Windows missing-PTYr2 reached the real
 fallback path. Old client1508721/start32565139 gone after normal GUI close,
 saved editorID192/name`fallback-a`/original tmux command retained, warning
