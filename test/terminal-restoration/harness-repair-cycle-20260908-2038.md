@@ -37,8 +37,15 @@ existing1024..8192MiB validation and unchanged1024MiB native reserve. This is
 not adaptive shrinking after a failed attempt. A targeted runner test covers
 both task defaults and preservation of explicit valid/invalid requests.
 
-Qualification pending the targeted tests and a fresh real source run with no
-explicit heap override. Its intended product assertion must be RED; a build,
-cleanup or missing-test failure cannot substitute for that evidence. No GUI
-owner or heavy build was active when this repair began. The minimal extension
-was uninstalled from the dedicated test server after preserving its GUI RED.
+Qualification PASSED:89 runner tests, then real source runr2 without any heap
+override completed20:41:16UTC. It passed preflight at8144609280 bytes current
+memory, typecheck, layers, transpile,1197 Electron tests (15pending),10 storage
+tests and3 terminal API checks; exactly the new intended ordering assertion
+was RED. The controller2101961 and final child2103171 are gone. Final memory
+was1641758720 bytes; max/oom/oom_kill remain zero. Existing memory.high counts
+increased during normal kernel reclamation, without an OOM or cap violation.
+The build-environment receipt explicitly records1024MiB. This expected product
+RED is not another harness failure. Repair is qualified for source checks;
+package defaults and GUI inputs were unchanged. Automatic product workflow
+resumes at the first upstream-research/diagnosis gate. The minimal extension
+was uninstalled from the dedicated server after preserving its GUI RED.

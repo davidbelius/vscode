@@ -2,6 +2,27 @@
 
 ## Current outermost loop — automatic harness improvement (2026-09-07)
 
+2026-09-08 20:46UTC: source r2 completed20:41:16; exact new terminal-profile
+ordering assertion RED (true!==false),3 API controls PASS,1197 terminal/storage/
+extension tests PASS+15pending,10 storage tests PASS, compilation/layers/transpile
+PASS. Controller2101961 and final child2103171 gone. Source-memory repair2038
+QUALIFIED;89 runner checks plus real default1GiB source run, no OOM/max events,
+memory returned to1.64GB. Both original failures retained,19 actual repair
+cycles today plus the existing1 retrospective trigger (one new cycle since
+the19:22 count report). No GUI or heavy build currently active.
+
+First upstream research is documented in
+contributed-profile-focus-upstream-search-20260908.md: strong historical issue
+#125125, both of its closure commits already included in the unmodified base;
+no separate credible profile-focus PR found. Open#319855 is disposed-instance
+cleanup, not this failure. Separate hint report#286080 has historicalPR286392;
+its specific hint-reduction/PR gate remains pending before any hint fix.
+Next: isolated profile diagnosis and second research gate, independent fix,
+both enabled integration matrices, then Stable workflow and fresh freestyle.
+Keep independent baseline GUI verification explicit; current direct-upstream
+RED is source-level, actual Windows GUI RED used f884 without TS. No source
+fix or accepted new freestyle. Personal installation remains unchanged.
+
 2026-09-08 20:40UTC: minimal ordinary-bash contributed profile reproduced
 the new selection anomaly twice on Insiders f884 Windows→SSH with TS disabled
 and no tmux invoked. Second creation selects previous contributed terminal#1,
