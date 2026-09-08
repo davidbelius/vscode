@@ -126,3 +126,27 @@ converted to sparse checkouts, retaining terminal source/tests, instructions
 and issue docs. This reclaimed about1.1GiB without changing any branch/history.
 `git sparse-checkout disable` restores their omitted working files. The canonical
 dirty user checkout and active ArchSurface build/test sources were untouched.
+
+## Inactive cd2813 server output archived after the full Stable local pass
+
+Before the full Windows gate, available space fell to about1.4GiB. Archived
+only the inactive server packaging output in
+`/home/vscode-patch-agent/src/vscode-revival-workspace-integration`:
+
+- Removed unpacked directory: `vscode-reh-linux-x64` (about778MiB).
+- Read-only recovery archive: `vscode-reh-linux-x64.tar.zst` (about200MiB).
+- Product commit: `cd2813d0f10dc65ea7c0dc4ffe336e53a8247eb9`, version1.138.0.
+- SHA256: `f10880b20f0d23fac6a33c1c4c20ef524b3ca50a7068870f60214aeaa3d9d03c`.
+
+Physical path, ownership, absence of portable data, executable fuser and
+process-use checks were verified. Full tar ACL/xattr comparisons passed before
+and again immediately before removal. The first process-name guard matched
+its own search command and refused before any archive write; it was corrected
+to a self-excluding process pattern. This was a maintenance guard, not a
+failed GUI run or a product failure. Free space afterward was about2.0GiB.
+
+The installed cd2813 server, current50fa/f884 packages and installed servers,
+source trees, test profiles/evidence and personal installations were not
+removed. Restore from this exact archive in its parent only after checking
+its hash, available space and absence of the original destination, using the
+tar ACL/xattr extraction procedure above. Do not extract over a newer output.

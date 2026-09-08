@@ -2,6 +2,35 @@
 
 ## Current outermost loop — automatic harness improvement (2026-09-07)
 
+2026-09-08 18:28UTC checkpoint: full Stable local32-case r1 PASS18:22:19,
+1951.0seconds, including its4-cycle GUI smoke. Identity checks and ps confirm
+controller1918710, matrixchild1920810 and smokechild1918771 gone. No new
+harness failure, unresolved product issue or command-log failure/timeout
+marker. Terminal evidence copied to workspace; final missing-PTY/buffer,
+timing, relaunch, profile-dropdown and hard/graceful Terminal Sessions layout
+screenshots inspected. Final mixed early-close first/no-input5s frames are
+identical df7cc4ac955abe926647ccba729cc4d966b2ff0cbf7dcda4e65b3d3ef14dbf77,
+with both editor and panel prompts complete. The original complete profiles
+remain on ArchSurface. See the release checklist for precise evidence scope.
+
+The full Stable WINDOWS32-case r1 is now LIVE:
+~/stable-verified-backports-full-windows-20260908-r1,
+controller1990585/start35567413, smokechild1990669/start35568292.
+Preflight and Windows frozen snapshot passed; its own GUI smoke is running.
+This is the sole GUI owner; do not launch another matrix/operator. Same50fa
+client/server and VSIX0.22.2; no production/harness-code change in this turn.
+Repair1645 remains qualified; no new failed test attempt since17:03:33.
+
+Disk fell to1.4GiB, so the inactive cd2813 server packaging output was archived
+with two successful full ACL/xattr comparisons, then only that exact unpacked
+copy was removed. Recovery archive/hash/instructions are recorded in
+package-archive-recovery-20260908.md; current installations, source, profiles
+and evidence are unchanged. Free space recovered to2.0GiB before Windows
+preflight. Keep monitoring it; no heavy build is active. Remaining gates:
+finish full Windows, fresh Windows freestyle on unchanged50fa+0.22.2,
+then exact recoverable profile-preserving personal installation and permanent
+command tests. Linux→SSH remains skipped by user request. Goal not complete.
+
 2026-09-08 18:10UTC checkpoint: full Stable local r1 remains LIVE on the same
 identity-checked controller1918710/start35336657 and matrixchild1920810/
 start35344005. Twenty of32 cases now explicitly PASS, including all three

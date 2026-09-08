@@ -157,7 +157,18 @@ to its packaged candidate. Preserve the source receipts under
   The corrected combination still needs its matching packaged GUI reruns.
 - [x] Source checks on final Stable integration and restored independent
   live-process/pending-editor test coverage.
-- [ ] Full expanded Stable local matrix.
+- [x] Full expanded Stable local matrix:50fa, all32 cases plus GUI smoke PASS
+  at18:22:19UTC,1951.0seconds, in
+  `~/stable-verified-backports-full-local-20260908-r1`. Controller1918710,
+  matrixchild1920810 and smokechild1918771 are gone. No recorded harness
+  failure or command-log failure/timeout marker. Final evidence copied;
+  missing-PTY, buffer, close timing, relaunch, profile-menu and Terminal
+  Sessions evolving-layout final screenshots inspected. The final mixed
+  early-close first/no-input5s frames match and show complete prompts:
+  SHA256`df7cc4ac955abe926647ccba729cc4d966b2ff0cbf7dcda4e65b3d3ef14dbf77`.
+  Cases without stored screenshots are not claimed visually inspected; their
+  GUI/topology/session assertions remain separate evidence. Windows full,
+  fresh freestyle and exact personal installation are still required.
 - [x] Audit and independently correct the Stable paired-snapshot backport
   against the existing Insiders cancellation contract:3a4 source checks pass.
   See `stable-paired-snapshot-diagnosis-20260908.md`; final packaged integration
