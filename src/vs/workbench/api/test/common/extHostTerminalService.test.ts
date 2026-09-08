@@ -22,6 +22,7 @@ suite('ExtHostTerminalService', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('contributed profile completion waits for main-thread terminal creation', async () => {
+		const sequence: string[] = [];
 		const creationRequested = new DeferredPromise<void>();
 		const releaseCreation = new DeferredPromise<void>();
 		const creationCompleted = new DeferredPromise<void>();
@@ -30,10 +31,12 @@ suite('ExtHostTerminalService', () => {
 			override $registerProfileProvider(): void { }
 			override $unregisterProfileProvider(): void { }
 			override async $createTerminal(extHostTerminalId: string): Promise<void> {
+				sequence.push('main-thread creation requested');
 				await creationRequested.complete();
 				await releaseCreation.p;
 				service.$acceptTerminalOpened(42, extHostTerminalId, 'profile', {} as IShellLaunchConfigDto);
 				store.add(service.getTerminalById(42)!);
+				sequence.push('main-thread terminal created');
 				await creationCompleted.complete();
 			}
 		});
@@ -48,7 +51,9 @@ suite('ExtHostTerminalService', () => {
 			provideTerminalProfile: () => new TerminalProfile({ name: 'profile', shellPath: '/bin/bash' })
 		}));
 
-		const profileCreation = service.$createContributedProfileTerminal('regression.profile', {});
+		const profileCreation = service.$createContributedProfileTerminal('regression.profile', {}).then(() => {
+			sequence.push('profile caller can select and focus');
+		});
 		try {
 			await creationRequested.p;
 			// Drain this turn while the actual terminal creation remains deliberately
@@ -60,7 +65,10 @@ suite('ExtHostTerminalService', () => {
 			await releaseCreation.complete();
 			await profileCreation;
 			await creationCompleted.p;
-			assert.strictEqual(completedBeforeTerminal, false);
+			assert.deepStrictEqual({ completedBeforeTerminal, sequence }, {
+				completedBeforeTerminal: false,
+				sequence: ['main-thread creation requested', 'main-thread terminal created', 'profile caller can select and focus']
+			});
 		} finally {
 			await releaseCreation.complete();
 			await profileCreation;
