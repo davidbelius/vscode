@@ -2,6 +2,16 @@
 
 ## Current outermost loop — automatic harness improvement (2026-09-07)
 
+2026-09-08 18:54UTC live update: Windows full r1 now has11/32 explicit case
+passes, adding causal missing-PTY fallback and ordinary buffer revival to the
+nine below. Same controller1990585/start35567413 and child1992893/start35580837
+are alive on native-overlap-revival. Settled timing, missing-PTY CDP/native-OS
+and ordinary-buffer final screenshots were also copied and inspected: expected
+editor/panel placement and complete shell prompts, no anomaly. Source/harness
+code/VSIX unchanged; no new failed attempt. Disk about1.8GiB. Continue this
+run, never another simultaneous GUI owner; full Windows/freestyle/personal
+handoff gates remain outstanding.
+
 2026-09-08 18:50UTC checkpoint: same Windows full r1 controller1990585/
 start35567413 and matrixchild1992893/start35580837 are LIVE. Nine of32 cases
 now PASS: packaged server, hidden-client3cycles, title/process reattachment,
