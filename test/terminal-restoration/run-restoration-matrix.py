@@ -113,6 +113,19 @@ def cleanup_windows(config, env, scenario_started):
         raise InfrastructureError('Windows cleanup failed: ' + '; '.join(errors))
 
 
+def requires_terminal_sessions(mode, cases=(), operator_kind=None):
+    if mode == 'smoke':
+        return False
+    if mode == 'operator':
+        return operator_kind == 'terminal-sessions'
+    if mode == 'focused':
+        # Unknown/non-native names conservatively keep the extension gate;
+        # the dispatcher separately rejects unrecognized case selections.
+        return any(not name.startswith('native-') and name != 'packaged-server-create-process'
+                   for name in cases)
+    return True
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("manifest", type=Path)
@@ -165,7 +178,8 @@ def main():
         lock = acquire_lock() if args.mode != "preflight" else None
         source = Path(__file__).resolve().parent
         write_json(root / "candidate.json", config)
-        facts = preflight(config, args.lane, source)
+        needs_sessions = requires_terminal_sessions(args.mode, args.case, args.operator_kind)
+        facts = preflight(config, args.lane, source, require_terminal_sessions=needs_sessions)
         write_json(root / "preflight.json", facts)
         journal.record("preflight", "passed")
         if args.mode == "preflight":
@@ -174,15 +188,16 @@ def main():
         mark_started(root)
         scripts = root / "harness"
         hashes = snapshot(source, scripts)
-        shutil.copy2(config["extension_vsix"], root / "extension.vsix")
-        (root / "extension.vsix").chmod(0o444)
-        config["extension_vsix"] = str(root / "extension.vsix")
+        if needs_sessions:
+            shutil.copy2(config["extension_vsix"], root / "extension.vsix")
+            (root / "extension.vsix").chmod(0o444)
+            config["extension_vsix"] = str(root / "extension.vsix")
         if 'contributed_profile_fixture' in config:
             fixture = root / 'contributed-profile-fixture.vsix'
             shutil.copy2(config['contributed_profile_fixture']['vsix'], fixture)
             fixture.chmod(0o444)
             config['contributed_profile_fixture']['vsix'] = str(fixture)
-        env = environment(config, args.lane, scripts, root)
+        env = environment(config, args.lane, scripts, root, require_terminal_sessions=needs_sessions)
         if args.case:
             env["VSCODE_MATRIX_CASE_FILTER"] = ",".join(dict.fromkeys(args.case))
         env["VSCODE_MATRIX_LOCK_FD"] = str(lock.fileno())

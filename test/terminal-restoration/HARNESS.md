@@ -80,6 +80,17 @@ frozen inputs, GUI smoke, dispatcher and cleanup as full mode. Unselected cases
 are explicitly skipped, unknown names fail, and `acceptance_passed` remains
 false even if all selected cases pass. Full mode does not accept case filters.
 
+Native-only focused runs, native operators and GUI-smoke runs do not read,
+validate, copy, export or require an installed Terminal Sessions payload.
+The manifest can retain the shared full-suite extension pin, but these modes
+record `terminal_sessions_required: false` and `extension: null`, omit
+`extension.vsix` from the run snapshot, and omit `VSCODE_TEST_EXTENSION_VSIX`
+from the adapter. Full/preflight mode and focused runs containing extension
+cases retain all VSIX/installed-code checks. This removes a former setup-only
+dependency: older native runs disabled the extension in VS Code but still
+validated/copied its package during common preflight. Four boundary tests and
+real native GUI requalification cover the corrected separation.
+
 For long runs use the runner's `--detach` option, not an ad-hoc `nohup`/PID-file
 wrapper. It allocates a sibling `<run-root>.controller.log` before starting
 the controller and waits for its identity-checked preflight receipt. The

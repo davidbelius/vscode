@@ -37,6 +37,59 @@ builder = module("run-vscode-build.py")
 
 
 class HarnessTests(unittest.TestCase):
+    def test_native_scope_does_not_require_terminal_sessions(self):
+        for mode, cases, kind, expected in (
+            ('full', (), None, True), ('preflight', (), None, True),
+            ('smoke', (), None, False), ('operator', (), None, False),
+            ('operator', (), 'terminal-sessions', True),
+            ('focused', ('native-contributed-profile-focus',), None, False),
+            ('focused', ('packaged-server-create-process', 'native-hidden-tmux-client'), None, False),
+            ('focused', ('native-hidden-tmux-client', 'terminal-sessions-hard-evolving'), None, True),
+            ('focused', ('unknown-case',), None, True),
+        ):
+            with self.subTest(mode=mode, cases=cases, kind=kind):
+                self.assertEqual(runner.requires_terminal_sessions(mode, cases, kind), expected)
+
+    def test_native_adapters_do_not_export_extension_payload(self):
+        for lane in ('local', 'windows-remote'):
+            env = harness.environment(self.config, lane, self.root, self.root / 'native', require_terminal_sessions=False)
+            self.assertNotIn('VSCODE_TEST_EXTENSION_VSIX', env)
+            self.assertIn('VSCODE_TEST_EXTENSION_VSIX', harness.environment(self.config, lane, self.root, self.root / 'full'))
+
+    def test_native_preflight_skips_nonexistent_extension_payload(self):
+        def command(args, **kwargs):
+            if args[-1] == '--version': return 'v24.18.0'
+            if str(args[-1]).endswith(':.nvmrc'): return '24.18.0'
+            if str(args[-1]).endswith(':package.json'): return '{"version":"1.135.0"}'
+            return ''
+        def require_file(path, **kwargs):
+            if str(path) == self.config['extension_vsix']:
+                raise AssertionError('native preflight inspected Terminal Sessions')
+        self.config['lanes']['local']['client'] = str(self.root / 'absent/code')
+        with patch.object(harness, 'validate_scripts'), patch.object(harness.shutil, 'which', return_value='/bin/true'), \
+             patch.object(harness, 'command', side_effect=command), patch.object(harness, 'require_file', side_effect=require_file), \
+             patch.object(harness, 'extension_identity', side_effect=AssertionError('unexpected VSIX read')), \
+             patch.object(harness.os, 'getuid', return_value=987654321):
+            with self.assertRaisesRegex(harness.InfrastructureError, 'Local desktop package is incomplete'):
+                harness.preflight(self.config, 'local', self.root, require_terminal_sessions=False)
+
+    def test_native_run_does_not_snapshot_missing_extension_payload(self):
+        self.load()
+        root = self.root / 'native-no-session-payload'
+        args = ['run-restoration-matrix.py', str(self.root / 'config.json'), '--lane', 'local',
+                '--mode', 'focused', '--case', 'native-hidden-tmux-client', '--run-root', str(root)]
+        lock = Mock(); lock.fileno.return_value = 77
+        with patch.object(sys, 'argv', args), patch.object(runner, 'acquire_lock', return_value=lock), \
+             patch.object(runner, 'preflight', return_value={}) as preflight, \
+             patch.object(runner, 'snapshot', return_value={}), patch.object(runner, 'verify_snapshot'), \
+             patch.object(runner, 'run_stage', return_value=0), \
+             patch.object(runner.shutil, 'copy2', side_effect=AssertionError('native run copied Terminal Sessions')):
+            self.assertEqual(runner.main(), 0)
+        self.assertFalse(preflight.call_args.kwargs['require_terminal_sessions'])
+        self.assertFalse((root / 'extension.vsix').exists())
+        self.assertNotIn('VSCODE_TEST_EXTENSION_VSIX', harness.read_json(root / 'adapter.json'))
+        self.assertFalse(harness.read_json(root / 'status.json')['acceptance_passed'])
+
     def test_contributed_profile_fixture_requires_pinned_identity_input(self):
         self.config['contributed_profile_fixture'] = {'vsix': '/tmp/profile.vsix', 'sha256': 'a' * 64}
         config = self.load()

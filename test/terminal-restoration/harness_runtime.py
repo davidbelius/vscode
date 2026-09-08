@@ -268,7 +268,7 @@ def validate_scripts(scripts):
         command(["bash", "-n", str(path)])
 
 
-def preflight(config, lane_name, scripts):
+def preflight(config, lane_name, scripts, *, require_terminal_sessions=True):
     validate_scripts(scripts)
     for tool in ("bash", "git", "tmux", "jq", "sqlite3", "curl", "timeout", "flock", "fuser", "python3"):
         if not shutil.which(tool):
@@ -284,13 +284,16 @@ def preflight(config, lane_name, scripts):
     actual_node = command([config["node"], "--version"]).lstrip("v")
     if expected_node != actual_node:
         raise InfrastructureError(f"Node mismatch: source requires {expected_node}, configured {actual_node}")
-    require_file(config["extension_vsix"])
-    if digest(config["extension_vsix"]) != config["extension_sha256"]:
-        raise InfrastructureError("VSIX checksum differs from the candidate manifest")
-    extension = extension_identity(config["extension_vsix"])
+    extension = None
+    if require_terminal_sessions:
+        require_file(config["extension_vsix"])
+        if digest(config["extension_vsix"]) != config["extension_sha256"]:
+            raise InfrastructureError("VSIX checksum differs from the candidate manifest")
+        extension = extension_identity(config["extension_vsix"])
     lane = config["lanes"][lane_name]
     facts = {"node": actual_node, "commit": commit, "source_version": source_version, "required_commits": config["required_commits"],
-             "extension_sha256": config["extension_sha256"], "extension": extension,
+             "terminal_sessions_required": require_terminal_sessions,
+             "extension_sha256": config["extension_sha256"] if require_terminal_sessions else None, "extension": extension,
              "disk_free": shutil.disk_usage(repo).free}
     if 'contributed_profile_fixture' in config:
         fixture = config['contributed_profile_fixture']
@@ -344,7 +347,8 @@ def preflight(config, lane_name, scripts):
         facts['server']['cli'] = str(cli)
         facts['server']['cli_sha256'] = digest(cli)
         facts['server']['signing'] = verify_server_signing(target)
-        verify_installed_extension(Path(lane["server_data_dir"]) / "extensions", extension)
+        if require_terminal_sessions:
+            verify_installed_extension(Path(lane["server_data_dir"]) / "extensions", extension)
         if not Path(lane["remote_extensions"]).is_dir():
             raise InfrastructureError("Remote-SSH extension fixture directory is missing")
         code = f"""$ErrorActionPreference='Stop'
@@ -400,7 +404,7 @@ def verify_snapshot(scripts, expected):
             raise InfrastructureError(f"Harness changed during this run: {name}")
 
 
-def environment(config, lane_name, scripts, run_root):
+def environment(config, lane_name, scripts, run_root, *, require_terminal_sessions=True):
     # Don't inherit scenario switches, remote hooks or Code IPC variables from
     # whichever terminal happened to start the controller.
     env = {k: v for k, v in os.environ.items() if not k.startswith(("VSCODE_", "ELECTRON_", "TERMINAL_SESSIONS_"))}
@@ -410,9 +414,10 @@ def environment(config, lane_name, scripts, run_root):
                 "VSCODE_HARNESS_DIR": str(scripts), "VSCODE_SOURCE_REPO": config["source_repository"],
                 "VSCODE_CDP_DRIVER": str(scripts / "cdp_driver.py"),
                 "VSCODE_X11_DRIVER": str(scripts / "x11_keys.py"),
-                "VSCODE_TEST_EXTENSION_VSIX": config["extension_vsix"],
                 "VSCODE_COMPREHENSIVE_STRESS_BASE": str(run_root / "matrix"),
                 "VSCODE_STRICT_WORKSPACE_STATE": "1", "VSCODE_LAUNCH_ATTEMPTS": "1"})
+    if require_terminal_sessions:
+        env['VSCODE_TEST_EXTENSION_VSIX'] = config['extension_vsix']
     lane = config["lanes"][lane_name]
     if lane_name == "local":
         env.update({"VSCODE_BINARY": lane["client"], "VSCODE_LAUNCHER": lane["launcher"],

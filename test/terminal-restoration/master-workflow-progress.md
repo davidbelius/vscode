@@ -2,6 +2,33 @@
 
 ## Current outermost loop — automatic harness improvement (2026-09-07)
 
+2026-09-08 22:20UTC: raw upstream Windows GUI r1 is LIVE, controller2156248/
+start36954460, smokechild2156356/start36955348. Preflight verified exactf7
+desktop/server, branded bootstrap and a fresh signing challenge. It is the sole
+GUI owner. Continue this run; a raw Windows RED has not yet been observed.
+Windows build task completed successfully22:12:37, package configuration
+PASS22:16:11 with original metadata retained and unchanged production hashes.
+
+Integration966 source checks PASS22:14:59, all six stages;1259Electron+15pending,
+storage/API gates passed. Controller2154252 gone, evidence copied. Independent
+local GUI8241 PASS22:06:19 (own smoke, both creations, cleanup); screenshot2 is
+byte-identical to the visually inspected raw-local control, SHAaa64f05e18cc...
+and exact named selection/focus observations passed. Independent server build
+PASS22:10:36, controller2149720 gone; server installed separately at
+~/.vscode-server-oss-contributed-profile-focus-independent/.vscode-server-oss/bin/8241f4027d6d00e2f5b7886b8276c24d9fe9160d.
+
+Audit correction: common native preflight still required/inspected a TS package
+and, remotely, its installation, despite all native GUI actions disabling it.
+That setup-only dependency is removed for native-only focused/operator/smoke
+scope, without changing full/TS checks or product assertions.95 boundary tests
+PASS in workspace and Arch (four new tests). Real raw Windows preflight now
+records terminal_sessions_required=false/extension=null, with no installed TS
+needed in this new server. This is proactive independence coverage, not another
+failed attempt/repair activation. Local native requalification remains to run
+under this frozen-input change. Do not overstate older native setup independence.
+Raw/fix Windows GUI, integration packages/matrices, Stable, hint/PR and final
+freestyle/handoff remain open. No source build is live now; TS code unchanged.
+
 2026-09-08 22:04UTC: independent Linux package8241 PASS22:03:27;
 controller2142077/child2142180 gone. Starting its focused local GUI check in
 contributed-profile-focus-independent-local-20260908-r1; verify the new handle.
