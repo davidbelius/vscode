@@ -2,6 +2,18 @@
 
 ## Current outermost loop — automatic harness improvement (2026-09-07)
 
+2026-09-08 11:50 UTC live checkpoint: same full Windowsf884 controller1548694
+and matrix child1551158 are active;7/32 cases passed, no reported failures.
+Passed packaged server, hidden-client3cycles, native title reattachment,
+restored panel→editor round trip, panel and editor relaunch, and immediate
+reopen-close0. Current case native-reopen-close-4. The panel/editor round-trip
+final screenshots were inspected and show one terminal`a` in the expected
+location with a prompt. Evidence incrementally copied to workspace; never
+modify frozen run files. No other GUI/build active. Continue this run, then
+expanded local full matrix and the remaining readiness/Stable/freestyle/
+personal-handoff gates. Last source-fixture repair1109 remains qualified;
+there has been no new actual run failure.
+
 2026-09-08 11:40 UTC live checkpoint: full Windows32-case f884 run
 `~/launch-metadata-full-windows-20260908-r1` is active. Controller1548694
 (start33061764), matrix child1551158 (start33080500). Smoke passed11:33:45,
