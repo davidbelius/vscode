@@ -2,6 +2,30 @@
 
 ## Current outermost loop — automatic harness improvement (2026-09-07)
 
+2026-09-08 19:24UTC checkpoint: full Windows r1 has22/32 explicit case
+passes, now including both Terminal Sessions evolving restart cases and the
+exact GUI workflow. Controller1990585/start35567413 and matrixchild1992893/
+start35580837 remain identity-checked LIVE; profile-dropdown panel restarts
+are running. Continue that exact owner, not another GUI session. Final hard
+and graceful evolving screenshots were inspected: panel workspace#1 and
+editor workspace#3/#2/#4, complete prompts, no misplaced duplicate. Their
+final per-session client oracles both PASS with empty mismatches. Existing
+yellow Git environment warnings retain the separately established explanation.
+Partial evidence copied; final Windows/freestyle/personal-installation gates
+remain required. Disk1.7GiB; no build active, no new failed test attempt.
+
+Count audit requested19:16UTC, answered19:22UTC: prior answer13:53:50UTC
+reported11 actual repair activations plus1 retrospective missed trigger.
+Seven subsequent activations are documented at14:04,14:30,14:47,14:50,
+15:13,16:01 and16:45: today's total18 actual plus the same1 retrospective
+trigger. Failed qualification retries within an already-open cycle are
+retained failures, not extra activations. Since that prior answer there are
+two confirmed defects in our own Stable backport/composition (nonpersistent
+neighbor and cancelled paired snapshot), no additional upstream VS Code bug,
+and no Terminal Sessions bug. Last actual test/harness failure17:03:33;
+repair1645 qualified17:09:59. Ordinary missing-file inspection attempts are
+not failed GUI/harness qualification attempts.
+
 2026-09-08 19:08UTC checkpoint: full Windows r1 is halfway through,16/32
 explicit case passes. Native overlap, post-revival move, drag-location race
 and hard/graceful evolving layouts have passed after the first11 cases below.
