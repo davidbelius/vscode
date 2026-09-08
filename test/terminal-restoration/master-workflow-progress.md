@@ -2,6 +2,14 @@
 
 ## Current outermost loop — automatic harness improvement (2026-09-07)
 
+2026-09-08 18:31UTC live update: Windows full r1's own GUI smoke PASS18:30:29
+(all4 Reload/native-close cycles,3reopens, keyboard/mouse/screenshots).
+The full matrix started18:30:30: child1992893/start35580837 beneath the same
+live controller1990585/start35567413. Smokechild1990669 is no longer the
+active child. Continue polling this exact run; Windows full is not yet a pass.
+No new failure. Partial evidence copied; original Windows profile remains on
+the VM. The detailed18:28 checkpoint and remaining gates below still apply.
+
 2026-09-08 18:28UTC checkpoint: full Stable local32-case r1 PASS18:22:19,
 1951.0seconds, including its4-cycle GUI smoke. Identity checks and ps confirm
 controller1918710, matrixchild1920810 and smokechild1918771 gone. No new
