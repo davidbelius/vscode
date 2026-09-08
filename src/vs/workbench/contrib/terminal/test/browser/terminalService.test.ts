@@ -3,14 +3,15 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { fail, strictEqual } from 'assert';
+import { deepStrictEqual, fail, strictEqual } from 'assert';
+import { timeout } from '../../../../../base/common/async.js';
 import { Emitter } from '../../../../../base/common/event.js';
 import { runWithFakedTimers } from '../../../../../base/test/common/timeTravelScheduler.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
 import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
 import { IDialogService } from '../../../../../platform/dialogs/common/dialogs.js';
 import { TestDialogService } from '../../../../../platform/dialogs/test/common/testDialogService.js';
-import { TerminalLocation, TitleEventSource, type ITerminalBackend, type TerminalIcon } from '../../../../../platform/terminal/common/terminal.js';
+import { TerminalLocation, TitleEventSource, type ITerminalBackend, type ITerminalsLayoutInfoById, type TerminalIcon } from '../../../../../platform/terminal/common/terminal.js';
 import { ITerminalInstance, ITerminalInstanceService, ITerminalService } from '../../browser/terminal.js';
 import { TerminalService } from '../../browser/terminalService.js';
 import { TERMINAL_CONFIG_SECTION } from '../../common/terminal.js';
@@ -48,6 +49,26 @@ suite('Workbench - TerminalService', () => {
 
 		terminalService = store.add(instantiationService.createInstance(TerminalService));
 		instantiationService.stub(ITerminalService, terminalService);
+	});
+
+	test('a deliberately non-persistent ordinary terminal does not suppress another terminal layout', async () => {
+		await timeout(0);
+		await terminalService.whenConnected;
+		const instances = [
+			{ persistentProcessId: 41, shouldPersist: false, isDisposed: false, shellLaunchConfig: {} },
+			{ persistentProcessId: 42, shouldPersist: true, isDisposed: false, shellLaunchConfig: {} },
+		];
+		const group = { getLayoutInfo: () => ({ isActive: true, terminals: [{ terminal: 42, relativeSize: 1 }] }) };
+		Reflect.set(terminalService, '_terminalGroupService', { instances, groups: [group], activeGroup: group });
+		const layouts: ITerminalsLayoutInfoById[] = [];
+		Reflect.set(terminalService, '_primaryBackend', {
+			setTerminalLayoutInfo: async layout => { if (layout) { layouts.push(layout); } },
+		} satisfies Partial<ITerminalBackend>);
+		await runWithFakedTimers({}, async () => {
+			Reflect.apply(Reflect.get(terminalService, '_saveState'), terminalService, []);
+			await timeout(600);
+		});
+		deepStrictEqual(layouts.map(layout => layout.tabs.flatMap(tab => tab.terminals.map(item => item.terminal))), [[42]]);
 	});
 
 	suite('background terminals', () => {
