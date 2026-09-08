@@ -70,3 +70,28 @@ To restore one control, enter that parent directory, check its archive hash
 and available disk space, confirm the original directory does not exist, then
 use `tar --zstd --extract --acls --xattrs --file=ARCHIVE.tar.zst` with the exact
 archive name above. Do not extract over an existing package.
+
+## Inactive cd2813 Linux package archived —15:48UTC
+
+With only about4GiB free before final Stable builds, archived the inactive
+desktop package under `/home/vscode-patch-agent/src/vscode-revival-workspace-integration`.
+Product commitcd2813d0f10dc65ea7c0dc4ffe336e53a8247eb9. Current f884 desktop,
+its matching server, and the transport source remain unchanged. No source or
+GUI test job was active during the archive/compare/removal operation.
+
+- Removed exact unpacked directory: `VSCode-linux-x64`.
+- Read-only recovery archive: `VSCode-linux-x64.tar.zst` in the same parent.
+- SHA256: `77128db29e94e5a090a2f3a7a6235e75f29e5010279c96eb6ec7e9b49b7d327c`.
+- Full tar ACL/xattr comparison succeeded before removal; executable fuser,
+  physical path, owner and absence of portable data were checked again.
+- About1.2GiB reclaimed; free space afterward5.3GiB.
+
+Restore with the same tar extraction procedure above in this parent, only
+after confirming that VSCode-linux-x64 does not already exist and enough space
+is available. This historical control is not the current accepted candidate.
+
+Three clean, completed container worktrees were also converted to sparse
+checkouts (paired diagnosis, neighbor diagnosis and Stable RPC fix). Their
+branches, commits, issue tests and documentation remain in the canonical repo;
+`git sparse-checkout disable` in a worktree restores its omitted source files.
+No dirty user checkout, profile, failure evidence or Git history was removed.

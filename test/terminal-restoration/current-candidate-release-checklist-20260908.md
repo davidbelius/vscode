@@ -11,11 +11,32 @@ current runs.
 | --- | --- |
 | Insiders source candidate | `f884968bbeeffc1c7bc850ff14c5b2d1a0393ce7` |
 | Insiders branch | `integration/terminal-restoration-fixes-launch-metadata-current` |
-| Stable client/server | `5c2e8e2eb17082abeae7f45c689eb36ee9c9b8f1` |
-| Stable branch | `stable/integration-terminal-restoration-fixes-complete-current` |
+| Stable source candidate (packages pending) | `50faeb0d141850041688e5fc8f8f97bc05938517` |
+| Stable branch | `stable/integration-terminal-restoration-verified-backports-current` |
 | Terminal Sessions | `d126675ff9cf2093199006855fc3106a842f9638`, VSIX `0.22.2` |
 | VSIX SHA-256 | `9e3cdfe008350a9b8c3e00243016a3fa7382a2cfb815ba01aeb5a576e0883b0c` |
 | Expanded GUI harness code | 32 cases, separating causal missing-PTY fallback from ordinary buffer revival; see tooling branch |
+
+September8 16:05UTC update: the full32-case Insiders matrices passed in both
+enabled lanes (details below). Stable50fa is a clean combination of accepted612
+and the independent live-process, pending-editor, corrected paired-publication,
+workspace-ID RPC and original-launch-metadata backports. It excludes the
+unaccepted ordinary-terminal readiness experiments, preserves all accepted
+production fixes, and restores missing independent/source integration tests.
+Its exact manifest is `stable-verified-backports-current.json`; packages and
+GUI gates are pending. Historical5c2 is now a retained failing control, not the
+current release candidate. Its929 ancestry must not be required in the new
+combination: that stack introduced the disproved ordinary-readiness guard.
+
+The Stable nonpersistent-neighbor regression was reproduced in both GUIs and
+diagnosed with stock Stable/Insiders controls. The separate cancelled-pair
+defect was reproduced on the independent old Stable backport, diagnosed, and
+corrected by faithfully retaining the already-tested Insiders contract. Both
+research gates are documented for each; no credible solving PR was found.
+These are two defects in our own downstream composition/backport, not two new
+upstream issues. See the September8 neighbor/paired diagnosis documents.
+The paragraphs below describe historical candidate checkpoints where stated;
+they do not override these current identities or complete outstanding gates.
 
 The current f884 integration combines the complete cd2813 stack and independent
 launch-metadata fix48c8f985e1132fd2ab7a42e97052a6ed185a8f05. Source validation
@@ -113,14 +134,17 @@ to its packaged candidate. Preserve the source receipts under
   complete case evidence/status copied to the workspace, full profiles retained
   on the test hosts. This does not close the warning-tooltip follow-up or
   replace the remaining Stable/freestyle/personal gates.
-- [ ] Resolve the Stable-only readiness-guard composition audit through real
-  GUI controls before accepting or changing that backport. See
-  `stable-readiness-guard-composition-audit-20260908.md`; no new product defect
-  is confirmed by the audit alone.
+- [x] Diagnose the Stable-only readiness-guard composition defect through real
+  GUI RED in both enabled lanes, isolated source RED, diagnosis and stock
+  Stable/Insiders controls. See `stable-nonpersistent-neighbor-regression-20260908.md`.
+  The corrected combination still needs its matching packaged GUI reruns.
+- [ ] Source checks on final Stable integration and restored independent
+  live-process/pending-editor test coverage.
 - [ ] Full expanded Stable local matrix.
-- [ ] Audit the Stable paired-snapshot backport against the Insiders cancellation
-  contract; see `stable-paired-snapshot-backport-audit-20260908.md`. Its omitted
-  interface plumbing must not be excused as an upstream release difference.
+- [x] Audit and independently correct the Stable paired-snapshot backport
+  against the existing Insiders cancellation contract:3a4 source checks pass.
+  See `stable-paired-snapshot-diagnosis-20260908.md`; final packaged integration
+  and all GUI gates remain separate requirements.
 - [ ] Full expanded Stable Windows 11 → Remote SSH matrix.
 - [ ] Fresh Windows GUI freestyle on the same final Stable candidate and VSIX:
   include default-profile plain `+` creation as well as dropdown creation,

@@ -37,6 +37,54 @@ builder = module("run-vscode-build.py")
 
 
 class HarnessTests(unittest.TestCase):
+    def test_explicit_electron_typings_cache_prepares_missing_declarations_idempotently(self):
+        source = self.root / 'source'
+        checksums = source / 'build/checksums/electron.txt'
+        checksums.parent.mkdir(parents=True)
+        donor = self.root / 'cached-electron.d.ts'
+        donor.write_text('pinned Electron declarations')
+        checksums.write_text(harness.digest(donor) + ' *electron.d.ts\n')
+        first = builder.prepare_electron_typings(source, donor)
+        target = source / '.build/typings/electron.d.ts'
+        self.assertEqual(target.read_bytes(), donor.read_bytes())
+        self.assertEqual((first['copied'], first['sha256']), (True, harness.digest(donor)))
+        before = target.stat().st_mtime_ns
+        self.assertFalse(builder.prepare_electron_typings(source, donor)['copied'])
+        self.assertEqual(target.stat().st_mtime_ns, before)
+
+    def test_electron_typings_cache_rejects_wrong_donor_and_preserves_existing_content(self):
+        source = self.root / 'source'
+        checksums = source / 'build/checksums/electron.txt'
+        checksums.parent.mkdir(parents=True)
+        donor = self.root / 'cached-electron.d.ts'
+        donor.write_text('pinned')
+        checksums.write_text(harness.digest(donor) + ' *electron.d.ts\n')
+        donor.write_text('other Electron release')
+        with self.assertRaisesRegex(harness.InfrastructureError, 'cached Electron typings'):
+            builder.prepare_electron_typings(source, donor)
+        target = source / '.build/typings/electron.d.ts'
+        self.assertFalse(target.exists())
+        donor.write_text('pinned')
+        target.parent.mkdir(parents=True)
+        target.write_text('preserve this unexpected content')
+        with self.assertRaisesRegex(harness.InfrastructureError, 'existing Electron typings'):
+            builder.prepare_electron_typings(source, donor)
+        self.assertEqual(target.read_text(), 'preserve this unexpected content')
+
+    def test_electron_typings_cache_cannot_write_through_symlinked_output(self):
+        source = self.root / 'source'
+        checksums = source / 'build/checksums/electron.txt'
+        checksums.parent.mkdir(parents=True)
+        donor = self.root / 'cached-electron.d.ts'
+        donor.write_text('pinned')
+        checksums.write_text(harness.digest(donor) + ' *electron.d.ts\n')
+        outside = self.root / 'outside'
+        outside.mkdir()
+        (source / '.build').symlink_to(outside, target_is_directory=True)
+        with self.assertRaisesRegex(harness.InfrastructureError, 'physical source tree'):
+            builder.prepare_electron_typings(source, donor)
+        self.assertEqual(list(outside.iterdir()), [])
+
     def test_electron_typings_use_pinned_release_asset_not_node_headers(self):
         for version in ('42.8.1', '42.10.0'):
             self.assertEqual(builder.electron_typings_url(version),

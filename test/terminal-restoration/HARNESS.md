@@ -194,6 +194,15 @@ and records their hash. Copy a checksum-matching cached declaration or use the
 repository's normal preparation step; the preflight itself does not download
 or install it. See `harness-electron-typings-repair-20260908.md`.
 
+For reused/archive source trees, pass `--electron-typings-from /exact/cached/electron.d.ts`
+to the source-check runner. It restores a missing declaration under the build
+lock only after verifying its bytes against the pinned source checksum, records
+the donor, and retains a matching existing declaration without rewriting it.
+Unexpected existing contents and symlinked destinations are rejected; there is
+no network download or automatic release/cache fallback. This removes the
+manual copy that was omitted during the16:01 recurrence; see
+`harness-repair-cycle-20260908-1601.md`.
+
 Source-only checks may use a symlinked dependency cache; packaging must use
 materialized dependency roots. Declare every linked root/build/remote dependency
 donor in `inactive_build_cache_sources` even for source-only checks; the runner

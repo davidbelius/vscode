@@ -2,6 +2,29 @@
 
 ## Current outermost loop — automatic harness improvement (2026-09-07)
 
+2026-09-08 16:04UTC checkpoint: clean Stable integration50faeb0d141850041688e5fc8f8f97bc05938517
+is assembled from accepted612 plus independent live-process3c540, pending-editor
+ecc747, corrected paired3a4, RPC8b689 and launch-metadata6f6d. The latter passed
+all source gates15:44:11 (1198Electron/15pending+10storage). Missing live-process
+and pending-editor source tests were restored on their independent Stable
+branches and merged; existing remote launch-details and editor-title assertions
+were restored too. Production paths match tested Insidersf884 apart from the
+upstream Stable deltas. The Insiders generated Monaco declaration is unrelated
+to terminal restoration. Old5c2 branches/packages/evidence remain available.
+
+Reused Stable materialized source now matches50fa, but r1 preflight failed at
+16:01:16 because this package source had no generated Electron declaration.
+This repeats a previously repaired staging omission and immediately opens
+repair1601. All83 boundary tests pass with explicit checksum-verified cached
+declaration preparation. Live qualification is source-stable-verified-backports-20260908-r2,
+started with --electron-typings-from; inspect its exact controller next.
+No GUI or other heavy build is active. Do not count preflight as a product pass.
+Stable packages/focused/full enabled GUI gates, initial panel-paint probe,
+fresh Windows freestyle and exact personal installation remain required.
+Additional independent live-process/pending-editor coverage needs its own
+fresh source runs as well as this integrated source gate. Disk about5.2GiB;
+preserve the10GiB memory ceiling and sequential builds/matrices.
+
 2026-09-08 15:43UTC checkpoint: independent Stable paired-publication
 correction3a4f4d2c825674b8d2e8702fa8479826daf619b8 PASSED source checks15:38:31:
 1200Electron/15pending+10storage, type/layer/transpile. It restores the original

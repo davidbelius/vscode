@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Run a Linux package task with explicit cwd, Node, identity and resource checks."""
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -118,6 +119,38 @@ def validate_package_dependencies(config, source, task):
             raise InfrastructureError(f'Packaging dependency resolves outside the source tree: {dependency}')
     return {'package': str(package), 'dependency_count': len(dependencies),
             'checked': 'materialized roots and production dependency containment'}
+
+
+def prepare_electron_typings(source, donor):
+    """Restore only a missing generated declaration from an explicit pinned cache."""
+    source, donor = source.resolve(), donor.expanduser().absolute()
+    checksums = source / 'build/checksums/electron.txt'
+    require_file(checksums)
+    expected = re.search(r'^([a-f0-9]{64}) \*electron\.d\.ts$', checksums.read_text(), re.MULTILINE)
+    require_file(donor)
+    if not expected or donor.stat().st_size > 8 * 1024**2:
+        raise InfrastructureError('Invalid cached Electron typings or pinned checksum')
+    data = donor.read_bytes()
+    actual = hashlib.sha256(data).hexdigest()
+    if actual != expected.group(1):
+        raise InfrastructureError('Explicit cached Electron typings differ from the pinned release')
+    target = source / '.build/typings/electron.d.ts'
+    if target.resolve() != target:
+        raise InfrastructureError('Electron typings destination must be inside the physical source tree')
+    facts = {'path': str(target), 'donor': str(donor), 'sha256': actual, 'copied': False}
+    if target.exists():
+        if not target.is_file() or digest(target) != actual:
+            raise InfrastructureError('Refusing to overwrite existing Electron typings with unexpected content')
+        return facts
+    target.parent.mkdir(parents=True, exist_ok=True)
+    # Publish complete contents without replacing an existing file. The build
+    # lock protects this staging operation from another runner on this source.
+    with tempfile.NamedTemporaryFile(dir=target.parent, prefix='.electron-typings-') as staged:
+        staged.write(data)
+        staged.flush()
+        os.link(staged.name, target)
+    facts['copied'] = True
+    return facts
 
 
 def source_check_commands(config, source, electron):
@@ -277,6 +310,8 @@ def main():
     parser.add_argument("--run-root", type=Path, required=True)
     parser.add_argument("--task", choices=("vscode-linux-x64", "vscode-reh-linux-x64", "source-checks"), required=True)
     parser.add_argument('--electron', type=Path, help='Bare Electron for source-checks (must match source .npmrc target)')
+    parser.add_argument('--electron-typings-from', type=Path,
+                        help='Explicit cached declaration to restore if missing; must match the pinned checksum')
     parser.add_argument("--heap-mb", type=int, default=6144)
     parser.add_argument("--detach", action="store_true", help="Start with verified preflight and persistent controller logs")
     args = parser.parse_args()
@@ -336,6 +371,8 @@ def main():
         if args.task == 'source-checks':
             if not args.electron:
                 raise InfrastructureError('source-checks requires --electron pointing to matching bare Electron')
+            if args.electron_typings_from:
+                write_json(root / 'electron-typings-staging.json', prepare_electron_typings(source, args.electron_typings_from))
             write_json(root / 'test-diagnostics.json', validate_test_diagnostics(config, source))
             checks = source_check_commands(config, source, args.electron.expanduser().absolute())
             write_json(root / 'electron-typings.json', {'path': str(source / '.build/typings/electron.d.ts'),
