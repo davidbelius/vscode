@@ -2,6 +2,73 @@
 
 ## Current outermost loop — automatic harness improvement (2026-09-07)
 
+2026-09-08 23:12UTC: independent Windows8241 build PASS22:56:55; taskReady/0
+and original Node21988 gone. Shared explicit-Insiders package configuration
+PASS22:57:57, no production payload modified, productSHA
+c6f5694c5e065d8a5b72324d4ab487550f544d842207888f6f87279eff967cdc.
+Read-only native Windows/server preflight also PASS (no TS setup dependency),
+including exact8241 client/server and fresh signing challenge. Receipts/build
+log/native-preflight.json copied into
+evidence/contributed-profile-focus-independent-windows-build-evidence-20260908.
+No independent Windows GUI GREEN yet; this is configuration, not GUI acceptance.
+
+Integration Windows copy taskPrepare-966d68 Ready/0,264393files/7.045GiB,
+finished23:06:07. Source-966d68 preparation Ready/0, all37 canonical core hashes
+verified after archive extraction, receipt completed approximately23:07:08.
+TaskVSCodeRestoration-Build-966d68-20260908-r1 is LIVE, started23:08:37;
+last observed23:09:54 compiling generated resources with no errors. Root is
+vscode-contributed-profile-focus-integration, explicit commit966/Qualityinsider,
+Resume+RebuildCoreOnly with verified unchanged build/extension/dependency inputs.
+Poll that exact task with query-windows-build-task.ps1; do not restart it.
+
+Integration local full33 remains LIVE: controller2178554/start37110334 and
+matrix2181013/start37117782.26 cases passed through TS profile-menu panel
+restarts and hard/graceful panel-name retention; native Save Workspace As
+panel-layout is running. No new failed
+attempt since22:39. Both TS evolving-layout cases passed their topology/client
+assertions. Their current/old-control images also show a blank inactive panel;
+both original full frames were inspected and hashes retained in
+inactive-panel-restoration-observation-20260908.md. This is an open direct-GUI
+rendering check, not an established new defect or a reason to weaken assertions.
+No final acceptance while it or the existing hint/resize observation is unresolved.
+
+Next GUI owner, only after the local matrix completes and the Windows builder
+is terminal: independent8241 Windows focused native-contributed-profile-focus,
+then integration966 focused/full Windows. Configure966 using the same explicit
+Insiders helper and verify its matching server first. No Stable focus backport
+until both Insiders independent/integration gates pass. The new current matrices,
+Stable backport/matrices, hint/PR and inactive-panel checks, fresh Windows
+freestyle and exact permanent-command personal handoff remain required.
+
+2026-09-08 22:55UTC: integration local full33 matrix is LIVE, controller2178554/
+start37110334 and matrixchild2181013/start37117782,7 cases passed through
+restored-editor relaunch; immediate close/reopen timing is now running.
+Its own4-cycle smoke passed. The source, desktop/server package, local focused
+and raw/independent controls are copied into workspace evidence. Local focused
+r2 PASS22:44:34, controller2174974 gone; final full frame inspected, SHA256
+aa64f05e18cc2998b532d5c4a3f5c0ff612852bbb88d827eb992e8861f6918f0.
+Full-matrix restored-editor and panel-relaunch frames were separately inspected:
+named `a`, correct placement and complete prompt. This is partial evidence,
+not full acceptance. Server966 is installed with TS0.22.2 in its own data root.
+
+Windows independent8241 build task remains Running, packaging Node21988 with
+stable creation identity; its read/write/CPU counters progressed between probes
+(read2.34→3.01GB), despite a quiet log after a nonfatal deprecation warning.
+Integration966 Windows source archive/manifest are staged in VM Downloads;
+no copy/build started yet. Dependency/build/extension parity is verified, and
+37 changed core hashes come from canonical Git objects, not sparse files.
+After independent package completion, integration packaging may proceed in its
+separate root while the local matrix runs; this does not bypass the independent
+Windows GUI gate or accept either package. GUI lanes remain sequential.
+
+Tooling/documentation commitscf37ad24312 ande7d5e16bc44 are retained in the
+canonical repo and pushed only to the Arch mirror. WORKFLOW/AGENT now clearly
+distinguish the historical20-fix inventory,25-fix completed inner matrices and
+pending26th focus candidate. Two invocation/setup failures22:38/22:39 remain
+recorded; no further actual failure, repair count20+1retrospective. No Stable
+focus backport or personal installation change. Windows/full/Stable/hint-PR/
+fresh freestyle/exact permanent-command handoff remain open.
+
 2026-09-08 22:41UTC: integration-local focused r1 preflight failed22:39:46
 because its declared packaged-server probe requires the966 server product,
 which was still building/not installed. No GUI scenario or smoke started;

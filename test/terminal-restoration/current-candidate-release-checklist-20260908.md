@@ -112,6 +112,13 @@ to its packaged candidate. Preserve the source receipts under
 
 ## Remaining gates
 
+- [ ] Resolve the inactive-panel rendering observation from the local TS
+  evolving-layout frames using direct GUI input/inspection. Both966 and the
+  earlier f884 control show a blank inactive panel with its name retained;
+  this is not yet a diagnosed new defect. See
+  `inactive-panel-restoration-observation-20260908.md`. Preserve initial state
+  before any focus click; do not equate topology/session passes with paint.
+
 - [x] Stable50fa matching Linux desktop/server and Windows packages built and
   payload identities verified; Windows server compatibility qualified by
   smoke r3 at17:09:59. See repair1645 for two failed setup attempts and guards.

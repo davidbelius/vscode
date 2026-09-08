@@ -66,7 +66,10 @@ See contributed-profile-focus-package-controls-20260908.md.
 
 Independent8241 local GUI r2 PASS22:26:15 with no TS setup requirement; its
 full final image was reopened and the selected new row/complete prompt verified.
-The independent Windows package is building; no Windows GREEN is claimed yet.
+The independent Windows package passed22:56:55; explicit Insiders package
+configuration passed22:57:57 and its native client/server/signing preflight
+passed. No Windows GUI GREEN is claimed yet; the GUI lane remains sequential
+with the current local matrix.
 
 Integration branch `integration/terminal-restoration-contributed-profile-focus-current`
 now combines the previous f884 integration and independent8241 fix at
