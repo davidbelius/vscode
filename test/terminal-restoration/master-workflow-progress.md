@@ -2,6 +2,47 @@
 
 ## Current outermost loop — automatic harness improvement (2026-09-07)
 
+2026-09-08 09:33 UTC live checkpoint: fresh Windows smoke PASSED09:32:24,
+qualifying the reopened collector repair. Native operator is ready:
+`~/missing-pty-setting-windows-20260908-r1`, controller1485541/start32339284,
+operator1488039/start32352424, port19527. First requested GUI action is native
+profile selection, filtered to Matrix native tmux1, followed by capture. Check
+that request's receipt before any next input; do not repeat pending input.
+All other jobs are terminal, and this run owns the shared GUI lock. Continue
+the Windows counterpart of the successful local probe, then strengthen the
+regression and finish remaining gates. Repair history is retained.
+
+2026-09-08 09:30 UTC checkpoint: native local missing-PTY GUI reduction
+SUCCEEDED. `~/missing-pty-setting-local-20260908-r1` completed09:25:03,
+controller1475854/start32247837 and operator1478211 gone. Ordinary bash was
+default; explicit tmux1→rename`fallback-a`→editor→disable persistence through
+Workspace Settings→normal close/reopen retained one editor and original tmux
+shell. Closed-state evidence proves old client1479144 gone and serialized ID1
+still present; reopened terminal.log explicitly records failed attachment to
+ID1, replacement client1483001 on unchanged pane%1664/shell1479146. No buffer
+revival/storage mutation/Terminal Sessions. Screenshots inspected, evidence
+copied. See `missing-pty-gui-coverage-audit-20260908.md` for exact receipts.
+
+At09:25:01 the newly qualified collector omitted that actual `[warning]`
+record. Immediately reopened its repair cycle under the recurrence rule;
+see `harness-repair-cycle-20260908-0925.md`. Original fake fixture used `[warn]`;
+Windows qualification had checked file keys, not actual record retention.
+Real-prefix fixture RED preserved, filter corrected,78 units PASS local/Arch,
+actual local warning and the same record on Windows retained exactly at
+09:27:59. Latest collector SHA2f8ee19a771ec7a3412a718da0d989e0f43d96aa1a7e6de2b3a14f9992c4550f.
+This is one actual diagnostic failure, not a product failure; intentional
+fixture REDs do not increment the retained frequency history.
+
+Fresh Windows native operator now starting for smoke qualification and the
+same real-GUI reduction:
+`~/missing-pty-setting-windows-20260908-r1`, controller1485541. Check its actual
+smoke/operator state before input. No other GUI/test/build job is live.
+Full local31/31 remains preserved but missing-PTY regression strengthening,
+Windows full matrix, stronger readiness controls (include Reload Window),
+Stable backports/full matrices, fresh Windows freestyle and exact personal
+handoff remain pending. Do not start another GUI lane while this operator owns
+the lock. No personal installation changed.
+
 2026-09-08 09:15 UTC checkpoint: f884 full local matrix completed09:13:45,
 31/31 cases PASS,1890.9 seconds. Controller1401410/start32051275 and its child
 are gone. Evidence copied to `evidence/launch-metadata-full-local-20260908-r1`,

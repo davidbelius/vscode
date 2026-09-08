@@ -46,3 +46,11 @@ Next qualification/resume checkpoint: fresh Windows native operator smoke,
 then its missing-PTY GUI probe. No input/lifecycle code or product assertions
 changed. Preserve all previous attempts/history; no counter reset or product
 acceptance follows from this repair.
+
+Qualification completed09:32:24UTC: fresh Windows native operator smoke PASS
+in `~/missing-pty-setting-windows-20260908-r1`, with the corrected collector
+in its verified frozen snapshot. Controller1485541/start32339284 and operator
+1488039/start32352424 were verified live. Automatically resumed the Windows
+missing-PTY GUI probe; no routine permission was requested. The original
+09:25:01 failure remains in history; the repair does not accept any product
+candidate or close the missing-PTY regression coverage gate.
