@@ -355,7 +355,7 @@ python3 "$HOME/native-operator-example/harness/operator_workbench.py" \
 
 Wait for the `operator` stage and `operator/state.json` before submitting
 actions. The allowlist is `command`, `shortcut`, `type`, `click`, `drag`, `workspace-setting`,
-`wait-ready`, `capture`, `close`, `reopen`, `crash`, and `finish`.
+`wait-ready`, `capture`, `capture-os`, `close`, `reopen`, `crash`, and `finish`.
 Input goes through the existing OS-input helpers, not DOM activation; read-only
 DevTools may locate controls and inspect/capture the result. Inspect after
 every action. Before `type`, explicitly verify the intended input has focus;
@@ -381,6 +381,16 @@ equal client coordinates (the Windows screenshots currently have DPR2).
 The observer lives in a syntax-tested module; do not recreate nested shell,
 Python and JavaScript strings for this operation. The failed attempt and
 qualification are documented in `harness-repair-cycle-20260908-0948.md`.
+For a Windows rendering/capture discrepancy, `capture-os` independently reads
+the foreground test window's physical screen pixels through the existing
+interactive pythonw worker. It does not focus, restore, resize, redraw or send
+input to the window. The scoped process token's PID, creation time and executable
+must still match, and the foreground window must belong to that process; it
+refuses other windows rather than activating the test to obtain an image.
+PNG and receipt are copied into the operator artifacts with a hash check.
+Keep these frames separate from CDP `capture` frames. This is an observation
+tool, not by itself a product assertion; its initial real-Windows qualification
+is tracked in `missing-pty-initial-output-observation-20260908.md`.
 `reopen` retains the initial workspace unless given an existing
 path within this isolated case (for example a workspace file saved via GUI).
 Use `close` for an observed normal GUI close, then `reopen`; `crash` is only an
@@ -442,6 +452,7 @@ python3 scripts/test-local-debug-listener-cleanup.py
 python3 scripts/test-gui-settings.py
 node --test scripts/test-gui-settings-observation.mjs
 python3 scripts/test-operator-workbench.py
+python3 scripts/test-windows-window-capture.py
 ```
 
 The Windows-only `scripts/test-windows-build-wrapper.ps1` runs tiny success and
