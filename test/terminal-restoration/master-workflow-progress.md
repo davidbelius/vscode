@@ -2,6 +2,17 @@
 
 ## Current outermost loop — automatic harness improvement (2026-09-07)
 
+2026-09-08 11:40 UTC live checkpoint: full Windows32-case f884 run
+`~/launch-metadata-full-windows-20260908-r1` is active. Controller1548694
+(start33061764), matrix child1551158 (start33080500). Smoke passed11:33:45,
+packaged-server creation passed, and native hidden-client case passed all3
+reload/normal-close cycles. It has advanced to native-title-process-reattach.
+No run failure reported; no other GUI or build job active. Monitor this exact
+controller rather than starting another lane. Available disk~7.7GiB. Staged
+and canonical toolinga8795d92596 (latest change documentation only), independent
+testbranch92c9e2592c8. Both focused2-case qualifications and original-frame
+interpretation correction remain as documented below.
+
 2026-09-08 11:30 UTC checkpoint: strengthened focused native GUI qualification
 PASSED in both enabled environments. Windowsr1 finished11:28:52,2/2 plus smoke,
 controller1543314/child1545664 gone. Both ordinary-revival before/after frames
