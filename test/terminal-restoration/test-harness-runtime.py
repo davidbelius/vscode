@@ -490,6 +490,24 @@ class HarnessTests(unittest.TestCase):
         self.assertTrue(facts['deadline_reached'])
         self.assertEqual(facts['files_advised'], 0)
 
+    def test_server_packaging_uses_modern_bundle_then_ci_packaging(self):
+        commands = builder.package_build_commands(self.config, self.root, 'vscode-reh-linux-x64')
+        names = [name for name, _ in commands]
+        self.assertLess(names.index('server-extensions'), names.index('server-copilot'))
+        self.assertLess(names.index('server-copilot'), names.index('server-bundle'))
+        bundle = dict(commands)['server-bundle']
+        self.assertIn(str(self.root / 'build/next/index.ts'), bundle)
+        self.assertEqual(bundle[bundle.index('--target') + 1], 'server')
+        self.assertIn('--nls', bundle)
+        self.assertIn('--minify', bundle)
+        self.assertIn('--mangle-privates', bundle)
+        self.assertEqual(commands[-1][1][-1], 'vscode-reh-linux-x64-min-ci')
+        self.assertFalse(any(args[-1] == 'vscode-reh-linux-x64' for _, args in commands))
+
+    def test_desktop_packaging_keeps_its_qualified_task(self):
+        self.assertEqual(builder.package_build_commands(self.config, self.root, 'vscode-linux-x64'),
+                         [('build', [self.config['node'], str(self.root / 'node_modules/gulp/bin/gulp.js'), 'vscode-linux-x64'])])
+
     def test_missing_hook_fails_preflight(self):
         with self.assertRaises(harness.InfrastructureError): harness.validate_scripts(self.root)
 

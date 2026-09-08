@@ -26,3 +26,29 @@ package is still a product/build gate, not a GUI acceptance result.
 
 No Stable/backport, metadata/fallback, full-matrix, freestyle or personal
 handoff gate has been completed by this repair.
+
+## Qualification continuation
+
+The automatic cache pass worked in server r2:255577 owned regular files,
+zero errors, no deadline overrun; reported usage3,987,525,632→2,002,042,880 bytes.
+Preflight passed05:30:53 with the same6144 MiB heap. The build then failed at
+05:31:19 in the legacy TypeScript mangler, which rejects protected-field
+overrides in unmodified upstream UI code. This is a further retained build-
+invocation/qualification failure, not a terminal fix regression. Keep this
+repair cycle open through the corrected server package qualification.
+
+The generic runner had selected the REH convenience task, which still calls
+`compileBuildWithManglingTask`. Upstream `core-ci` and our previous packaged
+servers use `build/next/index.ts` instead. The common runner now performs
+explicit, sequential resource/extension/Copilot/media stages, the modern
+minified/NLS server bundle, and `vscode-reh-linux-x64-min-ci` packaging. No
+VS Code production code or type-check gate is weakened. Desktop packaging
+keeps its already qualified task. Two recipe-selection regressions bring the
+shared unit count to71, passing locally and on ArchSurface.
+
+Windows candidate build task `VSCodeRestoration-Build-cd2813-20260908` began
+05:32:33.845Z using the checksummed prepared source and frozen generic builder.
+It is independent of this Linux-only cache/task-selection correction; inspect
+its actual task result, build-ready receipt and product before GUI testing.
+Linux server r3 is the new full package qualification. Do not claim it passed
+from an active controller alone.

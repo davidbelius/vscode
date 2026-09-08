@@ -183,6 +183,26 @@ def release_candidate_file_cache(source, timeout=30):
     return facts
 
 
+def package_build_commands(config, source, task):
+    node = config['node']
+    gulp = str(source / 'node_modules/gulp/bin/gulp.js')
+    if task == 'vscode-linux-x64':
+        return [('build', [node, gulp, task])]
+    # The REH convenience task still selects the legacy TypeScript mangler.
+    # Match upstream core-ci's esbuild server path, followed by its packaging
+    # task. Keep extension/resource stages sequential and do not reuse an
+    # unchecked previous candidate's compiled extensions.
+    return [
+        ('server-resources', [node, gulp, 'copy-codicons', 'compile-api-proposal-names', 'compile-extension-point-names']),
+        ('server-extensions', [node, gulp, 'compile-extensions-build']),
+        ('server-copilot', [node, gulp, 'compile-copilot-extension-build']),
+        ('server-media', [node, gulp, 'compile-extension-media-build']),
+        ('server-bundle', [node, str(source / 'build/next/index.ts'), 'bundle', '--minify', '--mangle-privates',
+                           '--nls', '--target', 'server', '--out', 'out-vscode-reh-min']),
+        ('server-package', [node, gulp, 'vscode-reh-linux-x64-min-ci'])
+    ]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("manifest", type=Path)
@@ -262,10 +282,10 @@ def main():
                                                    'source': validate_source_inputs(config, source)})
             journal.record('source-checks', 'passed', commit=config['commit'])
             return 0
-        result = runner.run_stage("build", [config["node"], str(gulp), args.task],
-                                  env, root, journal, timeout=7200, cwd=source)
-        if result:
-            return result
+        for name, build_args in package_build_commands(config, source, args.task):
+            result = runner.run_stage(name, build_args, env, root, journal, timeout=7200, cwd=source)
+            if result:
+                return result
         facts = validate_build_output(config, source, args.task)
         write_json(root / 'build-output.json', facts)
         journal.record('build', 'passed', output=facts['output'], output_verified=True)
