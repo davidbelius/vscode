@@ -40,3 +40,33 @@ tar --zstd --extract --acls --xattrs --file=VSCode-linux-x64-invalid-packaging-r
 
 The archive is a recovery copy of an invalid historical package, not a new
 accepted build or a personal test installation.
+
+## Two historical controls archived at 12:04–12:06 UTC
+
+Two more inactive Linux package controls were archived while the full Windows
+f884 GUI matrix continued. They are not selected by any current candidate
+manifest. No source checkout, profile, evidence log or active package changed.
+Both directories were physical, agent-owned package roots without portable
+user-data directories. Process command-line and final executable `fuser` checks
+found no users. Each full tar comparison returned zero before the exact named
+unpacked directory was removed. Archives retain ACLs/xattrs and are read-only.
+
+Parent directory on ArchSurface:
+`/home/vscode-patch-agent/src/vscode-hidden-client-integration-work`.
+
+| Removed unpacked directory | Retained recovery archive SHA-256 |
+| --- | --- |
+| `VSCode-linux-x64-control-2e6e8d3254` | `cfb7e4c296acba71ab7646cdb2d6b4dd27470274ab6664562958f371f1b88215` |
+| `VSCode-linux-x64-control-4e2d5516a9` | `17a530112cc4f42eb4445dceba363a42d3b5188e90afd529511581eda281be2f` |
+
+Each archive is named after its original directory with `.tar.zst` appended.
+Their product commits are respectively
+`2e6e8d3254163d76dc06ec1b2e00c3c2143cc6b2` and
+`4e2d5516a9437cbff53d44e93d40d78101abfa85`, both version 1.138.0.
+Each approximately 1.6 GiB unpacked package became approximately 379 MiB;
+the two operations recovered approximately 2.3 GiB in total.
+
+To restore one control, enter that parent directory, check its archive hash
+and available disk space, confirm the original directory does not exist, then
+use `tar --zstd --extract --acls --xattrs --file=ARCHIVE.tar.zst` with the exact
+archive name above. Do not extract over an existing package.

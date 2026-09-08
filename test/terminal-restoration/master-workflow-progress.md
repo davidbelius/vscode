@@ -2,6 +2,21 @@
 
 ## Current outermost loop — automatic harness improvement (2026-09-07)
 
+2026-09-08 12:06 UTC checkpoint: the same full Windows f884 run is live,
+controller1548694/start33061764 and matrix child1551158/start33080500.
+14/32 cases passed; current native-hard-evolving has preserved its mixed
+panel/editor layout through its second restart. No run failure reported.
+The causal missing-PTY fallback, ordinary buffer revival, overlap arbitration,
+post-revival move and drag-location race passed. Retained fallback OS/CDP and
+ordinary revival screenshots were inspected: expected title and full prompt.
+No other GUI or build active. Two inactive historical Linux control packages
+were losslessly archived and their exact unpacked copies removed after full
+tar comparison and process checks, recovering about2.3GiB; see the recovery
+note for hashes/paths. Source, profiles, logs and current controls unchanged.
+All remaining local/readiness/Stable/freestyle/personal-handoff gates below
+remain open. Workflow rule copies are still byte-identical in workspace,
+canonical tooling and ArchSurface. No additional actual harness failure.
+
 2026-09-08 11:50 UTC live checkpoint: same full Windowsf884 controller1548694
 and matrix child1551158 are active;7/32 cases passed, no reported failures.
 Passed packaged server, hidden-client3cycles, native title reattachment,
