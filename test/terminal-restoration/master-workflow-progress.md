@@ -2,6 +2,42 @@
 
 ## Current outermost loop — automatic harness improvement (2026-09-07)
 
+2026-09-08 11:30 UTC checkpoint: strengthened focused native GUI qualification
+PASSED in both enabled environments. Windowsr1 finished11:28:52,2/2 plus smoke,
+controller1543314/child1545664 gone. Both ordinary-revival before/after frames
+and fallback OS/CDP frames inspected; original shell and causal warning verified.
+Local2/2 finished11:19:45. The causal coverage gap is addressed; full32-case
+acceptance remains separate. No new actual failure since repair1109 qualified;
+the retrospective r2 interpretation error is corrected from original hashes.
+
+Started full Windows f884 matrix`~/launch-metadata-full-windows-20260908-r1`
+with the shared runner and matching server. This is the only active GUI job;
+no build is active. Next: monitor to completion, then full32-case local rerun,
+stronger native Settings→Reload readiness controls on Insiders and actual
+Stable (both enabled lanes), independent Stable RPC/metadata backports once
+Insiders gates pass, full Stable source/GUI gates, fresh Windows freestyle,
+and exact personal handoff. Do not change personal installers or count
+Linux→SSH as passed (it remains user-disabled).
+
+2026-09-08 11:28 UTC checkpoint: Windows focused causal regression has passed
+the strengthened missing-PTY case; ordinary buffer-revival control is still
+running. Controller1543314/start33021159, child1545664/start33034165,
+run`~/missing-pty-causal-windows-20260908-r1`. Actual warning13:27:17.716 ties
+failed attachment tooldID365/PID1546026. Exactlyone replacement1547070 on
+unchanged pane%1671/shell1546028/start33036259/cwd. Before and reopened OS images
+plus reopened CDP image inspected: complete prompt and one correctly named
+editor, no panel duplicate. Local focused2/2 already passed11:19:45 and its
+fallback images/evidence inspected too. No new failure since repair1109;
+the retrospective r2 interpretation correction is documented separately.
+
+Next after Windows focused completion/image inspection: start full32-case
+f884 Windows matrix, then full32-case local rerun, sequentially. The stronger
+readiness-composition controls are still required before Stable backport
+acceptance. No source build or other GUI run is active. Toolingeeebb2a5864,
+testbranch92c9e2592c8, staged case scripts unchanged since Windows started.
+The workflow rule requested by the user remains identical in all3 copies,
+SHA57104bd9acb3daadc1ed97a1cfddc3cfc959c37d51c2f100e87f4c4f11be860f.
+
 2026-09-08 11:21 UTC correction/checkpoint: the original r2 screenshots were
 misread. Re-opening retained50b858... and5bbaada... shows the complete prompt;
 their SHA256b71102... matches Arch originals. Post-click/post-Enter frames are

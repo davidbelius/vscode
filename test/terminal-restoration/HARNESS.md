@@ -129,6 +129,16 @@ PowerShell fixture tests run on the Windows test host.
 
 ## Build-output qualification
 
+For a new test-only sparse linked worktree in the canonical workspace repo,
+use `scripts/create_test_worktree.py REPOSITORY TARGET test/BRANCH FULL_BASE_SHA`.
+It refuses existing targets/branches, initializes and materializes the index,
+and verifies the exact clean upstream tree before task files are copied. A raw
+`git worktree add --no-checkout` followed only by sparse patterns leaves an
+empty index and can produce a first commit deleting upstream source objects.
+Inspect the staged diff before committing. See repair1109 and
+`test-create-test-worktree.py`; this does not authorize source branches in the
+ArchSurface build mirror instead of the canonical repository.
+
 Use `scripts/run-vscode-build.py` for pinned ArchSurface packages; it also
 supports `--detach`. It checks actual core sources and lockfiles against the
 manifest commit even for an archive tree with a synthetic Git HEAD (the

@@ -92,8 +92,10 @@ to its packaged candidate. Preserve the source receipts under
   Strengthened focused local coverage passed11:19:45 in
   `~/missing-pty-causal-local-20260908-r1`; fallback screenshots were inspected
   and the original shell/one-client/failed-attachment evidence verified.
-  Windows focused qualification is running in
-  `~/missing-pty-causal-windows-20260908-r1`. Keep full32-case reruns separate
+  Windows focused qualification passed11:28:52 in
+  `~/missing-pty-causal-windows-20260908-r1`, both cases and smoke passing;
+  fallback OS/CDP and ordinary-revival screenshots inspected, no anomaly.
+  Keep full32-case reruns separate
   from these focused passes. The earlier alleged blank surface was a mistaken
   interpretation of original screenshots, corrected in the observation note;
   it is not an established rendering defect.
