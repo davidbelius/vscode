@@ -5,6 +5,7 @@
 
 import * as assert from 'assert';
 import type * as vscode from 'vscode';
+import { DeferredPromise, timeout } from '../../../../base/common/async.js';
 import { Emitter } from '../../../../base/common/event.js';
 import { mock } from '../../../../base/test/common/mock.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
@@ -12,12 +13,60 @@ import { IShellLaunchConfigDto } from '../../../../platform/terminal/common/term
 import { MainContext, MainThreadTerminalServiceShape } from '../../common/extHost.protocol.js';
 import { ArgumentProcessor, ExtHostCommands } from '../../common/extHostCommands.js';
 import { WorkerExtHostTerminalService } from '../../common/extHostTerminalService.js';
-import { TerminalExitReason } from '../../common/extHostTypes.js';
+import { TerminalExitReason, TerminalProfile } from '../../common/extHostTypes.js';
 import { IExtHostInitDataService } from '../../common/extHostInitDataService.js';
-import { TestRPCProtocol } from './testRPCProtocol.js';
+import { SingleProxyRPCProtocol, TestRPCProtocol } from './testRPCProtocol.js';
+import { nullExtensionDescription } from '../../../services/extensions/common/extensions.js';
 
 suite('ExtHostTerminalService', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
+
+	test('contributed profile completion waits for main-thread terminal creation', async () => {
+		const creationRequested = new DeferredPromise<void>();
+		const releaseCreation = new DeferredPromise<void>();
+		const creationCompleted = new DeferredPromise<void>();
+		const rpcProtocol = SingleProxyRPCProtocol(new class extends mock<MainThreadTerminalServiceShape>() {
+			override async $registerProcessSupport(): Promise<void> { }
+			override $registerProfileProvider(): void { }
+			override $unregisterProfileProvider(): void { }
+			override async $createTerminal(extHostTerminalId: string): Promise<void> {
+				await creationRequested.complete();
+				await releaseCreation.p;
+				service.$acceptTerminalOpened(42, extHostTerminalId, 'profile', {} as IShellLaunchConfigDto);
+				store.add(service.getTerminalById(42)!);
+				await creationCompleted.complete();
+			}
+		});
+		const commands = new class extends mock<ExtHostCommands>() {
+			override registerArgumentProcessor(_processor: ArgumentProcessor): void { }
+		};
+		const initData = new class extends mock<IExtHostInitDataService>() {
+			override readonly remote = { authority: 'test+remote', isRemote: true, connectionData: null };
+		};
+		const service = store.add(new WorkerExtHostTerminalService(commands, rpcProtocol, initData));
+		store.add(service.registerProfileProvider(nullExtensionDescription, 'regression.profile', {
+			provideTerminalProfile: () => new TerminalProfile({ name: 'profile', shellPath: '/bin/bash' })
+		}));
+
+		const profileCreation = service.$createContributedProfileTerminal('regression.profile', {});
+		try {
+			await creationRequested.p;
+			// Drain this turn while the actual terminal creation remains deliberately
+			// blocked. The caller must not select/focus the previous terminal yet.
+			const completedBeforeTerminal = await Promise.race([
+				profileCreation.then(() => true),
+				timeout(0).then(() => false)
+			]);
+			await releaseCreation.complete();
+			await profileCreation;
+			await creationCompleted.p;
+			assert.strictEqual(completedBeforeTerminal, false);
+		} finally {
+			await releaseCreation.complete();
+			await profileCreation;
+			await creationCompleted.p;
+		}
+	});
 
 	test('$acceptTerminalClosed cancels in-flight link providers and clears the link cache', async () => {
 		const rpcProtocol = new TestRPCProtocol();
