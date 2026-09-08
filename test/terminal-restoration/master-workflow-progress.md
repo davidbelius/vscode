@@ -2,6 +2,25 @@
 
 ## Current outermost loop — automatic harness improvement (2026-09-07)
 
+2026-09-08 04:57 UTC: preparing the new cd2813 integration packages under
+separate paths. The old08c61 packages are untouched failing controls. New
+manifest: `harness-candidates/insiders-revival-workspace-current.json`.
+Linux r1 refused compilation at04:53:24 because staging filled filesystem
+cache (8.56 GB cgroup usage). This is a retained harness preflight failure;
+two failures in the rolling30m, below the new trigger. Scoped file-cache
+release lowered usage to1.78 GB without deleting data/changing limits. Fresh
+guarded package r2 is LIVE: controller1264588/start30688664, child1264666/
+30688954, memory4.37 GB at04:57. Check identity rather than this old timestamp.
+Windows source-copy task `VSCodeRestoration-Prepare-cd2813-20260908` started
+04:57:09 into `%LOCALAPPDATA%/vscode-revival-workspace-current`, preserving
+the baseline. Source archive SHA256
+`6a09723aab3de392dc99f6065bed651b10a0dcffc0d08396be276eb6c6ddfae7`.
+No Windows build or new GUI gate has passed yet. Source dependency reuse
+verified261 manifests, excluding only Copilot's documented generated
+buildType/isPreRelease/version fields; canonical old/new build/extensions
+sources are unchanged. Remaining metadata/Stable/full/freestyle/handoff gates
+are unchanged. See the updated release checklist and retained repair ledger.
+
 2026-09-08 04:44:25 UTC: new integrationcd2813d0f10 completed its guarded source
 gate: typecheck/layers/transpile,1245 Electron tests/15 pending, then the desktop
 storage regression. Controller1259333 and its child are gone; no build or GUI

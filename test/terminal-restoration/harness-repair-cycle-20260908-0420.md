@@ -46,3 +46,20 @@ The old handled trigger alone does not re-trigger. The workflow automatically
 resumed with independent Insiders source validation in
 `source-remote-revived-id-workspace-fix-20260908-r3` (still in progress).
 No Stable backport or personal release has been accepted during this cycle.
+
+## Subsequent retained failure
+
+At 04:53:24 UTC, `build-revival-workspace-linux-20260908-r1` failed its
+memory-headroom preflight before spawning compilation. Dependency copying had
+raised cgroup usage to 8,558,784,512 bytes; the later memory.stat observation
+showed about 7.3 GB file cache and only 83 MB anonymous memory. The existing
+10 GB guard correctly refused the build. This is a new harness setup failure,
+not a product failure or a compilation failure. Together with 04:27:16 it is
+two actual failures in the current rolling 30-minute interval, so it does not
+trigger another three-failure repair cycle. Earlier history remains intact.
+
+Recovery releases only cached pages of inactive, same-user regular files in
+the explicitly named old/new source extensions, remote dependencies and Node
+cache; it does not delete files, follow symlinks, kill processes or change the
+memory limit. Recheck headroom and use a fresh guarded build attempt. Future
+dependency staging should perform this scoped cache release before preflight.

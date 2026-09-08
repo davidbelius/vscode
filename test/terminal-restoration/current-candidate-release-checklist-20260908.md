@@ -9,13 +9,22 @@ current runs.
 
 | Component | Candidate |
 | --- | --- |
-| Insiders client/server | `08c61b7872fd56d98df0270a41294b6c0eea22a4` |
-| Insiders branch | `integration/terminal-restoration-fixes-paired-revival-current` |
+| Insiders source candidate (packages pending) | `cd2813d0f10dc65ea7c0dc4ffe336e53a8247eb9` |
+| Insiders branch | `integration/terminal-restoration-fixes-revival-workspace-current` |
 | Stable client/server | `5c2e8e2eb17082abeae7f45c689eb36ee9c9b8f1` |
 | Stable branch | `stable/integration-terminal-restoration-fixes-complete-current` |
 | Terminal Sessions | `d126675ff9cf2093199006855fc3106a842f9638`, VSIX `0.22.2` |
 | VSIX SHA-256 | `9e3cdfe008350a9b8c3e00243016a3fa7382a2cfb815ba01aeb5a576e0883b0c` |
-| Expanded GUI harness code | tooling `1f7660f4051`, 28 cases |
+| Expanded GUI harness code | tooling `477870f6560`, 29 cases |
+
+The previous Insiders package `08c61b7872fd56d98df0270a41294b6c0eea22a4`
+is retained as the failing control. The new integration adds the independently
+tested workspace-ID RPC correction. Its source gate passed at 04:44:25 UTC
+(1245 Electron tests, 15 pending, plus 11 desktop storage tests). Matching
+Linux/server/Windows packages and GUI gates are still pending; the candidate
+manifest is `harness-candidates/insiders-revival-workspace-current.json`.
+Stable has not received this new correction. The separate launch-metadata
+continuity question remains unresolved, as does the Stable composition audit.
 
 Both integration candidates contain their previously accepted twenty-fix
 stacks: ancestry checks against Insiders `84c146ee963` and Stable
@@ -34,7 +43,8 @@ to its packaged candidate. Preserve the source receipts under
 - [x] Qualify the namespace, saved-workspace lookup, profile-menu observation,
   creation readiness and run-profile isolation repairs in both enabled lanes.
   See `harness-workspace-lookup-20260908.md`.
-- [x] Full expanded Insiders local matrix: 28/28 passed at 01:46:57 UTC,
+- [ ] Full 29-case Insiders local matrix on the new candidate. Historical
+  control result: 28/28 passed at 01:46:57 UTC,
   `~/master-complete-insiders-local-20260908-r2`; 2035.8 seconds, no harness
   failures. Receipts/artifacts: `evidence/master-complete-insiders-local-20260908-r2`.
 - [ ] Full expanded Insiders Windows 11 → Remote SSH matrix.
