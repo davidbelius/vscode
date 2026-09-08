@@ -2,6 +2,20 @@
 
 ## Current outermost loop — automatic harness improvement (2026-09-07)
 
+2026-09-08 20:01UTC: fresh Stable Windows freestyle found a repeated active-
+selection anomaly. Native dropdown→Persistent Session creates workspace#1
+but keeps bash active; after manually selecting#1, another dropdown creation
+creates#2 but keeps#1 active. Both new tmux sessions have one client and normal
+shells. A separate initial Copilot hint overlaps the narrowed old bash prompt;
+it is not a second terminal canvas. Original/no-input/native-OS captures and
+pre-selection SQLite snapshot are preserved. See
+contributed-profile-focus-observation-20260908.md for exact input/capture IDs.
+This freestyle is NOT accepted. No production change or new confirmed upstream
+defect number yet. Preserve/finish its scoped owner, reduce without Terminal
+Sessions on Insiders, and enter the independent regression/research/diagnosis/
+research/fix workflow if confirmed. Do not hand off merely because both full
+matrix lines passed. No actual input/harness failure was observed here.
+
 2026-09-08 19:47UTC checkpoint: full Stable Windows r1 PASS19:46:21UTC,
 all32 cases plus own4-cycle GUI smoke,4685.5seconds. Identity checks and ps
 confirm controller1990585, matrixchild1992893 and smokechild1990669 gone.
