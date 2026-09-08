@@ -5,6 +5,7 @@
 
 import { deepStrictEqual, fail, strictEqual } from 'assert';
 import { DeferredPromise, timeout } from '../../../../../base/common/async.js';
+import { CancellationToken } from '../../../../../base/common/cancellation.js';
 import { Emitter, Event } from '../../../../../base/common/event.js';
 import { runWithFakedTimers } from '../../../../../base/test/common/timeTravelScheduler.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
@@ -12,7 +13,7 @@ import { ConfigurationTarget } from '../../../../../platform/configuration/commo
 import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
 import { IDialogService } from '../../../../../platform/dialogs/common/dialogs.js';
 import { TestDialogService } from '../../../../../platform/dialogs/test/common/testDialogService.js';
-import { TerminalLocation, TitleEventSource, type ITerminalBackend, type TerminalIcon } from '../../../../../platform/terminal/common/terminal.js';
+import { TerminalLocation, TitleEventSource, type ITerminalBackend, type ITerminalsLayoutInfoById, type TerminalIcon } from '../../../../../platform/terminal/common/terminal.js';
 import { ITerminalInstance, ITerminalInstanceService, ITerminalService } from '../../browser/terminal.js';
 import { TerminalService } from '../../browser/terminalService.js';
 import { TERMINAL_CONFIG_SECTION } from '../../common/terminal.js';
@@ -176,6 +177,50 @@ suite('Workbench - TerminalService', () => {
 			savedLayout: currentIds,
 			layoutAtProcessSnapshot: currentIds,
 		});
+	});
+
+	test('cancelled shutdown serialization preserves the previous complete recovery pair', async () => {
+		await terminalService.whenConnected;
+		const oldIds = [5, 6, 7];
+		const currentIds = [8, 9, 10];
+		let savedProcesses = [...oldIds];
+		let savedLayout = [...oldIds];
+		let cancelled = false;
+		const serializing = new DeferredPromise<void>();
+		const releaseSerialization = new DeferredPromise<void>();
+		const instances = currentIds.map(id => ({
+			...createTerminalInstance(),
+			persistentProcessId: id,
+			processReady: Promise.resolve(),
+			shellLaunchConfig: { attachPersistentProcess: { id, pid: id + 1000 } },
+		} as ITerminalInstance));
+		const group = { getLayoutInfo: () => ({ isActive: true, terminals: currentIds.map(terminal => ({ terminal, relativeSize: 1 / 3 })) }) };
+		Reflect.set(terminalService, '_terminalGroupService', { instances, groups: [group], activeGroup: group });
+		Reflect.set(terminalService, '_primaryBackend', {
+			whenReady: Promise.resolve(),
+			persistTerminalState: async (token: CancellationToken = CancellationToken.None, layout?: ITerminalsLayoutInfoById) => {
+				await serializing.complete();
+				await releaseSerialization.p;
+				cancelled = token.isCancellationRequested;
+				if (!cancelled) {
+					savedProcesses = [...currentIds];
+					if (layout) {
+						savedLayout = layout.tabs.flatMap(tab => tab.terminals.map(item => item.terminal));
+					}
+				}
+			},
+			// Both real backends publish the client layout after this standalone
+			// RPC, before a subsequent process serialization can be cancelled.
+			setTerminalLayoutInfo: async layout => { savedLayout = layout?.tabs.flatMap(tab => tab.terminals.map(item => item.terminal)) ?? []; },
+		} satisfies Partial<ITerminalBackend>);
+		await runWithFakedTimers({}, async () => {
+			const shutdown = Reflect.apply(Reflect.get(terminalService, '_onBeforeShutdownAsync'), terminalService, [ShutdownReason.CLOSE]) as Promise<boolean>;
+			await serializing.p;
+			await shutdown;
+			await releaseSerialization.complete();
+			await timeout(0);
+		});
+		deepStrictEqual({ savedProcesses, savedLayout, cancelled }, { savedProcesses: oldIds, savedLayout: oldIds, cancelled: true });
 	});
 
 	test('layout persistence does not publish an incompletely attached restored group', async () => {
