@@ -2,6 +2,23 @@
 
 ## Current outermost loop — automatic harness improvement (2026-09-07)
 
+2026-09-08 10:06 UTC checkpoint: repair0948 QUALIFIED10:05:32. Local and
+Windows real GUI smoke/off-on Workspace Settings probes passed; screenshots
+inspected, workspace JSON confirmed, no qualification failures. See the0948
+note for receipts. Retained actual history is09:25:01,09:47:55,09:48:25,
+09:50:53, not reset by qualification. Current Windows native operatorr2 is
+live and owns the shared lock: controller1504165/start32529228,
+operator1506540/start32543079, port19527. Settings has been closed with native
+Escape; captureecbc76dbf08a429d90b6e43f9b98e628 confirms an empty workspace.
+The next action is explicit Matrix native tmux1 creation for the missing-PTY
+probe, not a final freestyle round. Use the validated `workspace-setting`
+operator request for settings, browser/client coordinates for clicks and
+Windows `enter` for prompts. No builds or other GUI lanes are running.
+Full localf88431/31 is preserved, but stronger missing-PTY coverage, full
+Windows, readiness composition controls, Stable backports/matrices and outer
+freestyle/exact personal handoff gates remain open. Available disk~7.9GiB;
+personal installations unchanged. Local Settings operator finished10:01:36.
+
 2026-09-08 09:57 UTC checkpoint: paused product work for harness repair0948.
 Retained diagnostic failure09:25:01 plus wrapper quoting09:47:55 and wrong
 Settings click09:48:25 reached the third-in30min trigger. It was assessed late;

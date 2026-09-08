@@ -1,7 +1,8 @@
 # Harness repair cycle — 2026-09-08 09:48 UTC
 
-Status: OPEN. Product testing paused; the Windows operator has been finished
-and its controller/child are gone. No product failure or acceptance is claimed.
+Status: QUALIFIED at10:05:32 UTC. Product work resumed automatically in the
+fresh Windows operator. The original failed operator remains finished, with
+its controller/child gone. No product failure or acceptance is claimed here.
 
 ## Trigger and retained evidence
 
@@ -44,3 +45,43 @@ click. Dispatch through the existing recorded operator and OS-input adapters.
 Do not alter the frozen failed run or any product assertions. Qualify with
 failure-injection controls and fresh local/Windows GUI smoke and setting probes,
 then automatically resume the missing-PTY coverage audit.
+
+## Qualification progress
+
+Canonical tooling regression commit ef6d1c5607a; implementation e3bc08f2404.
+The Workspace setting request is validated data (`setting.id=true|false`), not
+source text. The helper uses the existing native-input adapters and a shared
+read-only JavaScript observer. Unknown/ambiguous state cannot toggle a setting,
+and a missing acknowledgement never replays input.
+
+Local and Arch units passed:78 runtime,8 operator,5 Settings scenarios with
+failure subcases, and4 JavaScript observation controls. These deliberately
+injected failures are not actual harness attempts for frequency accounting.
+The runtime suite still emits the previously documented SQLite ResourceWarnings;
+do not describe it as warning-free. Logs are in
+`evidence/harness-settings-repair-20260908-r1` and Arch's matching directory.
+
+Local fresh GUI qualification `~/harness-settings-local-20260908-r1` passed
+smoke09:59:30. Workspace setting false request4c21b3176ddf4b6c9662f9a1f35190f8
+completed10:00:15; capture3dbd95fd9a01419cadfa1f6a6fdbeddf was inspected and the
+workspace JSON confirms false. Setting true request95fe8c03f2f34a05b68124b471f95c8f
+completed10:01:12; capturee6562432979c461e8e75316ef931a56c was inspected with the
+checkbox checked and Workspace still selected. Finished10:01:36; controller
+1500507/start32507537 and operator1502779/start32514898 gone.
+
+Windows qualification is running in fresh native operator candidate
+`~/missing-pty-setting-windows-20260908-r2`: controller1504165/start32529228,
+smoke child1504320/start32530198. It will first qualify off/on Settings changes
+in an empty workspace, then resume the missing-PTY probe under the same frozen
+helper if qualification succeeds. No product test is accepted during repair.
+
+Windows smoke PASSED10:04:12; operator1506540/start32543079 is live.
+Off request86fce670491540aea1b843b98aa9d62f completed10:04:42, inspected capture
+27fffd816caf41f3b4c3d837f7eae0ab confirms Workspace selected and unchecked.
+On request97766da1d6a84735ab814c822b025cd0 completed10:05:32; inspected capture
+66d049a489604bf79ec659cb4ec68e85 confirms Workspace selected and checked.
+Workspace JSON also confirms true before any terminal creation. No new actual
+harness failure occurred during qualification. Native Escape request
+a91a7d00e8b1402aae7d38038d5ada50 closes the modal Settings after qualification.
+The empty-workspace probes qualify Settings control, not restoration. Resume
+the Windows missing-PTY probe in this same isolated, unchanged frozen run.
