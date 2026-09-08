@@ -873,12 +873,15 @@ class HarnessTests(unittest.TestCase):
         checksums.write_text(harness.digest(typings) + ' *electron.d.ts\n')
         checks = builder.source_check_commands(self.config, source, electron)
         self.assertEqual([name for name, _ in checks],
-                         ['typecheck', 'layers', 'transpile', 'electron-regressions', 'electron-storage-regression'])
+                         ['typecheck', 'layers', 'transpile', 'electron-regressions', 'electron-storage-regression',
+                          'electron-profile-regressions'])
         # Browser execution takes the intentional isWeb shutdown shortcut and
         # cannot validate the native close/revival lifecycle exercised here.
         self.assertEqual(checks[3][1], [str(electron), str(source / 'test/unit/electron/index.js'),
                                       '--runGlob', '**/{terminal,storage,extensions}/**/*.test.js'])
         self.assertIn('src/vs/platform/storage/test/electron-main/storageMainService.test.ts', checks[4][1])
+        self.assertEqual(checks[5][1], [str(electron), str(source / 'test/unit/electron/index.js'),
+                                      '--run', 'src/vs/workbench/api/test/common/extHostTerminalService.test.ts'])
         typings.write_text('wrong Electron declarations')
         with self.assertRaisesRegex(harness.InfrastructureError, 'Electron typings'):
             builder.source_check_commands(self.config, source, electron)
