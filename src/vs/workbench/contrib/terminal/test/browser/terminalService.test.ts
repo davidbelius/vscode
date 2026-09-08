@@ -425,9 +425,18 @@ suite('Workbench - TerminalService', () => {
 	suite('persistent title and icon updates', () => {
 		let backend: TestPersistentTerminalBackend;
 
-		setup(() => {
+		setup(async () => {
+			await terminalService.whenConnected;
 			backend = new TestPersistentTerminalBackend();
 			(terminalService as unknown as { _primaryBackend: Partial<ITerminalBackend> })._primaryBackend = backend;
+		});
+
+		test('shared backend supports deferred layout publication', async () => {
+			await runWithFakedTimers({}, async () => {
+				Reflect.apply(Reflect.get(terminalService, '_saveState'), terminalService, []);
+				await timeout(600);
+			});
+			strictEqual(backend.layoutUpdateCount, 1);
 		});
 
 		test('should not update pty host metadata for custom pty terminals', async () => {
@@ -466,9 +475,10 @@ async function setConfirmOnKill(configurationService: TestConfigurationService, 
 	} as unknown as IConfigurationChangeEvent);
 }
 
-class TestPersistentTerminalBackend implements Partial<ITerminalBackend> {
+class TestPersistentTerminalBackend implements Pick<ITerminalBackend, 'updateTitle' | 'updateIcon' | 'setTerminalLayoutInfo'> {
 	titleUpdateCount = 0;
 	iconUpdateCount = 0;
+	layoutUpdateCount = 0;
 	lastTitle: string | undefined;
 	lastIconUserInitiated: boolean | undefined;
 
@@ -480,6 +490,10 @@ class TestPersistentTerminalBackend implements Partial<ITerminalBackend> {
 	async updateIcon(_id: number, userInitiated: boolean, _icon: TerminalIcon, _color?: string): Promise<void> {
 		this.iconUpdateCount++;
 		this.lastIconUserInitiated = userInitiated;
+	}
+
+	async setTerminalLayoutInfo(): Promise<void> {
+		this.layoutUpdateCount++;
 	}
 }
 
