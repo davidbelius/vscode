@@ -354,7 +354,7 @@ python3 "$HOME/native-operator-example/harness/operator_workbench.py" \
 ```
 
 Wait for the `operator` stage and `operator/state.json` before submitting
-actions. The allowlist is `command`, `shortcut`, `type`, `click`, `drag`,
+actions. The allowlist is `command`, `shortcut`, `type`, `click`, `drag`, `workspace-setting`,
 `wait-ready`, `capture`, `close`, `reopen`, `crash`, and `finish`.
 Input goes through the existing OS-input helpers, not DOM activation; read-only
 DevTools may locate controls and inspect/capture the result. Inspect after
@@ -369,6 +369,18 @@ and indentation still apply. For changing settings, prefer the settings GUI or
 a targeted edit to typing a whole JSON document. The native operator fixture
 starts with ordinary bash as default and three explicit independent tmux
 profiles, so restoring the default by mistake is not hidden by a tmux default.
+For a boolean setting, use the recorded request
+`workspace-setting terminal.integrated.enablePersistentSessions=false` (or
+`=true`). The shared helper opens native Settings, verifies its search text,
+selects the unique visible Workspace tab, and changes the exact checkbox only
+when necessary. It verifies the selected scope and final checkbox state, and
+leaves Settings open for screenshot inspection. Unacknowledged clicks are not
+replayed. Read-only DOM geometry supplies browser/client coordinates; never
+derive native input from a resized chat image or assume screenshot pixels
+equal client coordinates (the Windows screenshots currently have DPR2).
+The observer lives in a syntax-tested module; do not recreate nested shell,
+Python and JavaScript strings for this operation. The failed attempt and
+qualification are documented in `harness-repair-cycle-20260908-0948.md`.
 `reopen` retains the initial workspace unless given an existing
 path within this isolated case (for example a workspace file saved via GUI).
 Use `close` for an observed normal GUI close, then `reopen`; `crash` is only an
@@ -427,6 +439,9 @@ bash scripts/test-layout-matches.sh
 python3 scripts/test-windows-process-scope.py
 python3 scripts/test-windows-input-replacement.py
 python3 scripts/test-local-debug-listener-cleanup.py
+python3 scripts/test-gui-settings.py
+node --test scripts/test-gui-settings-observation.mjs
+python3 scripts/test-operator-workbench.py
 ```
 
 The Windows-only `scripts/test-windows-build-wrapper.ps1` runs tiny success and
