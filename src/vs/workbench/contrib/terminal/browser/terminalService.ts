@@ -427,6 +427,7 @@ export class TerminalService extends Disposable implements ITerminalService {
 			return instance;
 		} catch (e) {
 			this._notificationService.error(e.message);
+			return undefined;
 		}
 	}
 
