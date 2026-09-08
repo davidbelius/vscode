@@ -255,6 +255,16 @@ suite('Workbench - TerminalService', () => {
 
 	test('cancelled shutdown serialization preserves the previous complete recovery pair', async () => {
 		await terminalService.whenConnected;
+		await configurationService.setUserConfiguration(TERMINAL_CONFIG_SECTION, {
+			enablePersistentSessions: true,
+			persistentSessionReviveProcess: 'onExitAndWindowClose',
+		});
+		configurationService.onDidChangeConfigurationEmitter.fire({
+			source: ConfigurationTarget.USER,
+			change: { keys: ['terminal.integrated.persistentSessionReviveProcess'], overrides: [] },
+			affectsConfiguration: () => true,
+			affectedKeys: new Set(['terminal.integrated.persistentSessionReviveProcess'])
+		});
 		const oldIds = [5, 6, 7];
 		const currentIds = [8, 9, 10];
 		let savedProcesses = [...oldIds];
