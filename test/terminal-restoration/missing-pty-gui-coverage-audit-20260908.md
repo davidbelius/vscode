@@ -67,3 +67,33 @@ an internal workbench command to obtain an acceptance pass.
 
 The successful-attachment/Relaunch regression is a different path. Its new
 local and Windows focused passes do not resolve this audit.
+
+## Local real-GUI reduction succeeded —09:23UTC
+
+Fresh native operator run `~/missing-pty-setting-local-20260908-r1`, candidate
+f884, ordinary bash default, Terminal Sessions disabled. Selected Matrix
+native tmux1 through the profile GUI, renamed it `fallback-a`, and moved it
+into an editor. In native Settings selected Workspace scope and unchecked
+persistence; the screenshot and workspace JSON confirm false. Closed Settings
+and visually confirmed the editor remained before normal GUI close.
+
+Close completed09:22:53. Pre-reopen checks at09:23:11 established that client
+1479144/start32261911 was gone, the original pane%1664/shellPID1479146/cwd
+survived, and the saved editor still contained ID1, name`fallback-a`, executable
+`/usr/bin/tmux` and exact session arguments. No storage was modified.
+
+GUI reopen completed09:23:37. Screenshot
+`operator-c2a4dc92bc494681baf76eee227c8b23-capture.png` was inspected: exactly
+one editor named`fallback-a`, no panel duplicate. Replacement client1483001
+attached to the same original shell, exactly one client. Terminal log
+`20260908T112334/terminal.log:14` explicitly records failed attachment to
+ID1/PID1479144, with the expected static title; no buffer revival was used.
+The actual warning severity is `[warning]`, not `[warn]`.
+
+This establishes a native, storage-mutation-free local GUI stimulus for the
+missing-PTY branch. Operator finished09:25:03; controller/child gone and
+evidence copied. Still required: Windows GUI confirmation, incorporation into
+the regression with causal assertions, and the applicable focused/matrix gates.
+The warning also reopened diagnostic-collector qualification; see
+`harness-repair-cycle-20260908-0925.md`. It did not invalidate the independently
+captured original log or successful local product observation.

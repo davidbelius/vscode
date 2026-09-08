@@ -21,7 +21,7 @@ def collect(profile):
                 # Terminal trace records can contain a complete environment or
                 # serialized buffer. Match logger severity/message prefixes,
                 # never keywords occurring inside those payloads.
-                record = r"^(?:\d{4}-\d{2}-\d{2} \S+ )?(?:\[(?:error|warn)\] |\[info\] Revived process, old id )"
+                record = r"^(?:\d{4}-\d{2}-\d{2} \S+ )?(?:\[(?:error|warn(?:ing)?)\] |\[info\] Revived process, old id )"
                 lines = [line for line in lines if re.match(record, line)]
             elif "Remote - SSH" not in path.name:
                 lines = [line for line in lines if re.search(r"error|warn|resolveAuthority|reconnect|Extension host", line, re.I)]
