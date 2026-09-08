@@ -27,7 +27,10 @@ suite('TerminalProcess - original launch metadata', () => {
 		const process = store.add(new TerminalProcess(
 			shellLaunchConfig, '/workspace', 80, 24, {}, {}, {
 				shellIntegration: { enabled: false, suggestEnabled: false, nonce: '' },
-				windowsUseConptyDll: false
+				windowsUseConptyDll: false,
+				environmentVariableCollections: undefined,
+				workspaceFolder: undefined,
+				isScreenReaderOptimized: false
 			}, new NullLogService(), new class extends mock<IProductService>() { }
 		));
 
