@@ -2,6 +2,33 @@
 
 ## Current outermost loop — automatic harness improvement (2026-09-07)
 
+2026-09-08 09:15 UTC checkpoint: f884 full local matrix completed09:13:45,
+31/31 cases PASS,1890.9 seconds. Controller1401410/start32051275 and its child
+are gone. Evidence copied to `evidence/launch-metadata-full-local-20260908-r1`,
+with full profiles/extensions retained on Arch. The runner's mechanical
+acceptance flag is true; overall release acceptance remains OPEN because the
+missing-PTY case still lacks causal coverage (ordinary revival seen in its
+logs), Windows full testing, composition controls, Stable and outer gates.
+
+Native local operator probe now starting:
+`~/missing-pty-setting-local-20260908-r1`, controller1475854. Check its live
+identity and smoke/operator state before sending input. Use the source-guided
+GUI sequence in `missing-pty-gui-coverage-audit-20260908.md`: create explicit
+tmux with persistence enabled, rename/move editor, disable persistence via
+Workspace Settings, normal close/reopen, and require actual failed-attachment
+evidence plus original session/title retention. It is not final freestyle.
+No other GUI session is active. Windows full is still pending.
+
+Future-run collector now includes bounded terminal/PTY diagnostics;77 units
+PASS locally/Arch and actual Windows read-only profile collection PASS. See
+`harness-terminal-log-coverage-20260908.md`. Frozen full-run files unchanged.
+One inactive failed package backup was archived, compared byte-for-byte and
+its unpacked copy removed, freeing about2GiB. Recovery instructions/checksum:
+`package-archive-recovery-20260908.md`; latest available space8.4GiB. No current
+control, source, logs or personal profile removed. No confirmed new harness
+failure since08:01:35 repair qualification; deliberate collector RED is a unit
+fixture, not a failed GUI attempt. Stable remains untouched.
+
 2026-09-08 08:43 UTC checkpoint: the Windows focused GUI run
 `~/launch-metadata-focused-windows-20260908-r1` PASSED at08:40:24. Mandatory
 smoke and all three native cases passed: restored panel→editor roundtrip,

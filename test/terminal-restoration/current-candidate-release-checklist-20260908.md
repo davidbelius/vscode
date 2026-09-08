@@ -84,7 +84,12 @@ to its packaged candidate. Preserve the source receipts under
   `restored-terminal-launch-metadata-fix-20260908.md`; not GUI acceptance.
 - [x] Build and verify matching f884 Linux desktop/server and Windows packages,
   then run both focused panel/editor relaunch regressions in both enabled lanes.
-- [ ] Full 31-case Insiders local matrix on the new candidate. Historical
+- [ ] Full 31-case Insiders local matrix on the new candidate.
+  Current f884 run completed09:13:45 UTC,31/31 PASS in1890.9 seconds:
+  `~/launch-metadata-full-local-20260908-r1`. Evidence copied; controller/child
+  gone. This gate remains open only for the independently documented
+  missing-PTY causal coverage gap, not because its other cases failed.
+  Historical
   control result: 28/28 passed at 01:46:57 UTC,
   `~/master-complete-insiders-local-20260908-r2`; 2035.8 seconds, no harness
   failures. Receipts/artifacts: `evidence/master-complete-insiders-local-20260908-r2`.
