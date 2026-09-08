@@ -14,8 +14,15 @@ At each boundary it checks exact topology, exact visible label and one client
 of the original tmux session, retaining screenshots and SQLite backups.
 No Terminal Sessions command, internal service call or storage mutation is used.
 The comprehensive matrix includes it as `native-restored-panel-to-editor`.
-Automated local and Windows runs are pending; the manual native GUI RED below
-and the independent source-contract RED are already observed, not inferred.
+Automated local control r2 passed at04:31:42 UTC. Automated Windows r3 reached
+the intended product RED at04:36:50: one correctly named/placed editor `a`,
+but zero clients of its original tmux session after the second normal restart.
+All preceding creation, rename, panel revival, move and close checks passed.
+The final screenshot was visually inspected; thirty exact-client samples
+confirm the mismatch for `native-handoff-19528-3379422ff6f243803799aadb-1`.
+Both use unchanged integration08c61, not the new RPC fix. Earlier automated
+attempts stopped on documented harness oracle errors, not product REDs.
+Evidence is in the correspondingly named workspace evidence directories.
 
 ## Observed GUI failure
 

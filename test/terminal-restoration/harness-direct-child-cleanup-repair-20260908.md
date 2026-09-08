@@ -30,3 +30,18 @@ processes by executable name. The real-process test was RED before and GREEN
 after the correction. All7 lifecycle tests,60 runner tests,4 palette tests and
 15 observer fixtures pass. Live local and Windows GUI qualification and a
 guarded source cancellation check are still required before leaving repair.
+
+Live cancellation qualification passed at04:33:28 UTC in
+`source-cancel-qualification-20260908-r1`. The observer waited for the actual
+Electron regression child, requested SIGTERM through the identity-checking stop
+helper, and received status `interrupted`, exit143. Both recorded processes
+were then verified gone. This was an intentional qualification interruption,
+not another reliability failure or product-source pass. The seven real-process
+lifecycle tests also passed on ArchSurface. Local GUI smoke plus the focused
+round-trip passed at04:31:42; Windows GUI qualification remains pending.
+
+Windows r3 subsequently qualified the GUI observer/lifecycle and completed
+scoped cleanup at04:36:51 after the intended product RED, without another
+harness cleanup failure. The automatic repair loop resumed the source gate;
+see `harness-repair-cycle-20260908-0420.md`. The original failed cancellation
+traceback's final mtime is04:21:56.738 UTC, refining the approximate04:22 time.

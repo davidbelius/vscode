@@ -27,3 +27,10 @@ Repair the isolated fixture by copying the already cached matching declaration
 from the current source tree after comparing checksum manifests, then qualify
 with a fresh guarded source run. No dependency install, product source edit,
 test weakening or new download is required. Live qualification is pending.
+
+Live prerequisite qualification succeeded in source r2: exact source checks,
+declaration validation, typechecking, layers and transpilation all passed.
+That run was interrupted for the broader harness trigger and is not a completed
+source gate. The later source-cancellation fixture also passed preflight and
+those compile stages. Fresh full source validation r3 resumed automatically
+after the outer repair cycle qualified; it remains separately tracked.

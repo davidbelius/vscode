@@ -64,3 +64,10 @@ the real GUI. Ten oracle fixtures exercise local, remote and editor forms,
 and reject wrong, blank, null, duplicate or absent labels. The local fixture
 was RED before this correction and all ten are GREEN afterward. Fresh live
 qualification is still required; none of these failures is a product RED.
+
+Final live qualification: local r2 passed smoke and the full focused round trip
+at04:31:42; Windows r3 passed smoke and all label/lifecycle checks, then exposed
+the intended zero-tmux-client product RED at04:36:50. Both final screenshots
+were visually inspected. The observer repair qualifies in both enabled lanes;
+this is not acceptance of the unfixed Windows product. See the consolidated
+`harness-repair-cycle-20260908-0420.md` checkpoint for resume/history semantics.
