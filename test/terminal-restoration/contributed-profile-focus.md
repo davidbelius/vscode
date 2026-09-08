@@ -1,6 +1,7 @@
 # Vibe-coded regression fixture for an apparent VS Code terminal-selection bug
 
-Status: reduction in progress; no independent upstream RED has been established.
+Status: minimal Windows GUI reproduction and independent upstream source RED
+established; no production fix yet.
 This branch is based directly on unmodified Insiders
 `1512d0c4bf14ee644cf3e8617930beae20999e00`, without other restoration fixes.
 
@@ -35,7 +36,15 @@ GUI reduction procedure:
    passing reduced control does not resolve the original Terminal Sessions
    observation. Do not change production code until the boundary is proven.
 
-Minimal assertion and upstream research will follow a demonstrated independent
-failure. The existing shared GUI operator supplies native mouse/keyboard input;
+The independent source assertion on commit7d2f097409dd22d13ff7de10410c8aafc5ae45ca
+failed as intended in source-contributed-profile-focus-red-20260908-r2 at
+20:41:16UTC. Compilation, layers and other source suites passed. See the
+observation and upstream-search notes for the twice-repeated plain-bash GUI
+failure, actual input IDs and historical issue#125125. The GUI reduction used
+the current f884 integration with Terminal Sessions disabled; the independent
+source RED used unmodified upstream production code. Do not conflate those
+two provenance claims.
+
+The existing shared GUI operator supplies native mouse/keyboard input;
 DevTools is read-only. The fixture must not leak into unrelated acceptance runs
 or the user's personal extension installation.
