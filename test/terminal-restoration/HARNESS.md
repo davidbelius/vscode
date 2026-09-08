@@ -157,6 +157,15 @@ It does not silently fall back to a different executable, server, or newest
 workspace database. Product labels and hashes are recorded as identity
 evidence; they do not replace the source/build and regression gates.
 
+Workspace database lookup requires exact identity, not a newest-file fallback.
+For saved remote workspaces whose optional `workspace.json` is absent, it may
+use VS Code's exact platform-specific workspace-ID calculation. Preserve the
+Windows snapshot's JSON identity receipt separately and do not fabricate a
+VS Code descriptor. Conflicting descriptors and ambiguous matches still fail.
+The explicit native-profile-menu case checks panel names and session identity
+after both Reload Window and GUI close/reopen; palette creation is separate
+coverage, not a substitute for selecting `Persistent Session` in the dropdown.
+
 Preflight is read-only apart from its fresh local evidence directory, so it can
 inspect a candidate while another run is active. Smoke/full take the existing
 shared matrix lock before changing any remote tasks or test state. A collision

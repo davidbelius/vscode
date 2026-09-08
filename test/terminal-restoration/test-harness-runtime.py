@@ -208,6 +208,71 @@ class HarnessTests(unittest.TestCase):
         (folder / "state.vscdb").touch()
         self.assertEqual(workspace.locate(self.root, "/x/test.code-workspace"), folder / "state.vscdb")
 
+
+    def test_saved_remote_workspace_without_descriptor_uses_exact_windows_id(self):
+        uri = ("vscode-remote://ssh-remote+archsurface-test/home/vscode-patch-agent/"
+               "harness-isolation-insiders-windows-20260908-r1/matrix/"
+               "native-save-workspace-mixed-close-reopen-state/workspace/save-workspace-mixed.code-workspace")
+        folder = self.root / "1fed9dee43c3baa4da7ddc8f6103c8e0"
+        folder.mkdir()
+        (folder / "state.vscdb").touch()
+        self.assertEqual(folder / "state.vscdb", workspace.locate(self.root, uri, platform="win32"))
+        self.assertFalse((folder / "workspace.json").exists())
+
+    def test_saved_remote_workspace_id_is_platform_specific(self):
+        uri = "vscode-remote://ssh-remote+host/UPPER/one.code-workspace"
+        self.assertNotEqual(workspace.saved_remote_workspace_id(uri, "win32"),
+                            workspace.saved_remote_workspace_id(uri, "linux"))
+        self.assertEqual(workspace.saved_remote_workspace_id(uri, "win32"),
+                         workspace.saved_remote_workspace_id(uri.replace("+", "%2B"), "win32"))
+
+    def test_missing_descriptor_never_selects_unrelated_database(self):
+        self.descriptor("unrelated", "vscode-remote://ssh-remote+host/other.code-workspace")
+        with self.assertRaises(ValueError):
+            workspace.locate(self.root, "vscode-remote://ssh-remote+host/wanted.code-workspace", platform="win32")
+        self.assertIsNone(workspace.saved_remote_workspace_id("/wanted.code-workspace", "win32"))
+        self.assertIsNone(workspace.saved_remote_workspace_id("vscode-remote://ssh-remote+host/folder", "win32"))
+
+    def test_id_fallback_rejects_conflicting_descriptor(self):
+        uri = "vscode-remote://ssh-remote+host/wanted.code-workspace"
+        folder = self.root / workspace.saved_remote_workspace_id(uri, "win32")
+        folder.mkdir()
+        (folder / "state.vscdb").touch()
+        harness.write_json(folder / "workspace.json", {"workspace": "vscode-remote://ssh-remote+host/wrong.code-workspace"})
+        with self.assertRaises(ValueError):
+            workspace.locate(self.root, uri, platform="win32")
+
+
+    def test_workspace_id_fallback_does_not_hide_ambiguous_identity(self):
+        uri = "vscode-remote://ssh-remote+host/one.code-workspace"
+        self.descriptor("with-meta", uri)
+        folder = self.root / workspace.saved_remote_workspace_id(uri, "win32")
+        folder.mkdir()
+        (folder / "state.vscdb").touch()
+        with self.assertRaises(ValueError):
+            workspace.locate(self.root, uri, platform="win32")
+
+    def test_descriptorless_snapshot_receipt_preserves_source_and_records_identity(self):
+        import sqlite3
+        uri = "vscode-remote://ssh-remote+host/one.code-workspace"
+        folder = self.root / workspace.saved_remote_workspace_id(uri, "win32")
+        folder.mkdir()
+        database = folder / "state.vscdb"
+        with sqlite3.connect(database) as db:
+            db.execute("CREATE TABLE ItemTable (key TEXT, value TEXT)")
+            db.execute("INSERT INTO ItemTable VALUES ('terminal-layout', 'original')")
+        before = database.read_bytes()
+        result = subprocess.run([sys.executable, str(Path(__file__).with_name("find-windows-workspace-state.py")),
+                                 "--root", str(self.root), "--platform", "win32", "--snapshot", "--json", uri],
+                                capture_output=True, text=True, check=True)
+        receipt = json.loads(result.stdout)
+        self.assertEqual((None, folder.name, uri, "win32"),
+                         (receipt["descriptor"], receipt["workspaceId"], receipt["workspace"], receipt["platform"]))
+        with sqlite3.connect(receipt["database"]) as db:
+            self.assertEqual([("terminal-layout", "original")], db.execute("SELECT * FROM ItemTable").fetchall())
+        self.assertEqual(before, database.read_bytes())
+        self.assertFalse((folder / "workspace.json").exists())
+
     def test_cdp_eof_fails_without_spin(self):
         client, peer = socket.socketpair()
         ws = cdp.WS.__new__(cdp.WS)

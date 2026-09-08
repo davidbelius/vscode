@@ -14,12 +14,19 @@ win_scripts=${VSCODE_WINDOWS_SCRIPTS:-C:/Users/agent/Downloads}
 ssh_options=(-i "$key" -o IdentitiesOnly=yes -o StrictHostKeyChecking=no)
 scp_options=(-i "$key" -o IdentitiesOnly=yes -o StrictHostKeyChecking=no)
 export VSCODE_WINDOWS_VM=$vm VSCODE_WINDOWS_KEY=$key
-remote_db=$(python3 "$(dirname "${BASH_SOURCE[0]}")/windows_transport.py" \
-  "$win_python" "$win_scripts/find-windows-workspace-state.py" "$workspace" --snapshot |
+remote_info=$(python3 "$(dirname "${BASH_SOURCE[0]}")/windows_transport.py" \
+  "$win_python" "$win_scripts/find-windows-workspace-state.py" "$workspace" --snapshot --json |
   tr -d '\r')
+remote_db=$(jq -er '.database' <<<"$remote_info")
 [[ -n $remote_db ]] || { printf 'No Windows workspace state database was found.\n' >&2; exit 1; }
 remote_db=${remote_db//\\//}
 hash=$(basename "$(dirname "$remote_db")")
 mkdir -p "$target/$hash"
 scp -q "${scp_options[@]}" "$vm:$remote_db" "$target/$hash/state.vscdb"
-scp -q "${scp_options[@]}" "$vm:$(dirname "$remote_db")/workspace.json" "$target/$hash/workspace.json"
+descriptor=$(jq -r '.descriptor // empty' <<<"$remote_info")
+if [[ -n $descriptor ]]; then
+  descriptor=${descriptor//\\//}
+  scp -q "${scp_options[@]}" "$vm:$descriptor" "$target/$hash/workspace.json"
+fi
+# Keep the diagnostic receipt separate: never manufacture a VS Code descriptor.
+printf '%s\n' "$remote_info" >"$target/$hash/matrix-workspace-identity.json"

@@ -45,7 +45,10 @@ workspace_db() {
   fi
   if [[ ${VSCODE_STRICT_WORKSPACE_STATE:-0} == 1 ]]; then
     [[ -z $remote_authority || $match != /* ]] || match="vscode-remote://$remote_authority$match"
-    python3 "$(dirname "${BASH_SOURCE[0]}")/find-windows-workspace-state.py" --root "$state_workspace_root" "$match"
+    local -a lookup_args=(--root "$state_workspace_root")
+    [[ -z $external_pull_state ]] || lookup_args+=(--platform win32)
+    python3 "$(dirname "${BASH_SOURCE[0]}")/find-windows-workspace-state.py" \
+      "${lookup_args[@]}" "$match"
     return
   fi
   # A copied Windows workspaceStorage tree has fresh, nearly identical mtimes,
