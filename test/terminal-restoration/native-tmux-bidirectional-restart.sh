@@ -1228,6 +1228,7 @@ if [[ ${VSCODE_TEST_MODE:-bidirectional} == buffer-revival-editor-title ]]; then
     printf '%s\n' "$editor_title" >"$artifacts/missing-pty-editor-title-before-restart-tabs.json"
     exit 2
   fi
+  "$driver" --port "$port" screenshot "$artifacts/buffer-revival-editor-title-before-close.png"
   sleep 1
   # Ordinary close/reopen control. This may use backend buffer revival and is
   # deliberately separate from the causally verified missing-PTY fallback case.
@@ -1262,6 +1263,7 @@ if [[ ${VSCODE_TEST_MODE:-bidirectional} == buffer-revival-editor-title ]]; then
     printf '%s\n' "$restored_editor_state" >"$artifacts/$phase-editor-state.json"
     exit 1
   fi
+  "$driver" --port "$port" screenshot "$artifacts/$phase.png"
   assert_exact_native_clients 1
   printf 'PASS: ordinary terminal editor revival retained its explicit title\n' |
     tee -a "$artifacts/results.log"

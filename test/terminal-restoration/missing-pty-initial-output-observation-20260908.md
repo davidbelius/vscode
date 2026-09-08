@@ -1,10 +1,44 @@
 # Windows missing-PTY initial display — 2026-09-08
 
-Status: UNRESOLVED OBSERVATION, not yet a classified VS Code defect or harness
-failure. Do not accept the candidate while this anomaly remains unexplained.
-No new production fix or logical defect count is established by this note.
+Status: RESOLVED AS A MISTAKEN SCREENSHOT INTERPRETATION, 11:21UTC. The original
+retained r2 screenshots show the complete prompt. The prior blank-surface
+description below was wrong; no blank-output product defect is established.
+This correction does not waive the remaining candidate validation gates.
 
-## Exact GUI observation
+## Correction from the original evidence
+
+The first post-reopen capture50b85896744a4156a30431f8dc756887 and later
+5bbaada1418946018d6ce1793c10e0d2 have the same SHA256:
+`b71102d4637c4c18ab156002fd7e8a7c569a0e8a38ac7bb21da9407d4c6e655b`.
+Re-opening the actual images shows the complete
+`[vscode-patch-agent@archsurface workspace]$` prompt and outline cursor in
+the correctly named editor. Neither image is blank. The pre-close capture
+d3577afd12b44334af0b0f123d5ae02b also shows that prompt.
+
+The post-click capture5cb94aa307ef4e6584d139c533325c7c and post-Enter capture
+59fc5f9a504c4d4682348b8d8bfb91f9 are byte-identical too, SHA256
+`ff549c32d77da2b539b399a619eb096f914332de6222879f32b3055391c4debd`.
+They show the complete prompt with a filled cursor, not only its end.
+All four workspace hashes were checked against the original retained
+ArchSurface files and match. There is no evidence that Enter restored missing
+content. The earlier prose interpretation, not the captured image, was faulty.
+
+Original error timestamp10:13:26, reclassified11:21UTC as an agent/evidence-
+interpretation failure, not a new product defect or screenshot transport bug.
+Retain that original timestamp in harness history; do not count the two
+unchanged frames as separate attempts. Reassessing the original30minute window
+includes the09:47/09:48/09:50 failures and would have triggered a repair then.
+The retrospective repair is to verify and correct the primary evidence before
+continuing, not modify VS Code rendering. The new OS capture was qualified and
+remains useful, but does not justify the original misreading.
+
+Future visual findings must name the exact frame/hash and be checked against
+the retained full image before treating a summary's visual description as
+evidence. An alternate capture can corroborate a finding, but reread the
+original first. The r3/r4 successes are corroboration, not the reason for
+withdrawing the original claim.
+
+## Recorded sequence and original interpretation (withdrawn where noted)
 
 Native, Terminal Sessions-free operator
 `~/missing-pty-setting-windows-20260908-r2`, Insiders integration
@@ -28,7 +62,7 @@ ID192/PID1508721 at12:13:23.549 Windows local time. One replacement client
 1511752 attaches to the unchanged pane/shell/cwd. The repaired collector
 retained that actual warning correctly.
 
-However, the named editor's content area was blank in capture
+The original interpretation incorrectly said the editor was blank in capture
 50b85896744a4156a30431f8dc756887 at10:13:26 and again in
 5bbaada1418946018d6ce1793c10e0d2 at10:14:15. It was not merely a sampled
 startup frame. The xterm screen had nonzero dimensions683×748 CSS pixels;
@@ -48,7 +82,8 @@ but the initial-display anomaly is not resolved by the later prompt.
   The older title-only case could instead pass through ordinary buffer revival.
 - The Windows observation is a controlled coverage probe, not the final
   freestyle acceptance round and not the exact personal-installation handoff.
-- These captures use the existing CDP screenshot path. Distinguish actual
+- These captures use the existing CDP screenshot path. The later primary-image
+  audit above withdraws the blank-output claim. In general, distinguish actual
   initial-output/rendering behavior from screenshot/canvas-readback behavior
   before classifying a new product defect. Do not infer the cause solely from
   a surviving tmux shell or a prompt appearing after input.
@@ -118,14 +153,13 @@ same shell/pane/cwd, and read-only capture-pane contains the prompt.
 
 Operator finished11:05:14; controller1529879 and child1532323 confirmed gone
 11:05:22. Evidence copied into the workspace; original profiles retained.
-Two fresh successes do not explain the intermittent r2 blank observation.
-Keep it open while running the strengthened repeatable causal regression.
+At this point the two fresh successes did not explain the purported r2 blank
+observation. The subsequent primary-image audit above resolves it as a mistaken
+description, not an intermittent product failure.
 
-Strengthen the existing missing-PTY GUI regression using the demonstrated
-native Settings sequence and causal attachment warning, keeping normal revival
-coverage separate. Reproduce the initial-display observation in a fresh
-Windows case and compare an OS-level window capture with the CDP capture before
-sending any focus/input that could change it. Check whether initial terminal
-content is present, not just its tab label. If this establishes a product
-failure, create its isolated current-Insiders regression, then follow the
-research/diagnosis/research/independent-fix workflow before Stable work.
+The existing missing-PTY GUI regression has now been strengthened with native
+Settings and causal attachment evidence, keeping ordinary revival separate.
+Fresh local automated qualification passed11:19:45; Windows qualification is
+next. Inspect initial terminal content as well as identity/title. The original
+blank-output claim has been withdrawn based on its own retained images, so no
+rendering diagnosis/fix is authorized by that mistaken observation.

@@ -2,6 +2,26 @@
 
 ## Current outermost loop — automatic harness improvement (2026-09-07)
 
+2026-09-08 11:21 UTC correction/checkpoint: the original r2 screenshots were
+misread. Re-opening retained50b858... and5bbaada... shows the complete prompt;
+their SHA256b71102... matches Arch originals. Post-click/post-Enter frames are
+identicalff549c... and also show the complete prompt. No initial-output product
+defect is established. See the correction at the top of the observation note;
+it supersedes historical unresolved/blank descriptions below. Original error
+time10:13:26 is retained as one evidence-interpretation failure, reclassified
+now; its original rolling-window trigger is acknowledged retrospectively.
+Primary images/hashes verified and documentation correction underway; do not
+modify rendering to fix an interpretation error.
+
+Fresh local causal GUI run`~/missing-pty-causal-local-20260908-r1` PASSED
+11:19:45: smoke plus both missing-PTY and separate ordinary-revival cases.
+Controller1538090/start32983701 and child1540158 are gone. Inspect its captures
+and stage the sequential Windows focused run. Tooling155d668a9fa, test-only
+branch8393de070f2; current productf884 unchanged. All6new evidence/scenario tests
+and78runtime tests pass locally and on Arch (known two SQLite ResourceWarnings).
+Full Windows, stronger readiness composition, Stable backports/matrices,
+freestyle and exact personal handoff remain pending. No current build/GUI job.
+
 2026-09-08 11:16 UTC checkpoint: source-fixture repair1109 qualified locally
 and on ArchSurface (3 real temporary-Git tests). Test branch
 `test/missing-pty-editor-gui-current` corrected to f2a1a609956 directly on1512;

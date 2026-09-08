@@ -71,6 +71,13 @@ Session-index creation alone is not GUI readiness: wait for and click the
 new visible terminal row before renaming it. Hidden list templates are not
 terminals; visible blank names remain assertion failures.
 
+When reporting a visual failure, identify the exact screenshot and hash, and
+re-open the retained full image before relying on a prior prose summary. Check
+the original evidence before adding another capture method or diagnosing a
+product issue. The2026-09-08 r2 blank-output description was a misreading: its
+original frames already showed the complete prompt. Preserve such corrections
+and original observation times in the failure history.
+
 ```bash
 python3 scripts/run-restoration-matrix.py harness-candidates/stable-complete-current.json \
   --lane local --mode full --run-root "$HOME/restoration-local-new-run" --detach
