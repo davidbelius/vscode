@@ -2,6 +2,24 @@
 
 ## Current outermost loop — automatic harness improvement (2026-09-07)
 
+2026-09-08 13:59 UTC checkpoint: Windows warning control finished and cleanup
+passed13:57:46; controller1736879 and child1740370 gone. Native mouse hover
+plus inspected capture161c53f1b4f94d7db434b163a24bd5de identifies Git's request
+to relaunch for its authentication environment. Original tmux client/pane/shell
+identities remain intact. See terminal-environment-warning-observation-20260908.md.
+No new product defect. One supplementary invocation failed around13:56 before
+GUI input by treating a helper's string result as a process object; corrected
+invocation qualified. Retain as one failure, below the frequency trigger.
+
+Fresh native Insiders local Settings→Reload control is starting in
+`~/persistence-reload-control-insiders-local-20260908-r1`; do not overlap GUI
+runs. Both full32-case Insiders matrices remain PASS. Also retain the separate
+unclassified local early-close panel-paint frame in
+local-panel-initial-paint-observation-20260908.md; it needs first/later-frame
+verification, not an assumed new rendering bug. Stable composition controls,
+independent backports, Stable gates, fresh Windows freestyle and exact personal
+handoff remain required. Personal installers and product code unchanged.
+
 2026-09-08 13:39 UTC checkpoint: both expanded Insiders full matrices PASS.
 Localr2 finished13:37:35,32/32 plus smoke,2783.5seconds; controller1637599
 and child1640193 gone, cleanup passed. Complete artifacts/controller/status

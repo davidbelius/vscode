@@ -123,12 +123,16 @@ to its packaged candidate. Preserve the source receipts under
   include default-profile plain `+` creation as well as dropdown creation,
   varied renames, placement/splits, Save Workspace As, Reload Window, and full
   native close/reopen; inspect visible topology and exact tmux identities.
-- [ ] Explain any observed warning, error or topology anomaly before acceptance.
-  In particular, native-hover the yellow warning triangles on the restored
-  editor terminals in Windows TS hard-evolving screenshots (also observed
-  historically on September6). Do not confuse these with the separately
-  explained extension-view registration badge or infer their cause from the
-  icon alone. Inspect after the scripted matrix so its input is not perturbed.
+- [x] Inspect the reproduced yellow restored-editor warning using native hover.
+  Controlled Windows run finished13:57:46: Git requests relaunch to contribute
+  its authentication environment. Original tmux client/pane/shell survived.
+  See `terminal-environment-warning-observation-20260908.md`; this is distinct
+  from the extension-view registration badge and not a new lost-session defect.
+- [ ] Explain remaining observed errors or topology/rendering anomalies before
+  acceptance. In particular, verify the local early-close panel-paint frame
+  using initial and later no-input captures; see
+  `local-panel-initial-paint-observation-20260908.md`. One frame is not proof
+  of a persistent blank terminal, and a later prompt alone must not erase it.
 - [ ] Test the exact personal installation and launch instructions on the
   accessible ArchSurface account and Windows setup; verify matching payloads,
   preserve backups/profile, then publish the handoff.
