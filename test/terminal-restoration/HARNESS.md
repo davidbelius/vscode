@@ -50,6 +50,22 @@ controller alone creates the fresh run root. Immediate preflight failure is
 returned to the caller; a started receipt means only that preflight passed,
 not that smoke or acceptance passed. Reusing a run root or log is rejected.
 
+Windows runs also get distinct user data under
+`<state_root>/runs/<run-name>/user-data`; keep it through that run's restarts.
+The legacy dedicated profile supplies only the VM SSH-settings template, not
+workspace/global storage. Shared helper mailboxes and extension binaries are
+test fixtures, not the new user-data directory. New staged cases retain only
+VM transport/compatibility settings and their explicitly supplied settings,
+with dark theme and a large editor-title scrollbar. This prevents native
+terminal defaults from leaking into a subsequent extension case. Restarts
+without a staged case preserve existing settings exactly.
+
+Visible profile menus may be in open shadow DOM. Inspect their rendered
+labels/geometry recursively, but activate through native mouse input.
+Session-index creation alone is not GUI readiness: wait for and click the
+new visible terminal row before renaming it. Hidden list templates are not
+terminals; visible blank names remain assertion failures.
+
 ```bash
 python3 scripts/run-restoration-matrix.py harness-candidates/stable-complete-current.json \
   --lane local --mode full --run-root "$HOME/restoration-local-new-run" --detach

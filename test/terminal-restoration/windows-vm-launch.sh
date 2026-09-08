@@ -21,6 +21,9 @@ ssh -i "$key" -o StrictHostKeyChecking=no -o ControlMaster=yes \
   -o ControlPersist=no -o ControlPath="$control_path" \
   -fNT -L "$port:127.0.0.1:$port" "$vm"
 launch_args=(--debug-port "$port" --remote-folder "$remote_folder")
+if [[ -n ${VSCODE_WINDOWS_USER_DATA:-} ]]; then
+  launch_args+=(--user-data "$VSCODE_WINDOWS_USER_DATA")
+fi
 if [[ -n ${VSCODE_WINDOWS_LAUNCH_TASK:-} ]]; then
   launch_args+=(--launch-task "$VSCODE_WINDOWS_LAUNCH_TASK")
 fi

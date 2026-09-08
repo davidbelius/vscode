@@ -777,6 +777,9 @@ for _ in $(seq 1 4); do
   gui_shortcut escape >/dev/null 2>&1 || true
   sleep .5
   if [[ ${VSCODE_TS_TEST_MODE:-} == profile-panel-restarts && $session_count -gt $before_command_count ]]; then
+    if [[ $session_count -gt $((initial_session_count + 1)) ]]; then
+      focus_new_profile_terminal "$((session_count - initial_session_count))"
+    fi
     rename_active_terminal "profile-panel-$((session_count - initial_session_count))"
   fi
 done
@@ -808,8 +811,9 @@ if [[ ${VSCODE_TS_TEST_MODE:-} == profile-panel-restarts ]]; then
     phase=profile-panel-$transition
     "$driver" --port "$port" screenshot "$artifacts/$phase.png"
     "$driver" --port "$port" text >"$artifacts/$phase.txt"
+    panel_observer=$(sed 's/^export //' "$(dirname "${BASH_SOURCE[0]}")/gui_menu_observation.mjs")
     "$driver" --port "$port" eval \
-      '[...document.querySelectorAll(".terminal-tabs-entry")].map(e=>(e.querySelector(".label-name")?.textContent||e.textContent).trim()).sort()' \
+      "(()=>{$panel_observer;return visiblePanelTabs(document).map(e=>e.label).sort()})()" \
       >"$artifacts/$phase-names.json"
     if ! jq -e '.result.result.value == ["profile-panel-1","profile-panel-2","profile-panel-3"]' \
       "$artifacts/$phase-names.json" >/dev/null; then

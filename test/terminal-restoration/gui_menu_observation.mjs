@@ -1,0 +1,36 @@
+// Copyright (c) Microsoft Corporation. All rights reserved.
+// Licensed under the MIT License.
+// Read-only DOM geometry. Selection/activation belongs to OS mouse input.
+
+export function visiblePanelTabs(documentRoot) {
+	return [...documentRoot.querySelectorAll('.terminal-tabs-entry')].flatMap(element => {
+		const rect = element.getBoundingClientRect();
+		return rect.width > 0 && rect.height > 0 ? [{
+			label: (element.querySelector('.label-name')?.textContent || element.textContent || '').trim(),
+			x: rect.x + rect.width / 3,
+			y: rect.y + rect.height / 2
+		}] : [];
+	});
+}
+
+export function visibleMenuItems(documentRoot) {
+	const roots = [documentRoot];
+	const seen = new Set(roots);
+	for (const root of roots) {
+		for (const element of root.querySelectorAll('*')) {
+			if (element.shadowRoot && !seen.has(element.shadowRoot)) {
+				seen.add(element.shadowRoot);
+				roots.push(element.shadowRoot);
+			}
+		}
+	}
+	return roots.flatMap(root => [...root.querySelectorAll('.monaco-menu .action-label')])
+		.flatMap(element => {
+			const rect = element.getBoundingClientRect();
+			return rect.width > 0 && rect.height > 0 ? [{
+				label: (element.innerText || element.textContent || '').trim(),
+				x: rect.x + rect.width / 2,
+				y: rect.y + rect.height / 2
+			}] : [];
+		});
+}

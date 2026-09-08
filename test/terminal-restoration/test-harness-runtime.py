@@ -14,6 +14,7 @@ import zipfile
 from unittest.mock import patch
 
 import harness_runtime as harness
+from windows_profile_settings import case_settings
 
 
 def module(filename):
@@ -130,6 +131,28 @@ class HarnessTests(unittest.TestCase):
         for operation, file in harness.HOOKS.items():
             self.assertEqual(env["VSCODE_EXTERNAL_" + operation], "/frozen/" + file)
         self.assertEqual(env["VSCODE_REMOTE_SERVER_COMMIT"], "a" * 40)
+
+
+    def test_windows_runs_do_not_share_user_data(self):
+        first = harness.environment(self.load(), "windows-remote", "/frozen", self.root / "one")
+        second = harness.environment(self.load(), "windows-remote", "/frozen", self.root / "two")
+        self.assertNotEqual(first["VSCODE_WINDOWS_USER_DATA"], second["VSCODE_WINDOWS_USER_DATA"])
+        self.assertEqual("C:/test-root/runs/one/user-data", first["VSCODE_WINDOWS_USER_DATA"])
+
+    def test_new_case_does_not_inherit_previous_terminal_profile(self):
+        previous = {"remote.SSH.configFile": "C:/test/config", "terminal.integrated.defaultProfile.linux": "old",
+                    "terminal.integrated.profiles.linux": {"old": {"path": "/bin/false"}}, "window.zoomLevel": 7}
+        current = case_settings(previous, {"terminalSessions.sessionPrefix": "fixture"})
+        self.assertEqual({"remote.SSH.configFile": "C:/test/config", "workbench.colorTheme": "Default Dark Modern",
+                          "workbench.editor.titleScrollbarSizing": "large", "terminalSessions.sessionPrefix": "fixture"}, current)
+        self.assertEqual("old", previous["terminal.integrated.defaultProfile.linux"])
+
+    def test_explicit_case_settings_override_transport_baseline(self):
+        current = case_settings({"remote.SSH.serverInstallPath": {"host": "/old"}},
+                                {"remote.SSH.serverInstallPath": {"host": "/new"},
+                                 "terminal.integrated.defaultProfile.linux": "Persistent Session"})
+        self.assertEqual({"host": "/new"}, current["remote.SSH.serverInstallPath"])
+        self.assertEqual("Persistent Session", current["terminal.integrated.defaultProfile.linux"])
 
     def test_release_lines_share_adapter(self):
         first = harness.environment(self.load(), "windows-remote", "/frozen", self.root / "run")

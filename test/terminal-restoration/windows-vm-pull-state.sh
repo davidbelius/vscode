@@ -14,8 +14,12 @@ win_scripts=${VSCODE_WINDOWS_SCRIPTS:-C:/Users/agent/Downloads}
 ssh_options=(-i "$key" -o IdentitiesOnly=yes -o StrictHostKeyChecking=no)
 scp_options=(-i "$key" -o IdentitiesOnly=yes -o StrictHostKeyChecking=no)
 export VSCODE_WINDOWS_VM=$vm VSCODE_WINDOWS_KEY=$key
+lookup_args=()
+if [[ -n ${VSCODE_WINDOWS_USER_DATA:-} ]]; then
+  lookup_args+=(--root "$VSCODE_WINDOWS_USER_DATA/User/workspaceStorage")
+fi
 remote_info=$(python3 "$(dirname "${BASH_SOURCE[0]}")/windows_transport.py" \
-  "$win_python" "$win_scripts/find-windows-workspace-state.py" "$workspace" --snapshot --json |
+  "$win_python" "$win_scripts/find-windows-workspace-state.py" "$workspace" --snapshot --json "${lookup_args[@]}" |
   tr -d '\r')
 remote_db=$(jq -er '.database' <<<"$remote_info")
 [[ -n $remote_db ]] || { printf 'No Windows workspace state database was found.\n' >&2; exit 1; }

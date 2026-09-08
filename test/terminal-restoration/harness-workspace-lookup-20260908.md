@@ -91,3 +91,56 @@ qualify locally. Then resume the full 28-case matrices on both enabled lanes
 and release lines, followed by fresh Windows freestyle. Earlier 27-case
 passes remain historical evidence, not proof of the expanded coverage.
 
+## Qualification failures retained — shadow menu and rename sequencing
+
+Windows r2 stopped at **00:42:47 UTC**: the profile item was visibly present
+in the screenshot but absent from the light-DOM selector. VS Code's context
+menu uses an open shadow root (`contextview.ts`). The read-only menu locator
+now traverses open roots; actual selection remains native mouse input.
+Seven JavaScript fixture checks cover ordinary/shadow/nested menus, absent
+menus, visible panel labels and hidden templates.
+
+Windows r3 selected the profile successfully twice, then stopped at
+**00:52:35 UTC**, before any restart, on its initial names assertion.
+Intermediate screenshot `profile-menu-463.png` shows the older seed terminal
+already renamed to the second intended name while the new terminal retained
+its default label. Final labels were profile-panel-2, profile-panel-3, and
+workspace#3, plus an invisible empty list template in the unfiltered capture.
+The harness waited on the session index, which is recorded by the profile
+provider **before** returning the profile and completing GUI creation/focus.
+Thus its rename could target the preceding active terminal.
+
+Rename setup now waits for the new visible row and clicks that row with OS
+input before invoking Rename. Name assertions inspect visible rows, exclude
+hidden templates, and still reject visible blank/wrong names. The new GUI
+case still requires exactly three original sessions, one client each, and
+exact names before and after reload/full close. A dedicated input fixture
+checks selection of the newly visible row.
+
+Both unexpected qualification failures count in retained history; remain in
+the same repair phase until qualification succeeds. They are not product
+passes. R2/r3 artifacts are under `evidence/gui-profile-menu-20260908`.
+
+## Windows run/profile isolation audit
+
+The menu screenshot also demonstrated stale native-profile settings carried
+from an earlier case. New master runs now use
+`<state_root>/runs/<run-name>/user-data` rather than sharing legacy user data.
+The explicit path must stay within the dedicated test root. Shutdown, logs,
+state transfer and launch all use that same run-scoped profile.
+The old profile/data remains untouched as evidence and as the VM SSH-setting
+template; extension binaries and helper mailboxes remain shared test fixtures.
+
+At each new case's staged-settings boundary, only VM Remote-SSH settings and
+the explicit navigator compatibility setting carry forward. Terminal defaults,
+profiles, zoom, and unrelated preceding-case settings do not. Dark theme and
+large editor title scrollbar are explicit defaults. Restarts within the same
+case have no new staged-settings file and preserve its exact state/settings.
+
+All **56 runtime**, **6 lifecycle**, **4 native profile-input**, and **7 DOM
+observation** checks pass in the workspace; runtime/input/DOM checks also
+pass on ArchSurface. Live GUI qualification of these combined changes is
+`~/harness-workspace-profile-insiders-windows-20260908-r4`, with the same two
+selected cases and a fresh Windows GUI smoke gate. No accepted candidate,
+full matrix, or personal installation has been replaced.
+

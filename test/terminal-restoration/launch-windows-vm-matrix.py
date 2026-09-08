@@ -10,6 +10,7 @@ import sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from windows_matrix_processes import inspect_desktops, profile_from_args
 from native_tmux_namespace import require_native_profile
+from windows_profile_settings import case_settings
 
 
 parser = argparse.ArgumentParser()
@@ -20,6 +21,7 @@ parser.add_argument("--disable-terminal-sessions", action="store_true")
 parser.add_argument("--direct-launch", action="store_true")
 parser.add_argument("--prepare-only", action="store_true")
 parser.add_argument("--app")
+parser.add_argument("--user-data", type=pathlib.Path)
 parser.add_argument("--launch-task", default="VSCodeInsidersMatrixV3")
 args = parser.parse_args()
 
@@ -30,7 +32,9 @@ app = pathlib.Path(args.app) if args.app else next((candidate for candidate in (
     app_root / "Code - Insiders.exe",
     app_root / "Code.exe",
 ) if candidate.exists()), app_root / "Code - OSS.exe")
-user_data = root / "profile" / "user-data"
+user_data = args.user_data or root / "profile" / "user-data"
+if args.user_data and not user_data.resolve().is_relative_to((root / "runs").resolve()):
+    raise SystemExit("Run-specific user data must remain inside the dedicated test root's runs directory")
 extensions = root / "profile" / "extensions"
 settings_path = user_data / "User" / "settings.json"
 
@@ -47,16 +51,18 @@ for scoped_app, scoped_profile in scopes:
     if inspect_desktops(scoped_app, scoped_profile):
         raise SystemExit("Scoped test desktop still running; complete its stop before launching")
 
-settings = json.loads(settings_path.read_text(encoding="utf-8-sig"))
+baseline = settings_path if settings_path.exists() else root / "profile/user-data/User/settings.json"
+settings = json.loads(baseline.read_text(encoding="utf-8-sig"))
 staged_settings = pathlib.Path(__file__).with_name("matrix-test-settings.json")
 if staged_settings.exists():
-    # Preserve VM-specific Remote SSH configuration while applying the exact
-    # settings declared by the current GUI regression case.
-    settings.update(json.loads(staged_settings.read_text(encoding="utf-8-sig")))
+    # Carry transport, not the preceding case's terminal defaults or state.
+    # Restarts within a case have no staged file and retain its exact settings.
+    settings = case_settings(settings, json.loads(staged_settings.read_text(encoding="utf-8-sig")))
     staged_settings.unlink()
 settings["window.restoreWindows"] = "none"
 if args.native_profile:
     require_native_profile(settings)
+settings_path.parent.mkdir(parents=True, exist_ok=True)
 settings_path.write_text(json.dumps(settings, indent=2), encoding="utf-8")
 
 arguments = [

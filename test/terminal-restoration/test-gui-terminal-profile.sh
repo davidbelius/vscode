@@ -5,7 +5,7 @@ set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/gui-terminal-profile.sh"
 artifacts=$(mktemp -d)
 events="$artifacts/events"
-trap 'rm -f -- "$events" "$artifacts/profile-menu-1.txt"; rmdir -- "$artifacts"' EXIT
+trap 'rm -f -- "$events" "$artifacts/profile-menu-1.txt" "$artifacts/profile-menu-1.json" "$artifacts/profile-created-2.json"; rmdir -- "$artifacts"' EXIT
 port=1
 before_command_count=1
 driver=mock_driver
@@ -20,9 +20,8 @@ mock_driver() {
         if [[ $failure == dropdown ]]; then echo '{"result":{"result":{"value":null}}}'
         else echo '{"result":{"result":{"value":{"x":10,"y":20}}}}'; fi
       elif [[ $expression == *'.monaco-menu .action-label'* ]]; then
-        [[ $expression == *'"Persistent Session"'* ]] || return 1
         if [[ $failure == menu ]]; then echo '{"result":{"result":{"value":null}}}'
-        else echo '{"result":{"result":{"value":{"x":30,"y":40}}}}'; fi
+        else echo '{"result":{"result":{"value":[{"label":"Persistent Session","x":30,"y":40}]}}}'; fi
       else return 1; fi ;;
     screenshot) : ;;
     text) echo 'Persistent Session' ;;
@@ -46,4 +45,12 @@ for failure in none dropdown menu; do
   [[ $actual == "$expected" ]] || { printf 'Expected %s, got %s\n' "$expected" "$actual"; exit 1; }
 done
 printf 'PASS: native profile-menu mouse sequence and missing-control guards (3 cases)\n'
-
+mock_panel_driver() {
+  [[ $3 == eval && $4 == *'return visiblePanelTabs(document)'* ]] || return 1
+  printf '%s\n' '{"result":{"result":{"value":[{"label":"old","x":10,"y":20},{"label":"new","x":30,"y":40}]}}}'
+}
+driver=mock_panel_driver
+: >"$events"
+focus_new_profile_terminal 2
+[[ $(paste -sd'|' "$events") == 'click:30,40' ]]
+printf 'PASS: rename setup focuses the new visible row rather than the preceding terminal\n'

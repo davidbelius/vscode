@@ -352,7 +352,7 @@ def environment(config, lane_name, scripts, run_root):
                     "VSCODE_WINDOWS_PYTHON": lane["python"], "VSCODE_WINDOWS_APP": lane["app"],
                     "VSCODE_WINDOWS_SCRIPTS": lane["staging_root"].rstrip("/\\") + "/" + run_root.name,
                     "VSCODE_WINDOWS_STATE_ROOT": lane["state_root"],
-                    "VSCODE_WINDOWS_USER_DATA": lane["state_root"] + "/profile/user-data",
+                    "VSCODE_WINDOWS_USER_DATA": lane["state_root"] + "/runs/" + run_root.name + "/user-data",
                     "VSCODE_WINDOWS_USE_SCHEDULED_TASK": "1",
                     "VSCODE_WINDOWS_LAUNCH_TASK": "VSCodeHarnessLaunch-" + run_root.name,
                     "VSCODE_WINDOWS_INPUT_TASK": "VSCodeHarnessInput-" + run_root.name,
