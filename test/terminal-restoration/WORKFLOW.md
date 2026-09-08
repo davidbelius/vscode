@@ -248,16 +248,22 @@ workflow before the next freestyle acceptance round can qualify as a pass.
 
 Latest user override, 2026-09-07: wrap the entire existing master workflow,
 including its freestyle acceptance loop, in an **automatic harness-improvement
-loop**. The trigger remains the third harness failure within any rolling
-30-minute period, but it now pauses test execution for repair instead of
+loop**. The frequency trigger remains the third harness failure within any
+rolling 30-minute period, but it now pauses test execution for repair instead of
 requiring user permission to continue. This replaces both the earlier
 pre-refactor frequency comparison and the subsequent stop-and-await-user rule.
+
+Additional user rule, 2026-09-08: if the **same harness failure mechanism
+recurs after we claimed to repair it, immediately reopen that repair cycle**,
+regardless of the failure count or elapsed time. The three-in-30-minute
+frequency trigger remains in effect for other failures.
 
 1. Run the current master workflow, with all existing regression, research,
    diagnosis, fix, integration, release-line and enabled-environment gates,
    followed by its Windows GUI freestyle loop. Continue while there are at
-   most two harness failures in the rolling 30-minute period, correcting
-   isolated harness problems and rerunning affected checks as needed.
+   most two harness failures in the rolling 30-minute period and no recurrence
+   of a mechanism previously claimed repaired, correcting isolated harness
+   problems and rerunning affected checks as needed.
 2. When the trigger fires, preserve the failed attempts and evidence, safely
    wind down only scoped test jobs, and give a brief status update. Diagnose
    the recent harness failures and improve harness robustness. Add focused
@@ -289,6 +295,14 @@ pre-refactor frequency comparison and the subsequent stop-and-await-user rule.
   causes without treating them as passes; if classified as harness failures,
   evaluate the threshold using their original failure timestamps.
 - Reassess after every harness failure and every completed or aborted matrix.
+  First check whether the failure repeats a mechanism previously claimed
+  repaired. If so, immediately preserve the new evidence, safely wind down
+  scoped test jobs, report the recurrence and reopen that repair cycle; do not
+  wait for two additional failures or for a rolling-window threshold. Diagnose
+  why the previous repair/qualification missed it, extend regression coverage,
+  requalify the affected environments and resume automatically. A superficially
+  similar symptom alone does not establish the same mechanism; investigate
+  that uncertainty without treating the failed attempt as a pass.
   If three failures fall within a 30-minute interval, preserve evidence,
   safely wind down only scoped test jobs, and immediately report the failure
   timestamps, categories and relevant logs, then enter step 2 above. Do not
@@ -445,7 +459,9 @@ Tests must validate behavior, not merely whether VS Code stayed open. Relevant i
 - Apply the outermost harness-improvement loop throughout the matrix, not only
   at final acceptance: on the third harness failure within a rolling 30-minute
   period, pause scoped test work, report, repair and qualify the harness, then
-  resume automatically; continue normally with at most two.
+  resume automatically. A recurrence of the same mechanism after a claimed
+  repair reopens that repair cycle immediately, regardless of count or age;
+  otherwise continue normally with at most two failures in the window.
 - Use `vscode-terminal-editor-restoration-issue/scripts/run-restoration-matrix.py`
   and an explicit candidate JSON manifest for new local and Windows Remote-SSH
   acceptance runs. The two release lines share that runner and its adapters.
