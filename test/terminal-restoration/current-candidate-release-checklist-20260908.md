@@ -115,6 +115,11 @@ to its packaged candidate. Preserve the source receipts under
   varied renames, placement/splits, Save Workspace As, Reload Window, and full
   native close/reopen; inspect visible topology and exact tmux identities.
 - [ ] Explain any observed warning, error or topology anomaly before acceptance.
+  In particular, native-hover the yellow warning triangles on the restored
+  editor terminals in Windows TS hard-evolving screenshots (also observed
+  historically on September6). Do not confuse these with the separately
+  explained extension-view registration badge or infer their cause from the
+  icon alone. Inspect after the scripted matrix so its input is not perturbed.
 - [ ] Test the exact personal installation and launch instructions on the
   accessible ArchSurface account and Windows setup; verify matching payloads,
   preserve backups/profile, then publish the handoff.

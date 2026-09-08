@@ -2,6 +2,25 @@
 
 ## Current outermost loop — automatic harness improvement (2026-09-07)
 
+2026-09-08 12:21 UTC checkpoint: full Windows f884 run remains live under
+the same controller1548694/child1551158.20/32 cases passed, including native
+hard/graceful evolving layouts, all3 mixed-layout repeats and Terminal Sessions
+hard evolving3rounds. Current case terminal-sessions-graceful-evolving.
+No failed attempt in this full run; no other GUI/build active. Workspace
+evidence refreshed. About9.9GiB free after the two verified recovery archives.
+
+Visual follow-up remains required: the TS hard round1 screenshot
+`matrix/terminal-sessions-hard-evolving-state/artifacts/round-1-after-restart-settled-topology.png`
+shows correct names/placement and full prompts, but yellow warning triangles
+on two editor terminals. This was also noted in historical September6 evidence;
+no tooltip explanation was found in the current notes. Do not infer a product
+defect or harmlessness from the icon. Inspect its native GUI hover after the
+matrix, without interrupting the scripted input sequence. This is separate
+from the previously explained extension-view registration badge. The remote
+matrix's printed structural IDs are derived from UI counts; tmux client
+oracles provide the process-identity checks, not those synthetic labels.
+All local/readiness/Stable/freestyle/exact-handoff gates remain pending.
+
 2026-09-08 12:06 UTC checkpoint: the same full Windows f884 run is live,
 controller1548694/start33061764 and matrix child1551158/start33080500.
 14/32 cases passed; current native-hard-evolving has preserved its mixed
