@@ -65,9 +65,23 @@ product/runtime hash receipts in workspace evidence. The matching isolated
 server is installed with verified Terminal Sessions0.22.2; native GUI cases
 disable the extension.
 
-New local GUI smoke passed07:57:10. The three focused native cases are in
-progress under `~/launch-metadata-focused-local-20260908-r1`; check controller
-identity/status, not this timestamp, before acting. No focused/full GUI pass
-or Stable backport is claimed. Windows source cache copy passed09:56:03+0200
-(07:56:03UTC), with zero failed files; canonical archive application is the
-next preparation task, not yet a Windows package.
+New local GUI smoke passed07:57:10. All three focused native cases passed
+07:59:44 under `~/launch-metadata-focused-local-20260908-r1`; controller/child
+are gone. Final panel/editor screenshots are inspected. The panel client PID
+changes1365069→1365682 in the same exact tmux session after Relaunch, so this
+was not merely an unchanged count after a no-op. No full-matrix acceptance
+or Stable backport is claimed.
+
+Windows cache copy passed07:56:03UTC with zero failed files; source preparation
+passed08:01:35 with matching canonical archive and six changed-file hashes.
+Build task `VSCodeRestoration-Build-f88496-20260908-r1` started08:03:40.
+Check its actual task/CIM/result before assuming it remains live.
+
+The archive checkout has an initialized Git repository without a synthetic
+HEAD. `build/next/index.ts` calls `readISODate`, whose fallback
+`build/lib/date.ts:getGitCommitDate` runs `git log -1 --format=%cI HEAD` and
+catches failure, using the current ISO date. This explains the observed stderr
+warning; Node continued bundling and its output-byte counter increased.
+The source identity separately comes from the pinned40-character
+BUILD_SOURCEVERSION via build/lib/getVersion.ts. Final product/payload checks
+are still mandatory; this explanation alone does not accept the build.
