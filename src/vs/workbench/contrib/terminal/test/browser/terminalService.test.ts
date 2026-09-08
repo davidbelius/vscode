@@ -142,6 +142,7 @@ suite('Workbench - TerminalService', () => {
 		let savedProcesses = [5, 6, 7];
 		let savedLayout = [5, 6, 7];
 		let layoutAtProcessSnapshot: number[] | undefined;
+		let standaloneLayoutWrites = 0;
 		const releaseLayoutPublication = new DeferredPromise<void>();
 		const currentIds = [8, 9, 10];
 		const instances = currentIds.map(id => ({
@@ -156,11 +157,14 @@ suite('Workbench - TerminalService', () => {
 		Reflect.set(terminalService, '_terminalGroupService', { instances, groups: [group], activeGroup: group });
 		Reflect.set(terminalService, '_primaryBackend', {
 			whenReady: Promise.resolve(),
-			persistTerminalState: async () => {
-				layoutAtProcessSnapshot = [...savedLayout];
+			persistTerminalState: async (_token, layout) => {
+				await releaseLayoutPublication.p;
 				savedProcesses = [...currentIds];
+				savedLayout = layout?.tabs.flatMap(tab => tab.terminals.map(item => item.terminal)) ?? [];
+				layoutAtProcessSnapshot = [...savedLayout];
 			},
 			setTerminalLayoutInfo: async layout => {
+				standaloneLayoutWrites++;
 				await releaseLayoutPublication.p;
 				savedLayout = layout?.tabs.flatMap(tab => tab.terminals.map(item => item.terminal)) ?? [];
 			},
@@ -172,10 +176,11 @@ suite('Workbench - TerminalService', () => {
 			releaseLayoutPublication.complete();
 			await shutdownPromise;
 		});
-		deepStrictEqual({ savedProcesses, savedLayout, layoutAtProcessSnapshot }, {
+		deepStrictEqual({ savedProcesses, savedLayout, layoutAtProcessSnapshot, standaloneLayoutWrites }, {
 			savedProcesses: currentIds,
 			savedLayout: currentIds,
 			layoutAtProcessSnapshot: currentIds,
+			standaloneLayoutWrites: 0,
 		});
 	});
 

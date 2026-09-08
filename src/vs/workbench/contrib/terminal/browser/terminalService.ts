@@ -693,11 +693,7 @@ export class TerminalService extends Disposable implements ITerminalService {
 							if (!cancellation.token.isCancellationRequested) {
 								// Restoration may have created more groups while readiness was
 								// pending. Capture their final IDs now, not at shutdown entry.
-								// 1.135 exposes layout publication separately from persistence.
-								// Publish the matching layout immediately before persisting the
-								// process state, so the backend cannot retain a stale layout.
-								await this._primaryBackend.setTerminalLayoutInfo(this._getTerminalLayoutInfo());
-								await this._primaryBackend.persistTerminalState(cancellation.token);
+								await this._primaryBackend.persistTerminalState(cancellation.token, this._getTerminalLayoutInfo());
 							}
 						}
 					})(), 2000, () => cancellation.cancel());
@@ -793,8 +789,7 @@ export class TerminalService extends Disposable implements ITerminalService {
 		}
 		if (this._needsRestorationSnapshot) {
 			if (this._primaryBackend) {
-				this._primaryBackend.setTerminalLayoutInfo(this._getTerminalLayoutInfo());
-				this._restorationSnapshot ??= this._primaryBackend.persistTerminalState(this._restorationCancellation.token);
+				this._restorationSnapshot ??= this._primaryBackend.persistTerminalState(this._restorationCancellation.token, this._getTerminalLayoutInfo());
 			}
 			this._restorationSnapshot ??= Promise.resolve();
 			await this._restorationSnapshot;

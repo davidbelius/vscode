@@ -1183,7 +1183,7 @@ export interface ITerminalBackend extends ITerminalBackendPtyServiceContribution
 	reduceConnectionGraceTime(): Promise<void>;
 	requestDetachInstance(workspaceId: string, instanceId: number): Promise<IProcessDetails | undefined>;
 	acceptDetachInstanceReply(requestId: number, persistentProcessId?: number): Promise<void>;
-	persistTerminalState(token?: CancellationToken): Promise<void>;
+	persistTerminalState(token?: CancellationToken, layout?: ITerminalsLayoutInfoById): Promise<void>;
 
 	createProcess(
 		shellLaunchConfig: IShellLaunchConfig,
