@@ -68,6 +68,9 @@ suite('ExtHostTerminalService', () => {
 			await releaseCreation.complete();
 			await profileCreation;
 			await creationCompleted.p;
+			// Model the renderer close notification, which releases the custom-PTY
+			// process listeners separately from disposing the API terminal wrapper.
+			await service.$acceptTerminalClosed(42, undefined, TerminalExitReason.User);
 		}
 	}
 	test('contributed profile completion waits for main-thread terminal creation', () => assertProfileCreationAcknowledged(false));
