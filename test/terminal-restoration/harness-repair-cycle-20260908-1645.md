@@ -25,3 +25,14 @@ configuration or mismatched inputs. No transport limit is raised or disabled.
 Qualification requires real Windows fixture checks, then configuration of the
 actual50fa package and its Windows GUI smoke. Preserve all receipts and resume
 the native neighbor/focused/full/freestyle gates automatically afterward.
+
+Real Windows fixture tests passed at approximately16:49UTC, retaining evidence
+under `%LOCALAPPDATA%/vscode-package-fixture-e3991595fb2842e796aea957b5dd713c`.
+They verify mismatched build/template refusal before metadata writes, unchanged
+production payloads, exact original backup, BOM-free JSON, and repeated-call
+refusal. The actual50fa package was then configured16:50:26.183UTC, with
+original metadata and main/workbench/executable hashes preserved in
+`%LOCALAPPDATA%/vscode-stable-verified-backports-current/package-qualified.json`.
+The code is in canonical toolingbcb28b9c0a1. Windows GUI smoke qualification
+is running in `~/stable-verified-backports-windows-setup-smoke-20260908-r1`;
+repair remains open until it passes including cleanup.

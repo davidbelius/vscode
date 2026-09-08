@@ -2,6 +2,45 @@
 
 ## Current outermost loop — automatic harness improvement (2026-09-07)
 
+2026-09-08 16:52UTC checkpoint: Stable50fa local focused r1 PASS16:36:10,
+4cases+smoke,487.6s; r2 PASS16:43:04,7cases+smoke,366.7s. Both controllers and
+children gone; full evidence copied. R1 includes hidden-client3cycles, restored
+panel→editor, explicit panel relaunch and saved-workspace immediate close.
+R2 includes packaged-server, editor relaunch,0s/4s/settled early close, causal
+missing-PTY editor fallback and ordinary buffer revival. Final r1 screenshots
+were inspected: names/placement/prompt correct; first+no-input5s frames are
+identicalSHA256df7cc4ac955abe926647ccba729cc4d966b2ff0cbf7dcda4e65b3d3ef14dbf77.
+These are focused passes, not either full32-case matrix or freestyle acceptance.
+
+Windows50fa build PASS16:44:03.997UTC, taskVSCodeRestoration-Build-50faeb-20260908-r1
+Ready/result0, correct build-ready sourceCommit. Core/package stages completed;
+deprecation warnings were nonfatal. The next oversized inline configuration
+request was rejected locally before SSH at~16:45:55. This repeats the0506
+transport-size mechanism, so repair1645 reopened immediately. No Windows
+package had been mutated by that rejected request. Local neighbor operatorr1
+was finished normally16:47:01 before its control actions; it is NOT a neighbor
+pass. All earlier focused passes remain valid.
+
+The configuration is now a staged reusable script with real Windows refusal/
+backup/unchanged-payload/BOM tests PASS. Actual50fa configured16:50:26.183UTC;
+original product retained, main/workbench/executable hashes in package-qualified.json
+under%LOCALAPPDATA%/vscode-stable-verified-backports-current. Main ./out/main.js;
+productSHA4952e29feb4c528d156b32bc7a7995beba5a37ef4744677e8fe18be93c36f006.
+No build is active. Repair1645 is awaiting actual Windows GUI smoke+cleanup:
+~/stable-verified-backports-windows-setup-smoke-20260908-r1, controller1872252/
+start34984777, child1872345/start34985677, smoke live16:51:48. This is the sole
+GUI owner. Do not start a local or other Windows matrix until it finishes.
+No personal installation/profile changed; Linux→SSH remains skipped.
+
+After smoke qualifies, run fresh neighbor GUI controls (local r2, Windows r1),
+all required Windows focused cases (mirror the11 local cases), then full32-case
+Stable matrices on both lanes and fresh Windows freestyle. No initial-paint
+investigation is pending: that original screenshot allegation was withdrawn
+after exact-hash verification. Exact personal installation/handoff remains last.
+Windows full source/package evidence receipts still need copying into workspace.
+Toolingbcb28b9c0a1 contains new configurer/tests; this checkpoint and qualification
+notes must be synced/committed. All normal build/test sources remain50fa.
+
 2026-09-08 16:34UTC checkpoint: Linux50fa desktop PASS16:20:20 and server
 PASS16:26:22, with complete package-output/commit/payload receipts copied into
 workspace evidence. New matching server installed under

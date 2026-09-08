@@ -127,6 +127,16 @@ not change production JavaScript or the user's profile. Windows preflight
 rejects an OSS package with this unsupported flag still enabled. The companion
 PowerShell fixture tests run on the Windows test host.
 
+For maintained Stable package compatibility, use the staged
+`configure-stable-windows-remote-package.ps1` with its explicit RootName,
+ExpectedCommit and official template path/hash. Do not inline the whole
+configuration operation into the SSH command: even compressed encoded commands
+have a finite safe limit. This helper verifies the actual completed package,
+preserves original metadata, and records unchanged production payload hashes.
+Run `test-configure-stable-windows-remote-package.ps1` on Windows when changing
+it. See `harness-repair-cycle-20260908-1645.md`; a configured package still needs
+real GUI smoke/focused/full acceptance and does not replace personal installs.
+
 ## Build-output qualification
 
 For a new test-only sparse linked worktree in the canonical workspace repo,
