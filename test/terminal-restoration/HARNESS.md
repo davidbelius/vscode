@@ -188,6 +188,12 @@ its path. Do not inline arbitrarily large scripts or depend on stdin/EOF.
 `prepare-cached-windows-source.ps1` supports this for verified build-cache
 staging, using a separate explicit source-input manifest.
 
+Windows cache copies must exclude root outputs by their absolute paths, never
+bare names such as `out` that also match installed dependency runtime folders.
+Use `copy-windows-build-cache.ps1`; its real Windows fixture reproduces that
+failure and checks exact exclusions, success-code normalization and overlap
+rejection. Reapply the pinned source archive after copying a baseline cache.
+
 Stage cleanup retains direct Popen-child ownership even if that executable
 sanitizes its environment, with bounded terminate/reap/escalation alongside
 the existing descendant-marker checks. Cancellation must produce a final

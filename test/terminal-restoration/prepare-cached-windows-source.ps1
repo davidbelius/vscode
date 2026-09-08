@@ -22,13 +22,12 @@ $archive = Join-Path $env:USERPROFILE ('Downloads\' + $spec.archiveName)
 if ((Get-FileHash $archive -Algorithm SHA256).Hash.ToLower() -ne $spec.archiveSha256) { throw 'Archive checksum mismatch.' }
 $builder = Join-Path $PSScriptRoot 'build-hidden-client-current-windows.ps1'
 if ((Get-FileHash $builder -Algorithm SHA256).Hash.ToLower() -ne $spec.builderSha256) { throw 'Builder checksum mismatch.' }
-Start-Transcript -Path (Join-Path $root 'source-preparation.log')
+Start-Transcript -Path (Join-Path $root 'source-preparation.log') -Append
 try {
-    # The initial source copy excluded root build outputs. Copy generated
-    # extension assets without a global 'out' exclusion before overlaying the
-    # canonical archive. Reuse is only authorized after source/lockfile parity.
-    & "$env:WINDIR\System32\robocopy.exe" (Join-Path $baseline '.build') (Join-Path $source '.build') /E /NFL /NDL /NP /R:1 /W:1
-    if ($LASTEXITCODE -ge 8) { throw "Generated-cache copy failed: $LASTEXITCODE" }
+    # Recopy with exact root-only output exclusions. Earlier staging commands
+    # with a bare 'out' exclusion can omit installed dependency runtime files.
+    & (Join-Path $PSScriptRoot 'copy-windows-build-cache.ps1') -Source $baseline -Destination $source
+    if ($LASTEXITCODE -ne 0) { throw "Source-cache recovery failed: $LASTEXITCODE" }
     & "$env:WINDIR\System32\tar.exe" -xf $archive -C $source --exclude='extensions/terminal-suggest/src/test/fixtures/symlink-test/symlink-executable.sh'
     if ($LASTEXITCODE -ne 0) { throw "Archive extraction failed: $LASTEXITCODE" }
     foreach ($entry in $spec.changedFileSha256.PSObject.Properties) {

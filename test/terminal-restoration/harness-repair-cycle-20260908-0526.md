@@ -52,3 +52,18 @@ It is independent of this Linux-only cache/task-selection correction; inspect
 its actual task result, build-ready receipt and product before GUI testing.
 Linux server r3 is the new full package qualification. Do not claim it passed
 from an active controller alone.
+
+Windows build r1 failed at05:33:00 (transcript end) with missing
+`node_modules/istextorbinary/out/...`. The initial cache copy used bare
+`/XD out`, which excludes dependency runtime directories as well as root
+build output. This is another retained setup/qualification failure. Restore
+the cache with exact absolute root-output exclusions, then reapply/verify the
+canonical archive. Preserve the failed log and earlier source-ready receipt.
+
+`copy-windows-build-cache.ps1` now centralizes those exclusions, rejects
+overlapping/non-src paths and normalizes Robocopy success codes. The source
+preparer uses it rather than assuming an earlier copy was complete. The real
+Windows fixture at05:41:20 reproduces missing dependency output with the old
+command and passes with the helper, including root-output exclusion and the
+overlap guard. Evidence: `~/harness-windows-cache-copy-qualification-20260908`.
+This small fixture is intentional and does not add a reliability failure.
