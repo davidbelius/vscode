@@ -2,6 +2,81 @@
 
 ## Current outermost loop — automatic harness improvement (2026-09-07)
 
+2026-09-08 15:43UTC checkpoint: independent Stable paired-publication
+correction3a4f4d2c825674b8d2e8702fa8479826daf619b8 PASSED source checks15:38:31:
+1200Electron/15pending+10storage, type/layer/transpile. It restores the original
+Insiders optional-layout API/call sites and missing real-backend tests. Separate
+diagnosisfe39 passed15:34:34; both paired upstream research gates found no exact
+solving PR. No new Insiders production fix was required: equivalent Insiders
+control8996 passed on existing f884 behavior. Old Stable branches retained.
+
+New independent Stable RPC backport8b689c1eb5079280f601ba483846dae8705b3a64
+passed full source checks15:41:17. It directly bases on stock08d, cherry-picks
+Insiders regression/fixce83/dae0, and reuses the now-inactive original Stable
+source-control directory with guarded source identity. Metadata backport
+6f6df950064cd3e343b0773b847ffe35d49d4bca also directly bases on08d, retains all
+Insiders test commits and48c8 fix. Fresh source staging/checks are starting at
+~/source-stable-launch-metadata-fix-20260908-r1; verify live PID/stage next.
+Only that source job may be active, no GUI/build matrix. Packages unchanged.
+
+Next rebuild clean Stable integration from accepted612 plus the independent
+live-process97671, pending-editor81b1, corrected paired3a4, RPC8b689 and metadata
+6f6df branches. Exclude the unaccepted ordinary-readiness experiments, not the
+legitimate existing fixes. Add neighbor regression alongside original restored
+attachment coverage. Full final source/GUI matrices, initial-panel-paint probe,
+fresh Windows freestyle and exact personal handoff still pending. Disk4GiB
+before fresh metadata staging; preserve10GiB memory cap and one-heavy-job rule.
+No new actual harness failure since the15:17 fixture retry; repair1513 qualified.
+
+2026-09-08 15:29UTC checkpoint: paired Stable backport source RED is now
+qualified, test0a15df3e5ef on independently based a413. R3 completed15:27:54:
+type/layer/transpile pass,1194 Electron passes/15pending/one intended assertion.
+Cancelled shutdown retains old processes5/6/7 but publishes layout8/9/10.
+The earlier two runs had fixture errors and remain invalid RED attempts.
+Repair1513 qualified by this complete suite; its15:17:02 failed retry remains
+counted within the same cycle. Controllers/children are gone. No GUI/build
+active at this checkpoint. No production change or personal installer change.
+
+Next: first paired upstream research, separate diagnosis, second research,
+and Insiders paired control8996b69016b (test-only on accepted integrationf884).
+The source control will temporarily reuse the inactive f884 source directory
+to avoid another large archive with only5.2GiB disk free; only the canonical
+test file changes, guarded source identities are checked, and packaged runtime
+payloads remain f884. Restore the source test file afterward. All remaining
+Stable composition/RPC/metadata/full matrices/freestyle/personal gates remain
+required, as does the separate initial-panel-paint observation below.
+
+2026-09-08 15:11 UTC checkpoint: neighbor regression fully diagnosed as a
+downstream Stable composition defect. SourceRED467e0fa completed14:59:19,
+1213PASS/15pending/one intended assertion failure. Separate diagnosisa1beeaa
+passed15:03:10,1214PASS/15pending+11storage: removing only the deliberately
+nonpersistent neighbor unblocks the same layout publication. Unmodified
+Insiders203a260 source control passed15:05:47 (1198+10storage); unmodified
+Stable771040 control passed15:08:15 (1188+10storage), both15pending and all
+compile/layer/transpile gates. Both upstream research gates documented; no
+credible solving PR. All four source runs terminal, evidence copied. No fix
+has been implemented and no personal package changed.
+
+Reopened cache repair1450 is QUALIFIED by actual sourceRED execution and
+subsequent successful diagnosis/controls. R1/R2 headroom failures retained;
+1GB source heap preserves the same1GB native allowance and10GB limit. No OOM
+or max events; normal source work reclaimed inactive cache. New preflight
+requires explicit donors for source-only dependency symlinks;80 unit tests pass
+both machines. Repair1447 optional-argument/download changes also retained.
+No new actual harness failure after14:53:44 qualification failure.
+
+Starting the separate paired-snapshot audit source regression4d13e988 on the
+existing independent Stable backport a413 (not combined5c2):
+~/source-stable-paired-snapshot-red-20260908-r1. It requires cancelled shutdown
+serialization to retain the prior matching client process/layout pair.
+Verify this exact live handle/status next. No GUI owner or other heavy build.
+After its regression/diagnosis/Insiders-control gates, correct the independent
+backport faithfully and rebuild Stable integration without the unaccepted
+ordinary-persistence guard experiments. Still required: local initial-panel
+paint observation, independent RPC/metadata backports, complete final Stable
+source/focused/full enabled matrices, fresh Windows freestyle, exact personal
+handoff. Linux→SSH remains skipped by user. Goal remains active.
+
 2026-09-08 14:50 UTC checkpoint: actual Stable5c2 native persistence-neighbor
 GUI control is RED in both local and Windows→SSH; corresponding Insidersf884
 controls passed both. Windows shows only bash after Reload, losing a/b while

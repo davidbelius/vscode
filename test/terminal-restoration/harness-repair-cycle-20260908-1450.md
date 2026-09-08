@@ -34,3 +34,25 @@ ran. Retain this additional qualification failure in the open cycle. The
 cache omission correction alone has not qualified; investigate remaining
 resident pages instead of repeatedly retrying or loosening the resource guard.
 Product source is unchanged and no personal install is modified.
+
+## Qualification —14:59:19UTC
+
+Further owned inactive Insiders source/package advice did not reclaim enough
+pages either; its exact roots/result are retained inr2/inactive-insiders-cache-release.json.
+The account had about4.8GB inactive file pages and1.7GB reclaimable slab, not
+an equivalent active heap. Privileged memory.reclaim is not writable; no host
+sysctl/cgroup limit was changed and no global cache was dropped. The kernel's
+[cgroup documentation](https://docs.kernel.org/admin-guide/cgroup-v2.html)
+distinguishes these counters from anonymous/application memory.
+
+Source-only checks were then given a smaller1024MiB JavaScript heap, retaining
+the same additional1024MiB native-headroom check and10GiB hard cap. R3 passed
+preflight, typechecking, layers and transpilation and executed the complete
+Electron suite:1213PASS/15pending, precisely the intended new product RED.
+Finished14:59:19; controller/child gone. No OOM/max events occurred. Charged
+memory afterward was about1.7GB; normal work reclaimed the inactive cache.
+This qualifies the corrected source preparation/guard path, not the failing
+product candidate or future packaging with a larger heap. The original1024MiB
+minimum was already supported; no assertion or headroom allowance was relaxed.
+Resume the product diagnosis/control workflow automatically and keep both
+failed qualification attempts in the history.

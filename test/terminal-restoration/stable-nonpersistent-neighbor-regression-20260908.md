@@ -68,6 +68,15 @@ Stable fixture compatibility ce33698 as467e0fa; production remains exactly5c2.
 Do not claim source RED from inspection alone. The paired-snapshot fixture
 semantics remain separately audited rather than accepted by this preparation.
 
+Source RED confirmed14:59:19 in source-stable-nonpersistent-neighbor-red-20260908-r3:
+compilation/layers/transpilation PASS,1213 Electron tests PASS/15pending,
+exactly the new assertion fails with actual[] versus expected[[42]]. No other
+test or cleanup failure. R1/r2 did not compile and remain resource-preflight
+failures, not product evidence. The separate diagnosis branch is
+diagnose/stable-nonpersistent-neighbor-current at a1beeaa3afb3120c1fb7316bbb27502d11477870;
+its execution is pending. Upstream Insiders test-only control203a2600e6c221ae6564d4a94878d605430b4b44
+is created directly on1512 with no production modifications; execution pending.
+
 First upstream research is recorded in the accompanying upstream-research note.
 Required next gates: source RED on the
 affected candidate and upstream/Insiders controls without inserting our faulty

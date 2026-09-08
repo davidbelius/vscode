@@ -40,5 +40,30 @@ an exact-head regression run under the workflow's PR gate.
 
 ## Second gate
 
-Pending the separate diagnosis branch and source regression execution.
-Do not infer that a broad search proves no upstream report exists.
+Completed after diagnosis a1beeaa3afb passed15:03:10UTC: the unchanged
+persistent terminal's layout publishes only after the deliberately
+non-persistent neighbor is removed. First source regression467e0fa was RED.
+
+Repeated GitHub issue/PR-body searches with the diagnosed terms:
+`repo:microsoft/vscode "_saveStateNow" "terminal"` (1 result),
+`"shouldPersist" "layout"` (3 results), and
+`"non-persistent" "terminal" "restore"` (3 results).
+No exact report or candidate PR claiming to solve this guard failure was found.
+The changed Stable-only guard comes from our own experimental commits, not
+from the upstream save path. Other broad chat/task/stateful-daemon results do
+not claim to fix this interaction and are omitted.
+
+### [VS Code PR #181412](https://github.com/microsoft/vscode/pull/181412)
+
+- problem: Background terminals could be disposed even when shutdown was later cancelled.
+- similarity: The correction distinguishes nonpersistent terminals during the shutdown/reload lifecycle.
+- difference: It moves disposal to committed shutdown rather than removing a guard that suppresses other terminals' layout writes.
+- verdict: not same bug (merged May2023 and already included in both maintained upstream bases).
+
+Read the exact one-file patch and linked issue181408. Head
+9a0265ce118d19c145b3732f9ce9e04f5f2071ff, merge
+df076912314794116fcba7f8dedf36376d7733f7; local ancestry checks pass for both
+upstream1512 and08d. It does not claim to fix this failure, so no replacement
+candidate PR head was selected for testing. Upstream source controls are
+separately required and not inferred from this search. A bounded search cannot
+prove that no other report exists.

@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "release": "stable",
+  "commit": "0a15df3e5ef632a46174a71e0f31262b58e19a14",
+  "source_repository": "/home/vscode-patch-agent/src/vscode-insiders-gui-red",
+  "required_commits": ["a413db7619a822d68c7df297d3daf03356080daf"],
+  "inactive_build_cache_sources": ["/home/vscode-patch-agent/src/vscode-stable-complete-current-server/src"],
+  "node": "/home/vscode-patch-agent/.local/toolchains/node-v24.18.0-linux-x64/bin/node",
+  "extension_vsix": "/home/vscode-patch-agent/terminal-sessions-native-first-0.22.2.vsix",
+  "extension_sha256": "9e3cdfe008350a9b8c3e00243016a3fa7382a2cfb815ba01aeb5a576e0883b0c",
+  "lanes": {
+    "local": {
+      "client": "/home/vscode-patch-agent/src/vscode-stable-complete-current-server/VSCode-linux-x64/code-oss",
+      "launcher": "/home/vscode-patch-agent/src/vscode-stable-complete-current-server/VSCode-linux-x64/bin/code-oss",
+      "x11_python": "/home/vscode-patch-agent/vscode-stress-tools/bin/python",
+      "display": ":2",
+      "xauthority": "/home/vscode-patch-agent/.Xauthority",
+      "window_title": "Visual Studio Code"
+    }
+  }
+}
