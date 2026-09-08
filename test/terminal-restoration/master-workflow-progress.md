@@ -2,6 +2,27 @@
 
 ## Current outermost loop — automatic harness improvement (2026-09-07)
 
+2026-09-08 14:24 UTC checkpoint: label-observer repair1404 QUALIFIED in both
+enabled GUI lanes. Insiders f884 native persistence-neighbor controls pass
+Settings→old nonpersistent bash→tmux a/b→Reload→normal close/reopen, with
+original shell identities and inspected full-prompt screenshots. Windows
+finished14:19:55 and cleanup14:23:16; local completed14:14. No new product bug.
+Retain13:56,14:04,14:12 failed invocation history. The yellow Git environment
+warning is explained. The supplementary hidden-bash revival allocation never
+started an OS process; live inventory contains only the original tmux shells.
+
+Actual Stable5c2 local native operator is now starting at
+`~/persistence-reload-control-stable-local-20260908-r1`, controller1780219.
+It owns the sole GUI job; no build is live. Verify smoke/operator readiness,
+then run its frozen persistence-neighbor-control.py. Stable Windows follows
+sequentially. Additional source audit found the Stable paired-snapshot interface
+plumbing was omitted and replaced with separate calls despite identical upstream
+interfaces; see stable-paired-snapshot-backport-audit-20260908.md. That source
+finding is not a newly reproduced GUI defect, but must be resolved before
+Stable acceptance. The local early-close panel-paint observation, independent
+RPC/metadata backports, full Stable gates, fresh Windows freestyle and exact
+personal handoff also remain pending. Product/source packages unchanged.
+
 2026-09-08 14:11 UTC checkpoint: reopened harness label-observer repair after
 an ad-hoc native control repeated the known raw-row whitespace assumption at
 approximately14:04, before Reload. See harness-repair-cycle-20260908-1404.md.

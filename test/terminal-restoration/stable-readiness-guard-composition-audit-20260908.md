@@ -129,3 +129,46 @@ and both new named tmux terminals remain open. Inspect before/after topology
 and exact tmux identities, then also normal close/reopen. Repeat the stronger
 control on Insiders local as well as Windows, and on the actual Stable
 candidate. A normal-close pass alone does not close the composition audit.
+
+## Stronger Insiders local control — completed14:14UTC
+
+`~/persistence-reload-control-insiders-local-20260908-r2` passed the exact
+Settings→ordinary bash→enable persistence→native tmux a/b→Reload→normal-close
+sequence onf884. Native creation logs show persistence flags false,true,true.
+Before-reload capture59c4e8735c964dd48bfa9383b16fecc8 shows bash,a,b; capture
+0827b1fde5f54a6190e35a098528a50d after Reload and
+b655b9c1b4a2487a8e61bdde82fc79d3 after full close/reopen show exactly a,b and
+a complete prompt. All three original images were inspected.
+
+The two original tmux panes%1775/%1776, shells1772077/1772397 and cwd persist;
+one client each throughout checked boundaries. Final clients1773111/1773109
+replace pre-close1772075/1772395. Cleanup completed14:14:34, controller and
+child gone. Evidence is copied to the corresponding workspace evidence root.
+This passes the stronger local discriminator, not the Stable or Windows gates.
+The shared control also qualifies the reopened label-observer repair locally;
+Windows qualification is in progress. The earlier r1 ad-hoc label failure
+stopped before Reload and remains harness evidence, not a product RED.
+
+## Stronger Insiders Windows control — completed14:19:55UTC
+
+`~/persistence-reload-control-insiders-windows-20260908-r1` passed the same
+checked control onf884. Initial native process creation flags are false,true,true
+for bash,tmux,tmux. Capturesb6572e51f0d74b0b9ce578193bbc0b7e (bash,a,b),
+205103f7872e4e9d854364109bcfd954 (after Reload14:19:40), and
+db78fee9f40841d1adba24264054d3ed (after normal close/reopen14:19:55) show the
+expected names/count and full prompt. Original screenshots were inspected.
+Original shells1777154/1777740 remain the only bash processes in this workspace;
+tmux pane/cwd/client checks passed. Controller/child cleanup completed14:23:16.
+Evidence is in the corresponding workspace evidence root.
+
+A supplementary remote-log observation allocated a revival object for the old
+non-persistent bash, ID1064, but did not start it: no start/attach/process-ready
+event follows for that ID, the source explicitly defers process startup, and
+the live workspace shell inventory matches the two tmux shells exactly.
+No additional active process or visible terminal defect is established by that
+allocation log. Do not confuse object creation with OS process creation.
+
+The stronger Insiders control now passes both enabled environments. Run the
+actual Stable5c2 controls next; no Stable failure is established yet. The
+separate paired-snapshot API adaptation finding is documented in
+`stable-paired-snapshot-backport-audit-20260908.md` and also requires resolution.

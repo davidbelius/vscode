@@ -55,3 +55,40 @@ qualifies, qualify Windows sequentially. Keep this repair open until both
 affected GUI paths qualify. Then resume the Stable-composition audit and all
 remaining master gates automatically. No VS Code/extension source, package,
 personal profile, or installer was changed.
+
+Full runtime qualification:78 tests passed in the workspace and on ArchSurface
+at14:11UTC (the previously known two SQLite fixture ResourceWarnings remain).
+At approximately14:12, a tooling-mirror Git push omitted the explicit SSH key
+and failed authentication before remote mutation. Count this failed invocation
+inside the still-open repair cycle. The same exact scoped push succeeded with
+per-command core.sshCommand specifying the established key/known-hosts file;
+no shared Git configuration or GitHub remote was changed.
+The fresh localr2 operator passed its GUI smoke and is executing the checked
+control. Do not call this repair qualified until its local and Windows
+control/smoke results are inspected.
+
+## Qualified and resumed — 14:23:16 UTC
+
+Local native controlr2 passed Reload and normal close/reopen at14:14UTC;
+Windows native controlr1 passed those boundaries14:19:40 and14:19:55. Both
+used fresh four-cycle GUI smoke, the shared label observer, native Settings and
+recorded OS input. Initial/after-reload/after-close images were viewed directly;
+exact a/b labels and original tmux shells/panes/cwd with one client each remain.
+Windows controller1773559/child1775918 exited with cleanup passed14:23:16;
+local controller1767876/child1770169 already exited14:14:34.
+All evidence is copied to the corresponding workspace roots.
+
+The supplementary Windows log inventory initially returned no matches because
+it only selected the local workspace display name. Inspection established the
+remote suffix; parsing the actual logged JSON arguments then confirmed the
+intended initial flags false,true,true. No product assertion relied on that
+initial empty inventory. A later revival allocation for the old bash was also
+checked: it never started a process, and the live workspace has exactly the
+two original tmux shells. This is not an additional running-terminal defect.
+
+The repaired observation/control path is qualified in both enabled GUIs.
+Resume the actual Stable candidate's composition controls automatically, with
+all failure timestamps retained. The13:56,14:04 and14:12 failed invocations
+remain in history; no failure is erased by this qualification. The paired
+snapshot source audit and original local panel-paint observation remain separate
+open product-validation gates. No personal installer was updated.

@@ -118,6 +118,9 @@ to its packaged candidate. Preserve the source receipts under
   `stable-readiness-guard-composition-audit-20260908.md`; no new product defect
   is confirmed by the audit alone.
 - [ ] Full expanded Stable local matrix.
+- [ ] Audit the Stable paired-snapshot backport against the Insiders cancellation
+  contract; see `stable-paired-snapshot-backport-audit-20260908.md`. Its omitted
+  interface plumbing must not be excused as an upstream release difference.
 - [ ] Full expanded Stable Windows 11 → Remote SSH matrix.
 - [ ] Fresh Windows GUI freestyle on the same final Stable candidate and VSIX:
   include default-profile plain `+` creation as well as dropdown creation,
