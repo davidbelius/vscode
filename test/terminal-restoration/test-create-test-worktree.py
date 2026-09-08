@@ -7,7 +7,7 @@ import subprocess
 import tempfile
 import unittest
 
-from create_test_worktree import create
+from create_test_worktree import add_test_sources, create
 
 
 def git(repo, *args):
@@ -60,6 +60,30 @@ class WorktreeTests(unittest.TestCase):
         git(self.repo, 'worktree', 'add', '--no-checkout', '-b', 'test/negative', str(target), self.base)
         git(target, 'sparse-checkout', 'set', '--no-cone', '/test/terminal-restoration/')
         self.assertNotEqual(git(target, 'write-tree'), git(self.repo, 'rev-parse', self.base + '^{tree}'))
+
+    def test_add_source_tests_inherits_mode_and_preserves_existing_work(self):
+        source_test = self.repo / 'src/vs/fixture/test/browser/example.test.ts'
+        source_test.parent.mkdir(parents=True)
+        source_test.write_text('source test fixture\n')
+        git(self.repo, 'add', 'src/vs/fixture/test/browser/example.test.ts')
+        git(self.repo, 'commit', '-qm', 'source fixture')
+        base = git(self.repo, 'rev-parse', 'HEAD')
+        target = self.root / 'with-source-tests'
+        create(self.repo, target, 'test/source', base)
+        marker = target / 'test/terminal-restoration/existing-control.py'
+        marker.write_text('preserve this untracked control\n')
+        with self.assertRaises(subprocess.CalledProcessError):
+            git(target, 'sparse-checkout', 'add', '--no-cone', '/src/vs/fixture/test/browser/')
+        before = (git(target, 'write-tree'), git(target, 'status', '--porcelain'))
+        add_test_sources(target, ['/src/vs/fixture/test/browser/'])
+        self.assertEqual((git(target, 'write-tree'), git(target, 'status', '--porcelain')), before)
+        self.assertEqual((target / 'src/vs/fixture/test/browser/example.test.ts').read_text(), 'source test fixture\n')
+        self.assertEqual(marker.read_text(), 'preserve this untracked control\n')
+
+    def test_add_source_tests_rejects_broad_or_traversing_paths(self):
+        for paths in ([], ['/src/'], ['/src/vs/a/test/../../secrets/'], ['--no-cone']):
+            with self.subTest(paths=paths), self.assertRaises(ValueError):
+                add_test_sources(self.repo, paths)
 
 
 if __name__ == '__main__':

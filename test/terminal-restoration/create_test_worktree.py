@@ -8,6 +8,28 @@ import re
 import subprocess
 
 
+def add_test_sources(target, paths):
+    """Materialize source-test paths without resetting an existing test worktree."""
+    target = Path(target).resolve()
+    if not paths or any(not re.fullmatch(r'/src/vs/[A-Za-z0-9_./-]+/test/[A-Za-z0-9_./-]+/?', path)
+                        or '..' in Path(path).parts for path in paths):
+        raise ValueError('Require explicit repository-rooted source-test paths')
+
+    def git(*args, input=None):
+        return subprocess.check_output(['git', '-C', str(target), *args], input=input,
+                                       text=True, stderr=subprocess.PIPE, timeout=60).strip()
+
+    if (not git('branch', '--show-current').startswith('test/')
+            or git('config', '--bool', 'core.sparseCheckout') != 'true'
+            or git('config', '--bool', 'core.sparseCheckoutCone') != 'false'):
+        raise ValueError('Require an initialized non-cone sparse test worktree')
+    before = (git('write-tree'), git('status', '--porcelain'))
+    # add inherits the existing sparse mode; --no-cone is a set-only option.
+    git('sparse-checkout', 'add', '--stdin', input='\n'.join(paths) + '\n')
+    if (git('write-tree'), git('status', '--porcelain')) != before:
+        raise ValueError('Materializing tests changed the index or existing worktree changes')
+
+
 def create(repo, target, branch, base):
     repo, target = Path(repo).resolve(), Path(target).absolute()
     def git(directory, *args):
