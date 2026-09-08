@@ -80,6 +80,16 @@ The resolver, preflight and build-output validator use that exact name, require
 an executable inside the package and never silently substitute a Stable CLI.
 Validate the candidate/VSIX first and keep previous extensions recoverable.
 
+For a packaged Windows OSS client, `configure-packaged-windows-test.ps1`
+disables copied `win32VersionedUpdate` branding: stock Electron cannot accept
+the proprietary `appUpdate` path, even with normal updates disabled. Supply
+the explicit test executable and full expected commit. The script refuses
+official executables, mismatched commits and a running target, preserves
+original product metadata, writes UTF-8 without BOM and is idempotent. It does
+not change production JavaScript or the user's profile. Windows preflight
+rejects an OSS package with this unsupported flag still enabled. The companion
+PowerShell fixture tests run on the Windows test host.
+
 ## Build-output qualification
 
 Use `scripts/run-vscode-build.py` for pinned ArchSurface packages; it also

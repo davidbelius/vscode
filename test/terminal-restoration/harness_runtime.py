@@ -286,6 +286,9 @@ if ([IO.Path]::GetFullPath($actualRoot) -ne [IO.Path]::GetFullPath($root)) {{ th
 Get-Command Register-ScheduledTask -ErrorAction Stop | Out-Null
 $product=Join-Path (Split-Path $app) 'resources/app/product.json'
 $p=Get-Content -LiteralPath $product -Raw | ConvertFrom-Json
+if ($p.win32VersionedUpdate -and [IO.Path]::GetFileName($app) -eq 'Code - OSS.exe') {{
+    throw 'OSS test product enables the unsupported versioned updater; run configure-packaged-windows-test.ps1 for this exact candidate first'
+}}
 $quality=$p.quality
 if($null -eq $quality) {{ $quality={ps_quote(config['release'])} }}
 if($p.commit -ne {ps_quote(commit)} -or $quality -ne {ps_quote(config['release'])}) {{ throw 'Client identity mismatch' }}
