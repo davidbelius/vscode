@@ -46,9 +46,9 @@ responses, ordinary new-process creation, metadata/start ordering with URI cwd,
 and disposal during the request. No harness/cleanup failure; controller/child
 identities verified gone. Workspace evidence contains both complete run logs.
 
-These are Terminal Sessions-free source checks. Required packaged GUI tests
-remain: native panel-only Reload→Relaunch and the original editor round trip,
-all existing regression/stress gates on local and Windows→SSH, Stable
+These are Terminal Sessions-free source checks. The native panel-only
+Reload→Relaunch and original editor round trip now pass on local and
+Windows→SSH. Remaining gates include comprehensive tests in both lanes, Stable
 backport/full matrices, fresh Windows freestyle, and exact personal handoff.
 Linux→SSH remains SKIPPED (user-disabled). The missing-PTY coverage audit and
 Stable-only readiness-guard composition audit remain OPEN.
@@ -71,6 +71,16 @@ are gone. Final panel/editor screenshots are inspected. The panel client PID
 changes1365069→1365682 in the same exact tmux session after Relaunch, so this
 was not merely an unchanged count after a no-op. No full-matrix acceptance
 or Stable backport is claimed.
+
+Windows GUI smoke and all three focused native cases subsequently passed at
+08:40:24 in `~/launch-metadata-focused-windows-20260908-r1`. Controller1390257
+and its child are gone. Final screenshots were inspected: one panel named
+`a` after panel Relaunch; one editor named `a` after editor Relaunch, connected
+to ArchSurface. Exact session/client assertions passed. Full evidence was
+copied to the workspace, excluding profiles/extensions retained on Arch.
+The full local matrix started08:42UTC; do not treat the focused passes as full
+acceptance. The missing-PTY path is separately tracked in
+`missing-pty-gui-coverage-audit-20260908.md`.
 
 Windows cache copy passed07:56:03UTC with zero failed files; source preparation
 passed08:01:35 with matching canonical archive and six changed-file hashes.
