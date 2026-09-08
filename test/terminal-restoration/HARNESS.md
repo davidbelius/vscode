@@ -161,6 +161,19 @@ acceptance. Do not run its Electron window alongside a local GUI matrix on
 the same display; run it while the GUI lanes are idle or while only the
 Windows GUI lane is active, and keep the account's memory headroom guard.
 
+An archive checkout needs generated `.build/typings/electron.d.ts` as well as
+both dependency trees and a matching bare Electron executable. Source preflight
+verifies those declarations against the pinned `build/checksums/electron.txt`
+and records their hash. Copy a checksum-matching cached declaration or use the
+repository's normal preparation step; the preflight itself does not download
+or install it. See `harness-electron-typings-repair-20260908.md`.
+
+Stage cleanup retains direct Popen-child ownership even if that executable
+sanitizes its environment, with bounded terminate/reap/escalation alongside
+the existing descendant-marker checks. Cancellation must produce a final
+interrupted or failure result, not leave a stale running status. See
+`harness-direct-child-cleanup-repair-20260908.md`.
+
 `harness-candidates/stable-source-fixture-checks.json` is for `--task
 source-checks` only: it pins test-only revision ce33698d564 over package
 candidate 5c2e8e2. Its diff contains two test files and their documentation,
@@ -267,6 +280,16 @@ Lookup is bounded and records the current query and visible labels in
 `*-command-palette-state.json`; ambiguous/missing targets and observation
 errors remain harness failures. See `harness-command-palette-repair-20260908.md`
 for the automatic repair-cycle evidence and qualification status.
+
+Single-terminal toolbar text, panel-list labels and editor labels have
+different DOM structures. `visibleTerminalLabels` reads the actual renderer,
+using innerText for the toolbar's collapsed whitespace. Exact scenario
+expectations must include only the description that is actually rendered in
+that fixture/environment, not assume identical local/remote descriptions.
+`test-restored-panel-to-editor.py` covers the observed local/remote forms and
+rejects wrong/blank/missing/duplicate names. See
+`harness-single-toolbar-label-repair-20260908.md` for retained failures and
+qualification; the native regression remains Terminal Sessions independent.
 
 For a new observed workflow or a fresh freestyle round, reuse the same runner
 with `--mode operator --operator-kind native` (or `terminal-sessions`). This
