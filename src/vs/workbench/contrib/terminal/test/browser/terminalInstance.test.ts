@@ -153,6 +153,25 @@ class TestTerminalWorkspaceTrustRequestService extends mock<IWorkspaceTrustReque
 suite('Workbench - TerminalInstance', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
+	test('resolved launch metadata replaces default command and environment policy without replacing the renamed tab', () => {
+		const original: IShellLaunchConfig = {
+			executable: '/usr/bin/tmux', args: ['new-session', '-A', '-s', 'original-profile'],
+			cwd: '/workspace', env: undefined, useShellEnvironment: false, strictEnv: true
+		};
+		const config: IShellLaunchConfig = {
+			executable: '/bin/bash', args: ['-l'], name: 'a', cwd: '/default',
+			env: { DEFAULT_PROFILE_MARKER: 'wrong' }, useShellEnvironment: true, strictEnv: false,
+			icon: { id: 'tools' }, color: 'terminal.ansiBlue'
+		};
+		const applyResolvedConfig = (TerminalInstance.prototype as unknown as {
+			_setResolvedShellLaunchConfig(config: IShellLaunchConfig): void;
+		})._setResolvedShellLaunchConfig;
+
+		applyResolvedConfig.call({ _shellLaunchConfig: config }, original);
+
+		deepStrictEqual(config, { ...original, name: 'a', icon: { id: 'tools' }, color: 'terminal.ansiBlue' });
+	});
+
 	suite('TerminalInstance', () => {
 		let terminalInstance: ITerminalInstance;
 
