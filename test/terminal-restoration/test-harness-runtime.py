@@ -575,6 +575,21 @@ class HarnessTests(unittest.TestCase):
             with self.assertRaisesRegex(harness.InfrastructureError, 'acknowledge'):
                 builder.validate_build_dependencies(self.config, source)
 
+    def test_dependency_probe_accepts_the_builds_commonjs_glob_api(self):
+        import shutil
+        node = shutil.which('node')
+        if not node:
+            self.skipTest('Node is required for the actual module-resolution probe')
+        source = self.root / 'source'
+        dependencies = source / 'build/node_modules'
+        for name in ('esbuild', 'glob'):
+            (dependencies / name).mkdir(parents=True)
+        (source / 'build/package-lock.json').write_text('{}')
+        (dependencies / 'esbuild/package.json').write_text('{"type":"module","main":"index.js"}')
+        (dependencies / 'esbuild/index.js').write_text('export async function transform() {}')
+        (dependencies / 'glob/index.js').write_text('module.exports = function glob() {};')
+        self.config['node'] = node
+        self.assertIn('build_lock_sha256', builder.validate_build_dependencies(self.config, source))
     def test_archive_core_inputs_are_compared_to_pinned_source_not_synthetic_head(self):
         repo, source = self.root / 'repo', self.root / 'archive'
         repo.mkdir(); source.mkdir()

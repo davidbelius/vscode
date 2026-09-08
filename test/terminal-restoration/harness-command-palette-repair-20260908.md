@@ -60,8 +60,24 @@ protocol tests, 56 runtime tests, profile-input checks and shell syntax pass
 locally. Early draft mocks had formatting errors and are not claimed as valid
 RED evidence; the corrected targeted replay is the evidence cited here.
 
-Fresh live qualification in both local and Windows → Remote SSH is still
+Local qualification passed at 03:28:16 UTC:
+`~/harness-command-palette-local-20260908-r1`, frozen command helper e8ea440d9e3.
+Its four-cycle GUI smoke and both selected cases passed:
+`terminal-sessions-profile-panel-restarts` and
+`native-save-workspace-mixed-close-reopen`. This is a focused qualification,
+not full product acceptance. Windows → Remote SSH qualification is still
 required. Resume the interrupted native reduction automatically only after
 qualification. The Insiders Windows product failure, its source regression,
 Stable guard audit, full remaining matrices, fresh freestyle and personal
 handoff are still outstanding. No personal installation was changed.
+
+The source-preparation guard now includes build/package.json and its lockfile
+in source identity checks, then probes esbuild and glob from the build package
+before compilation. The lockfile mismatch test was RED before this change.
+At approximately 03:27 UTC, its first real qualification failed because the
+new probe assumed a named globSync export, but the pinned build/next/index.ts
+uses the CommonJS default glob function. This unexpected qualification failure
+is retained as a fourth harness failure; the repair phase stays active. A real
+Node module-resolution fixture reproduces that API error and passes after
+matching the pinned build's import. All 58 runtime tests now pass; rerun the
+probe against actual dependencies before considering this guard qualified.

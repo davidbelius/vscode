@@ -42,9 +42,9 @@ def validate_build_dependencies(config, source):
     # executable before starting a long compile, without installing anything.
     require_file(source / 'build/package-lock.json')
     probe = """import { transform } from 'esbuild';
-import { globSync } from 'glob';
+import glob from 'glob';
 await transform('const n: number = 1;', { loader: 'ts' });
-if (typeof globSync !== 'function') throw new Error('globSync unavailable');
+if (typeof glob !== 'function') throw new Error('glob default export unavailable');
 console.log('build-dependencies-ready');"""
     try:
         result = command([config['node'], '--input-type=module', '--eval', probe],
@@ -55,7 +55,7 @@ console.log('build-dependencies-ready');"""
     if result.strip() != 'build-dependencies-ready':
         raise InfrastructureError('Build dependency probe did not acknowledge readiness')
     return {'build_lock_sha256': digest(source / 'build/package-lock.json'),
-            'checked': ['esbuild TypeScript transform', 'globSync export']}
+            'checked': ['esbuild TypeScript transform', 'glob default export']}
 
 
 def validate_build_output(config, source, task):
