@@ -2,6 +2,28 @@
 
 ## Current outermost loop — automatic harness improvement (2026-09-07)
 
+2026-09-08 18:10UTC checkpoint: full Stable local r1 remains LIVE on the same
+identity-checked controller1918710/start35336657 and matrixchild1920810/
+start35344005. Twenty of32 cases now explicitly PASS, including all three
+mixed-ID repetitions, native hard/graceful evolving layouts and Terminal
+Sessions hard evolving. Terminal Sessions graceful evolving is running.
+No new product or harness failure is recorded. The existing missing-PTY,
+buffer-revival and zero-delay second-reopen screenshots were copied and
+visually inspected: correct named editor / three panel terminals, complete
+prompts and no unexpected duplicate or dialog. Cases without saved final
+screenshots are not claimed visually inspected; their GUI/topology and exact
+tmux-client assertions remain separate evidence. Partial run artifacts are
+copied to workspace; recopy terminal results after completion.
+
+Disk2.4GiB free; no concurrent build or second GUI lane. Matching50fa package,
+server and VSIX0.22.2 identities verified in this run's preflight. Windows full
+must wait for local completion and cleanup. Exact personal-handoff script
+audit is saved in personal-handoff-audit-20260908.md (toolingb4add757e77,
+canonical and Arch mirror only). This is preparation, not installation;
+historical installers still do not install50fa. Remaining gates are unchanged:
+full local, full Windows, fresh Windows freestyle on this same candidate,
+then exact recoverable profile-preserving personal installation/launch tests.
+
 2026-09-08 17:50UTC checkpoint: Windows focused11-case run PASS17:48:48,
 1673.7seconds, including GUI smoke and successful scoped cleanup. Controller
 1893887/start35163254 and matrixchild1896301/start35179908 are gone. All11
