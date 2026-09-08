@@ -44,7 +44,8 @@ passed07:33:46 UTC: typecheck/layers/transpile,1256 Electron tests/15pending,
 and11 desktop-storage tests. The independent fix passed its source gate at
 07:27:06. Both upstream research gates and the separate diagnosis are recorded
 in the launch-metadata failure/diagnosis/fix notes. Matching packages and the
-focused GUI gates now pass; comprehensive GUI acceptance remains PENDING.
+focused and comprehensive GUI gates now pass in both enabled lanes. Final
+Stable, fresh freestyle and exact personal-installation acceptance remain pending.
 Linux desktop/server packaging passed07:50:04/07:54:35.
 Local GUI smoke and all3 focused native cases passed07:59:44, with final panel
 and editor screenshots inspected. Windows source preparation passed08:01:35;
@@ -74,16 +75,17 @@ including its mandatory GUI smoke; final screenshot inspected. The matching
 Windows focused round trip also passed (run finished06:28:50); full GUI
 acceptance and the metadata/fallback question remain pending. The candidate
 manifest is `harness-candidates/insiders-revival-workspace-current.json`.
-Stable has not received the workspace-RPC or launch-metadata corrections. The
-launch-metadata fix still needs GUI validation, and the separate Stable
-composition and missing-PTY coverage audits remain open.
+At that historical checkpoint, Stable had not received the workspace-RPC or
+launch-metadata corrections. Both independent backports now pass source checks
+and are included in50fa; their final packaged Stable GUI gates remain pending.
 
 Both integration candidates contain their previously accepted twenty-fix
-stacks: ancestry checks against Insiders `84c146ee963` and Stable
-`6129346e66b` passed on September 8. Stable additionally requires its newer
-`929a75ede56` stack; the candidate manifest pins both. Do not replace this
-merge with one of its parents: a previous composition lost the existing
-editor fallback-title correction.
+stacks: Insiders `84c146ee963` and Stable `6129346e66b`. The historical5c2
+candidate additionally required929a75ede56. The new50fa manifest instead pins
+the independently verified backports; importing929 would reintroduce the
+disproved ordinary-readiness experiment. Do not drop existing fixes when
+combining branches; the production parity audit and restored editor title
+assertions specifically check this boundary.
 
 Source validation passed on both lines. Stable's test-only fixture revision
 `ce33698d5649d1679d20d6b042fe6c0e89fe645a` changes no production code relative
@@ -138,7 +140,7 @@ to its packaged candidate. Preserve the source receipts under
   GUI RED in both enabled lanes, isolated source RED, diagnosis and stock
   Stable/Insiders controls. See `stable-nonpersistent-neighbor-regression-20260908.md`.
   The corrected combination still needs its matching packaged GUI reruns.
-- [ ] Source checks on final Stable integration and restored independent
+- [x] Source checks on final Stable integration and restored independent
   live-process/pending-editor test coverage.
 - [ ] Full expanded Stable local matrix.
 - [x] Audit and independently correct the Stable paired-snapshot backport
