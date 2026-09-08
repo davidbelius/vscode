@@ -56,6 +56,7 @@ suite('Workbench - TerminalEditorSerializer', () => {
 		const renameCalls: [string | undefined, TitleEventSource | undefined][] = [];
 		const revivedEditor = {
 			terminalInstance: {
+				processReady: Promise.resolve(),
 				shellLaunchConfig: {},
 				rename: (title?: string, source?: TitleEventSource) => renameCalls.push([title, source])
 			}
@@ -89,9 +90,14 @@ suite('Workbench - TerminalEditorSerializer', () => {
 		const serializer = new TerminalInputSerializer(null!);
 
 		const serialized = serializer.serialize(editorInput);
-		const revived = JSON.parse(serialized!) as { title: string; titleSource: TitleEventSource };
+		const revived = JSON.parse(serialized!) as {
+			title: string;
+			titleSource: TitleEventSource;
+			shellLaunchConfig?: { name?: string };
+		};
 
 		strictEqual(revived.title, 'renamed-terminal');
 		strictEqual(revived.titleSource, TitleEventSource.Api);
+		strictEqual(revived.shellLaunchConfig?.name, 'renamed-terminal');
 	});
 });
