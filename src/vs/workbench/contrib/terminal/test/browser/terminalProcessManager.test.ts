@@ -11,7 +11,7 @@ import { URI } from '../../../../../base/common/uri.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
 import { IConfigurationService, type IConfigurationChangeEvent } from '../../../../../platform/configuration/common/configuration.js';
 import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { ITerminalChildProcess, type ITerminalBackend } from '../../../../../platform/terminal/common/terminal.js';
+import { ITerminalChildProcess, ProcessPropertyType, TitleEventSource, type IProcessPropertyMap, type IShellLaunchConfig, type ITerminalBackend } from '../../../../../platform/terminal/common/terminal.js';
 import { ITerminalInstanceService, ITerminalService } from '../../browser/terminal.js';
 import { TerminalProcessManager } from '../../browser/terminalProcessManager.js';
 import { IEnvironmentVariableService } from '../../common/environmentVariable.js';
@@ -174,6 +174,64 @@ suite('Workbench - TerminalProcessManager', () => {
 		deepStrictEqual(terminalInstanceService.attachToRevivedProcessCalls, [999999]);
 		deepStrictEqual(terminalInstanceService.attachToProcessCalls, []);
 	});
+	for (const remote of [false, true]) {
+		test(`successful ${remote ? 'remote' : 'local'} reattachment restores original launch metadata before a later relaunch`, async () => {
+			const original: IShellLaunchConfig = {
+				executable: '/usr/bin/tmux', args: ['new-session', '-A', '-s', 'original-profile'],
+				cwd: '/workspace', env: { ORIGINAL_PROFILE_MARKER: 'retained' }, useShellEnvironment: false
+			};
+			const metadataRequests: ProcessPropertyType[] = [];
+			const attached = new class extends TestTerminalChildProcess {
+				override async refreshProperty<T extends ProcessPropertyType>(type: T): Promise<IProcessPropertyMap[T]> {
+					metadataRequests.push(type);
+					return (type === ProcessPropertyType.ResolvedShellLaunchConfig ? original : '') as IProcessPropertyMap[T];
+				}
+			}(true);
+			const backend = await terminalInstanceService.getBackend();
+			let attachments = 0;
+			let creations = 0;
+			backend.attachToProcess = async () => { attachments++; return attached; };
+			backend.createProcess = async () => { creations++; return new TestTerminalChildProcess(true); };
+			terminalInstanceService.getBackend = async () => backend;
+			let restoredManager = manager;
+			if (remote) {
+				const instantiationService = workbenchInstantiationService(undefined, store);
+				instantiationService.stub(ITerminalInstanceService, terminalInstanceService);
+				instantiationService.stub(ITerminalService, { setNextCommandId: async () => { } } as Partial<ITerminalService>);
+				instantiationService.stub(IRemoteAgentService, {
+					getEnvironment: async () => ({ userHome: URI.file('/home/test'), os: OperatingSystem.Linux })
+				} as Partial<IRemoteAgentService>);
+				instantiationService.stub(IPathService, { userHome: async () => URI.file('/home/test') } as Partial<IPathService>);
+				restoredManager = store.add(instantiationService.createInstance(
+					TerminalProcessManager, 2, URI.parse('vscode-remote://ssh-remote+test/workspace'), undefined, undefined));
+			}
+			// Restored UI config can already contain defaults from shell-integration
+			// setup. The successful attachment must publish the authoritative profile
+			// back to the instance, not silently retain those unrelated defaults.
+			const restored: IShellLaunchConfig = {
+				executable: '/bin/bash', args: [], name: 'a',
+				attachPersistentProcess: {
+					id: 41, pid: 101, title: 'a', titleSource: TitleEventSource.Api,
+					cwd: '/workspace', hasChildProcesses: false, shellIntegrationNonce: ''
+				}
+			};
+			let resolved: IShellLaunchConfig | undefined;
+			store.add(restoredManager.onDidChangeProperty(({ type, value }) => {
+				if (type === ProcessPropertyType.ResolvedShellLaunchConfig) {
+					resolved = value as IShellLaunchConfig;
+				}
+			}));
+			await restoredManager.createProcess(restored, 80, 24, false);
+			strictEqual(attachments, 1);
+			strictEqual(creations, 0, 'reattachment must not create a replacement process');
+			console.log('REATTACH METADATA DIAGNOSIS', JSON.stringify({
+				remote, attachments, creations, metadataRequests,
+				frontendExecutable: restored.executable, frontendArgs: restored.args,
+				backendExecutable: original.executable, resolvedEvent: resolved ?? null
+			}));
+			deepStrictEqual(resolved, original, 'the instance must receive original launch metadata for relaunch and serialization');
+		});
+	}
 
 	suite('process persistence', () => {
 		suite('local', () => {
