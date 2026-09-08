@@ -84,3 +84,23 @@ workspace-scoped methods. Implement it on a fresh upstream-based fix branch,
 not this diagnosis branch; retain the source regression. GUI and full
 integration acceptance, and the separate metadata continuity question, remain
 open. Stable must not be changed before the Insiders gates pass.
+
+## Local control and remaining launch metadata boundary
+
+Automated local control `native-panel-roundtrip-automated-local-20260908-r2`
+passed the same one-terminal GUI round trip at04:31:42 UTC on unchanged08c61.
+Its final screenshot was visually inspected: one terminal editor `a` and the
+original tmux session with exactly one client. Nevertheless its shutdown SQLite
+snapshot stores `/bin/bash`/noargs in the editor record for PTY1, while the
+process buffer and processDetails retain the original `/usr/bin/tmux` command
+and fixed session arguments. Thus the metadata inconsistency occurs locally
+too, without the remote RPC mismatch. It is not proven resolved by fixing RPC.
+
+Inspection identifies why the outer launch config acquires the default:
+TerminalService recreates a panel instance with `{attachPersistentProcess}`;
+TerminalInstance's shell-integration initialization fills missing executable/
+args from the default profile before creating/attaching the process. Successful
+attachment does not call the failed-attachment metadata-restoration helper.
+The editor serializer later reads that outer config. This matches both SQLite
+observations; it does not yet substitute for a dedicated metadata/fallback
+regression and the appropriate independent-fix workflow.
