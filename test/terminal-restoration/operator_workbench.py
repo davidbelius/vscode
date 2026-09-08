@@ -14,7 +14,7 @@ import uuid
 
 from harness_runtime import InfrastructureError, process_identity, read_json, write_json
 
-ACTIONS = ('command', 'shortcut', 'type', 'click', 'drag', 'wait-ready',
+ACTIONS = ('command', 'shortcut', 'type', 'click', 'drag', 'workspace-setting', 'wait-ready',
            'close', 'crash', 'reopen', 'capture', 'finish')
 
 
@@ -33,6 +33,8 @@ def validate(request, metadata):
         count = 2 if action == 'click' else 4
         if not re.fullmatch(r'\d+(?:\.\d+)?(?:,\d+(?:\.\d+)?){' + str(count - 1) + '}', value):
             raise InfrastructureError('Mouse input requires finite non-negative comma-separated coordinates')
+    if action == 'workspace-setting' and not re.fullmatch(r'[A-Za-z][A-Za-z0-9_.]*=(?:true|false)', value):
+        raise InfrastructureError('Workspace setting requires a boolean setting.id=true|false')
     if action == 'reopen' and value:
         target = Path(value).resolve()
         if not target.is_relative_to(Path(metadata['base']).resolve()) or not target.exists():

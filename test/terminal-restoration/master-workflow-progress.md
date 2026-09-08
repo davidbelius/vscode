@@ -2,6 +2,23 @@
 
 ## Current outermost loop — automatic harness improvement (2026-09-07)
 
+2026-09-08 09:57 UTC checkpoint: paused product work for harness repair0948.
+Retained diagnostic failure09:25:01 plus wrapper quoting09:47:55 and wrong
+Settings click09:48:25 reached the third-in30min trigger. It was assessed late;
+a further inline-JS observation failed09:50:53 before the actual pause. See
+`harness-repair-cycle-20260908-0948.md`; keep all timestamps, not just the latest.
+Windows operatorr1 finished09:51:35; controller1485541/child1488039 are gone.
+No Windows missing-PTY close/reopen occurred and no product failure established.
+
+Canonical tooling regression checkpointef6d1c5607a preserves new Settings
+helper expectations. Shared read-only DOM observer and single-dispatch native
+Settings helper now pass5 Python scenarios (including failure subcases) and4
+JavaScript observer controls locally. Operator uses a validated
+`workspace-setting setting.id=false` request, not nested ad-hoc source strings.
+Pending: full harness units, Arch qualification and fresh local/Windows smoke
+plus real Settings probes before automatic product-workflow resumption. Original
+Windows profile/evidence is preserved. Personal installs unchanged.
+
 2026-09-08 09:35 UTC live checkpoint: fresh Windows smoke PASSED09:32:24,
 qualifying the reopened collector repair. Native operator is ready:
 `~/missing-pty-setting-windows-20260908-r1`, controller1485541/start32339284,

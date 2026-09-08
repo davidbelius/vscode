@@ -50,6 +50,15 @@ class OperatorTests(unittest.TestCase):
         with self.assertRaises(InfrastructureError): operator.validate(self.request('click', '1,2'), self.meta)
         operator.validate(self.request('finish'), self.meta)
 
+    def test_workspace_boolean_setting_is_data_not_code(self):
+        operator.validate(self.request('workspace-setting', 'terminal.integrated.enablePersistentSessions=false'), self.meta)
+        for value in ('', 'terminal.integrated.enablePersistentSessions', 'a=null', 'a=true; exit', 'a="false"'):
+            with self.subTest(value=value), self.assertRaises(InfrastructureError):
+                operator.validate(self.request('workspace-setting', value), self.meta)
+        self.meta['window_state'] = 'closed'
+        with self.assertRaises(InfrastructureError):
+            operator.validate(self.request('workspace-setting', 'a=true'), self.meta)
+
     def prepare_live_metadata(self):
         directory = self.root / 'operator'
         directory.mkdir()

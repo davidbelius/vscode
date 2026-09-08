@@ -27,6 +27,10 @@ operator_workbench() {
       type) gui_type "$value" >"$artifacts/$phase.log" 2>&1 || status=$? ;;
       click) gui_click "$value" >"$artifacts/$phase.log" 2>&1 || status=$? ;;
       drag) gui_drag "$value" >"$artifacts/$phase.log" 2>&1 || status=$? ;;
+      workspace-setting)
+        source "$(dirname "${BASH_SOURCE[0]}")/gui-settings.sh"
+        set_workspace_boolean_setting "${value%=*}" "${value##*=}" >"$artifacts/$phase.log" 2>&1 || status=$?
+        ;;
       wait-ready) wait_for_workbench >"$artifacts/$phase.log" 2>&1 || status=$? ;;
       close)
         close_test_window_gracefully >"$artifacts/$phase.log" 2>&1 || status=$?
