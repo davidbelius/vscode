@@ -150,3 +150,33 @@ source trees, test profiles/evidence and personal installations were not
 removed. Restore from this exact archive in its parent only after checking
 its hash, available space and absence of the original destination, using the
 tar ACL/xattr extraction procedure above. Do not extract over a newer output.
+
+## Two inactive Insiders controls archived —19:28–19:30UTC
+
+Before the final Windows cases, disk headroom was1.7GiB. Two inactive1.6GiB
+desktop controls in
+`/home/vscode-patch-agent/src/vscode-hidden-client-integration-work` were
+archived sequentially using single-threaded zstd. These are neither current
+f884/50fa packages nor source trees or installed servers.
+
+| Removed unpacked directory | Retained `.tar.zst` archive SHA256 |
+| --- | --- |
+| `VSCode-linux-x64-control-5c600f8a6f` | `bf5163e43e7a9d0539a4530a4181d478057d3b871c0db1cc1242bdb46c939f70` |
+| `VSCode-linux-x64-control-8ffbb3e4ba` | `dc04455cbdfd5da341d17708a616068ab9ceca763f923371e19b818186e7bc35` |
+
+The read-only archives are in that same parent, each named after the exact
+directory with `.tar.zst` appended. Product commits are respectively
+5c600f8a6f101337444d519286c0e064b7c68422 and
+8ffbb3e4ba4ba4a51318e4be0571ff7d153d1fb5, both1.138.0.
+Physical directory/ownership/no-portable-data checks passed. Each full tar
+ACL/xattr comparison passed twice before exact-path removal. Executable fuser
+checks found no users. The supplementary5c600 process search printed its own
+maintenance shell rather than an application; subsequent checks explicitly
+exclude ancestors and use conditional refusal (shell `!` alone is not an
+errexit guard). No test attempt or product assertion failed during this work.
+
+Free space afterward4.0GiB, about2.3GiB recovered. Current clients/servers,
+all source/history, personal profiles and failure artifacts are untouched.
+Restore either archive with the documented tar ACL/xattr extraction procedure
+in this parent, only after validating its hash, available space and absence
+of the original destination. Do not extract over another package.
