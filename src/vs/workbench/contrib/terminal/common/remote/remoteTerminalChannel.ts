@@ -317,6 +317,11 @@ export class RemoteTerminalChannelClient implements IPtyHostController {
 	}
 
 	getRevivedPtyNewId(id: number): Promise<number | undefined> {
+		// Diagnosis only: preserve the existing wire call so this branch stays red.
+		this._logService.trace('[remote-revival-workspace-diagnosis]', {
+			workspaceId: this._workspaceContextService.getWorkspace().id,
+			wireArguments: [id]
+		});
 		return this._channel.call(RemoteTerminalChannelRequest.GetRevivedPtyNewId, [id]);
 	}
 
