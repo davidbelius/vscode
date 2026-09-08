@@ -2,6 +2,17 @@
 
 ## Current outermost loop — automatic harness improvement (2026-09-07)
 
+2026-09-08 04:44:25 UTC: new integrationcd2813d0f10 completed its guarded source
+gate: typecheck/layers/transpile,1245 Electron tests/15 pending, then the desktop
+storage regression. Controller1259333 and its child are gone; no build or GUI
+job is currently live. Evidence is in
+`evidence/source-revival-workspace-integration-20260908-r1`. Next prepare the
+isolated new integration packages with the guarded runner, preserving08c61 as
+the known failing control, then execute focused/full enabled GUI gates. The
+metadata/fallback invariant and Stable-only audit remain unresolved. The
+automatic harness repair cycle is qualified/handled; retained history still
+applies to each new failure. No overall product/freestyle/handoff pass claimed.
+
 2026-09-08 04:40 UTC checkpoint (supersedes the historical entries below):
 
 - The requested automatic harness outer loop is recorded in AGENT.md and the
