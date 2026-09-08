@@ -144,3 +144,26 @@ pass on ArchSurface. Live GUI qualification of these combined changes is
 selected cases and a fresh Windows GUI smoke gate. No accepted candidate,
 full matrix, or personal installation has been replaced.
 
+## Qualification passed; automatic resumption
+
+Windows r4 passed both selected cases and its smoke gate at **01:05:43 UTC**
+(383.4 seconds). The exact native profile-dropdown case retained all three
+names and original session/client identities initially, after Reload Window,
+and after full GUI close/reopen. Its artifacts are copied under
+`evidence/gui-profile-menu-20260908/r4`; final screenshot and exact-name/client
+receipts were inspected. The native mixed Save Workspace As case also passed;
+its state/evidence is under `evidence/harness-workspace-lookup-20260908/r4`.
+
+Local qualification passed the same two cases and its smoke gate at
+**01:11:24 UTC** (208.5 seconds),
+`~/harness-workspace-profile-insiders-local-20260908-r1`.
+Profile-case evidence is under `evidence/gui-profile-menu-20260908/local-r1`.
+All qualification controllers/children have exited. These focused passes
+qualify the repair; they are not complete integration acceptance.
+
+The workflow automatically resumed with fresh full Insiders local run
+`~/master-complete-insiders-local-20260908-r2`, using the expanded 28-case
+suite and frozen tooling from 1f7660f4051. Retain the failure history above.
+Next are full Insiders Windows, both full Stable lanes, fresh Windows
+freestyle, and exact personal handoff after all gates. Linux → Remote SSH
+remains SKIPPED (user-disabled).

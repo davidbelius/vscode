@@ -24,6 +24,14 @@ Sessions 0.22.2 (d126675ff9cf2093199006855fc3106a842f9638).
 - Linux → Remote SSH is **SKIPPED (user-disabled)** for current qualification.
 - Fresh Windows freestyle acceptance and final personal handoff remain pending.
 
+September 8 update: harness repair qualification passed locally and on
+Windows → Remote SSH, including the new explicit profile-dropdown/panel-name
+case with reload and GUI close/reopen. The expanded suite has 28 cases.
+Fresh Insiders local full is running at
+`~/master-complete-insiders-local-20260908-r2`; its status must be checked,
+not inferred from this document. Both release lines still require complete
+expanded matrices. Details: `harness-workspace-lookup-20260908.md`.
+
 Use `master-workflow-progress.md` and identity-checked run status for current
 jobs; this file does not prove a process remains live. No newer personal
 installation has been accepted by these partial results.
