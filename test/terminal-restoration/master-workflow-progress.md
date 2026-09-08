@@ -2,6 +2,29 @@
 
 ## Current outermost loop — automatic harness improvement (2026-09-07)
 
+2026-09-08 18:50UTC checkpoint: same Windows full r1 controller1990585/
+start35567413 and matrixchild1992893/start35580837 are LIVE. Nine of32 cases
+now PASS: packaged server, hidden-client3cycles, title/process reattachment,
+restored panel→editor, panel/editor explicit relaunch, and0s/4s/settled close
+timings. The causal missing-PTY editor-title case is running. No new product
+anomaly or harness failure is recorded. Final reattachment, panel→editor,
+both relaunch and0s/4s screenshots have been copied and inspected: expected
+names/placement/visible terminal counts and complete prompts, no duplicate or
+error dialog. Long panel labels are visually truncated by the normal UI;
+their full exact names and tmux identities are checked separately by the
+regression assertions. Earlier smoke frame4 was also inspected: the real
+remote README is open and connected. Partial evidence is copied to workspace;
+keep original profiles on hosts and recopy final results after completion.
+
+Disk is steady at about1.9GiB, no build or second GUI run is active. Both full
+Insiders lanes and the full Stable local lane already passed; do not rerun
+them without a change that invalidates their evidence. Remaining: finish this
+full Windows suite, inspect final artifacts/cleanup, fresh Windows freestyle
+on unchanged50fa+VSIX0.22.2, then exact personal installation/rollback/permanent
+launcher tests. The manual operator protocol has been reviewed for that later
+round; no exploration script or parallel operator was started. The goal
+remains active and the personal installation is unchanged.
+
 2026-09-08 18:31UTC live update: Windows full r1's own GUI smoke PASS18:30:29
 (all4 Reload/native-close cycles,3reopens, keyboard/mouse/screenshots).
 The full matrix started18:30:30: child1992893/start35580837 beneath the same

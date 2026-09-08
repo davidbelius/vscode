@@ -3,7 +3,7 @@
 Candidate: `50faeb0d141850041688e5fc8f8f97bc05938517`, branch
 `stable/integration-terminal-restoration-verified-backports-current` in the
 canonical `/workspace/vscode_repo` (linked worktree under `/home/dev`).
-This document records source qualification, not release or GUI acceptance.
+This document records source and partial GUI qualification, not release acceptance.
 No user fork was pushed to GitHub; the ArchSurface build mirror has the branches.
 
 ## Composition and independent backports
@@ -82,9 +82,18 @@ and show complete panel/editor prompts. Evidence is retained under the
 same-named workspace directories. Windows setup repair1645 is qualified; its
 failed attempts and corrected bootstrap/signing checks remain documented.
 
-Remaining: comprehensive GUI suites in local and Windows-to-SSH, then fresh
-Windows freestyle with Terminal Sessions0.22.2; then exact personal installation
-testing and recoverable handoff. Linux-to-SSH is skipped by the user's override.
+The full local32-case suite plus its own GUI smoke passed18:22:19UTC in
+`~/stable-verified-backports-full-local-20260908-r1` (1951.0seconds). All run
+processes exited, with no new harness/product failure. Final evidence is copied
+to workspace; relevant final screenshots were inspected, including matching
+first/no-input5s early-close frames showing complete editor and panel prompts.
+
+The full Windows-to-SSH r1 is live under
+`~/stable-verified-backports-full-windows-20260908-r1`; its GUI smoke passed
+18:30:29UTC. This is not yet comprehensive Windows acceptance. Remaining:
+complete that suite, then fresh Windows freestyle with Terminal Sessions0.22.2;
+then exact personal installation testing and recoverable handoff.
+Linux-to-SSH is skipped by the user's override.
 No current personal installation/profile has been replaced.
 
 The initial panel-paint allegation was withdrawn16:25UTC after reopening the
