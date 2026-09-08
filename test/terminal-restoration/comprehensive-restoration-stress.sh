@@ -37,6 +37,7 @@ sha256sum "$0" "$native" "$terminal_sessions" \
   "$script_dir/windows-vm-process-observer.sh" \
   "$script_dir/desktop-process-observer.py" \
   "$script_dir/gui-palette-input.sh" "$script_dir/install-windows-vm-gui-input-task.ps1" \
+  "$script_dir/gui-terminal-profile.sh" "$script_dir/native_tmux_namespace.py" \
   "$script_dir/graceful-test-window-close.sh" \
   "$script_dir/layout-matches.sh" \
   "$script_dir/windows_matrix_processes.py" "$script_dir/windows-vm-stop-scoped.sh" \
@@ -160,6 +161,14 @@ run_case terminal-sessions-exact-gui-workflow env "${common[@]}" \
   VSCODE_RESTART_MODE=graceful VSCODE_TS_TEST_MODE=exact-gui-workflow \
   VSCODE_TS_HANDOFF_BASE="$root/terminal-sessions-exact-gui-workflow-state" \
   "$terminal_sessions" 19512
+
+# Keep explicit native '+' dropdown coverage separate from palette creation.
+# Two profile-created terminals plus the seed retain exact panel names through
+# both Reload Window and a real native GUI close/reopen.
+run_case terminal-sessions-profile-panel-restarts env "${common[@]}" \
+  VSCODE_RESTART_MODE=graceful VSCODE_TS_TEST_MODE=profile-panel-restarts \
+  VSCODE_TS_HANDOFF_BASE="$root/terminal-sessions-profile-panel-restarts-state" \
+  "$terminal_sessions" 19526
 
 # This is the user's historically flaky workflow: create a persistent session
 # in the terminal panel, rename it through VS Code's visible rename prompt,

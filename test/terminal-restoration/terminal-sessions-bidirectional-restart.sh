@@ -233,6 +233,7 @@ gui_click() {
 }
 
 source "$(dirname "${BASH_SOURCE[0]}")/gui-palette-input.sh"
+source "$(dirname "${BASH_SOURCE[0]}")/gui-terminal-profile.sh"
 source "$(dirname "${BASH_SOURCE[0]}")/layout-matches.sh"
 
 command() {
@@ -748,14 +749,20 @@ phase=create-and-move
 launch
 target_sessions=2
 case ${VSCODE_TS_TEST_MODE:-basic} in
-  comprehensive|duplicate-id|exact-gui-workflow|save-workspace-panel-layout) target_sessions=3 ;;
+  comprehensive|duplicate-id|exact-gui-workflow|save-workspace-panel-layout|profile-panel-restarts) target_sessions=3 ;;
   panel-renamed-restart) target_sessions=1 ;;
 esac
 for _ in $(seq 1 4); do
   session_count=$(indexed_session_count)
   [[ "$session_count" -ge "$((initial_session_count + target_sessions))" ]] && break
   before_command_count=$session_count
-  command "$create_terminal_command"
+  if [[ ${VSCODE_TS_TEST_MODE:-} == profile-panel-restarts && $session_count -gt $initial_session_count ]]; then
+    create_terminal_from_profile_gui 'Persistent Session'
+  else
+    # Seed one panel terminal so opening the menu does not implicitly create
+    # an unrelated default shell. The next two use the actual '+' dropdown.
+    command "$create_terminal_command"
+  fi
   # The first command can also be the remote extension's activation event.
   # On a cold Windows -> SSH server that activation scans optional agent hooks
   # and may take several seconds. Do not issue more create commands (or declare
@@ -769,6 +776,9 @@ for _ in $(seq 1 4); do
   # can otherwise intercept the next command-palette sequence.
   gui_shortcut escape >/dev/null 2>&1 || true
   sleep .5
+  if [[ ${VSCODE_TS_TEST_MODE:-} == profile-panel-restarts && $session_count -gt $before_command_count ]]; then
+    rename_active_terminal "profile-panel-$((session_count - initial_session_count))"
+  fi
 done
 session_count=$(indexed_session_count)
 created_session_count=$((session_count - initial_session_count))
@@ -779,6 +789,39 @@ if [[ "$created_session_count" -ne "$target_sessions" ]]; then
   exit 1
 fi
 record_expected_tmux_sessions "$target_sessions"
+
+if [[ ${VSCODE_TS_TEST_MODE:-} == profile-panel-restarts ]]; then
+  for transition in initial reload close-reopen; do
+    phase=profile-panel-$transition
+    if [[ $transition == reload ]]; then
+      before_reload_time_origin=$("$driver" --port "$port" eval 'performance.timeOrigin' |
+        jq -r '.result.result.value')
+      command 'Developer: Reload Window'
+      wait_for_workbench "$before_reload_time_origin"
+    elif [[ $transition == close-reopen ]]; then
+      close_test_window_gracefully
+      phase=profile-panel-close-reopen
+      launch
+    fi
+    wait_for 'panel=[0-9]*,[0-9]*,[0-9]* editor=none'
+    wait_for_tmux_clients 3
+    phase=profile-panel-$transition
+    "$driver" --port "$port" screenshot "$artifacts/$phase.png"
+    "$driver" --port "$port" text >"$artifacts/$phase.txt"
+    "$driver" --port "$port" eval \
+      '[...document.querySelectorAll(".terminal-tabs-entry")].map(e=>(e.querySelector(".label-name")?.textContent||e.textContent).trim()).sort()' \
+      >"$artifacts/$phase-names.json"
+    if ! jq -e '.result.result.value == ["profile-panel-1","profile-panel-2","profile-panel-3"]' \
+      "$artifacts/$phase-names.json" >/dev/null; then
+      printf 'FAIL: profile-created panel terminals lost names at %s\n' "$transition" | tee -a "$artifacts/results.log"
+      exit 1
+    fi
+    printf 'PASS: profile-menu terminals retained exact panel names and tmux clients at %s\n' "$transition" |
+      tee -a "$artifacts/results.log"
+  done
+  kill_build
+  exit 0
+fi
 
 if [[ ${VSCODE_TS_TEST_MODE:-basic} == panel-renamed-restart ]]; then
   panel_name=${VSCODE_TS_PANEL_NAME:-panel-persistent-name}
