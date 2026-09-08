@@ -15,7 +15,7 @@ import uuid
 from harness_runtime import InfrastructureError, process_identity, read_json, write_json
 
 ACTIONS = ('command', 'shortcut', 'type', 'click', 'drag', 'workspace-setting', 'wait-ready',
-           'close', 'crash', 'reopen', 'capture', 'finish')
+           'close', 'crash', 'reopen', 'capture', 'capture-os', 'finish')
 
 
 def validate(request, metadata):
@@ -27,7 +27,7 @@ def validate(request, metadata):
         raise InfrastructureError('Invalid operator action or value')
     if action in ('command', 'shortcut', 'type', 'click', 'drag') and not value:
         raise InfrastructureError('This input action requires a value')
-    if action in ('close', 'crash', 'wait-ready', 'capture', 'finish') and value:
+    if action in ('close', 'crash', 'wait-ready', 'capture', 'capture-os', 'finish') and value:
         raise InfrastructureError('This action takes no value')
     if action in ('click', 'drag'):
         count = 2 if action == 'click' else 4

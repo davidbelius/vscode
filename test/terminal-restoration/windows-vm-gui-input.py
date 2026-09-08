@@ -321,6 +321,11 @@ def execute_request() -> None:
     request = json.loads(REQUEST.read_text(encoding="utf-8-sig"))
     result = {"id": request["id"], "ok": False}
     try:
+        if request["action"] == "capture_os":
+            from windows_window_capture import capture_request
+            result["capture"] = capture_request(request["value"], ROOT)
+            result["ok"] = True
+            return
         if request["action"] == "crash":
             result["lifecycle"] = crash_desktop(request["value"])
             result["ok"] = True

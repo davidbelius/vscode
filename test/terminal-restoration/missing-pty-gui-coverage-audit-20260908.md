@@ -97,3 +97,21 @@ the regression with causal assertions, and the applicable focused/matrix gates.
 The warning also reopened diagnostic-collector qualification; see
 `harness-repair-cycle-20260908-0925.md`. It did not invalidate the independently
 captured original log or successful local product observation.
+
+## Windows real-GUI reduction reached fallback —10:13UTC
+
+Run `~/missing-pty-setting-windows-20260908-r2` demonstrates the same causal
+path: explicit tmux1→rename`fallback-a`→editor→Workspace persistence off→normal
+close/reopen. At10:13:01 the old client1508721 was gone while serialized editor
+ID192 and original tmux shell1508723 remained. After reopening the Windows log
+explicitly records failed attachment to ID192, and replacement client1511752
+uses the same pane%1666/shell/cwd. The editor retained its name and location,
+without a panel duplicate. All actions were native GUI input; no storage or
+internal-service mutation was used.
+
+The initial editor surface was blank until further input. This prevents an
+unqualified pass: see `missing-pty-initial-output-observation-20260908.md` for
+screenshots, follow-up input and the unresolved rendering-versus-capture
+classification. Do not discard the successful causal-path evidence, but do
+not treat the later visible prompt as proof that initial rendering was correct.
+Regression strengthening and this observation's classification remain OPEN.

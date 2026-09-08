@@ -2,6 +2,29 @@
 
 ## Current outermost loop — automatic harness improvement (2026-09-07)
 
+2026-09-08 10:28 UTC checkpoint: Windows missing-PTYr2 reached the real
+fallback path. Old client1508721/start32565139 gone after normal GUI close,
+saved editorID192/name`fallback-a`/original tmux command retained, warning
+explicitly tied to that old ID, replacement client1511752 on unchanged
+pane%1666/shell1508723. However, initial editor content was blank until further
+GUI input. Name/location/session recovery is demonstrated, but this is NOT
+an unqualified pass. See `missing-pty-initial-output-observation-20260908.md`.
+No additional logical product defect or harness failure is classified yet;
+distinguish real rendering/output from CDP screenshot/canvas readback first.
+
+Operatorr2 finished10:21:38; controller1504165 and operator1506540 are gone.
+Evidence copied including before/closed/after snapshots and blank/later frames;
+full profiles remain on Arch/Windows. No GUI/build job is currently running.
+New diagnostic-only `capture-os` operator action is implemented but NOT yet
+qualified on Windows: it uses existing interactive pythonw worker, captures
+physical screen pixels without focus/resize/redraw, checks PID/creation/app
+against the existing scoped process token, and refuses another foreground
+window.4 PNG/scope tests,11 native-input tests and8 operator tests PASS locally.
+Stage and qualify on a fresh Windows operator before relying on these pixels.
+Do not modify old frozen runs. Repair0948 remains qualified10:05:32; there has
+been no new actual harness failure since qualification. Product acceptance and
+Stable backport/handoff remain on hold for the open coverage/anomaly controls.
+
 2026-09-08 10:06 UTC checkpoint: repair0948 QUALIFIED10:05:32. Local and
 Windows real GUI smoke/off-on Workspace Settings probes passed; screenshots
 inspected, workspace JSON confirmed, no qualification failures. See the0948

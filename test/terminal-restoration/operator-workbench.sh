@@ -3,6 +3,24 @@
 # Licensed under the MIT License. See License.txt in the project root for license information.
 # Explicit manual input, using the scenario's already-qualified GUI/lifecycle
 # functions. No scripted exploration, product assertions, or acceptance claim.
+operator_capture_os() {
+  local token result remote_image expected_hash
+  if [[ -z ${external_gui_input:-} || -z ${VSCODE_EXTERNAL_PROCESS_OBSERVER:-} ]]; then
+    printf 'OS pixel capture currently requires the Windows adapter.\n' >&2
+    return 2
+  fi
+  token=$("$VSCODE_EXTERNAL_PROCESS_OBSERVER" capture) || return 2
+  result=$("$external_gui_input" capture_os "$token") || return 2
+  printf '%s\n' "$result" >"$artifacts/$phase-native.json"
+  remote_image=$(jq -er '.capture.path' <<<"$result") || return 2
+  remote_image=${remote_image//\\//}
+  expected_hash=$(jq -er '.capture.sha256' <<<"$result") || return 2
+  scp -q -i "$VSCODE_WINDOWS_KEY" -o BatchMode=yes -o IdentitiesOnly=yes \
+    -o StrictHostKeyChecking=yes -o ConnectTimeout=10 \
+    "$VSCODE_WINDOWS_VM:$remote_image" "$artifacts/$phase.png" || return 2
+  [[ $(sha256sum "$artifacts/$phase.png" | cut -d ' ' -f1) == "$expected_hash" ]] || return 2
+}
+
 operator_workbench() {
   local root=${VSCODE_OPERATOR_ROOT:?Missing operator run root}
   local protocol="$(dirname "${BASH_SOURCE[0]}")/operator_workbench.py"
@@ -49,6 +67,7 @@ operator_workbench() {
         "$driver" --port "$port" screenshot "$artifacts/$phase.png" >"$artifacts/$phase.log" 2>&1 || status=$?
         "$driver" --port "$port" text >"$artifacts/$phase.txt" 2>>"$artifacts/$phase.log" || status=$?
         ;;
+      capture-os) operator_capture_os >"$artifacts/$phase.log" 2>&1 || status=$? ;;
       finish) ;;
       *) status=2 ;;
     esac
