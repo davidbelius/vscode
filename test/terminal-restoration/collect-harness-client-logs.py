@@ -13,11 +13,17 @@ def collect(profile):
     logs = {}
     for session in sessions:
         for path in session.rglob("*.log"):
-            if path.name not in ("renderer.log", "exthost.log", "main.log") and "Remote - SSH" not in path.name: continue
+            if path.name not in ("renderer.log", "exthost.log", "main.log", "terminal.log", "ptyhost.log") and "Remote - SSH" not in path.name: continue
             with path.open("rb") as stream:
                 stream.seek(max(0, path.stat().st_size - 128 * 1024))
                 lines = stream.read(128 * 1024).decode("utf-8", errors="replace").splitlines()
-            if "Remote - SSH" not in path.name:
+            if path.name in ("terminal.log", "ptyhost.log"):
+                # Terminal trace records can contain a complete environment or
+                # serialized buffer. Match logger severity/message prefixes,
+                # never keywords occurring inside those payloads.
+                record = r"^(?:\d{4}-\d{2}-\d{2} \S+ )?(?:\[(?:error|warn)\] |\[info\] Revived process, old id )"
+                lines = [line for line in lines if re.match(record, line)]
+            elif "Remote - SSH" not in path.name:
                 lines = [line for line in lines if re.search(r"error|warn|resolveAuthority|reconnect|Extension host", line, re.I)]
             lines = ["[credential-bearing log line omitted]" if re.search(r"connectionToken|token==|password|authorization", line, re.I) else line for line in lines]
             logs[str(path.relative_to(root))] = lines[-120:]

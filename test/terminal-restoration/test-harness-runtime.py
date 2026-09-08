@@ -397,6 +397,18 @@ class HarnessTests(unittest.TestCase):
         self.assertEqual(status, 0)
         self.assertEqual((self.root / "build.log").read_text().strip(), "found source")
 
+    def test_client_logs_include_terminal_attachment_diagnostics_without_environment_dumps(self):
+        session = self.root / 'logs' / '20260908T090000'
+        session.mkdir(parents=True)
+        attachment = '[warn] Attach to process failed for terminal {"id":41}'
+        revival = '2026-09-08 09:00:01.123 [info] Revived process, old id workspace-41 -> new id 7'
+        (session / 'terminal.log').write_text(attachment + '\n[trace] environment={"fixture":"error reconnect [warn]"}\n')
+        (session / 'ptyhost.log').write_text(revival + '\n[warn] connectionToken=fixture-secret\n')
+        self.assertEqual(client_logs.collect(self.root), {
+            str(Path('20260908T090000/terminal.log')): [attachment],
+            str(Path('20260908T090000/ptyhost.log')): [revival, '[credential-bearing log line omitted]'],
+        })
+
     def test_real_existing_matrix_lock_blocks_new_controller(self):
         with patch.dict(os.environ, {"XDG_RUNTIME_DIR": str(self.root)}):
             lock = harness.acquire_lock()
