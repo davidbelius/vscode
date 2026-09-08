@@ -99,7 +99,7 @@ export class TerminalInputSerializer implements IEditorSerializer {
 				// When the revived pty is unavailable, this launch configuration is
 				// used to recreate the process. Preserve an explicit editor rename as
 				// its initial name instead of reverting to a generated profile name.
-				name: instance.titleSource === TitleEventSource.Api ? instance.title : shellLaunchConfig.name,
+				name: staticTitle ?? (instance.titleSource === TitleEventSource.Api ? instance.title : shellLaunchConfig.name),
 				executable: shellLaunchConfig.executable,
 				args: shellLaunchConfig.args,
 				cwd: shellLaunchConfig.cwd,

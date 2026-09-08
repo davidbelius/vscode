@@ -3,9 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { fail, strictEqual } from 'assert';
-import { Emitter } from '../../../../../base/common/event.js';
+import { deepStrictEqual, fail, strictEqual } from 'assert';
 import { DeferredPromise, timeout } from '../../../../../base/common/async.js';
+import { CancellationToken } from '../../../../../base/common/cancellation.js';
+import { Emitter, Event } from '../../../../../base/common/event.js';
 import { runWithFakedTimers } from '../../../../../base/test/common/timeTravelScheduler.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
 import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
@@ -17,11 +18,12 @@ import { TerminalService } from '../../browser/terminalService.js';
 import { TERMINAL_CONFIG_SECTION } from '../../common/terminal.js';
 import { IRemoteAgentService } from '../../../../services/remote/common/remoteAgentService.js';
 import { workbenchInstantiationService } from '../../../../test/browser/workbenchTestServices.js';
-import type { IConfigurationChangeEvent } from '../../../../../platform/configuration/common/configuration.js';
 import { IDidEnterWorkspaceEvent, IWorkspaceEditingService } from '../../../../services/workspaces/common/workspaceEditing.js';
 import { IStorageService, StorageScope } from '../../../../../platform/storage/common/storage.js';
 import { TerminalStorageKeys } from '../../common/terminalStorageKeys.js';
-import { ShutdownReason } from '../../../../services/lifecycle/common/lifecycle.js';
+import { ConfigurationTarget, type IConfigurationChangeEvent } from '../../../../../platform/configuration/common/configuration.js';
+import { ILifecycleService, ShutdownReason } from '../../../../services/lifecycle/common/lifecycle.js';
+import { TestLifecycleService } from '../../../../test/common/workbenchTestServices.js';
 
 suite('Workbench - TerminalService', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
@@ -58,45 +60,9 @@ suite('Workbench - TerminalService', () => {
 
 		terminalService = store.add(instantiationService.createInstance(TerminalService));
 		instantiationService.stub(ITerminalService, terminalService);
+		// TerminalService registers its editor stylesheet on the next turn. Let
+		// that registration complete so suite disposal owns it deterministically.
 		await timeout(0);
-	});
-
-	test('rewrites remote terminal layout after revived process ids change', async () => {
-		let persistedLayout: ITerminalsLayoutInfoById | undefined;
-		const backend = {
-			getTerminalLayoutInfo: async () => ({
-				tabs: [{
-					isActive: true,
-					activePersistentProcessId: 504,
-					terminals: [{ relativeSize: 1, terminal: { id: 504, isOrphan: true } }]
-				}],
-				background: []
-			}) as unknown as ITerminalsLayoutInfo,
-			reduceConnectionGraceTime: async () => undefined,
-			setTerminalLayoutInfo: async (layout: ITerminalsLayoutInfoById | undefined) => { persistedLayout = layout; },
-		} satisfies Partial<ITerminalBackend>;
-		Reflect.set(terminalService, '_environmentService', { remoteAuthority: 'ssh-remote+test' });
-		instantiationService.stub(ITerminalInstanceService, 'getBackend', async () => backend as unknown as ITerminalBackend);
-		Reflect.set(terminalService, '_primaryBackend', backend);
-		Reflect.set(terminalService, '_terminalGroupService', {
-			groups: [{
-				getLayoutInfo: () => ({
-					isActive: true,
-					activePersistentProcessId: 507,
-					terminals: [{ relativeSize: 1, terminal: 507 }]
-				})
-			}],
-			activeGroup: undefined,
-		});
-		Reflect.set(terminalService, '_recreateTerminalGroups', async () => []);
-		Reflect.set(terminalService, '_attachProcessLayoutListeners', () => undefined);
-
-		await runWithFakedTimers({}, async () => {
-			await Reflect.apply(Reflect.get(terminalService, '_reconnectToRemoteTerminals'), terminalService, []);
-		});
-
-		strictEqual(persistedLayout?.tabs[0].terminals[0].terminal, 507,
-			'the durable remote layout must be rewritten with the revived process id');
 	});
 
 	test('persists terminal process state and topology after entering a saved workspace', async () => {
@@ -135,6 +101,259 @@ suite('Workbench - TerminalService', () => {
 			true,
 			'terminal topology must be staged in the new workspace storage for remote revival'
 		);
+	});
+
+	test('rewrites remote terminal layout after revived process ids change', async () => {
+		let persistedLayout: ITerminalsLayoutInfoById | undefined;
+		const backend = {
+			getTerminalLayoutInfo: async () => ({
+				tabs: [{
+					isActive: true,
+					activePersistentProcessId: 504,
+					terminals: [{ relativeSize: 1, terminal: { id: 504, isOrphan: true } }]
+				}],
+				background: []
+			}) as unknown as ITerminalsLayoutInfo,
+			reduceConnectionGraceTime: async () => undefined,
+			setTerminalLayoutInfo: async (layout: ITerminalsLayoutInfoById | undefined) => { persistedLayout = layout; },
+		} satisfies Partial<ITerminalBackend>;
+		Reflect.set(terminalService, '_environmentService', { remoteAuthority: 'ssh-remote+test' });
+		instantiationService.stub(ITerminalInstanceService, 'getBackend', async () => backend as unknown as ITerminalBackend);
+		Reflect.set(terminalService, '_primaryBackend', backend);
+		Reflect.set(terminalService, '_terminalGroupService', {
+			instances: [],
+			groups: [{
+				getLayoutInfo: () => ({
+					isActive: true,
+					activePersistentProcessId: 507,
+					terminals: [{ relativeSize: 1, terminal: 507 }]
+				})
+			}],
+			activeGroup: undefined,
+		});
+		Reflect.set(terminalService, '_recreateTerminalGroups', async () => []);
+		Reflect.set(terminalService, '_attachProcessLayoutListeners', () => undefined);
+
+		await runWithFakedTimers({}, async () => {
+			await Reflect.apply(Reflect.get(terminalService, '_reconnectToRemoteTerminals'), terminalService, []);
+		});
+
+		strictEqual(persistedLayout?.tabs[0].terminals[0].terminal, 507,
+			'the durable remote layout must be rewritten with the revived process id');
+	});
+
+	for (const attachmentDelay of [1, 3000]) {
+		test(`closing during panel attachment retains all revivable processes (${attachmentDelay}ms attachment)`, async () => {
+			await configurationService.setUserConfiguration(TERMINAL_CONFIG_SECTION, {
+				enablePersistentSessions: true,
+				persistentSessionReviveProcess: 'onExitAndWindowClose',
+			});
+			configurationService.onDidChangeConfigurationEmitter.fire({
+				source: ConfigurationTarget.USER,
+				change: { keys: ['terminal.integrated.persistentSessionReviveProcess'], overrides: [] },
+				affectsConfiguration: () => true,
+				affectedKeys: new Set(['terminal.integrated.persistentSessionReviveProcess'])
+			});
+			const processReady = new DeferredPromise<void>();
+			const expected = [41, 42, 43];
+			let attached = false;
+			let persisted = [...expected];
+			let persistenceCalls = 0;
+			const instances = expected.map(id => ({
+				...createTerminalInstance(),
+				instanceId: id,
+				get persistentProcessId() { return attached ? id : undefined; },
+				onIconChanged: Event.None,
+				processReady: processReady.p,
+				shellLaunchConfig: { attachPersistentProcess: { id, pid: id + 1000 } },
+			} as ITerminalInstance));
+			Reflect.set(terminalService, '_terminalGroupService', { instances, groups: [] });
+			Reflect.set(terminalService, '_primaryBackend', {
+				whenReady: Promise.resolve(),
+				// A real remote backend only adds each PTY after its attach RPC returns.
+				// GUI trace: shutdown serialized [] before attachToProcess completed.
+				persistTerminalState: async () => { persistenceCalls++; persisted = attached ? [...expected] : []; },
+			} satisfies Partial<ITerminalBackend>);
+			const lifecycle = instantiationService.invokeFunction(accessor => accessor.get(ILifecycleService)) as TestLifecycleService;
+			const vetoes: Promise<boolean>[] = [];
+			await runWithFakedTimers({}, async () => {
+				const attachment = timeout(attachmentDelay).then(async () => {
+					attached = true;
+					await processReady.complete();
+				});
+				lifecycle.fireBeforeShutdown({
+					reason: ShutdownReason.CLOSE,
+					veto: value => { vetoes.push(Promise.resolve(value)); },
+					finalVeto: () => { throw new Error('unexpected final veto'); }
+				});
+				await Promise.all(vetoes);
+				// A completion after the 2000ms shutdown deadline must not initiate a
+				// late replacement snapshot after the window has committed to closing.
+				await attachment;
+			});
+			deepStrictEqual({ persisted, persistenceCalls }, {
+				persisted: expected,
+				persistenceCalls: attachmentDelay < 2000 ? 1 : 0,
+			}, 'shutdown must preserve the complete snapshot, including after a late attachment');
+		});
+	}
+
+	test('shutdown after attachment saves matching process and layout identities', async () => {
+		await terminalService.whenConnected;
+		await configurationService.setUserConfiguration(TERMINAL_CONFIG_SECTION, {
+			enablePersistentSessions: true,
+			persistentSessionReviveProcess: 'onExitAndWindowClose',
+		});
+		configurationService.onDidChangeConfigurationEmitter.fire({
+			source: ConfigurationTarget.USER,
+			change: { keys: ['terminal.integrated.persistentSessionReviveProcess'], overrides: [] },
+			affectsConfiguration: () => true,
+			affectedKeys: new Set(['terminal.integrated.persistentSessionReviveProcess'])
+		});
+		// Windows trace: the first revive maps 5/6/7 to 8/9/10. Closing once
+		// attachment finishes must not pair the new buffer with the old layout.
+		let savedProcesses = [5, 6, 7];
+		let savedLayout = [5, 6, 7];
+		const currentIds = [8, 9, 10];
+		const instances = currentIds.map(id => ({
+			...createTerminalInstance(),
+			instanceId: id,
+			persistentProcessId: id,
+			processReady: Promise.resolve(),
+			onIconChanged: Event.None,
+			shellLaunchConfig: { attachPersistentProcess: { id, pid: id + 1000 } },
+		} as ITerminalInstance));
+		const group = { getLayoutInfo: () => ({ isActive: true, terminals: currentIds.map(terminal => ({ terminal, relativeSize: 1 / 3 })) }) };
+		Reflect.set(terminalService, '_terminalGroupService', { instances, groups: [group], activeGroup: group });
+		Reflect.set(terminalService, '_primaryBackend', {
+			whenReady: Promise.resolve(),
+			persistTerminalState: async (_token, layout) => {
+				savedProcesses = [...currentIds];
+				if (layout) {
+					savedLayout = layout.tabs.flatMap(tab => tab.terminals.map(item => item.terminal));
+				}
+			},
+			setTerminalLayoutInfo: async layout => { savedLayout = layout?.tabs.flatMap(tab => tab.terminals.map(item => item.terminal)) ?? []; },
+		} satisfies Partial<ITerminalBackend>);
+		const lifecycle = instantiationService.invokeFunction(accessor => accessor.get(ILifecycleService)) as TestLifecycleService;
+		const vetoes: Promise<boolean>[] = [];
+		await runWithFakedTimers({}, async () => {
+			lifecycle.fireBeforeShutdown({
+				reason: ShutdownReason.CLOSE,
+				veto: value => { vetoes.push(Promise.resolve(value)); },
+				finalVeto: () => { throw new Error('unexpected final veto'); }
+			});
+			await Promise.all(vetoes);
+		});
+		deepStrictEqual({ savedProcesses, savedLayout }, { savedProcesses: currentIds, savedLayout: currentIds });
+	});
+
+	test('terminal fixture supplies the icon event used by deferred editor styling', () => {
+		const instance = createTerminalInstance();
+		store.add(instance.onIconChanged(() => {}));
+	});
+
+	test('cancelled shutdown serialization preserves the previous complete recovery pair', async () => {
+		await terminalService.whenConnected;
+		await configurationService.setUserConfiguration(TERMINAL_CONFIG_SECTION, {
+			enablePersistentSessions: true,
+			persistentSessionReviveProcess: 'onExitAndWindowClose',
+		});
+		configurationService.onDidChangeConfigurationEmitter.fire({
+			source: ConfigurationTarget.USER,
+			change: { keys: ['terminal.integrated.persistentSessionReviveProcess'], overrides: [] },
+			affectsConfiguration: () => true,
+			affectedKeys: new Set(['terminal.integrated.persistentSessionReviveProcess'])
+		});
+		const oldIds = [5, 6, 7];
+		const currentIds = [8, 9, 10];
+		let savedProcesses = [...oldIds];
+		let savedLayout = [...oldIds];
+		let cancelled = false;
+		const serializing = new DeferredPromise<void>();
+		const releaseSerialization = new DeferredPromise<void>();
+		const instances = currentIds.map(id => ({
+			...createTerminalInstance(),
+			persistentProcessId: id,
+			processReady: Promise.resolve(),
+			shellLaunchConfig: { attachPersistentProcess: { id, pid: id + 1000 } },
+		} as ITerminalInstance));
+		const group = { getLayoutInfo: () => ({ isActive: true, terminals: currentIds.map(terminal => ({ terminal, relativeSize: 1 / 3 })) }) };
+		Reflect.set(terminalService, '_terminalGroupService', { instances, groups: [group], activeGroup: group });
+		Reflect.set(terminalService, '_primaryBackend', {
+			whenReady: Promise.resolve(),
+			persistTerminalState: async (token: CancellationToken = CancellationToken.None, layout?: ITerminalsLayoutInfoById) => {
+				await serializing.complete();
+				await releaseSerialization.p;
+				cancelled = token.isCancellationRequested;
+				if (!cancelled) {
+					savedProcesses = [...currentIds];
+					if (layout) {
+						savedLayout = layout.tabs.flatMap(tab => tab.terminals.map(item => item.terminal));
+					}
+				}
+			},
+			// Both real backends publish the client layout after this standalone
+			// RPC, before a subsequent process serialization can be cancelled.
+			setTerminalLayoutInfo: async layout => { savedLayout = layout?.tabs.flatMap(tab => tab.terminals.map(item => item.terminal)) ?? []; },
+		} satisfies Partial<ITerminalBackend>);
+		await runWithFakedTimers({}, async () => {
+			const shutdown = Reflect.apply(Reflect.get(terminalService, '_onBeforeShutdownAsync'), terminalService, [ShutdownReason.CLOSE]) as Promise<boolean>;
+			await serializing.p;
+			await shutdown;
+			await releaseSerialization.complete();
+			await timeout(0);
+		});
+		deepStrictEqual({ savedProcesses, savedLayout, cancelled }, { savedProcesses: oldIds, savedLayout: oldIds, cancelled: true });
+	});
+
+	test('layout persistence does not publish an incompletely attached restored group', async () => {
+		await configurationService.setUserConfiguration(TERMINAL_CONFIG_SECTION, { enablePersistentSessions: true });
+		configurationService.onDidChangeConfigurationEmitter.fire({
+			source: ConfigurationTarget.USER,
+			change: { keys: ['terminal.integrated.enablePersistentSessions'], overrides: [] },
+			affectsConfiguration: () => true,
+			affectedKeys: new Set(['terminal.integrated.enablePersistentSessions'])
+		});
+		const instance = {
+			...createTerminalInstance(),
+			onIconChanged: Event.None,
+			persistentProcessId: undefined,
+			shellLaunchConfig: { attachPersistentProcess: { id: 41, pid: 1041 } },
+		} as ITerminalInstance;
+		const group = { getLayoutInfo: () => ({ isActive: true, terminals: [] }) };
+		Reflect.set(terminalService, '_terminalGroupService', { instances: [instance], groups: [group], activeGroup: group });
+		let layoutWrites = 0;
+		Reflect.set(terminalService, '_primaryBackend', {
+			setTerminalLayoutInfo: async () => { layoutWrites++; },
+		} satisfies Partial<ITerminalBackend>);
+		await runWithFakedTimers({}, async () => {
+			const saveState = Reflect.get(terminalService, '_saveState') as () => void;
+			saveState.call(terminalService);
+			await timeout(600);
+		});
+		strictEqual(layoutWrites, 0, 'an empty group must not replace the recoverable restored layout');
+	});
+
+	test('shutdown during initialization does not publish backend readiness afterward', async () => {
+		await terminalService.whenConnected;
+		Reflect.set(terminalService, '_timerService', { setPerformanceMarks: () => {} });
+		const requested = new DeferredPromise<void>();
+		const performanceMarks = new DeferredPromise<[]>();
+		let readyCalls = 0;
+		const backend = {
+			getPerformanceMarks: async () => { await requested.complete(); return performanceMarks.p; },
+			setReady: () => { readyCalls++; },
+		} satisfies Partial<ITerminalBackend>;
+		instantiationService.stub(ITerminalInstanceService, 'getRegisteredBackends', [backend]);
+		const initialize = Reflect.get(terminalService, '_initializePrimaryBackend') as () => Promise<void>;
+		await initialize.call(terminalService);
+		await requested.p;
+		const lifecycle = instantiationService.invokeFunction(accessor => accessor.get(ILifecycleService)) as TestLifecycleService;
+		lifecycle.fireShutdown();
+		await performanceMarks.complete([]);
+		await timeout(0);
+		strictEqual(readyCalls, 0, 'an initialization continuation must not unblock persistence after shutdown');
 	});
 
 	suite('background terminals', () => {
@@ -347,28 +566,16 @@ suite('Workbench - TerminalService', () => {
 		const instance = createTerminalInstance();
 		let removed = false;
 		Reflect.set(terminalService, '_terminalGroupService', {
+			instances: [],
 			groups: [{ getLayoutInfo: () => ({ terminals: [{ terminal: 14 }] }) }],
 			activeGroup: undefined,
 			getGroupForInstance: () => ({ removeInstance: () => { removed = true; } })
 		});
-		// Keep the constructor's deferred editor-style creation out of this
-		// service-only test; the real style is unrelated to the persistence handoff.
-		Reflect.set(terminalService, '_instantiationService', { createInstance: () => ({ dispose() {} }) });
 
 		await terminalService.detachFromTerminalViewForEditor(instance);
 		strictEqual(removed, true);
 		strictEqual(backend.persistTerminalStateCount, 1);
 		strictEqual(backend.layoutUpdateCount, 1);
-	});
-
-	test('starts persisting a changed terminal topology without a debounce window', () => {
-		const backend = new TestPersistentTerminalBackend();
-		(terminalService as unknown as { _primaryBackend: Partial<ITerminalBackend> })._primaryBackend = backend;
-		const saveTopologyState = Reflect.get(terminalService, '_saveTopologyState') as () => void;
-
-		saveTopologyState.call(terminalService);
-
-		strictEqual(backend.persistTerminalStateCount, 1);
 	});
 
 	test('dragging a panel terminal durably publishes the editor after the panel handoff', async () => {
@@ -379,11 +586,11 @@ suite('Workbench - TerminalService', () => {
 			flushCount++;
 			await originalFlush(...args);
 		});
-
 		const backend = new TestPersistentTerminalBackend();
 		Reflect.set(terminalService, '_primaryBackend', backend);
 		const instance = createTerminalInstance();
 		Reflect.set(terminalService, '_terminalGroupService', {
+			instances: [],
 			groups: [{ getLayoutInfo: () => ({ terminals: [] }) }],
 			activeGroup: undefined,
 			getGroupForInstance: () => ({ removeInstance: () => undefined })
@@ -393,6 +600,16 @@ suite('Workbench - TerminalService', () => {
 		strictEqual(flushCount, 1, 'the removed panel topology must be flushed first');
 		await terminalService.persistTerminalEditorState(instance);
 		strictEqual(flushCount, 2, 'the visible editor topology must then be flushed before the drag completes');
+	});
+
+	test('starts persisting a changed terminal topology without a debounce window', () => {
+		const backend = new TestPersistentTerminalBackend();
+		(terminalService as unknown as { _primaryBackend: Partial<ITerminalBackend> })._primaryBackend = backend;
+		const saveTopologyState = Reflect.get(terminalService, '_saveTopologyState') as () => void;
+
+		saveTopologyState.call(terminalService);
+
+		strictEqual(backend.persistTerminalStateCount, 1);
 	});
 
 	test('does not overwrite the terminal layout while remote shutdown persistence is pending', async () => {
@@ -408,6 +625,7 @@ suite('Workbench - TerminalService', () => {
 		let persistCount = 0;
 		let layoutUpdateCount = 0;
 		Reflect.set(terminalService, '_primaryBackend', {
+			whenReady: Promise.resolve(),
 			persistTerminalState: () => ++persistCount === 1 ? shutdownPersist.p : Promise.resolve(),
 			setTerminalLayoutInfo: async () => { layoutUpdateCount++; },
 		} satisfies Partial<ITerminalBackend>);
@@ -422,9 +640,8 @@ suite('Workbench - TerminalService', () => {
 		await timeout(0);
 		strictEqual(persistCount, 1, 'shutdown must be waiting for its process snapshot');
 
-		await runWithFakedTimers({}, async () => {
-			Reflect.apply(Reflect.get(terminalService, '_saveState'), terminalService, []);
-		});
+		Reflect.apply(Reflect.get(terminalService, '_saveTopologyState'), terminalService, []);
+		await timeout(0);
 		strictEqual(layoutUpdateCount, 0, 'instance disposal during shutdown must not replace the live topology with an empty layout');
 
 		strictEqual(await shutdown, false);
@@ -471,6 +688,8 @@ class TestPersistentTerminalBackend implements Partial<ITerminalBackend> {
 function createTerminalInstance(options?: { customPtyImplementation?: boolean; id?: number; title?: string; titleSource?: TitleEventSource }): ITerminalInstance {
 	return {
 		persistentProcessId: options?.id ?? 13,
+		onDisposed: Event.None,
+		onIconChanged: Event.None,
 		title: options?.title ?? 'terminal title',
 		titleSource: options?.titleSource ?? TitleEventSource.Process,
 		staticTitle: options?.titleSource === TitleEventSource.Api ? (options?.title ?? 'terminal title') : undefined,

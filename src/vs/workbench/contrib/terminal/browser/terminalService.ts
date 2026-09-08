@@ -5,7 +5,8 @@
 
 import * as domStylesheets from '../../../../base/browser/domStylesheets.js';
 import * as cssValue from '../../../../base/browser/cssValue.js';
-import { DeferredPromise, timeout, type MaybePromise } from '../../../../base/common/async.js';
+import { DeferredPromise, raceCancellation, raceTimeout, timeout, type MaybePromise } from '../../../../base/common/async.js';
+import { CancellationToken, CancellationTokenSource } from '../../../../base/common/cancellation.js';
 import { debounce, memoize } from '../../../../base/common/decorators.js';
 import { DynamicListEventMultiplexer, Emitter, Event, IDynamicListEventMultiplexer } from '../../../../base/common/event.js';
 import { Disposable, DisposableMap, DisposableStore, toDisposable } from '../../../../base/common/lifecycle.js';
@@ -78,6 +79,10 @@ export class TerminalService extends Disposable implements ITerminalService {
 
 	private _isShuttingDown: boolean = false;
 	private _isPreparingShutdown: boolean = false;
+	private _isRestoringTerminals = true;
+	private _needsRestorationSnapshot = false;
+	private _restorationSnapshot: Promise<void> | undefined;
+	private readonly _restorationCancellation = this._register(new CancellationTokenSource());
 	private _backgroundedTerminalInstances: IBackgroundTerminal[] = [];
 	private readonly _backgroundedTerminalDisposables = this._register(new DisposableMap<number>());
 	private _processSupportContextKey: IContextKey<boolean>;
@@ -334,15 +339,33 @@ export class TerminalService extends Disposable implements ITerminalService {
 			mark('code/terminal/didReconnect');
 			mark('code/terminal/willReplay');
 			const instances = await this._reconnectedTerminalGroups?.then(groups => groups.map(e => e.terminalInstances).flat()) ?? [];
-			await Promise.all(instances.map(e => new Promise<void>(r => Event.once(e.onProcessReplayComplete)(r))));
+			const replay = Promise.all(instances.map(e => new Promise<void>(r => Event.once(e.onProcessReplayComplete)(r))));
+			await this._waitForRestoredProcesses(this._restorationCancellation.token);
+			if (this._restorationCancellation.token.isCancellationRequested) {
+				return;
+			}
+			await replay;
+			if (this._restorationCancellation.token.isCancellationRequested) {
+				return;
+			}
 			mark('code/terminal/didReplay');
 			mark('code/terminal/willGetPerformanceMarks');
 			await Promise.all(Array.from(this._terminalInstanceService.getRegisteredBackends()).map(async backend => {
-				this._timerService.setPerformanceMarks(backend.remoteAuthority === undefined ? 'localPtyHost' : 'remotePtyHost', await backend.getPerformanceMarks());
+				const performanceMarks = await backend.getPerformanceMarks();
+				if (this._restorationCancellation.token.isCancellationRequested) {
+					return;
+				}
+				this._timerService.setPerformanceMarks(backend.remoteAuthority === undefined ? 'localPtyHost' : 'remotePtyHost', performanceMarks);
 				backend.setReady();
 			}));
+			if (this._restorationCancellation.token.isCancellationRequested) {
+				return;
+			}
 			mark('code/terminal/didGetPerformanceMarks');
+			this._isRestoringTerminals = false;
+			this._needsRestorationSnapshot = enableTerminalReconnection && !!this._primaryBackend;
 			this._whenConnected.complete();
+			this._saveState();
 		});
 	}
 
@@ -669,9 +692,24 @@ export class TerminalService extends Disposable implements ITerminalService {
 		return this._onBeforeShutdownAsync(reason);
 	}
 
+	private async _waitForRestoredProcesses(token: CancellationToken): Promise<void> {
+		const listeners = new DisposableStore();
+		try {
+			await raceCancellation(Promise.all(this.instances
+				.filter(instance => !instance.isDisposed && instance.shellLaunchConfig.attachPersistentProcess)
+				.map(instance => Promise.race([
+					instance.processReady,
+					new Promise<void>(resolve => listeners.add(Event.once(instance.onDisposed)(() => resolve())))
+				]))), token);
+		} finally {
+			listeners.dispose();
+		}
+	}
+
 	private async _onBeforeShutdownAsync(reason: ShutdownReason): Promise<boolean> {
 		if (this.instances.length === 0) {
 			// No terminal instances, don't veto
+			this._isShuttingDown = true;
 			return false;
 		}
 		// Stop topology updates before awaiting the backend. In a remote window the
@@ -690,10 +728,24 @@ export class TerminalService extends Disposable implements ITerminalService {
 				// suspended and is in the process of reconnecting, the message will be put in a
 				// queue in this case for when the connection is back up and running. Aborting the
 				// process is preferable in this case.
-				await Promise.race([
-					this._primaryBackend?.persistTerminalState(),
-					timeout(2000)
-				]);
+				const cancellation = new CancellationTokenSource();
+				try {
+					await raceTimeout((async () => {
+						// Creating a restored instance does not mean its backend has attached
+						// yet. Snapshotting only attached PTYs would discard these terminals.
+						await this._waitForRestoredProcesses(cancellation.token);
+						if (this._primaryBackend) {
+							await raceCancellation(this._primaryBackend.whenReady, cancellation.token);
+							if (!cancellation.token.isCancellationRequested) {
+								// Restoration may have created more groups while readiness was
+								// pending. Capture their final IDs now, not at shutdown entry.
+								await this._primaryBackend.persistTerminalState(cancellation.token, this._getTerminalLayoutInfo());
+							}
+						}
+					})(), 2000, () => cancellation.cancel());
+				} finally {
+					cancellation.dispose(true);
+				}
 			}
 
 			// Persist terminal _processes_
@@ -754,6 +806,7 @@ export class TerminalService extends Disposable implements ITerminalService {
 	}
 
 	private _onWillShutdown(e: WillShutdownEvent): void {
+		this._restorationCancellation.cancel();
 		// Don't touch processes if the shutdown was a result of reload as they will be reattached
 		const shouldPersistTerminals = this._terminalConfigurationService.config.enablePersistentSessions && e.reason === ShutdownReason.RELOAD;
 
@@ -782,20 +835,35 @@ export class TerminalService extends Disposable implements ITerminalService {
 
 	private async _saveStateNow(persistTerminalState: boolean = false, stageLayoutForRevival: boolean = false, workspaceId?: string): Promise<void> {
 		// Avoid saving state when shutting down as that would override process state to be revived
-		if (this._isShuttingDown || this._isPreparingShutdown) {
+		if (this._isShuttingDown || this._isPreparingShutdown || this._isRestoringTerminals) {
+			return;
+		}
+		// Restored groups exist before their processes attach. getLayoutInfo omits
+		// these instances, so wait for the process-ID-ready event to save them.
+		if (this.instances.some(instance => !instance.isDisposed && instance.shellLaunchConfig.attachPersistentProcess && instance.persistentProcessId === undefined)) {
 			return;
 		}
 		if (!this._terminalConfigurationService.config.enablePersistentSessions) {
 			return;
 		}
+		if (this._needsRestorationSnapshot) {
+			this._restorationSnapshot ??= this._primaryBackend?.persistTerminalState(this._restorationCancellation.token, this._getTerminalLayoutInfo()) ?? Promise.resolve();
+			await this._restorationSnapshot;
+			if (this._isShuttingDown || this._isPreparingShutdown || this._restorationCancellation.token.isCancellationRequested) {
+				return;
+			}
+			this._needsRestorationSnapshot = false;
+		}
+		const state = this._getTerminalLayoutInfo();
 		if (persistTerminalState) {
 			// Keep process revival data at least as new as the topology that refers to
 			// it. Otherwise an abrupt exit can leave durable panel/editor locations
 			// pointing at PTYs absent from the buffer state snapshot.
-			await this._primaryBackend?.persistTerminalState();
+			await this._primaryBackend?.persistTerminalState(this._restorationCancellation.token, stageLayoutForRevival ? undefined : state);
 		}
-		const tabs = this._terminalGroupService.groups.map(g => g.getLayoutInfo(g === this._terminalGroupService.activeGroup));
-		const state: ITerminalsLayoutInfoById = { tabs, background: this._backgroundedTerminalInstances.map(bg => bg.instance).filter(i => i.shellLaunchConfig.forcePersist).map(i => i.persistentProcessId).filter((e): e is number => e !== undefined) };
+		if (this._isShuttingDown || this._isPreparingShutdown || this._restorationCancellation.token.isCancellationRequested) {
+			return;
+		}
 		if (stageLayoutForRevival) {
 			// Workspace storage already targets the newly entered workspace, but a
 			// remote terminal backend can remain scoped to the old workspace until
@@ -811,6 +879,11 @@ export class TerminalService extends Disposable implements ITerminalService {
 		if (persistTerminalState) {
 			await this._storageService.flush();
 		}
+	}
+
+	private _getTerminalLayoutInfo(): ITerminalsLayoutInfoById {
+		const tabs = this._terminalGroupService.groups.map(g => g.getLayoutInfo(g === this._terminalGroupService.activeGroup));
+		return { tabs, background: this._backgroundedTerminalInstances.map(bg => bg.instance).filter(i => i.shellLaunchConfig.forcePersist).map(i => i.persistentProcessId).filter((e): e is number => e !== undefined) };
 	}
 
 	private async _updateTitle(instance: ITerminalInstance | undefined): Promise<void> {
@@ -848,8 +921,7 @@ export class TerminalService extends Disposable implements ITerminalService {
 		// Process-derived title churn remains metadata-only to avoid serializing
 		// terminal buffers for every shell title sequence.
 		if (persist) {
-			await this._primaryBackend?.persistTerminalState();
-			await this._storageService.flush();
+			await this._saveStateNow(true);
 		}
 	}
 
@@ -911,6 +983,7 @@ export class TerminalService extends Disposable implements ITerminalService {
 		}
 		sourceGroup.removeInstance(source);
 		this._pendingEditorHandoffs.add(source);
+
 		// Remove the old panel location durably before publishing the terminal as an
 		// editor. This is the inverse of the ordered editor-to-panel handoff below
 		// and prevents a restart from reviving the same process in both locations.
