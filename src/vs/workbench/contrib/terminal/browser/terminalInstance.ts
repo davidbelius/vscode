@@ -2320,6 +2320,8 @@ export class TerminalInstance extends Disposable implements ITerminalInstance {
 		this._shellLaunchConfig.cwd = shellLaunchConfig.cwd;
 		this._shellLaunchConfig.executable = shellLaunchConfig.executable;
 		this._shellLaunchConfig.env = shellLaunchConfig.env;
+		this._shellLaunchConfig.useShellEnvironment = shellLaunchConfig.useShellEnvironment;
+		this._shellLaunchConfig.strictEnv = shellLaunchConfig.strictEnv;
 	}
 
 	private _onEnvironmentVariableInfoChanged(info: IEnvironmentVariableInfo): void {

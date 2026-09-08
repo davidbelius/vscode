@@ -410,6 +410,30 @@ export class TerminalProcessManager extends Disposable implements ITerminalProce
 		if (newProcess.onRestoreCommands) {
 			this._processListeners.push(newProcess.onRestoreCommands(e => this._onRestoreCommands.fire(e)));
 		}
+		if (shellLaunchConfig.attachPersistentProcess) {
+			// Reattachment restores the process, not the frontend launch config.
+			// Recover its original command before start exposes it as ready for
+			// relaunch or editor serialization; profile defaults may already have
+			// been filled into the frontend config during xterm initialization.
+			try {
+				const resolved = await newProcess.refreshProperty(ProcessPropertyType.ResolvedShellLaunchConfig);
+				if (!this._isDisposed && this._process === newProcess && resolved && typeof resolved === 'object' && isString(resolved.executable)) {
+					this._onDidChangeProperty.fire({
+						type: ProcessPropertyType.ResolvedShellLaunchConfig,
+						value: { ...resolved, cwd: isString(resolved.cwd) ? resolved.cwd : URI.revive(resolved.cwd) }
+					});
+				}
+			} catch (error) {
+				// Older backends may not support this property. Do not disconnect a
+				// successfully attached process merely because metadata is unavailable.
+				if (!this._isDisposed) {
+					this._logService.warn('Could not recover the attached terminal launch configuration', error);
+				}
+			}
+			if (this._isDisposed || this._process !== newProcess) {
+				return undefined;
+			}
+		}
 		setTimeout(() => {
 			if (this.processState === ProcessState.Launching) {
 				this._setProcessState(ProcessState.Running);

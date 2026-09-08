@@ -181,6 +181,90 @@ suite('Workbench - TerminalProcessManager', () => {
 		});
 	}
 
+	suite('reattachment metadata safeguards', () => {
+		const restoredConfig = (): IShellLaunchConfig => ({
+			executable: '/bin/bash', name: 'a',
+			attachPersistentProcess: {
+				id: 41, pid: 101, title: 'a', titleSource: TitleEventSource.Api,
+				cwd: '/workspace', shellIntegrationNonce: ''
+			}
+		});
+
+		async function configureBackend(process: ITerminalChildProcess): Promise<void> {
+			const backend = await terminalInstanceService.getBackend();
+			backend.attachToProcess = async () => process;
+			backend.createProcess = async () => process;
+			terminalInstanceService.getBackend = async () => backend;
+		}
+
+		for (const response of [undefined, 'bash', {}, 'unsupported']) {
+			test(`unavailable legacy metadata does not prevent attachment (${JSON.stringify(response)})`, async () => {
+				let starts = 0;
+				const process = new class extends TestTerminalChildProcess {
+					override async refreshProperty<T extends ProcessPropertyType>(): Promise<IProcessPropertyMap[T]> {
+						if (response === 'unsupported') { throw new Error('unsupported property'); }
+						return response as unknown as IProcessPropertyMap[T];
+					}
+					override async start(): Promise<undefined> { starts++; return undefined; }
+				}(true);
+				await configureBackend(process);
+				let metadataEvents = 0;
+				store.add(manager.onDidChangeProperty(e => { if (e.type === ProcessPropertyType.ResolvedShellLaunchConfig) { metadataEvents++; } }));
+				const config = restoredConfig();
+				await manager.createProcess(config, 80, 24, false);
+				strictEqual(starts, 1);
+				strictEqual(metadataEvents, 0);
+				strictEqual(config.name, 'a');
+			});
+		}
+
+		test('a new process is not queried for reattachment metadata', async () => {
+			let requests = 0;
+			await configureBackend(new class extends TestTerminalChildProcess {
+				override async refreshProperty<T extends ProcessPropertyType>(): Promise<IProcessPropertyMap[T]> { requests++; return undefined as unknown as IProcessPropertyMap[T]; }
+			}(true));
+			await manager.createProcess({ executable: '/bin/bash' }, 80, 24, false);
+			strictEqual(requests, 0);
+		});
+
+		test('metadata is published before start and URI-valued cwd survives IPC', async () => {
+			const sequence: string[] = [];
+			await configureBackend(new class extends TestTerminalChildProcess {
+				override async refreshProperty<T extends ProcessPropertyType>(): Promise<IProcessPropertyMap[T]> {
+					return { executable: '/usr/bin/tmux', cwd: URI.file('/workspace').toJSON() } as unknown as IProcessPropertyMap[T];
+				}
+				override async start(): Promise<undefined> { sequence.push('start'); return undefined; }
+			}(true));
+			store.add(manager.onDidChangeProperty(e => {
+				if (e.type === ProcessPropertyType.ResolvedShellLaunchConfig) {
+					sequence.push('metadata');
+					const config = e.value as IShellLaunchConfig;
+					if (!URI.isUri(config.cwd)) { throw new Error('resolved cwd must be revived as a URI'); }
+					strictEqual(config.cwd.toString(), URI.file('/workspace').toString());
+				}
+			}));
+			await manager.createProcess(restoredConfig(), 80, 24, false);
+			deepStrictEqual(sequence, ['metadata', 'start']);
+		});
+
+		test('disposal while fetching metadata does not publish or start the old process', async () => {
+			let starts = 0;
+			let metadataEvents = 0;
+			await configureBackend(new class extends TestTerminalChildProcess {
+				override async refreshProperty<T extends ProcessPropertyType>(): Promise<IProcessPropertyMap[T]> {
+					await Promise.resolve();
+					manager.dispose();
+					return { executable: '/usr/bin/tmux' } as IProcessPropertyMap[T];
+				}
+				override async start(): Promise<undefined> { starts++; return undefined; }
+			}(true));
+			store.add(manager.onDidChangeProperty(e => { if (e.type === ProcessPropertyType.ResolvedShellLaunchConfig) { metadataEvents++; } }));
+			await manager.createProcess(restoredConfig(), 80, 24, false);
+			strictEqual(starts, 0);
+			strictEqual(metadataEvents, 0);
+		});
+	});
+
 	suite('process persistence', () => {
 		suite('local', () => {
 			test('regular terminal should persist', async () => {
