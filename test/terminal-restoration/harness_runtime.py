@@ -69,8 +69,14 @@ def load_config(path):
     config = read_json(path)
     required = {"schema", "release", "commit", "source_repository", "required_commits",
                 "node", "extension_vsix", "extension_sha256", "lanes"}
-    if not isinstance(config, dict) or not required <= set(config) or set(config) - required - {'server_probe'} or config["schema"] != 1:
-        raise InfrastructureError(f"Manifest requires these schema-1 keys (plus optional server_probe): {sorted(required)}")
+    optional = {'server_probe', 'inactive_build_cache_sources'}
+    if not isinstance(config, dict) or not required <= set(config) or set(config) - required - optional or config["schema"] != 1:
+        raise InfrastructureError(f"Manifest requires these schema-1 keys {sorted(required)}; optional: {sorted(optional)}")
+    if 'inactive_build_cache_sources' in config:
+        caches = config['inactive_build_cache_sources']
+        if (not isinstance(caches, list) or any(not isinstance(p, str) or not Path(p).is_absolute()
+                or Path(p).name != 'src' or '..' in Path(p).parts for p in caches)):
+            raise InfrastructureError('inactive_build_cache_sources must explicitly list absolute src paths')
     for key in ("release", "commit", "source_repository", "node", "extension_vsix", "extension_sha256"):
         if not isinstance(config[key], str) or not config[key]:
             raise InfrastructureError(f"{key} must be a nonempty string")

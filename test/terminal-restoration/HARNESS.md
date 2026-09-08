@@ -187,7 +187,16 @@ cache-advice pass over owned regular files in that source and its two exact
 package outputs, skipping links/nonregular files. It records
 `file-cache-release.json` and reapplies the original guard; persistent memory
 pressure still fails. No global caches, file bytes, permissions or unrelated
-processes are changed. See `harness-repair-cycle-20260908-0506.md` and
+processes are changed. A candidate that copies dependencies from another
+inactive build tree must declare that exact absolute `src` path in
+`inactive_build_cache_sources`. The runner verifies matching root/build/remote
+dependency inputs and advises only the donor's dependency/generated-cache
+directories before the destination, within the same overall deadline. It does
+not follow links, discover arbitrary donors, evict their packaged controls,
+or lower the original memory-headroom requirement. Verify those donors are
+inactive before declaring them. The receipt records all advised roots.
+See `harness-repair-cycle-20260908-0741.md`,
+`harness-repair-cycle-20260908-0506.md` and
 `harness-repair-cycle-20260908-0526.md`.
 
 The shared PowerShell helper compresses larger encoded commands to stay below

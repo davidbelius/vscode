@@ -1,0 +1,18 @@
+{
+  "rootName": "vscode-launch-metadata-current",
+  "cacheRootName": "vscode-revival-workspace-current",
+  "copyTask": "VSCodeRestoration-Prepare-f88496-20260908",
+  "commit": "f884968bbeeffc1c7bc850ff14c5b2d1a0393ce7",
+  "cacheCommit": "cd2813d0f10dc65ea7c0dc4ffe336e53a8247eb9",
+  "archiveName": "vscode-launch-metadata-current-windows.tar.gz",
+  "archiveSha256": "c3b4e2f2715e81a4c5511a06f8b408b0af6a24c8e0addabc775429339c645a0a",
+  "builderSha256": "73a32fe3a11fae4bf8bf7779cedbefcd34f6bc8d8d017548055bb6de3d1dc79f",
+  "changedFileSha256": {
+    "src/vs/platform/terminal/node/terminalProcess.ts": "2e75e1f5c6a56e27bdf3fc0c1b4962b43c726e4224bf8625d7e978f141c9667b",
+    "src/vs/platform/terminal/test/node/terminalProcess.test.ts": "dd997fa996bf124aa4853e87978955fb47d076f32726424c2bf0a5fe67ebc578",
+    "src/vs/workbench/contrib/terminal/browser/terminalInstance.ts": "ee96e5a10e476ea8a3b6d2e624821c56195ec02079d3e9c9d7952c9db404e7e1",
+    "src/vs/workbench/contrib/terminal/browser/terminalProcessManager.ts": "fe99ebf22642e4f74a674c28d176b1b5c004dda8215f4fd2565123991145998b",
+    "src/vs/workbench/contrib/terminal/test/browser/terminalInstance.test.ts": "6a94cf00fcc5e497a80b3b793973a5c074cf5f6de206d2b93da994322c436e2b",
+    "src/vs/workbench/contrib/terminal/test/browser/terminalProcessManager.test.ts": "fcfd3a9f28d6f1d06040fdb51645282146d875fc837a571e439149c6ac4f8c8a"
+  }
+}

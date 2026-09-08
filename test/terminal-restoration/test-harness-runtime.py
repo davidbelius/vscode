@@ -86,6 +86,15 @@ class HarnessTests(unittest.TestCase):
     def test_complete_manifest(self):
         self.assertEqual(self.load()["commit"], "a" * 40)
 
+    def test_manifest_accepts_only_explicit_inactive_cache_paths(self):
+        self.config['inactive_build_cache_sources'] = ['/cache/candidate/src']
+        self.assertEqual(self.load()['inactive_build_cache_sources'], ['/cache/candidate/src'])
+        for invalid in ('/cache/src', [None], ['relative/src'], ['/'], ['/cache/../src']):
+            with self.subTest(value=invalid):
+                self.config['inactive_build_cache_sources'] = invalid
+                with self.assertRaises(harness.InfrastructureError):
+                    self.load()
+
     def test_explicit_packaged_server_probe_is_forwarded_to_both_lanes(self):
         self.config['server_probe'] = {'root': '/server/exact-commit', 'transport_source_repository': '/compiled/transport'}
         config = self.load()
@@ -499,6 +508,53 @@ class HarnessTests(unittest.TestCase):
             facts = builder.release_candidate_file_cache(source, timeout=60)
         self.assertTrue(facts['deadline_reached'])
         self.assertEqual(facts['files_advised'], 0)
+
+    def prepare_dependency_cache_fixture(self):
+        source, donor = self.root / 'candidate/src', self.root / 'donor/src'
+        for path in (source, donor):
+            for name in ('.nvmrc', '.npmrc', 'package.json', 'package-lock.json',
+                         'build/package.json', 'build/package-lock.json',
+                         'remote/package.json', 'remote/package-lock.json'):
+                target = path / name
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_text('identical pinned input')
+        return source, donor
+
+    def test_cache_release_includes_explicit_dependency_donor_not_its_product_or_sources(self):
+        source, donor = self.prepare_dependency_cache_fixture()
+        dependency = donor / 'node_modules/pkg/runtime.js'
+        dependency.parent.mkdir(parents=True)
+        dependency.write_text('runtime')
+        (donor / 'source.txt').write_text('source')
+        product = donor.parent / 'VSCode-linux-x64/control'
+        product.parent.mkdir()
+        product.write_text('control')
+        advised = []
+        with patch.object(builder.os, 'posix_fadvise', side_effect=lambda fd, *_: advised.append(os.readlink(f'/proc/self/fd/{fd}'))):
+            facts = builder.release_candidate_file_cache(source, cache_sources=[donor])
+        self.assertIn(str(dependency), advised)
+        self.assertNotIn(str(donor / 'source.txt'), advised)
+        self.assertNotIn(str(product), advised)
+        self.assertEqual(facts['cache_sources'], [str(donor)])
+
+    def test_cache_release_rejects_dependency_mismatch_before_any_advice(self):
+        source, donor = self.prepare_dependency_cache_fixture()
+        (donor / 'remote/package-lock.json').write_text('different dependencies')
+        with patch.object(builder.os, 'posix_fadvise') as advise:
+            with self.assertRaisesRegex(harness.InfrastructureError, 'cache dependency inputs differ'):
+                builder.release_candidate_file_cache(source, cache_sources=[donor])
+        advise.assert_not_called()
+
+    def test_cache_release_rejects_broad_or_symlinked_donor(self):
+        source, donor = self.prepare_dependency_cache_fixture()
+        link = self.root / 'linked/src'
+        link.parent.mkdir()
+        link.symlink_to(donor, target_is_directory=True)
+        for invalid in (Path('/'), Path.home(), donor.parent, link):
+            with self.subTest(path=invalid), patch.object(builder.os, 'posix_fadvise') as advise:
+                with self.assertRaisesRegex(harness.InfrastructureError, 'explicit physical src'):
+                    builder.release_candidate_file_cache(source, cache_sources=[invalid])
+                advise.assert_not_called()
 
     def test_server_packaging_uses_modern_bundle_then_ci_packaging(self):
         commands = builder.package_build_commands(self.config, self.root, 'vscode-reh-linux-x64')

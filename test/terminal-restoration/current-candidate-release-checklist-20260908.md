@@ -9,15 +9,24 @@ current runs.
 
 | Component | Candidate |
 | --- | --- |
-| Insiders source candidate | `cd2813d0f10dc65ea7c0dc4ffe336e53a8247eb9` |
-| Insiders branch | `integration/terminal-restoration-fixes-revival-workspace-current` |
+| Insiders source candidate | `f884968bbeeffc1c7bc850ff14c5b2d1a0393ce7` |
+| Insiders branch | `integration/terminal-restoration-fixes-launch-metadata-current` |
 | Stable client/server | `5c2e8e2eb17082abeae7f45c689eb36ee9c9b8f1` |
 | Stable branch | `stable/integration-terminal-restoration-fixes-complete-current` |
 | Terminal Sessions | `d126675ff9cf2093199006855fc3106a842f9638`, VSIX `0.22.2` |
 | VSIX SHA-256 | `9e3cdfe008350a9b8c3e00243016a3fa7382a2cfb815ba01aeb5a576e0883b0c` |
 | Expanded GUI harness code | 31 cases including separate panel/editor relaunch regressions; see tooling branch |
 
-The previous Insiders package `08c61b7872fd56d98df0270a41294b6c0eea22a4`
+The current f884 integration combines the complete cd2813 stack and independent
+launch-metadata fix48c8f985e1132fd2ab7a42e97052a6ed185a8f05. Source validation
+passed07:33:46 UTC: typecheck/layers/transpile,1256 Electron tests/15pending,
+and11 desktop-storage tests. The independent fix passed its source gate at
+07:27:06. Both upstream research gates and the separate diagnosis are recorded
+in the launch-metadata failure/diagnosis/fix notes. Matching packages and all
+new-candidate GUI gates are PENDING; no source pass substitutes for them.
+Use `harness-candidates/insiders-launch-metadata-current.json` for this candidate.
+
+Historical control evidence follows. The previous Insiders package `08c61b7872fd56d98df0270a41294b6c0eea22a4`
 is retained as the failing control. The new integration adds the independently
 tested workspace-ID RPC correction. Its source gate passed at 04:44:25 UTC
 (1245 Electron tests, 15 pending, plus 11 desktop storage tests). Matching
@@ -33,8 +42,9 @@ including its mandatory GUI smoke; final screenshot inspected. The matching
 Windows focused round trip also passed (run finished06:28:50); full GUI
 acceptance and the metadata/fallback question remain pending. The candidate
 manifest is `harness-candidates/insiders-revival-workspace-current.json`.
-Stable has not received this new correction. The separate launch-metadata
-continuity question remains unresolved, as does the Stable composition audit.
+Stable has not received the workspace-RPC or launch-metadata corrections. The
+launch-metadata fix still needs GUI validation, and the separate Stable
+composition and missing-PTY coverage audits remain open.
 
 Both integration candidates contain their previously accepted twenty-fix
 stacks: ancestry checks against Insiders `84c146ee963` and Stable
@@ -58,6 +68,11 @@ to its packaged candidate. Preserve the source receipts under
   e674, and minimal Windows panel-only GUI RED). Preserve the
   separate missing-PTY coverage question and both research gates. See
   `restored-terminal-relaunch-profile-failure-20260908.md`.
+- [x] Upstream source RED, two upstream research gates, separate diagnosis,
+  independent launch-metadata fix and integration source validation. See
+  `restored-terminal-launch-metadata-fix-20260908.md`; not GUI acceptance.
+- [ ] Build and verify matching f884 Linux desktop/server and Windows packages,
+  then run both focused panel/editor relaunch regressions in both enabled lanes.
 - [ ] Full 31-case Insiders local matrix on the new candidate. Historical
   control result: 28/28 passed at 01:46:57 UTC,
   `~/master-complete-insiders-local-20260908-r2`; 2035.8 seconds, no harness
@@ -82,6 +97,8 @@ Linux → Remote SSH is **SKIPPED (user-disabled)**, not passed. Run matrices
 sequentially; maintain the ArchSurface account's hard 10 GiB resource limit.
 The third harness failure in a rolling 30-minute interval enters the automatic
 repair/qualification/resume loop without erasing earlier failure history.
+A recurrence of the same mechanism after a claimed repair immediately reopens
+that cycle, regardless of count or elapsed time.
 An isolated new product defect instead enters the regression/research/
 diagnosis/research/fix workflow. Neither type of interruption is acceptance.
 

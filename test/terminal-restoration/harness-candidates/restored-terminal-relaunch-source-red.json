@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "release": "insider",
-  "commit": "8982f850ae5d39c173c1776f40c7aa7e39ddb479",
+  "commit": "8f69ea88c042ba469caa2c105a937b3cc3e613e8",
   "source_repository": "/home/vscode-patch-agent/src/vscode-terminal-editor-fix",
   "required_commits": ["1512d0c4bf14ee644cf3e8617930beae20999e00"],
   "node": "/home/vscode-patch-agent/.local/toolchains/node-v24.18.0-linux-x64/bin/node",

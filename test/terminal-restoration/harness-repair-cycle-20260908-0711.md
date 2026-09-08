@@ -39,3 +39,20 @@ Resume automatically after those source-harness gates qualify. Retain the
 06:11 cycle/history and the new immediate-reopen-on-recurrence rule. This
 source-only repair does not qualify GUI stress or resolve the missing-PTY
 coverage audit, Stable composition audit, full matrices, freestyle or handoff.
+
+## Qualified — 07:19:17 UTC
+
+The six real TypeScript parser fixtures passed; scanning the original c5
+diagnostic correctly found its single newly added console.log. The corrected
+7c4 source preflight found zero violations. Its fresh r2 completed compilation,
+layers, transpilation and the complete selected Electron suite: 1245 passing,
+15 pending, exactly three expected product assertions failing. Both local and
+remote diagnostic messages were captured through assertions, with no
+afterEach/output-contract failure or cleanup error. Controller1337592 and
+child1338512 are gone. Evidence: source-restored-terminal-relaunch-diagnose-
+20260908-r2. The diagnostic RED is harness qualification, not product approval;
+the later desktop-storage stage is not reached after an expected RED.
+
+Cycle handled; resume automatically at the independent Insiders correction.
+All timestamps remain in history. A new recurrence of this console-output
+mechanism immediately reopens this cycle under the September8 rule.

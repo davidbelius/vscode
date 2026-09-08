@@ -2,6 +2,40 @@
 
 ## Current outermost loop — automatic harness improvement (2026-09-07)
 
+2026-09-08 07:33:46 UTC source-gate checkpoint: the new Insiders integration
+`f884968bbeeffc1c7bc850ff14c5b2d1a0393ce7` passed typecheck, layers,
+transpilation, 1256 Electron tests (15 pending), and 11 desktop-storage tests.
+`~/source-launch-metadata-integration-20260908-r1` is terminal PASS, with
+controller1344635/start31628289 and its child gone; evidence is copied locally.
+It combines the retained cd2813 stack and independent launch-metadata fix
+`48c8f985e1132fd2ab7a42e97052a6ed185a8f05`, not diagnosis logging.
+The independent fix already passed 1208 Electron tests/15 pending and 10
+storage tests at07:27:06. Upstream source r5 established all four RED assertions
+at07:22:13; both research gates found no credible solving PR. See
+`restored-terminal-relaunch-diagnosis-20260908.md` and
+`restored-terminal-launch-metadata-fix-20260908.md` for the full causal evidence.
+
+The07:11 harness repair qualified at07:19:17; its trigger and retained history
+are in `harness-repair-cycle-20260908-0711.md`. No new harness failure is
+established since qualification. The same-mechanism recurrence rule is now in
+all three workflow copies. Missing read-only inspection paths are not failed
+test attempts. The previous rule-only goal turn also verified the completed
+integration run, changing the next action from waiting to packaging.
+
+Now preparing isolated f884 Linux desktop/server and Windows packages. Manifest:
+`harness-candidates/insiders-launch-metadata-current.json`. The inactive Arch
+source-check tree is being given materialized, lockfile-identical dependencies;
+the old cd2813 source/packages remain unchanged controls. Check live copy/build
+identities before retrying. No new GUI package or GUI acceptance is claimed.
+Next: matching package identities, focused panel/editor relaunch GUI tests in
+both enabled lanes, full31-case Insiders matrices, remaining missing-PTY
+coverage and Stable composition audits, independent Stable backports and full
+matrices, fresh Windows freestyle, then exact personal handoff validation.
+Stable/personal installations are untouched; Linux→SSH remains user-disabled.
+
+Historical checkpoints below describe state at their own timestamps, not
+currently live jobs or the latest candidate.
+
 2026-09-08 07:01 UTC checkpoint: no build or GUI run is live. Source regression
 r2 at e6740231c6c completed06:52:05: typecheck/layers/transpile PASS, 1197 Electron
 tests PASS/15pending, exactly the new original-launch-property assertion RED.

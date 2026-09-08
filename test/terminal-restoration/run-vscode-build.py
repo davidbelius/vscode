@@ -162,13 +162,42 @@ def build_environment(config, heap_mb):
     return env
 
 
-def release_candidate_file_cache(source, timeout=30):
-    """Advise only this inactive candidate's owned files; never drop global caches."""
+def dependency_cache_roots(source, cache_sources):
+    """Validate explicitly declared inactive donors before advising any pages."""
+    inputs = ('.nvmrc', '.npmrc', 'package.json', 'package-lock.json',
+              'build/package.json', 'build/package-lock.json',
+              'remote/package.json', 'remote/package-lock.json')
+    roots, donors = [], []
+    for raw in cache_sources:
+        donor = Path(raw)
+        if (not donor.is_absolute() or donor.name != 'src' or donor.is_symlink()
+                or not donor.is_dir() or donor.resolve() != donor
+                or donor in {Path('/src'), Path.home(), source}):
+            raise InfrastructureError('Inactive cache donor must be an explicit physical src directory: ' + str(donor))
+        for name in inputs:
+            if (not (donor / name).is_file() or not (source / name).is_file()
+                    or digest(donor / name) != digest(source / name)):
+                raise InfrastructureError('Inactive cache dependency inputs differ: ' + str(donor / name))
+        donors.append(str(donor))
+        # Do not evict another candidate's source files or packaged control.
+        # Staging reads the dependency donor as well as writing its destination.
+        roots.extend(donor / name for name in ('node_modules', 'build/node_modules',
+                                              'remote/node_modules', 'extensions', '.build'))
+    return roots, donors
+
+
+def release_candidate_file_cache(source, timeout=30, cache_sources=()):
+    """Advise owned inactive candidate/cache files; never drop global caches."""
     source = source.resolve()
     if source in {Path('/'), Path.home(), Path('/workspace')}:
         raise InfrastructureError('Refusing a broad candidate file-cache target')
     roots = [source, source.parent / 'VSCode-linux-x64', source.parent / 'vscode-reh-linux-x64']
-    facts = {'roots': [str(p) for p in roots], 'files_advised': 0, 'errors': 0, 'deadline_reached': False}
+    cache_roots, donors = dependency_cache_roots(source, cache_sources)
+    # Release donor pages first: reading them during a copy can retain gigabytes
+    # even after every page of the destination has already been advised away.
+    roots = list(dict.fromkeys([*cache_roots, *roots]))
+    facts = {'roots': [str(p) for p in roots], 'cache_sources': donors,
+             'files_advised': 0, 'errors': 0, 'deadline_reached': False}
     deadline = time.monotonic() + timeout
     for root in roots:
         if root.is_symlink() or not root.is_dir():
@@ -254,6 +283,10 @@ def main():
         if command([config["node"], "--version"]).lstrip("v") != expected:
             raise InfrastructureError("Configured Node does not match the build source .nvmrc")
         write_json(root / 'build-dependencies.json', validate_build_dependencies(config, source))
+        cache_sources = config.get('inactive_build_cache_sources', [])
+        if not isinstance(cache_sources, list) or any(not isinstance(p, str) for p in cache_sources):
+            raise InfrastructureError('inactive_build_cache_sources must be an explicit list of paths')
+        dependency_cache_roots(source, cache_sources)
         group = Path(f"/sys/fs/cgroup/user.slice/user-{os.getuid()}.slice")
         require_file(group / "memory.current")
         require_file(group / "memory.max")
@@ -263,7 +296,7 @@ def main():
         if int(maximum) - current < (args.heap_mb + 1024) * 1024**2:
             journal.record('build_preflight', 'running', detail='Releasing only inactive candidate source/package file-cache pages',
                            memory_before=current)
-            cache = release_candidate_file_cache(source)
+            cache = release_candidate_file_cache(source, cache_sources=cache_sources)
             cache.update(memory_before=current, memory_after=int((group / 'memory.current').read_text()))
             write_json(root / 'file-cache-release.json', cache)
             current = cache['memory_after']
