@@ -2,6 +2,36 @@
 
 ## Current outermost loop — automatic harness improvement (2026-09-07)
 
+2026-09-08 08:19 UTC live-job checkpoint: Windows build task
+`VSCodeRestoration-Build-f88496-20260908-r1` is still Running, not failed.
+Bundling completed08:09:34; it is now packaging. Node14052, creation
+1788854951098ms, remains live; I/O counters increased to3.038GB read/2.092GB
+written at08:19:01. The useful progress log is
+`Downloads/restoration-build-launch-metadata-20260908/build-task-r1.log`;
+the nested transcript `build.log` can omit redirected normal stdout. The
+archive HEAD-date fallback warning is explained in the fix note; the later
+fs.Stats deprecation is not a failed task. No build-ready receipt yet.
+
+While that runs, the pending Stable-guard audit has an active Insiders local
+native GUI control: `~/persistence-setting-control-insiders-local-20260908-r1`,
+controller1370476/start31855535, operator1372833/start31862912, port19527.
+Smoke passed08:10:50. This is a controlled audit, not the final freestyle gate.
+Using GUI Settings, switched to Workspace scope (a workspace override exists),
+unchecked enablePersistentSessions; workspace JSON confirms false. Closed
+Settings and created one ordinary default bash terminal through the native
+command. GUI printf confirms PID1377740 and TMUX=unset; screenshot
+operator-23c979c975254328a649aa76bd52337f-capture.png inspected. No tmux terminal
+has yet been created for this control, and no restart/outcome is claimed.
+
+Latest operator action is reopening Settings and selecting the same setting
+in Workspace scope to enable it. Check the pending receipt/screenshot before
+any new input. Next enable it through the checkbox, keep the old bash open,
+create/rename two explicit native tmux profiles, normal GUI close/reopen and
+inspect the restored names/process identities. Compare Stable later; do not
+assume its extra guard is a confirmed bug. Operator owns the shared GUI lock;
+finish it cleanly before starting Windows focused GUI cases. Windows build can
+continue because it does not drive a GUI. All broader gates remain unchanged.
+
 2026-09-08 08:01:35 UTC checkpoint: reopened file-cache repair QUALIFIED;
 see `harness-repair-cycle-20260908-0741.md` for every retained failure, including
 schema, Windows task-identity, stale-helper and evidence-copy setup failures.
