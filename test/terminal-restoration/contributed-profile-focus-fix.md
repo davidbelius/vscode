@@ -57,22 +57,31 @@ and fixture uninstallation succeeded. Complete scoped evidence is copied under
 the workspace evidence directory with those run names. Screenshots were
 visually inspected. This local/remote difference is the manifestation of the
 diagnosed race, not evidence that a source assertion can substitute for GUI
-acceptance. The raw-upstream source RED is documented separately; a packaged
-raw-upstream Windows GUI baseline remains pending. The raw-upstream local
+acceptance. The raw-upstream source RED is documented separately. The raw-upstream local
 GUI control f7de0d02fdf passed at21:41:24UTC with both new terminals correctly
-selected. See contributed-profile-focus-package-controls-20260908.md.
+selected. The matching raw Windows GUI control is RED at22:22:46UTC, showing
+the same wrong-terminal selection throughout30seconds. That run removes the
+earlier native setup-only TS dependency as well as avoiding TS activation.
+See contributed-profile-focus-package-controls-20260908.md.
+
+Independent8241 local GUI r2 PASS22:26:15 with no TS setup requirement; its
+full final image was reopened and the selected new row/complete prompt verified.
+The independent Windows package is building; no Windows GREEN is claimed yet.
 
 Integration branch `integration/terminal-restoration-contributed-profile-focus-current`
 now combines the previous f884 integration and independent8241 fix at
 `966d68056426fd743750419c9b876f13e4422486`. Only overlapping test imports needed
 manual merge resolution; both existing and new test cases were preserved.
-This merge has not yet passed its source/GUI gates and is not an accepted
-candidate. The independent branch remains based directly on raw1512.
+Source gates PASS22:14:59 (1259Electron+15existing pending,11storage,6API).
+Matching Linux desktop/server packaging PASS22:32:13/22:40:57, and local
+focused GUI r2 PASS22:44:34 (both creations plus its own four-cycle smoke).
+Full local33-case matrix is live; these narrow passes do not accept the
+combination. The independent branch remains based directly on raw1512.
 
 ## Gates still open
 
-Independent packaged GUI controls, integration
-compilation and both enabled full Insiders matrices; then independent Stable
+Independent Windows packaged GUI GREEN and both enabled full Insiders matrices;
+then independent Stable
 backport and corresponding matrices. The separate initial-hint/resize overlap
 remains unresolved, including its upstream PR gate. Fresh Windows freestyle
 and exact personal installer/launcher tests must pass before handoff. No personal
