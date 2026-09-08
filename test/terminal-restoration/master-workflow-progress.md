@@ -2,6 +2,19 @@
 
 ## Current outermost loop — automatic harness improvement (2026-09-07)
 
+2026-09-08 13:11 UTC live checkpoint: local full32-case f884 matrix
+`~/launch-metadata-full-local-20260908-r2` has passed14cases plus smoke.
+Controller1637599/start33545015, matrix child1640193/start33552514 are live;
+current native-hard-evolving has completed its first restart and fresh GUI
+command/profile artifacts show the next creation steps advancing. No failed
+case or harness failure reported. Native causal fallback screenshot inspected:
+correct title/full prompt, actual failed attachment for oldID1/PID1661239,
+one replacementclient1662143 on original pane%1730/shell1661241/start33624172.
+Ordinary revival, overlap, restored moves, relaunches and drag race passed.
+Workspace evidence refreshed. No other GUI/build job active. Windows full32
+pass12:50:07 remains valid; pending readiness/Stable/warning/freestyle/personal
+gates are unchanged. Never restart this run just because a phase is quiet.
+
 2026-09-08 12:52 UTC checkpoint: full Windows f884 PASSED32/32 plus smoke,
 final12:50:07 UTC,4768.2seconds. Controller1548694 and child1551158 both gone;
 cleanup passed. No recorded failure, and retained command-log audit found no
