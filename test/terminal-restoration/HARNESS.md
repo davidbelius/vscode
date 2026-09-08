@@ -386,6 +386,25 @@ and indentation still apply. For changing settings, prefer the settings GUI or
 a targeted edit to typing a whole JSON document. The native operator fixture
 starts with ordinary bash as default and three explicit independent tmux
 profiles, so restoring the default by mistake is not hidden by a tmux default.
+For exact terminal names/counts, use `operator_terminal_observation.py` against
+the live run. It calls the frozen shared `visibleTerminalLabels` observer;
+do not compare whole panel-row `innerText` with a title. Icons/descriptions and
+the single-terminal toolbar have different structures. Example:
+
+```bash
+python3 "$HOME/native-operator-example/harness/operator_terminal_observation.py" \
+  "$HOME/native-operator-example" \
+  --expected '[{"kind":"panel","label":"a"},{"kind":"panel","label":"b"}]'
+```
+
+The shared command wrapper returns a string, not a CompletedProcess. Preserve
+failed supplementary checks even if the operator later exits cleanly. The
+reusable `persistence-neighbor-control.py RUN_ROOT` drives the native
+Settings→ordinary bash→enable persistence→tmux a/b→Reload→normal-close audit
+inside a fresh native operator. It records exact GUI labels, captures and tmux
+identities and leaves the final window available for inspection. It is a
+controlled check, not a substitute for Windows freestyle acceptance.
+
 For a boolean setting, use the recorded request
 `workspace-setting terminal.integrated.enablePersistentSessions=false` (or
 `=true`). The shared helper opens native Settings, verifies its search text,

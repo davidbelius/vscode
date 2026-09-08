@@ -64,3 +64,13 @@ assert.deepEqual(visibleTerminalLabels(root([terminalLabel('file', 'README.md'),
 assert.deepEqual(visibleTerminalLabels(root([terminalLabel('panel', '')])), [{ kind: 'panel', label: '' }]);
 assert.deepEqual(visibleTerminalLabels(root([terminalLabel('single', 'bash - workspace')])), [{ kind: 'single', label: 'bash - workspace' }]);
 console.log('PASS: exact rendered single-toolbar, panel and editor labels; collapsed whitespace; hidden/nonterminal tabs excluded, blank/wrong names retained (6 cases)');
+
+// The operator's discarded ad-hoc innerText reader included the icon's leading
+// spacer. Require the same label-only observer in manual controls and matrices.
+const decoratedPanelRows = ['bash', 'a', 'b'].map(label => ({
+	...terminalLabel('panel', label), innerText: ` ${label}`
+}));
+assert.notDeepEqual(decoratedPanelRows.map(element => element.innerText), ['bash', 'a', 'b']);
+assert.deepEqual(visibleTerminalLabels(root(decoratedPanelRows)),
+	['bash', 'a', 'b'].map(label => ({ kind: 'panel', label })));
+console.log('PASS: operator panel icon whitespace uses the shared exact-label contract (1 case)');

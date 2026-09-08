@@ -2,6 +2,16 @@
 
 ## Current outermost loop — automatic harness improvement (2026-09-07)
 
+2026-09-08 14:11 UTC checkpoint: reopened harness label-observer repair after
+an ad-hoc native control repeated the known raw-row whitespace assumption at
+approximately14:04, before Reload. See harness-repair-cycle-20260908-1404.md.
+Original localr1 is preserved, controller/child gone14:04:43; no product RED.
+The new control uses the shared label observer and recorded native operator
+requests in both lanes. New focused units/DOM fixtures pass here and on Arch;
+fresh localr2 smoke is starting, Windows qualification follows sequentially.
+Retain the13:56 failed helper invocation too. This recurrence triggers repair
+immediately regardless of the count, and is not a new product issue.
+
 2026-09-08 13:59 UTC checkpoint: Windows warning control finished and cleanup
 passed13:57:46; controller1736879 and child1740370 gone. Native mouse hover
 plus inspected capture161c53f1b4f94d7db434b163a24bd5de identifies Git's request
