@@ -2,6 +2,27 @@
 
 ## Current outermost loop — automatic harness improvement (2026-09-07)
 
+2026-09-08 20:40UTC: minimal ordinary-bash contributed profile reproduced
+the new selection anomaly twice on Insiders f884 Windows→SSH with TS disabled
+and no tmux invoked. Second creation selects previous contributed terminal#1,
+not new#2. Native OS/no-input screenshots and exact receipts are preserved
+in contributed-profile-focus-observation-20260908.md. R2 operator ended cleanly
+20:34:23, controller2092370/child2096085 gone; test fixture uninstalled.
+Isolated direct-upstream test branch now7d2f097409d with a source acknowledgement
+ordering assertion. No sourceRED/diagnosis/fix claimed yet.
+
+Automatic harness repair reopened20:38:02 when source runr1 requested default
+6GiB heap and was refused safely. See harness-repair-cycle-20260908-2038.md.
+Source-check default now explicitly1GiB, packaging unchanged;89 runner tests
+pass. One earlier rejected overlapping observation at~20:28 is retained too.
+Fresh real qualification/sourceRED run
+`~/source-contributed-profile-focus-red-20260908-r2` is LIVE at typecheck:
+controller2101961/start36357271, child2102042/start36357526. No GUI owner or
+other heavy build. Verify these identities/current output before continuing.
+Both original complete matrices remain passed, but new inner iteration,
+fresh freestyle and personal handoff are pending. No new confirmed upstream
+defect number until independent baseline and diagnosis distinguish the cause.
+
 2026-09-08 20:21UTC: Insiders native control with built-in JavaScript Debug
 Terminal selected the newly created terminal correctly; NOT RED. Its r1 GUI
 operator finished and controller2081229/child2083765 are gone. Canonical

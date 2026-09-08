@@ -1,7 +1,8 @@
 # Freestyle observation: profile creation leaves the old terminal active
 
-Status: repeated actual Stable Windows GUI observation, not yet an independent
-upstream regression or a diagnosed fix. The fresh freestyle gate is NOT a pass.
+Status: repeated Stable Windows GUI observation and Terminal Sessions-free
+Insiders GUI reproduction; isolated upstream source regression pending.
+The fresh freestyle gate is NOT a pass.
 Do not replace the personal installation. No production source was changed.
 
 ## Exact observed environment
@@ -87,6 +88,47 @@ before unrelated acceptance runs. The user's installation is unchanged.
 
 Fresh native Windows operator r2 uses the same candidate plus this explicitly
 recorded fixture. Require its own smoke and inspect actual profile creation.
+
+## Minimal plain-bash GUI reproduction (20:30–20:34UTC)
+
+R2's own four-cycle smoke passed20:26:01, followed by native operator readiness
+at20:26:25 approximately. Initial capturee930183a8cb24f14be737556a87e0694
+showed a fresh empty connected workbench. Terminal Sessions was disabled;
+neither a TS profile nor TS sidebar/status was present. No tmux profile was
+invoked in this reduction.
+
+- View: Toggle Terminal requesteff48ff2ac81480dac2c00359cbb1342 completed
+  at20:28:37. Capture0f0b6fac90164379ac3aebef8ef02e5d showed ordinary bash
+  with its full prompt and initial hint. A premature supplementary screenshot
+  request was rejected by the input lock; see harness-repair-cycle-20260908-2038.md.
+- Native dropdown click102370dbbdc843e787b403d121f167d0 and menu capture
+  179b409d54864ba3a2e50b9015d912e5 showed both minimal profiles. Native
+  click17325b7a739f474b9eb9465ded033fe8 selected Regression Bash Profile
+  at20:30:34. Capturefac43436300945398334f41a0ec1b937 showed old bash active
+  and regression-bash-1 inactive. Read-only DOM confirmed those exact names
+  and active flags. Native OS capture0159dcbf4aa44b6f90d6c3c99d497dff at20:31:07
+  remained unchanged without intervening input. The old prompt hint overlaps
+  the prompt end, matching the separate Stable visual observation.
+- Dropdown82f11fc629514bab8bb4cf2763df2986, menu capture
+  eb833e57a431427e9e370dcf01eff3b5, then native click
+  ee3dc0149e014325a478855111299684 selected Regression Bash Profile again
+  at20:31:58. Capture463af264f81744a7bff5662dba57ff82 and read-only DOM show
+  bash inactive, regression-bash-1 ACTIVE, newly created regression-bash-2
+  INACTIVE. Thus the previous contributed terminal becomes selected, not the
+  new one. Its full prompt has no hint, separating the selection failure from
+  hint rendering. No rename, shell text, reload, close or manual tab selection
+  occurred between the two profile creations.
+- Scoped finish901a9c91fb374ce9a6ca58eb30821f81 completed20:34:16; controller
+  2092370/child2096085 are gone, final cleanup20:34:23, acceptance_passed=false.
+  Original profile retained and artifacts copied into workspace evidence/r2.
+  The fixture was uninstalled through the dedicated server CLI afterward.
+
+The minimal source regression is now commit7d2f097409dd22d13ff7de10410c8aafc5ae45ca
+on the same direct-upstream test branch. It tests that contributed-profile
+completion cannot precede main-thread terminal creation. That ordering test
+is not yet claimed RED or a formal diagnosis. Source runr1 was safely refused
+for memory headroom; repaired-runr2 is validating the unmodified upstream
+production code plus only the new tests. No production fix is implemented.
 
 ## Remaining gates
 
