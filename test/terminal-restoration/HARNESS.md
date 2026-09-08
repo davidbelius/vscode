@@ -260,6 +260,14 @@ does not itself diagnose, edit or autonomously retry the harness.
 
 ### Manual GUI operator mode
 
+The native and extension scenarios share `gui-command-palette.sh`. It matches
+one exact visible label, clicks that row with OS input, and never repeats an
+activation after dispatch. Known aliases are explicit, not fuzzy matches.
+Lookup is bounded and records the current query and visible labels in
+`*-command-palette-state.json`; ambiguous/missing targets and observation
+errors remain harness failures. See `harness-command-palette-repair-20260908.md`
+for the automatic repair-cycle evidence and qualification status.
+
 For a new observed workflow or a fresh freestyle round, reuse the same runner
 with `--mode operator --operator-kind native` (or `terminal-sessions`). This
 still verifies candidate identity, acquires the shared matrix lock, freezes

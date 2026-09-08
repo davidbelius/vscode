@@ -65,9 +65,15 @@ Local qualification passed at 03:28:16 UTC:
 Its four-cycle GUI smoke and both selected cases passed:
 `terminal-sessions-profile-panel-restarts` and
 `native-save-workspace-mixed-close-reopen`. This is a focused qualification,
-not full product acceptance. Windows → Remote SSH qualification is still
-required. Resume the interrupted native reduction automatically only after
-qualification. The Insiders Windows product failure, its source regression,
+not full product acceptance. Windows → Remote SSH qualification also PASSED
+at 03:37:44 UTC, `~/harness-command-palette-windows-20260908-r1`, with the same
+two selected cases and four-cycle smoke. The controller and matrix child were
+verified exited, final status passed/acceptance false. The Windows final panel
+screenshot was visually inspected and shows all three terminal rows; exact
+names and tmux identities passed the recorded assertions. No new GUI harness
+failure occurred in either qualification run. Automatic resumption proceeds
+with a fresh native operator r3, retaining all prior failure history.
+The Insiders Windows product failure, its source regression,
 Stable guard audit, full remaining matrices, fresh freestyle and personal
 handoff are still outstanding. No personal installation was changed.
 
@@ -79,5 +85,8 @@ new probe assumed a named globSync export, but the pinned build/next/index.ts
 uses the CommonJS default glob function. This unexpected qualification failure
 is retained as a fourth harness failure; the repair phase stays active. A real
 Node module-resolution fixture reproduces that API error and passes after
-matching the pinned build's import. All 58 runtime tests now pass; rerun the
-probe against actual dependencies before considering this guard qualified.
+matching the pinned build's import. All 58 runtime tests now pass. At 03:30:22
+UTC the corrected real source/dependency probe passed on isolated regression
+2676994f6ac, checking both build metadata files, a real esbuild TypeScript
+transform and the default glob export. Build lock SHA256 is
+`a5817b2a610f8ca1aa485a58d0cfa38ad8151f42498d407ef2f03d87fdbaeccb`.
