@@ -61,7 +61,8 @@ Before accepting the current Stable candidate:
 1. In fresh isolated native GUI profiles, exercise an ordinary shell created
    with persistence disabled, enable persistence through the native settings
    GUI, then create/rename persistent native tmux panel terminals. Verify their
-   identities, restart, and inspect visible names/count/layout and tmux clients.
+   identities, use Reload Window and inspect visible names/count/layout and
+   tmux clients. Also exercise normal close/reopen; do not use only that path.
    No Terminal Sessions is needed. Use both enabled environments.
 2. Compare current Insiders as the control with current Stable. Preserve
    initial settings, actual process persistence flags, screenshots and logs.
@@ -112,3 +113,19 @@ failure or validate Windows behavior. Preserve both missing controls: repeat
 on Windows→SSH and compare against the actual Stable candidate with its extra
 guard, in both enabled settings. Do not modify the guard based on this pass.
 Workspace evidence contains screenshots/receipts; full profile retained on Arch.
+
+## Refined discriminator — source inspection at08:51UTC
+
+The completed local control used full normal close/reopen, not Reload Window.
+It is valid evidence for that path but might not discriminate this guard:
+`_onBeforeShutdownAsync` can publish/persist the final layout directly on normal
+close, bypassing `_saveStateNow`'s guard. Under `onExitAndWindowClose`, a reload
+does not perform that buffer-persistence step. Thus an ordinary non-persistent
+neighbor could suppress ongoing topology saves yet normal close could still
+rescue them. No new GUI failure is claimed by this source inference.
+
+The next controlled sequence must include Reload Window while the old bash
+and both new named tmux terminals remain open. Inspect before/after topology
+and exact tmux identities, then also normal close/reopen. Repeat the stronger
+control on Insiders local as well as Windows, and on the actual Stable
+candidate. A normal-close pass alone does not close the composition audit.
