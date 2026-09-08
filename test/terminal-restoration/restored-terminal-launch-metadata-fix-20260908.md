@@ -52,3 +52,22 @@ all existing regression/stress gates on local and Windows→SSH, Stable
 backport/full matrices, fresh Windows freestyle, and exact personal handoff.
 Linux→SSH remains SKIPPED (user-disabled). The missing-PTY coverage audit and
 Stable-only readiness-guard composition audit remain OPEN.
+
+## Integration/package checkpoint
+
+Integration `f884968bbeeffc1c7bc850ff14c5b2d1a0393ce7` retains cd2813 and the
+independent fix48c8. Source validation passed07:33:46:1256 Electron tests,
+15pending,11 storage tests plus compilation/layers/transpilation.
+Linux desktop packaging passed07:50:04
+(`~/build-launch-metadata-linux-20260908-r3`); matching server packaging
+passed07:54:35 (`~/build-launch-metadata-server-20260908-r1`). Both have exact
+product/runtime hash receipts in workspace evidence. The matching isolated
+server is installed with verified Terminal Sessions0.22.2; native GUI cases
+disable the extension.
+
+New local GUI smoke passed07:57:10. The three focused native cases are in
+progress under `~/launch-metadata-focused-local-20260908-r1`; check controller
+identity/status, not this timestamp, before acting. No focused/full GUI pass
+or Stable backport is claimed. Windows source cache copy passed09:56:03+0200
+(07:56:03UTC), with zero failed files; canonical archive application is the
+next preparation task, not yet a Windows package.

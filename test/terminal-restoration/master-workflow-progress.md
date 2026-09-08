@@ -2,6 +2,29 @@
 
 ## Current outermost loop — automatic harness improvement (2026-09-07)
 
+2026-09-08 08:01:35 UTC checkpoint: reopened file-cache repair QUALIFIED;
+see `harness-repair-cycle-20260908-0741.md` for every retained failure, including
+schema, Windows task-identity, stale-helper and evidence-copy setup failures.
+76 unit cases and the real Windows task fixture pass. Windows source taskr2
+passed08:01:35.3898835Z with canonical archive/six changed-file hashes and the
+correct builder. A fresh Windows build task is being started:
+`VSCodeRestoration-Build-f88496-20260908-r1` under
+`%LOCALAPPDATA%/vscode-launch-metadata-current`. Verify task/CIM/log evidence
+before retrying; no Windows package pass is claimed yet.
+
+Linux f884 desktop PASS07:50:04, matching server PASS07:54:35; receipts copied
+to workspace evidence. Server is installed under
+`~/.vscode-server-oss-launch-metadata-current` with TS0.22.2. Local focused
+run `~/launch-metadata-focused-local-20260908-r1` completed07:59:44:
+smoke and all3 native panel-roundtrip/panel-relaunch/editor-relaunch cases PASS.
+Controller1360451/start31773380 and child are gone. Final panel/editor images
+inspected, exact original tmux session retained, panel client PID replaced by
+Relaunch. Full profiles retained on Arch; other evidence copied locally.
+No local GUI or Arch build is live at this checkpoint. Both full31-case
+Insiders matrices, Windows focused tests, coverage/composition audits, Stable
+backports/full matrices, fresh Windows freestyle and exact personal handoff
+remain OPEN. Stable and personal installations untouched. Linux→SSH disabled.
+
 2026-09-08 07:33:46 UTC source-gate checkpoint: the new Insiders integration
 `f884968bbeeffc1c7bc850ff14c5b2d1a0393ce7` passed typecheck, layers,
 transpilation, 1256 Electron tests (15 pending), and 11 desktop-storage tests.

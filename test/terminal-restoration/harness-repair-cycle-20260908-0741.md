@@ -56,3 +56,52 @@ real donor/destination cache release with receipts, and a fresh guarded Linux
 package. No GUI adapter was changed; its prior qualification is retained, and
 normal mandatory GUI smoke will run on the new package. Do not retry the failed
 run in place or call this cycle qualified before these checks finish.
+
+76 shared units pass locally and on ArchSurface (07:46:05). Fresh guarded
+Linux r3 released457123 files with zero errors, within its deadline; cgroup
+usage fell5904932864→1876295680 without changing limits or file contents.
+That package passed07:50:04, and the matching server passed07:54:35. New
+desktop GUI smoke passed07:57:10; controllers/children for both builds are gone.
+
+The real Windows task-helper fixture passes token identity, named parameters,
+Unicode/apostrophes, switch binding, existing-task rejection and child-error
+exit/log propagation. Mocked Scheduler calls create no actual fixture tasks;
+the encoded payload executes in actual Windows PowerShell. The real copy task
+then completed07:56:03UTC, result0,264389 files copied/zero failures. Source
+archive preparation task `VSCodeRestoration-Source-f88496-20260908-r1` has been
+started; qualification remains pending its checksummed final source receipt.
+
+Source preparation r1 subsequently returned1 before extraction because its
+builder hash was5c69c0cb37e rather than the pinned73a32fe3a11. The Arch flat
+builder was stale, even though the canonical workspace manifest was correct;
+the existing checksum guard prevented an incorrect build. The old script is
+preserved both in workspace evidence and as a Windows staged backup. Redeploy
+the actual workspace builder, check its hash on Arch before transfer and again
+in Windows before registering source taskr2. Future build-tool staging must
+start with canonical workspace files, not assume all flat mirror tools match.
+This is another retained qualification failure; exact end time is in the
+Windows task receipt (observed near07:59). Do not erase it or weaken the hash.
+
+At approximately07:59, an auxiliary local screenshot-copy attempt failed
+because its nested destination parent did not exist; source GUI artifacts
+remained intact. Explicitly creating the destination and recopying succeeded,
+and the panel screenshot was inspected. Conservatively retain this evidence-
+collection setup failure too; it did not change the GUI run's product outcome.
+
+## Qualified and resumed — 08:01:35 UTC
+
+Windows source taskr2 completed08:01:35.3898835Z, result0. The source receipt
+matches the canonical archive and all six changed core/test file hashes;
+the deployed builder matches73a32fe3a11 on both hosts. No package/build was
+started from the stale helper. Together with the76 unit passes, real Windows
+task fixture, zero-failure copy, guarded Linux desktop/server package passes
+and new local GUI smoke, this qualifies the reopened cycle. Retain every
+attempt above; a recurrence of any claimed repaired mechanism reopens it.
+
+Local focused GUI testing also completed07:59:44: all three native cases pass,
+with panel/editor final screenshots inspected. Panel Relaunch changes client
+PID1365069→1365682 in the same exact namespaced tmux session while the visible
+name remains `a`; it is not a no-op command. These focused passes do not accept
+the full product matrix. Resume automatically at the new Windows build and
+focused GUI checks, then both full31-case Insiders matrices and remaining
+audits/backports/Stable matrices/freestyle/personal handoff.
