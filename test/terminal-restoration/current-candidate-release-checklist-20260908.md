@@ -73,6 +73,15 @@ tested full package; changing `product.commit` alone does not supply missing
 main-process or server changes. Preserve native-module/Electron compatibility
 if assembling an official-client copy, and test that exact assembled client.
 
+Read-only Windows prerequisite check (September 8): the dedicated VM already
+has the unmodified official template under
+`%LOCALAPPDATA%/vscode-terminal-restoration-insiders-test/official-stable-1.135.0`.
+Its versioned `08d4889f9e/resources/app/product.json` reports Stable 1.135.0,
+commit `08d4889f9ec4a1685d257b9b95de036c8e1ce1e5`, SHA-256
+`8af467127c9b9898a07b8fcf30782443a39204ca60542dd43f478056372d5887`.
+The matching cached ZIP is 335078002 bytes. This is only an assembly input;
+it is not a patched or accepted handoff, and must not be modified in place.
+
 Keep the permanent Linux command `code-stable-terminal-fix` and the existing
 Windows launcher `code-win11-archsurface-terminal-fix.cmd`. Do not introduce
 another generation-specific user command or claim a nonexistent launch `.ps1`.
