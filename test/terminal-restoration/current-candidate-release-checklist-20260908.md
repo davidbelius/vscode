@@ -15,7 +15,7 @@ current runs.
 | Stable branch | `stable/integration-terminal-restoration-fixes-complete-current` |
 | Terminal Sessions | `d126675ff9cf2093199006855fc3106a842f9638`, VSIX `0.22.2` |
 | VSIX SHA-256 | `9e3cdfe008350a9b8c3e00243016a3fa7382a2cfb815ba01aeb5a576e0883b0c` |
-| Expanded GUI harness code | 31 cases including separate panel/editor relaunch regressions; see tooling branch |
+| Expanded GUI harness code | 32 cases, separating causal missing-PTY fallback from ordinary buffer revival; see tooling branch |
 
 The current f884 integration combines the complete cd2813 stack and independent
 launch-metadata fix48c8f985e1132fd2ab7a42e97052a6ed185a8f05. Source validation
@@ -84,11 +84,19 @@ to its packaged candidate. Preserve the source receipts under
   `restored-terminal-launch-metadata-fix-20260908.md`; not GUI acceptance.
 - [x] Build and verify matching f884 Linux desktop/server and Windows packages,
   then run both focused panel/editor relaunch regressions in both enabled lanes.
-- [ ] Full 31-case Insiders local matrix on the new candidate.
+- [ ] Full expanded 32-case Insiders local matrix on the new candidate.
   Current f884 run completed09:13:45 UTC,31/31 PASS in1890.9 seconds:
   `~/launch-metadata-full-local-20260908-r1`. Evidence copied; controller/child
   gone. This gate remains open only for the independently documented
   missing-PTY causal coverage gap, not because its other cases failed.
+  Strengthened focused local coverage passed11:19:45 in
+  `~/missing-pty-causal-local-20260908-r1`; fallback screenshots were inspected
+  and the original shell/one-client/failed-attachment evidence verified.
+  Windows focused qualification is running in
+  `~/missing-pty-causal-windows-20260908-r1`. Keep full32-case reruns separate
+  from these focused passes. The earlier alleged blank surface was a mistaken
+  interpretation of original screenshots, corrected in the observation note;
+  it is not an established rendering defect.
   Historical
   control result: 28/28 passed at 01:46:57 UTC,
   `~/master-complete-insiders-local-20260908-r2`; 2035.8 seconds, no harness
