@@ -86,3 +86,15 @@ Windows build/source/configuration receipts are copied to
 `evidence/build-stable-verified-backports-windows-20260908-r1-evidence`.
 Third fresh Windows smoke r3 is the qualification gate; repair remains OPEN
 until that gate and scoped cleanup pass.
+
+## Qualified17:09:59UTC
+
+Fresh Windows r3 passed all four Reload/native-close cycles, keyboard Quick
+Open, native mouse selection, three reopens and final cleanup in135.4seconds.
+Controller1879563/start35084226 and child1879687/start35085122 are gone.
+Final screenshot was inspected: README is open in the actual Remote-SSH
+workbench, without connection-error dialog. Both client bootstrap metadata
+and server signing probe passed preflight. Complete run evidence is copied to
+workspace. Repair1645 is now QUALIFIED; retain its three original failed
+attempt timestamps and resume the pending Stable product gates automatically.
+This is harness qualification only, not product acceptance or user handoff.

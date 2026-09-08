@@ -2,6 +2,19 @@
 
 ## Current outermost loop — automatic harness improvement (2026-09-07)
 
+2026-09-08 17:10UTC checkpoint: repair1645 QUALIFIED. Windows smoke r3 PASS
+17:09:59,135.4seconds, all4 Reload/native-close cycles,3reopens, GUI keyboard/
+mouse/file opening and cleanup. Controller1879563 and child1879687 are gone;
+final screenshot inspected, evidence copied. Both signing and bootstrap
+preflight guards passed against the actual50fa client/server. The retained
+failed timestamps are16:45:55,16:55:28,17:03:33; passing does not erase them.
+Tooling40aab5d7f18 is canonical and pushed to the Arch mirror (not GitHub).
+Local native neighbor operatorr2 is starting as the next product gate; then
+Windows focused11cases+neighbor, both full32-case matrices and fresh Windows
+freestyle/exact personal installation remain. All previous local focused r2
+final editor/missing-PTY/early-close frames have now been inspected with no
+anomaly observed. Candidate50fa and VSIX0.22.2 are unchanged.
+
 2026-09-08 17:08UTC checkpoint: repair1645 remains OPEN after two failed
 Windows qualification attempts. R1 failed16:55:28 because Remote-SSH expected
 bin/code-server but the copied OSS server only had code-server-oss; private
