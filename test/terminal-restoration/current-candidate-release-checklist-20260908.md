@@ -7,7 +7,7 @@ current runs.
 
 ## Pinned inputs
 
-Update22:45UTC: the32-case f884/50fa matrices below passed, but subsequent
+Update23:44UTC: the32-case f884/50fa matrices below passed, but subsequent
 Windows GUI exploration exposed contributed-profile creation/focus ordering.
 The new native minimal fixture now proves RED on raw Insiders production
 (test branchf7de0d02fdfb66cf37722476a2cbfc97a4c4ff3a), without Terminal Sessions
@@ -15,10 +15,11 @@ setup or activation. Separate diagnosis and both research gates are documented
 in the contributed-profile-focus notes; no credible current solving PR was found.
 
 The independent fix8241f4027d6d00e2f5b7886b8276c24d9fe9160d passes source and
-local GUI checks; its Windows package is building. Integration966d68056426fd743750419c9b876f13e4422486
+local GUI checks; its Windows package/configuration passed, GUI pending. Integration966d68056426fd743750419c9b876f13e4422486
 combines only that fix andf884. Source1259Electron/15pending+11storage+6API,
 Linux desktop/server package and local focused GUI checks pass. The full33-case
-local matrix is starting. Windows independent/integration and both full matrices
+local matrix passed23:21:09. Its Windows package passed23:26:21, configuration
+and GUI pending. Windows independent/integration and its full matrix
 remain required before Stable backport; no new Stable focus branch yet. The
 separate hint/prompt-resize observation and its candidate-PR gate remain open.
 These updates supersede the table's identity only for the new pending Insiders
@@ -112,12 +113,11 @@ to its packaged candidate. Preserve the source receipts under
 
 ## Remaining gates
 
-- [ ] Resolve the inactive-panel rendering observation from the local TS
-  evolving-layout frames using direct GUI input/inspection. Both966 and the
-  earlier f884 control show a blank inactive panel with its name retained;
-  this is not yet a diagnosed new defect. See
-  `inactive-panel-restoration-observation-20260908.md`. Preserve initial state
-  before any focus click; do not equate topology/session passes with paint.
+- [x] Correct the inactive-panel inspection error: original966 mixed/native
+  frames already contain the complete prompt. Original-resolution inspection,
+  pixel receipts and a separate native GUI close/reopen physical capture
+  confirm this. No product fix or changed assertion; see
+  `inactive-panel-restoration-observation-20260908.md` and repair2329.
 
 - [x] Stable50fa matching Linux desktop/server and Windows packages built and
   payload identities verified; Windows server compatibility qualified by

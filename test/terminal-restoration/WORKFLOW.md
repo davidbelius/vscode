@@ -79,7 +79,8 @@ and `master-workflow-progress.md` for pinned candidate/evidence updates.
 - Pending 26-fix combination:
   `integration/terminal-restoration-contributed-profile-focus-current`
   (`966d68056426fd743750419c9b876f13e4422486`). Source/package/local focused
-  checks pass; full matrices and Windows independent validation remain pending.
+  checks pass, including the full33-case local matrix at23:21UTC; Windows
+  independent/integration validation remains pending.
   No Stable backport of this new fix is accepted or authorized to skip gates.
 - Linux → Remote SSH remains SKIPPED (user-disabled). Both currently enabled
   lanes, the fresh Windows freestyle round, and exact personal handoff remain
@@ -557,6 +558,12 @@ Tests must validate behavior, not merely whether VS Code stayed open. Relevant i
 
 ## Evidence and documentation
 
+- Before describing terminal canvas output as absent, reopen the exact retained
+  PNG at original resolution and record its hash and original-pixel region.
+  Use `scripts/screenshot_region.py` to check that region for foreground pixels;
+  never infer absent canvas text from `document.body.innerText`. Foreground
+  pixels are not OCR, proof of correct content, or a product pass. Preserve
+  misinterpretations with explicit corrections and original failure times.
 - Keep regression scripts and issue-specific documentation in `/workspace/vscode-terminal-editor-restoration-issue`.
 - When changing a reusable script on ArchSurface, also update its workspace copy. The workspace copy is authoritative for future work.
 - Record artifact paths for every enabled environment in the final successful

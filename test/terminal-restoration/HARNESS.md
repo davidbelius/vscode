@@ -115,11 +115,19 @@ new visible terminal row before renaming it. Hidden list templates are not
 terminals; visible blank names remain assertion failures.
 
 When reporting a visual failure, identify the exact screenshot and hash, and
-re-open the retained full image before relying on a prior prose summary. Check
-the original evidence before adding another capture method or diagnosing a
-product issue. The2026-09-08 r2 blank-output description was a misreading: its
-original frames already showed the complete prompt. Preserve such corrections
-and original observation times in the failure history.
+reopen it at original resolution before relying on a prior prose summary.
+For a claim of absent terminal output, also run `screenshot_region.py IMAGE
+--rect x,y,width,height` on the inspection host (Pillow required). Coordinates
+are ORIGINAL image pixels, not resized chat-image or CSS coordinates. Record
+the region, contrast threshold, foreground bounds/count and region hash;
+the optional `--output NEW_JSON` never overwrites existing evidence. This
+read-only check performs no OCR and deliberately returns `product_assertion:
+null`: foreground pixels do not prove correct text or product acceptance.
+`document.body.innerText` omits terminal canvas text and cannot prove blankness.
+Both the earlier r2 and23:07/23:19 descriptions on September8 misread full
+prompts. Merely reopening at default resolution did not prevent recurrence.
+See `harness-repair-cycle-20260908-2329.md`; preserve original errors/times and
+explicit corrections. Do not modify a product to repair an inspection error.
 
 ```bash
 python3 scripts/run-restoration-matrix.py harness-candidates/stable-complete-current.json \
@@ -562,6 +570,7 @@ python3 scripts/test-gui-settings.py
 node --test scripts/test-gui-settings-observation.mjs
 python3 scripts/test-operator-workbench.py
 python3 scripts/test-windows-window-capture.py
+python3 scripts/test-screenshot-region.py
 ```
 
 The Windows-only `scripts/test-windows-build-wrapper.ps1` runs tiny success and

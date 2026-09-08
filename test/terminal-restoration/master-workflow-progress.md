@@ -2,6 +2,28 @@
 
 ## Current outermost loop — automatic harness improvement (2026-09-07)
 
+2026-09-08 23:44UTC: resumed goal after answering the user's historical-count
+repeat request (that answer-only turn made no workflow progress). Repair2329
+is QUALIFIED: blank-panel claims were misread screenshots, not product defects.
+Original-resolution images show full prompts; new read-only region helper
+passes12/12 tests on Arch (Docker9PASS/3explicitSKIP), with actual Linux,
+physical-display, Windows and uniform-negative receipts preserved. This is21
+actual repair activations today plus1 retrospective trigger. Historical errors
+are retained with explicit correction; no production or GUI assertion changed.
+
+Integration966 full LOCAL33 passed23:21:09, elapsed2144.4s, cleanup and frozen
+inputs verified by the runner; controller2178554/start37110334 and child gone
+on recheck. Native observation operator passed smoke and normal GUI close/
+reopen with a complete physical-screen prompt; ended23:29:24 and both handles
+gone. Neither record substitutes for Windows/freestyle acceptance.
+Windows966 build task Ready/result0, completed23:26:21; revalidated23:43:12,
+Node19108 gone, no package-qualified receipt yet. Independent824 Windows
+build/config already PASS, focused GUI still pending. Next: canonical repair
+sync, Windows966 compatibility configuration, independent824 focused GUI,
+then966 focused/full Windows. No Stable focus backport/personal changes yet.
+The separate hint/cursor-resize/PR gate remains unresolved; do not conflate it
+with the corrected blank-panel interpretation.
+
 2026-09-08 23:12UTC: independent Windows8241 build PASS22:56:55; taskReady/0
 and original Node21988 gone. Shared explicit-Insiders package configuration
 PASS22:57:57, no production payload modified, productSHA
