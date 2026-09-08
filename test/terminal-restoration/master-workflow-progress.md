@@ -2,6 +2,27 @@
 
 ## Current outermost loop — automatic harness improvement (2026-09-07)
 
+2026-09-08 17:21UTC checkpoint: Stable50fa native neighbor control PASSED in
+both enabled GUIs. Local r2 finished17:14:09 (controller1883472 and child
+1885705 gone), Windows r1 finished17:20:41 (controller1888135 and child
+1890475 gone). Both retained exactly panel a,b and the original panes/shells/
+cwd with one client each after Reload and normal close/reopen. Final screenshots,
+including the real Windows desktop capture, were inspected; evidence copied.
+No new product anomaly observed. Repair1645 remains qualified, no additional
+harness failures since17:03:33. Actual Windows build task is Ready/result0
+and a process audit finds no remaining build process; receipt copied.
+
+Windows focused11-case run is now LIVE:
+~/stable-verified-backports-focused-windows-20260908-r1,
+controller1893887/start35163254, smokechild1893964/start35164110.
+This is the sole GUI owner. It mirrors the11 already-passing local cases:
+packaged server, hidden tmux client, panel→editor, panel/editor relaunch,
+0s/4s/settled early close, causal missing-PTY fallback, buffer revival and
+initial-workspace editor early close. Complete this run, then both full32-case
+Stable matrices and fresh Windows freestyle on unchanged50fa+TS0.22.2;
+exact personal installation/rollback/profile-preserving handoff remains last.
+Do not hand off the historical989 installer or mark the full goal complete.
+
 2026-09-08 17:10UTC checkpoint: repair1645 QUALIFIED. Windows smoke r3 PASS
 17:09:59,135.4seconds, all4 Reload/native-close cycles,3reopens, GUI keyboard/
 mouse/file opening and cleanup. Controller1879563 and child1879687 are gone;

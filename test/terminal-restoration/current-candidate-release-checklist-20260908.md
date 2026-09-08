@@ -100,7 +100,9 @@ to its packaged candidate. Preserve the source receipts under
 - [x] Stable local focused11cases across r1/r2, plus native nonpersistent-neighbor
   control r2 (17:14:09 cleanup). Final screenshots and original-session identities
   inspected. These do not substitute for the full32-case matrix.
-- [ ] Stable Windows focused11cases and native nonpersistent-neighbor control.
+- [x] Stable Windows native nonpersistent-neighbor control r1:17:20:41 cleanup,
+  names/one-client/original-shell checks pass; CDP and native desktop frames inspected.
+- [ ] Stable Windows focused11cases (r1 started17:20:54).
 - [x] Qualify the namespace, saved-workspace lookup, profile-menu observation,
   creation readiness and run-profile isolation repairs in both enabled lanes.
   See `harness-workspace-lookup-20260908.md`.

@@ -102,3 +102,19 @@ Full evidence is copied under the matching workspace evidence directory.
 The Windows mirror run is still required, as are full Stable/freestyle gates.
 The original panel-paint allegation mentioned above was withdrawn after exact
 original screenshot inspection; it is not a remaining product defect.
+
+## Corrected Stable Windows GUI — September8 17:20UTC
+
+The same control also PASSED with50fa Windows→SSH in
+`~/stable-verified-backports-neighbor-windows-20260908-r1`. After both Reload
+and normal close/reopen the visible topology is exactly panel a,b, with one
+client for each original session. Panes%1797/%1798, shell PIDs1891680/1892244
+and cwd remain unchanged. Final CDP capturec158535620ab48ba8084c179f73fca20
+and native Windows capture0b874337b72642f5943606b4caa59415 were both visually
+inspected; they agree and show complete prompts without an error dialog.
+Finishaa877c616e764207986503547316413b succeeded17:20:34, cleanup finished
+17:20:41. Controller1888135/start35124716 and child1890475/start35138125
+are gone. Full evidence is copied to the same-named workspace directory.
+The native neighbor focused gate now passes in both enabled lanes on the
+corrected Stable package. This does not replace the remaining full matrices,
+fresh Windows freestyle and exact personal-installation acceptance gates.
