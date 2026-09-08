@@ -1,8 +1,16 @@
 [CmdletBinding()]
-param([string]$SourceCommit = 'ade8b90918bbe1738b94fbb60e84509208da567b', [switch]$Resume, [switch]$PackageOnly, [switch]$RebuildCoreOnly)
+param(
+    [string]$SourceCommit = 'ade8b90918bbe1738b94fbb60e84509208da567b',
+    [string]$RootName = 'vscode-hidden-client-current',
+    [string]$ArchiveName = 'vscode-hidden-client-current.tar.gz',
+    [ValidateSet('insider', 'stable')][string]$Quality = 'insider',
+    [switch]$Resume,
+    [switch]$PackageOnly,
+    [switch]$RebuildCoreOnly
+)
 $ErrorActionPreference = 'Stop'
 $toolsRoot = Join-Path $env:LOCALAPPDATA 'vscode-terminal-restoration-insiders-test\tools'
-$root = Join-Path $env:LOCALAPPDATA 'vscode-hidden-client-current'
+$root = Join-Path $env:LOCALAPPDATA $RootName
 $source = Join-Path $root 'src'
 if ($PackageOnly -and $RebuildCoreOnly) { throw 'Choose PackageOnly or RebuildCoreOnly, not both.' }
 if ($RebuildCoreOnly -and -not $Resume) { throw 'RebuildCoreOnly requires staged, dependency-identical source and compiled extensions (-Resume).' }
@@ -14,7 +22,10 @@ New-Item -ItemType Directory -Force $source | Out-Null
 Start-Transcript -Path (Join-Path $root 'build.log') -Append
 try {
     if (-not $Resume) {
-        tar.exe -xf (Join-Path $env:USERPROFILE 'Downloads\vscode-hidden-client-current.tar.gz') -C $source
+        # Git archives retain this Unix symlink fixture. Windows tar cannot
+        # materialize it, and it is irrelevant to the desktop product build.
+        tar.exe -xf (Join-Path $env:USERPROFILE "Downloads\\$ArchiveName") -C $source `
+            --exclude='extensions/terminal-suggest/src/test/fixtures/symlink-test/symlink-executable.sh'
         if ($LASTEXITCODE) { throw 'Archive extraction failed' }
     }
     $nodeVersion = (Get-Content (Join-Path $source '.nvmrc') -Raw).Trim()
@@ -25,8 +36,9 @@ try {
     $env:Path = "$nodeRoot;$signToolDir;C:\Windows\System32;C:\Windows;C:\Program Files\Git\cmd;$env:Path"
     $env:PYTHON = Join-Path $python.FullName 'python.exe'
     $env:npm_config_python = $env:PYTHON
-    $env:VSCODE_QUALITY = 'insider'
-    $env:VSCODE_PUBLISH_COUNTER = '1'
+    $env:VSCODE_QUALITY = $Quality
+    if ($Quality -eq 'insider') { $env:VSCODE_PUBLISH_COUNTER = '1' }
+    else { Remove-Item Env:VSCODE_PUBLISH_COUNTER -ErrorAction SilentlyContinue }
     $env:BUILD_SOURCEVERSION = $SourceCommit
     $env:NODE_OPTIONS = '--max-old-space-size=4096'
     Push-Location $source
@@ -36,7 +48,11 @@ try {
         # the verified canonical archive commit, not a synthetic local commit.
         $ErrorActionPreference = 'Continue'
         if (-not $Resume) {
-            & (Join-Path $nodeRoot 'npm.cmd') ci
+            # npm's default parallel lifecycle phase intermittently races on
+            # this VM (one installer removes another package's script before
+            # it starts). Foreground scripts serialize that phase and make a
+            # failed dependency installation diagnosable rather than partial.
+            & (Join-Path $nodeRoot 'npm.cmd') ci --foreground-scripts
             if ($LASTEXITCODE) { throw "npm ci failed: $LASTEXITCODE" }
         }
         if ($RebuildCoreOnly) {

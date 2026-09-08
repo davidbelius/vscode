@@ -98,3 +98,8 @@ assert_exact_native_clients 3
 printf 'PASS: three native terminals survived reload followed by immediate GUI close/reopen (mixed-workspace=%s)\n' "${VSCODE_RAPID_CLOSE_MIXED_WORKSPACE:-0}" |
   tee -a "$artifacts/results.log"
 "$driver" --port "$port" screenshot "$artifacts/$phase-ui.png"
+# Observe initial painting without sending input or changing the close race.
+# Keep the first frame above: a later prompt must not erase a blank first frame.
+sleep 5
+"$driver" --port "$port" text >"$artifacts/$phase-no-input-5s-ui.txt"
+"$driver" --port "$port" screenshot "$artifacts/$phase-no-input-5s-ui.png"

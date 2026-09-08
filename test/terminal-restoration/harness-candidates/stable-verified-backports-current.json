@@ -32,7 +32,7 @@
       "key": "/home/vscode-patch-agent/.ssh/vscode-windows-current",
       "python": "C:/Users/agentuser.DESKTOP-V977O7C/AppData/Local/vscode-terminal-restoration-insiders-test/tools/python-3.13.7-embed-amd64/python.exe",
       "state_root": "C:/Users/agentuser.DESKTOP-V977O7C/AppData/Local/vscode-terminal-restoration-insiders-test",
-      "app": "C:/Users/agentuser.DESKTOP-V977O7C/AppData/Local/vscode-terminal-restoration-insiders-test/VSCode-win32-x64/Code - OSS.exe",
+      "app": "C:/Users/agentuser.DESKTOP-V977O7C/AppData/Local/vscode-stable-verified-backports-current/VSCode-win32-x64/Code - OSS.exe",
       "staging_root": "C:/Users/agentuser.DESKTOP-V977O7C/Downloads/restoration-harness-runs",
       "server_install_root": "/home/vscode-patch-agent/.vscode-server-oss-stable-matrix",
       "server_data_dir": "/home/vscode-patch-agent/.vscode-server-oss-stable-matrix/.vscode-server",

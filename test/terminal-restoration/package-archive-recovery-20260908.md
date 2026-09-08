@@ -95,3 +95,27 @@ checkouts (paired diagnosis, neighbor diagnosis and Stable RPC fix). Their
 branches, commits, issue tests and documentation remain in the canonical repo;
 `git sparse-checkout disable` in a worktree restores its omitted source files.
 No dirty user checkout, profile, failure evidence or Git history was removed.
+
+## Older Stable outputs preserved before rebuilding —16:13UTC
+
+Parent `/home/vscode-patch-agent/src/vscode-stable-complete-current-server`:
+
+| Exact removed unpacked directory | Retained archive | SHA256 |
+| --- | --- | --- |
+| `VSCode-linux-x64` | `VSCode-linux-x64-control-5c2e8e2.tar.zst` | `292c353d31e83b45dca4e1fb9573b02a9e4c3869258e5c13bbc30a573bfe3fea` |
+| `vscode-reh-linux-x64` | `vscode-reh-linux-x64-control-0246ad5.tar.zst` | `73960abc771d998943aa9c131144f2af53d3efea5f18aa9960077bc508f833b0` |
+
+The desktop reports5c2e8e2eb17082abeae7f45c689eb36ee9c9b8f1. The historical
+server output reports0246ad523261932d8c26a2992a1d476fc093b486, **not5c2**;
+the initial identity guard correctly refused to label/archive it as5c2.
+That old output is not the installed5c2 GUI control server or the new50fa
+candidate. Both actual identities are retained in these archive labels.
+
+Full ACL/xattr tar comparisons succeeded before removing either exact unpacked
+output. Each physical directory was agent-owned, had no portable data, and
+final executable fuser/process checks found no users. Archives are read-only.
+No source, installed server, profile, logs, Git history or personal installation
+was removed. Restore from the corresponding archive in this parent only if
+the original directory does not exist and enough space is available; do not
+extract over the new candidate output. About2.4GiB of unpacked output was
+removed, with both recovery archives retained.
