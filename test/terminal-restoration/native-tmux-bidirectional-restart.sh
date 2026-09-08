@@ -294,64 +294,7 @@ gui_click() {
 source "$(dirname "${BASH_SOURCE[0]}")/gui-palette-input.sh"
 source "$(dirname "${BASH_SOURCE[0]}")/layout-matches.sh"
 
-command() {
-	if [[ -n $remote_authority && $1 == 'Terminal: Create New Terminal' ]]; then
-		set -- 'Terminal: Create New Terminal (In Active Workspace)'
-	fi
-	local attempt opened=false matched=false query expected state activated=false
-	query=$(jq -Rn --arg value "$1" '$value')
-	expected=$(jq -Rn --arg value ">$1" '$value')
-	for attempt in $(seq 1 20); do
-		opened=false
-		gui_shortcut escape >/dev/null 2>&1 || true
-		gui_shortcut ctrl+shift+p
-		for _ in $(seq 1 20); do
-			if "$driver" --port "$port" eval \
-				'!![...document.querySelectorAll(".quick-input-widget")].find(e=>e.offsetParent&&(e.querySelector("input")?.value||"").startsWith(">"))' \
-				2>/dev/null | grep -q '"value": true'; then
-				opened=true
-				break
-			fi
-			sleep .1
-		done
-		[[ $opened == true ]] || { sleep .5; continue; }
-		gui_replace_palette_query ">$1" || { sleep .5; continue; }
-		for _ in $(seq 1 30); do
-			state=$("$driver" --port "$port" eval \
-				"(()=>{const w=[...document.querySelectorAll('.quick-input-widget')].find(e=>e.offsetParent);return {input:w?.querySelector('input')?.value||'',match:!![...(w?.querySelectorAll('.monaco-list-row')||[])].filter(e=>e.offsetParent).find(e=>e.textContent.trim().includes($query))}})()" \
-				2>/dev/null || true)
-			if grep -q '"match": true' <<<"$state" && grep -Fq "\"input\": $expected" <<<"$state"; then
-				matched=true
-				break 2
-			fi
-			grep -Fq "\"input\": $expected" <<<"$state" || break
-			sleep .2
-		done
-		sleep .5
-	done
-	if [[ $matched != true ]]; then
-		printf 'HARNESS FAIL: command did not become available in the palette: %s\n' "$1" | tee -a "$artifacts/results.log"
-		"$driver" --port "$port" eval \
-			'(()=>{const w=[...document.querySelectorAll(".quick-input-widget")].find(e=>e.offsetParent);return {input:w?.querySelector("input")?.value,rows:[...(w?.querySelectorAll(".monaco-list-row")||[])].filter(e=>e.offsetParent).map(e=>e.textContent.trim()).slice(0,10)}})()' \
-			>"$artifacts/$phase-command-palette-failure.json" 2>&1 || true
-		gui_shortcut escape >/dev/null 2>&1 || true
-		return 2
-	fi
-	for _ in 1 2 3; do
-		gui_shortcut enter
-		sleep .5
-		if ! "$driver" --port "$port" eval \
-			'!![...document.querySelectorAll(".quick-input-widget")].find(e=>e.offsetParent&&(e.querySelector("input")?.value||"").startsWith(">"))' \
-			2>/dev/null | grep -q '"value": true'; then
-			activated=true
-			break
-		fi
-	done
-	[[ $activated == true ]] || {
-		printf 'HARNESS FAIL: visible command did not activate: %s\n' "$1" | tee -a "$artifacts/results.log"
-		return 2
-	}
-}
+source "$(dirname "${BASH_SOURCE[0]}")/gui-command-palette.sh"
 
 rename_active_terminal() {
   local name=$1 hit coords attempt renamed name_json

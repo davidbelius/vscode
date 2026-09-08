@@ -2,6 +2,24 @@
 // Licensed under the MIT License.
 // Read-only DOM geometry. Selection/activation belongs to OS mouse input.
 
+export function observeCommandPalette(documentRoot) {
+	const widget = [...documentRoot.querySelectorAll('.quick-input-widget')]
+		.find(element => element.getBoundingClientRect().width > 0 && element.getBoundingClientRect().height > 0);
+	if (!widget) {
+		return { input: '', rows: [] };
+	}
+	return {
+		input: widget.querySelector('input')?.value || '',
+		rows: [...widget.querySelectorAll('.monaco-list-row')].flatMap(element => {
+			const rect = element.getBoundingClientRect();
+			const label = element.querySelector('.label-name')?.textContent.trim();
+			return rect.width > 0 && rect.height > 0 && label ? [{
+				label, x: rect.x + rect.width / 2, y: rect.y + rect.height / 2
+			}] : [];
+		})
+	};
+}
+
 export function visiblePanelTabs(documentRoot) {
 	return [...documentRoot.querySelectorAll('.terminal-tabs-entry')].flatMap(element => {
 		const rect = element.getBoundingClientRect();
