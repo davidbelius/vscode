@@ -57,13 +57,49 @@ Source regression branch, directly from unmodified current Insiders:
 `test/remote-revived-id-workspace-argument-current`, linked worktree
 `/home/dev/vscode-remote-revived-id-workspace-test`. The first minimal test
 checks the actual remote channel's wire arguments; it is Terminal Sessions-free.
-Its execution result is pending, not yet a proven red regression.
+Commit `2676994f6ac31d136a2a37008b17accd7efbe4ed` is proven RED on upstream
+`1512d0c4bf14ee644cf3e8617930beae20999e00`. Isolated source run
+`~/source-remote-revived-id-workspace-red-20260908-r2` transpiled successfully
+at 02:59:19 UTC and finished the focused Electron test at 02:59:36. One
+registry-sanity check passes and the one regression fails: the actual wire
+arguments are `[41]`, while the server contract requires `["test-workspace",41]`.
+The assertion stack is in the new test, not an import/setup failure. The raw
+runner status remains `needs_result_inspection` / acceptance false; this note
+records the inspected intended RED, not product acceptance.
 
-Native GUI reduction is starting in the shared harness's isolated operator
-mode, `~/native-panel-roundtrip-windows-20260908-r1`, on current Insiders.
+Native GUI reduction is running in the shared harness's isolated operator
+mode, `~/native-panel-roundtrip-windows-20260908-r2`, on current Insiders.
 Operator mode itself is not product acceptance. It has seven passing protocol
 unit checks and retains the existing preflight/smoke/lifecycle adapters.
 No production edit or new package was made.
+
+## First upstream search after the red regression
+
+Search date: 2026-09-08. Searched GitHub issues/PRs in microsoft/vscode for
+`getRevivedPtyNewId`, terminal revival + workspace, and terminal revived ID;
+also searched for remote tmux terminals restoring as bash. The exact-symbol
+search returns only historical PR151852. Broader searches mostly return agent
+terminal features and unrelated symptoms, omitted here.
+
+### [PR151852 — Fix terminals in editor area not reloading](https://github.com/microsoft/vscode/pull/151852)
+
+problem: Terminal editors did not revive after quitting and reopening VS Code.
+
+similarity: It introduces the same remote old-to-new PTY lookup used during editor revival.
+
+difference: Its client and server both intentionally accept only an ID; it does not address the later workspace-scoped two-argument contract.
+
+verdict: not same bug (historical introduction of the lookup, merged July 2022)
+
+Inspected exact PR head `575c29b9def73055355f2022d3626c384ed7f913`, base
+`d45ad24af8762cb434a8b5d6094b277efc62e8a3`, merge
+`4ba0070de9c89624aa5b6311d9227b98bf83c4d9`, via the GitHub PR metadata and
+file patches. At that head both PtyService and the channel use the old
+single-ID signature. It does not claim to fix today's missing workspace
+argument, so it is not a candidate repair for this invariant and no PR test
+pass is claimed. No credible candidate PR for the demonstrated missing
+argument was found at this gate. Repeat the search after diagnosis, especially
+once the fallback-metadata relationship is established.
 
 After proving the source/native regression, perform the required upstream
 issue/PR search, create a separate diagnosis branch, repeat research and test

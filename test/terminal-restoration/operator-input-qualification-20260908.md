@@ -37,7 +37,23 @@ Key constants and event flags were checked against Microsoft's
 [virtual-key reference](https://learn.microsoft.com/en-us/windows/win32/inputdev/virtual-key-codes)
 and [KEYBDINPUT reference](https://learn.microsoft.com/en-us/windows/win32/api/winuser/ns-winuser-keybdinput).
 
-Live Windows qualification is still required in a fresh frozen operator run.
+Live Windows qualification passed in fresh frozen run
+`~/native-panel-roundtrip-windows-20260908-r2` (tooling `b5221865da3`).
+Real Ctrl+End moved the README cursor to line 2, column 1; Ctrl+Home returned
+it to line 1, column 1. At 03:07:19 UTC Backspace removed the trailing newline
+and moved to line 1, column 27. Ctrl+Z restored line 2, column 1 at 03:08:20.
+Read-only status-bar observations and individual OS-input receipts establish
+the effects, not just successful input-helper exits. The expendable file was
+restored; the final capture is `operator-6c40e31c147442c894e326e600f8cf28-capture`.
+
+Separately, source preparation r1 at 02:57 UTC failed before execution because
+the isolated tree lacked `build/node_modules` (missing esbuild). This is a
+second actual harness failure, not the expected regression RED. Matching both
+root and build lockfiles, linking the corresponding installed dependencies,
+and probing esbuild/glob qualified the correction; source r2 transpiled and
+reached the intended failing assertion. Both original failure timestamps stay
+in the rolling history. No third-failure trigger has fired in this interval.
+
 After that, continue the native reduction documented in
 `remote-revived-id-workspace-failure-20260908.md`. This harness repair neither
 accepts the failed full Windows matrix nor resolves the Stable guard audit.
