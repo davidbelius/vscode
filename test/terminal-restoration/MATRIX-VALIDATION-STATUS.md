@@ -18,11 +18,16 @@ The strengthened causal missing-PTY regression and separate ordinary-revival
 control both passed. Restored screenshots were inspected, including those
 cases, the profile-created panel terminals and final editor early-close case.
 
-This is a Windows matrix pass, **not final release or handoff acceptance**.
-The expanded local32-case rerun is now running under
-`~/launch-metadata-full-local-20260908-r2` (controller1637599/start33545015).
-Its earlier31-case run and both focused causal checks passed, but do not
-substitute for this expanded full run. The Stable readiness-composition
+The expanded **local 32-case matrix also passed**, at **13:37:35 UTC**,
+under `~/launch-metadata-full-local-20260908-r2`, elapsed2783.5seconds.
+Controller1637599 and matrix child1640193 exited; cleanup passed. No harness
+failure was recorded, and the command-log scan found no failure/timeout
+markers. Complete case evidence/status is copied to the matching workspace
+evidence directory. The causal fallback image and identity/warning evidence
+were inspected; this full run supersedes the earlier31-case-only local gate.
+
+Both enabled Insiders matrices now pass, but this is **not final release or
+handoff acceptance**. The Stable readiness-composition
 audit, independent Stable RPC/metadata backports and their gates, terminal
 warning-tooltip follow-up, fresh final Windows freestyle and exact personal
 installation checks remain pending. Linux → Remote SSH remains user-disabled.

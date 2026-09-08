@@ -2,6 +2,29 @@
 
 ## Current outermost loop — automatic harness improvement (2026-09-07)
 
+2026-09-08 13:39 UTC checkpoint: both expanded Insiders full matrices PASS.
+Localr2 finished13:37:35,32/32 plus smoke,2783.5seconds; controller1637599
+and child1640193 gone, cleanup passed. Complete artifacts/controller/status
+copied to workspace; no recorded harness failure and no failure/timeout
+markers found by command-log scan. Windowsr1 remains32/32PASS12:50:07.
+No source/package changes or Stable backports have been made in this interval.
+
+Started isolated Windows TS operator run
+`~/terminal-warning-windows-20260908-r1` to identify the yellow terminal-tab
+warning tooltip through the actual GUI. Controller1736879/start33830194,
+smoke child1737005/start33831175; not yet ready for operator input. This is
+the ONLY active GUI job; no build active. After smoke/operator readiness,
+recreate the panel/editor hard-restart situation in that fresh profile,
+inspect the tooltip using the existing native Windows hover adapter (CSS
+coordinates, not scaled screenshot coordinates), retain evidence, and finish.
+This is a controlled warning check, not final freestyle acceptance. Then run
+the stronger native Settings→Reload persistence-neighbor controls on f884
+and actual Stable5c2 in both enabled lanes before resolving Stable composition.
+Independent Stable RPC/metadata backports, full source/GUI gates, final Windows
+freestyle and exact personal handoff remain required. Never bypass the audit
+or call an icon harmless/a new defect without evidence. Personal installers
+unchanged. Last qualified harness repair1109; no new actual failure.
+
 2026-09-08 13:11 UTC live checkpoint: local full32-case f884 matrix
 `~/launch-metadata-full-local-20260908-r2` has passed14cases plus smoke.
 Controller1637599/start33545015, matrix child1640193/start33552514 are live;

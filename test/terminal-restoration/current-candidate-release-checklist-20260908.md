@@ -84,11 +84,15 @@ to its packaged candidate. Preserve the source receipts under
   `restored-terminal-launch-metadata-fix-20260908.md`; not GUI acceptance.
 - [x] Build and verify matching f884 Linux desktop/server and Windows packages,
   then run both focused panel/editor relaunch regressions in both enabled lanes.
-- [ ] Full expanded 32-case Insiders local matrix on the new candidate.
-  Current f884 run completed09:13:45 UTC,31/31 PASS in1890.9 seconds:
+- [x] Full expanded 32-case Insiders local matrix: f884 completed all32 cases
+  plus smoke at13:37:35 UTC,2783.5seconds, in
+  `~/launch-metadata-full-local-20260908-r2`. Cleanup passed, both processes
+  exited, no recorded harness failure or command-log failure/timeout marker.
+  Complete case evidence/status copied to the workspace. Historical evidence:
+  the earlier f884 run completed09:13:45 UTC,31/31 PASS in1890.9 seconds:
   `~/launch-metadata-full-local-20260908-r1`. Evidence copied; controller/child
-  gone. This gate remains open only for the independently documented
-  missing-PTY causal coverage gap, not because its other cases failed.
+  gone. Its missing-PTY causal coverage gap was addressed by the strengthened
+  focused tests and the now-completed full32-case runs on both enabled lanes.
   Strengthened focused local coverage passed11:19:45 in
   `~/missing-pty-causal-local-20260908-r1`; fallback screenshots were inspected
   and the original shell/one-client/failed-attachment evidence verified.
@@ -108,7 +112,7 @@ to its packaged candidate. Preserve the source receipts under
   failures and successful cleanup. Run`~/launch-metadata-full-windows-20260908-r1`;
   complete case evidence/status copied to the workspace, full profiles retained
   on the test hosts. This does not close the warning-tooltip follow-up or
-  replace the remaining local/Stable/freestyle/personal gates.
+  replace the remaining Stable/freestyle/personal gates.
 - [ ] Resolve the Stable-only readiness-guard composition audit through real
   GUI controls before accepting or changing that backport. See
   `stable-readiness-guard-composition-audit-20260908.md`; no new product defect
