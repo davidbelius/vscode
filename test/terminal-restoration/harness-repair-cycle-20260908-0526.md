@@ -67,3 +67,21 @@ Windows fixture at05:41:20 reproduces missing dependency output with the old
 command and passes with the helper, including root-output exclusion and the
 overlap guard. Evidence: `~/harness-windows-cache-copy-qualification-20260908`.
 This small fixture is intentional and does not add a reliability failure.
+
+The Linux server r3 package passed05:42:23 with validated cd2813 payloads. It
+is installed in the new `.vscode-server-oss-revival-workspace-current` tree;
+Terminal Sessions0.22.2 was installed and its files verified against the VSIX.
+The prior08c61 installation is unchanged.
+
+Windows recovery task r2 passed05:43:45.635Z (task0), after restoring nested
+runtime outputs and reapplying the verified archive. The earlier ready receipt
+is preserved as `source-ready.before-cache-repair-20260908.json`; the failed
+build transcript is also preserved as `build.failed-r1.log`.
+
+A supplemental task-registry probe exceeded its30-second SSH deadline around
+05:47, another retained qualification/orchestration failure. Its9391-byte task
+inventory was written05:47:05.852 and no probe Node process remained at05:48:13;
+do not invent an observed exit status from that late output. Potentially slow
+Gulp imports belong in the tracked build task with its proper environment and
+durable completion result, not in short synchronous diagnostic transports.
+The repaired Windows build r2 is now the remaining full-build qualification.

@@ -2,6 +2,27 @@
 
 ## Current outermost loop — automatic harness improvement (2026-09-07)
 
+2026-09-08 05:48 UTC checkpoint: latest toolingf7acbed14b9;71 runtime tests and
+real Windows copy-fixture pass. The05:26 repair cycle remains open for Windows
+build qualification; see `harness-repair-cycle-20260908-0526.md` for ALL retained
+failures, including legacy server-task selection, Windows bare-out exclusion,
+and the later30s task-registry diagnostic timeout. No full product matrix is
+live. Linux cd2813 desktop package PASS05:24:00 and matching server PASS05:42:23.
+Server installed into new `.vscode-server-oss-revival-workspace-current` root,
+TS0.22.2 installed/verified. Old08c61 packages/server remain untouched controls.
+
+Windows source repair task r2 PASS05:43:45.635Z, archive/source hashes match;
+old receipt/build transcript preserved. Windows build r1 failed05:33:00 before
+compilation due omitted dependency out directories; no build-ready.json exists.
+New tracked build task `VSCodeRestoration-Build-cd2813-20260908-r2` is being
+started against the repaired source. Check its result/build.log under
+`%LOCALAPPDATA%/vscode-revival-workspace-current`. Do not rerun the completed
+source recovery or the timed-out task-registry diagnostic. No such probe Node
+process remained05:48:13. No Arch build/GUI controller remains live. Next finish
+Windows build/identity configuration, qualify/resume, then new local/Windows
+focused regression and full matrices. Remaining metadata/fallback, Stable
+composition/backport, freestyle and personal handoff are unchanged and open.
+
 2026-09-08 05:24:02 UTC: the05:06 harness repair cycle QUALIFIED and is handled.
 Linux cd2813 package r3 PASS05:24:00 with exact payload/commit receipts;
 Windows GUI smoke on old08c61 PASS05:24:02. Both controllers/children gone.
