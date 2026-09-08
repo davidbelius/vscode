@@ -2,12 +2,18 @@
 
 ## Current outermost loop — automatic harness improvement (2026-09-07)
 
-2026-09-08 09:33 UTC live checkpoint: fresh Windows smoke PASSED09:32:24,
+2026-09-08 09:35 UTC live checkpoint: fresh Windows smoke PASSED09:32:24,
 qualifying the reopened collector repair. Native operator is ready:
 `~/missing-pty-setting-windows-20260908-r1`, controller1485541/start32339284,
-operator1488039/start32352424, port19527. First requested GUI action is native
-profile selection, filtered to Matrix native tmux1, followed by capture. Check
-that request's receipt before any next input; do not repeat pending input.
+operator1488039/start32352424, port19527. Selected Matrix native tmux1 through
+the native profile picker; inspected screenshot941e030f32894afd89a33fa3657ddf38.
+Pressed Windows shortcut `enter` (not local-X11 `Return`), receipt4250de1faadc4632978b6e9cfd653666.
+Capture d519e7ac557a4eb8afb97287174a2cb1 at09:35:21 was visually inspected:
+one panel terminal `tmux - workspace`, SSH:archsurface-test. No request remains
+pending. Next rename it `fallback-a`, inspect, move into editor, inspect,
+disable persistence using native Workspace Settings, and normal close/reopen
+with actual client disappearance/saved-ID/failed-attachment evidence. Use
+Windows `enter` for prompts. Do not repeat terminal creation.
 All other jobs are terminal, and this run owns the shared GUI lock. Continue
 the Windows counterpart of the successful local probe, then strengthen the
 regression and finish remaining gates. Repair history is retained.
