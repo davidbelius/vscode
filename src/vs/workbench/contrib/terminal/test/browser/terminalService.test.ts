@@ -6,6 +6,7 @@
 import { deepStrictEqual, fail, strictEqual } from 'assert';
 import { DeferredPromise, timeout } from '../../../../../base/common/async.js';
 import { Emitter, Event } from '../../../../../base/common/event.js';
+import { mock } from '../../../../../base/test/common/mock.js';
 import { runWithFakedTimers } from '../../../../../base/test/common/timeTravelScheduler.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
 import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
@@ -14,7 +15,7 @@ import { TestDialogService } from '../../../../../platform/dialogs/test/common/t
 import { TerminalLocation, TitleEventSource, type ITerminalBackend, type ITerminalsLayoutInfo, type ITerminalsLayoutInfoById, type TerminalIcon } from '../../../../../platform/terminal/common/terminal.js';
 import { ITerminalInstance, ITerminalInstanceService, ITerminalService } from '../../browser/terminal.js';
 import { TerminalService } from '../../browser/terminalService.js';
-import { TERMINAL_CONFIG_SECTION } from '../../common/terminal.js';
+import { ITerminalProfileService, TERMINAL_CONFIG_SECTION } from '../../common/terminal.js';
 import { IRemoteAgentService } from '../../../../services/remote/common/remoteAgentService.js';
 import { workbenchInstantiationService } from '../../../../test/browser/workbenchTestServices.js';
 import { IDidEnterWorkspaceEvent, IWorkspaceEditingService } from '../../../../services/workspaces/common/workspaceEditing.js';
@@ -294,6 +295,38 @@ suite('Workbench - TerminalService', () => {
 		await performanceMarks.complete([]);
 		await timeout(0);
 		strictEqual(readyCalls, 0, 'an initialization continuation must not unblock persistence after shutdown');
+	});
+
+	for (const target of [TerminalLocation.Panel, TerminalLocation.Editor]) {
+		test(`contributed profile returns and focuses its own instance in ${target}`, async () => {
+			const instance = new class extends mock<ITerminalInstance>() {
+				override readonly instanceId = 42;
+				override readonly target = target;
+			};
+			const requestedIds: number[] = [];
+			const focusedIds: number[] = [];
+			Reflect.set(terminalService, '_terminalProfileService', {
+				getContributedProfileProvider: () => ({ createContributedTerminalProfile: async () => 42 })
+			} satisfies Partial<ITerminalProfileService>);
+			terminalService.getInstanceFromId = id => { requestedIds.push(id); return id === 42 ? instance : undefined; };
+			terminalService.focusInstance = async value => { focusedIds.push(value.instanceId); };
+			const created = await terminalService.createContributedTerminalProfile('regression.extension', 'profile', { location: target });
+			await timeout(0);
+			deepStrictEqual({ createdId: created?.instanceId, requestedIds, focusedIds }, {
+				createdId: 42, requestedIds: [42], focusedIds: [42]
+			});
+		});
+	}
+
+	test('cancelled contributed profile does not select a previous terminal', async () => {
+		const focusedIds: number[] = [];
+		Reflect.set(terminalService, '_terminalProfileService', {
+			getContributedProfileProvider: () => ({ createContributedTerminalProfile: async () => undefined })
+		} satisfies Partial<ITerminalProfileService>);
+		terminalService.focusInstance = async value => { focusedIds.push(value.instanceId); };
+		const created = await terminalService.createContributedTerminalProfile('regression.extension', 'profile', {});
+		await timeout(0);
+		deepStrictEqual({ created, focusedIds }, { created: undefined, focusedIds: [] });
 	});
 
 	suite('background terminals', () => {
