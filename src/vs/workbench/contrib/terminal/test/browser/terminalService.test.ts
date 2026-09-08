@@ -294,6 +294,28 @@ suite('Workbench - TerminalService', () => {
 		strictEqual(layoutWrites, 0, 'an empty group must not replace a newly created persistent layout before process startup');
 	});
 
+	test('a deliberately non-persistent ordinary terminal does not suppress another terminal layout', async () => {
+		await terminalService.whenConnected;
+		const instances = [
+			{ ...createTerminalInstance({ id: 41 }), shouldPersist: false },
+			{ ...createTerminalInstance({ id: 42 }), shouldPersist: true },
+		];
+		// GUI reproduction: create bash with persistence disabled, enable it,
+		// then create a tmux terminal. Both have allocated process IDs; false
+		// describes the first process's lifetime policy, not pending startup.
+		const group = { getLayoutInfo: () => ({ isActive: true, terminals: [{ terminal: 42, relativeSize: 1 }] }) };
+		Reflect.set(terminalService, '_terminalGroupService', { instances, groups: [group], activeGroup: group });
+		const layouts: ITerminalsLayoutInfoById[] = [];
+		Reflect.set(terminalService, '_primaryBackend', {
+			setTerminalLayoutInfo: async layout => { if (layout) { layouts.push(layout); } },
+		} satisfies Partial<ITerminalBackend>);
+		await runWithFakedTimers({}, async () => {
+			Reflect.apply(Reflect.get(terminalService, '_saveState'), terminalService, []);
+			await timeout(600);
+		});
+		deepStrictEqual(layouts.map(layout => layout.tabs.flatMap(tab => tab.terminals.map(item => item.terminal))), [[42]]);
+	});
+
 	test('shutdown during initialization does not publish backend readiness afterward', async () => {
 		await terminalService.whenConnected;
 		Reflect.set(terminalService, '_timerService', { setPerformanceMarks: () => {} });
