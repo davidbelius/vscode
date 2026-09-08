@@ -63,6 +63,35 @@ without a corresponding check. No independent upstream defect number yet.
 
 ## Next gates
 
+## Insiders controls and isolated fixture (20:25UTC)
+
+Native operator `~/contributed-profile-focus-insiders-windows-20260908-r1`
+used matching Insiders f884968bbeeffc1c7bc850ff14c5b2d1a0393ce7 with
+Terminal Sessions disabled. Its own4-cycle smoke passed. Opening ordinary
+bash, then choosing the built-in JavaScript Debug Terminal through the native
+dropdown selected the NEW terminal correctly (click010e9d1f35a2444b9213c7a57b6f350f,
+capture6a8d2eca52ee4a1cb5fb97232296e9c5,20:08:32UTC). This control is PASS,
+not an independent reproduction. After clicking the original bash again,
+capture35bf984dc6534d9d8ad89632e691699b shows its hint absent; that alone does
+not explain the Stable hint-overlap observation. The operator finished with
+receipt258d55346a73488f8f2f4d19287c1229 at20:17:39UTC; both controller and child
+were verified gone. Artifacts are copied, original profile preserved.
+
+Canonical branch `test/contributed-terminal-profile-focus-current`, commit
+641add7e11c, now contains a minimal profile fixture on direct unmodified
+Insiders1512d0c4bf14ee644cf3e8617930beae20999e00. It contributes bash and tmux
+profiles only; no Terminal Sessions imports, listeners, persistence or focus
+calls. It is a reduction fixture, NOT yet a demonstrated RED test. Its VSIX
+0.0.1 SHA256 is cd64925f582d525edef5b36988487550753af03b16aeff92a545405bdfaeadba.
+The fixture is temporarily installed only in the dedicated f884 test server's
+extensions directory. Remove it through that server's CLI after reduction,
+before unrelated acceptance runs. The user's installation is unchanged.
+
+Fresh native Windows operator r2 uses the same candidate plus this explicitly
+recorded fixture. Require its own smoke and inspect actual profile creation.
+
+## Remaining gates
+
 Preserve this operator's artifacts/state and finish its scoped GUI owner.
 Reduce active-selection behavior without Terminal Sessions on current
 Insiders, preferably using an existing contributed profile or otherwise a

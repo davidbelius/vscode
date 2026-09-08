@@ -2,6 +2,20 @@
 
 ## Current outermost loop — automatic harness improvement (2026-09-07)
 
+2026-09-08 20:25UTC: Insiders native control with built-in JavaScript Debug
+Terminal selected the newly created terminal correctly; NOT RED. Its r1 GUI
+operator finished and controller2081229/child2083765 are gone. Canonical
+isolated test branch `test/contributed-terminal-profile-focus-current` now
+has test-only minimal bash/tmux profile fixture641add7e11c on direct upstream
+1512d0c4bf14ee644cf3e8617930beae20999e00. No production changes/diagnosis yet.
+VSIX0.0.1 hash and dedicated-server temporary installation are documented in
+contributed-profile-focus-observation-20260908.md. Native Windows operator
+`~/contributed-profile-focus-insiders-windows-20260908-r2` is starting via
+the shared runner; verify its exact controller/smoke before GUI actions.
+Do not call the fixture an independent failing regression before observing it.
+Both full Stable/Insiders matrices remain passed; freestyle and handoff remain
+unaccepted. No new harness failure or confirmed upstream/TS bug number.
+
 2026-09-08 20:01UTC: fresh Stable Windows freestyle found a repeated active-
 selection anomaly. Native dropdown→Persistent Session creates workspace#1
 but keeps bash active; after manually selecting#1, another dropdown creation
