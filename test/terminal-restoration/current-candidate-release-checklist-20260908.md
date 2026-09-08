@@ -1,0 +1,72 @@
+# Current candidate release checklist — 2026-09-08
+
+This is a pending acceptance checklist, not installation advice or a release
+announcement. See `MATRIX-VALIDATION-STATUS.md` for historical accepted builds
+and `master-workflow-progress.md` plus identity-checked controller status for
+current runs.
+
+## Pinned inputs
+
+| Component | Candidate |
+| --- | --- |
+| Insiders client/server | `08c61b7872fd56d98df0270a41294b6c0eea22a4` |
+| Insiders branch | `integration/terminal-restoration-fixes-paired-revival-current` |
+| Stable client/server | `5c2e8e2eb17082abeae7f45c689eb36ee9c9b8f1` |
+| Stable branch | `stable/integration-terminal-restoration-fixes-complete-current` |
+| Terminal Sessions | `d126675ff9cf2093199006855fc3106a842f9638`, VSIX `0.22.2` |
+| VSIX SHA-256 | `9e3cdfe008350a9b8c3e00243016a3fa7382a2cfb815ba01aeb5a576e0883b0c` |
+| Expanded GUI harness code | tooling `1f7660f4051`, 28 cases |
+
+Both integration candidates contain their previously accepted twenty-fix
+stacks: ancestry checks against Insiders `84c146ee963` and Stable
+`6129346e66b` passed on September 8. Stable additionally requires its newer
+`929a75ede56` stack; the candidate manifest pins both. Do not replace this
+merge with one of its parents: a previous composition lost the existing
+editor fallback-title correction.
+
+Source validation passed on both lines. Stable's test-only fixture revision
+`ce33698d5649d1679d20d6b042fe6c0e89fe645a` changes no production code relative
+to its packaged candidate. Preserve the source receipts under
+`evidence/source-validation-20260907` rather than relabeling the package.
+
+## Remaining gates
+
+- [x] Qualify the namespace, saved-workspace lookup, profile-menu observation,
+  creation readiness and run-profile isolation repairs in both enabled lanes.
+  See `harness-workspace-lookup-20260908.md`.
+- [ ] Full expanded Insiders local matrix.
+- [ ] Full expanded Insiders Windows 11 → Remote SSH matrix.
+- [ ] Full expanded Stable local matrix.
+- [ ] Full expanded Stable Windows 11 → Remote SSH matrix.
+- [ ] Fresh Windows GUI freestyle on the same final Stable candidate and VSIX:
+  include default-profile plain `+` creation as well as dropdown creation,
+  varied renames, placement/splits, Save Workspace As, Reload Window, and full
+  native close/reopen; inspect visible topology and exact tmux identities.
+- [ ] Explain any observed warning, error or topology anomaly before acceptance.
+- [ ] Test the exact personal installation and launch instructions on the
+  accessible ArchSurface account and Windows setup; verify matching payloads,
+  preserve backups/profile, then publish the handoff.
+
+Linux → Remote SSH is **SKIPPED (user-disabled)**, not passed. Run matrices
+sequentially; maintain the ArchSurface account's hard 10 GiB resource limit.
+The third harness failure in a rolling 30-minute interval enters the automatic
+repair/qualification/resume loop without erasing earlier failure history.
+An isolated new product defect instead enters the regression/research/
+diagnosis/research/fix workflow. Neither type of interruption is acceptance.
+
+## Personal handoff guard
+
+The existing workspace Windows scripts still contain historical thirteen-fix
+identities: `install-tested-stable-thirteen.ps1`, `install-full-archsurface-server.sh`
+and `cmds.md` refer to `98915a270571915f6981c0dc6fd806d158e2f48e`.
+They do not install the candidates above. The current README's historical
+handoff must be replaced with actually tested instructions only after these
+gates pass; do not tell the user that rerunning the old installer upgrades them.
+
+Keep the permanent Linux command `code-stable-terminal-fix` and the existing
+Windows launcher `code-win11-archsurface-terminal-fix.cmd`. Do not introduce
+another generation-specific user command or claim a nonexistent launch `.ps1`.
+Preserve the persistent personal profile, dark theme and large editor-title
+scrollbar. Record client/server commit and payload hashes, installed VSIX,
+successful full/freestyle artifacts and recoverable backup paths at handoff.
+
