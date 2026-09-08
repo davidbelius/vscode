@@ -1,5 +1,9 @@
 {
   "schema": 1,
+  "contributed_profile_fixture": {
+    "vsix": "/home/vscode-patch-agent/contributed-profile-focus-0.0.1.vsix",
+    "sha256": "cd64925f582d525edef5b36988487550753af03b16aeff92a545405bdfaeadba"
+  },
   "release": "insider",
   "commit": "f884968bbeeffc1c7bc850ff14c5b2d1a0393ce7",
   "source_repository": "/home/vscode-patch-agent/src/vscode-terminal-editor-fix",

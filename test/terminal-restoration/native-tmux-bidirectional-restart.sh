@@ -114,6 +114,9 @@ source "$(dirname "${BASH_SOURCE[0]}")/graceful-test-window-close.sh"
 
 cleanup() {
   kill_build
+  if declare -F cleanup_contributed_profile_fixture >/dev/null; then
+    cleanup_contributed_profile_fixture || exit 2
+  fi
   tmux kill-session -t "=$session" 2>/dev/null || true
   if [[ $separate_tmux_sessions == true ]]; then
     while IFS= read -r generated_session; do
@@ -134,6 +137,10 @@ if [[ -n $minimal_terminal_extension ]]; then
 fi
 if [[ -n $remote_ssh_extensions ]]; then
   cp -a "$remote_ssh_extensions"/. "$extensions"/
+fi
+if [[ ${VSCODE_TEST_MODE:-} == contributed-profile-focus ]]; then
+  source "$(dirname "${BASH_SOURCE[0]}")/contributed-profile-focus-regression.sh"
+  prepare_contributed_profile_fixture
 fi
 printf '%s\n' \
   '{' \
@@ -166,7 +173,7 @@ if [[ $minimal_terminal_profile == true ]]; then
     "$profile/User/settings.json" >"$tmp_settings"
   mv "$tmp_settings" "$profile/User/settings.json"
 fi
-if [[ ${VSCODE_TEST_MODE:-} == operator || ${VSCODE_TEST_MODE:-} == restored-panel-to-editor || ${VSCODE_TEST_MODE:-} == restored-terminal-relaunch || ${VSCODE_TEST_MODE:-} == restored-editor-relaunch || ${VSCODE_TEST_MODE:-} == missing-pty-editor-title ]]; then
+if [[ ${VSCODE_TEST_MODE:-} == operator || ${VSCODE_TEST_MODE:-} == contributed-profile-focus || ${VSCODE_TEST_MODE:-} == restored-panel-to-editor || ${VSCODE_TEST_MODE:-} == restored-terminal-relaunch || ${VSCODE_TEST_MODE:-} == restored-editor-relaunch || ${VSCODE_TEST_MODE:-} == missing-pty-editor-title ]]; then
   tmp_settings="$profile/User/settings.json.tmp"
   jq '."terminal.integrated.profiles.linux"["Matrix ordinary bash"] = {"path":"/bin/bash"}
       | ."terminal.integrated.defaultProfile.linux" = "Matrix ordinary bash"' \
@@ -723,6 +730,11 @@ if [[ ${VSCODE_RAPID_CLOSE_INITIAL_WORKSPACE_FILE:-0} == 1 ]]; then
   workspace=$initial_workspace_file
 fi
 launch
+
+if [[ ${VSCODE_TEST_MODE:-} == contributed-profile-focus ]]; then
+  run_contributed_profile_focus_regression
+  exit 0
+fi
 
 if [[ ${VSCODE_TEST_MODE:-} == operator ]]; then
   source "$(dirname "${BASH_SOURCE[0]}")/operator-workbench.sh"

@@ -10,8 +10,23 @@ changes must not be merged as a production fix.
 The minimal ordinary-bash profile reproduces the GUI symptom without Terminal
 Sessions or tmux. An independent source test on unmodified upstream production
 code proves `$createContributedProfileTerminal` resolves while `$createTerminal`
-is still pending. The diagnosis variant records that same sequence explicitly
-in the assertion payload; its real execution is pending.
+is still pending. The diagnostic run completed at 20:52:14 UTC on September 8:
+`~/source-contributed-profile-focus-diagnosis-20260908-r1`, tested commit
+7ae9e9ee658753855fed688b5bb306a1c26af373. Its assertion recorded:
+
+```text
+main-thread creation requested
+profile caller can select and focus
+main-thread terminal created
+```
+
+The expected order puts terminal creation before the caller can select/focus.
+This was exactly one intentional assertion failure, with three API controls,
+1,256 other Electron tests and the separate storage suite passing (15 existing
+pending tests). Compilation, layering and transpilation passed. The controller
+and final child were verified gone; this is product diagnosis evidence, not a
+harness failure. Complete logs are copied to the workspace evidence directory
+with the same run name.
 
 Source inspection identifies the chain:
 
@@ -36,8 +51,9 @@ entry later is not yet a complete ownership/selection design.
 ## Why the JavaScript Debug Terminal control passed
 
 Read-only inspection of the exact installed server extension
-`extensions/ms-vscode.js-debug/src/extension.js` shows its contributed provider
-uses subclass DE of Ko. DE returns profile options but also waits for
+`extensions/ms-vscode.js-debug/src/extension.js`
+(SHA256 `8b5ab35499164b5685150697c11d669baefc0e8454cbfeebb033eb3e9f9a8f10`)
+shows its contributed provider uses subclass DE of Ko. DE returns profile options but also waits for
 `window.onDidOpenTerminal`; Ko.launchProgram awaits that terminal and calls
 `terminal.show()` itself. Thus this provider has an additional post-open focus
 action that the minimal provider and Terminal Sessions profile do not have.
@@ -54,6 +70,7 @@ reports is claimed.
 See contributed-profile-focus-upstream-search-20260908.md for the completed
 regression-stage search. Issue#125125's two focus/selection commits are already
 ancestors of our upstream base and the source assertion remains RED.
-After executing the diagnosis ordering check, repeat issue/PR searches using
-the missing nested creation acknowledgement and named code paths. Test any
-claiming PR before implementing our own fix. No production fix on this branch.
+The diagnosis-stage search is now recorded in that same research document.
+No PR claiming to fix this acknowledgement/selection failure was found in the
+reviewed results. The hint PR remains a separate pending gate. No production
+fix on this branch.

@@ -41,6 +41,7 @@ sha256sum "$0" "$native" "$terminal_sessions" \
   "$script_dir/desktop-process-observer.py" \
   "$script_dir/gui-palette-input.sh" "$script_dir/install-windows-vm-gui-input-task.ps1" \
   "$script_dir/gui-terminal-profile.sh" "$script_dir/native_tmux_namespace.py" \
+  "$script_dir/contributed-profile-focus-regression.sh" \
   "$script_dir/graceful-test-window-close.sh" \
   "$script_dir/layout-matches.sh" \
   "$script_dir/windows_matrix_processes.py" "$script_dir/windows-vm-stop-scoped.sh" \
@@ -79,6 +80,11 @@ fi
 
 # A visible terminal count alone misses an invisible extra tmux attachment.
 # Run the freestyle-derived regression before the broader evolving layouts.
+run_case native-contributed-profile-focus env "${common[@]}" \
+  VSCODE_TEST_MODE=contributed-profile-focus \
+  VSCODE_NATIVE_HANDOFF_BASE="$root/native-contributed-profile-focus-state" \
+  "$native" 19531
+
 run_case native-hidden-tmux-client env "${common[@]}" \
   VSCODE_TEST_MODE=hidden-tmux-client \
   VSCODE_NATIVE_HANDOFF_BASE="$root/native-hidden-tmux-client-state" \

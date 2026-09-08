@@ -37,6 +37,15 @@ builder = module("run-vscode-build.py")
 
 
 class HarnessTests(unittest.TestCase):
+    def test_contributed_profile_fixture_requires_pinned_identity_input(self):
+        self.config['contributed_profile_fixture'] = {'vsix': '/tmp/profile.vsix', 'sha256': 'a' * 64}
+        config = self.load()
+        env = harness.environment(config, 'local', self.root, self.root / 'run')
+        self.assertEqual(env['VSCODE_CONTRIBUTED_PROFILE_FIXTURE'], '/tmp/profile.vsix')
+        self.config['contributed_profile_fixture']['sha256'] = 'unpinned'
+        with self.assertRaisesRegex(harness.InfrastructureError, 'contributed_profile_fixture'):
+            self.load()
+
     def test_explicit_electron_typings_cache_prepares_missing_declarations_idempotently(self):
         source = self.root / 'source'
         checksums = source / 'build/checksums/electron.txt'
@@ -170,6 +179,21 @@ class HarnessTests(unittest.TestCase):
         final = harness.read_json(root / 'status.json')
         self.assertIn('requires server_probe', final['detail'])
         self.assertFalse(final['acceptance_passed'])
+
+    def test_full_and_focused_profile_coverage_require_minimal_fixture(self):
+        self.config['server_probe'] = {'root': '/server/exact-commit', 'transport_source_repository': '/compiled/transport'}
+        self.load()
+        for mode in ('full', 'focused'):
+            root = self.root / ('missing-profile-' + mode)
+            arguments = ['run-restoration-matrix.py', str(self.root / 'config.json'),
+                         '--lane', 'local', '--mode', mode, '--run-root', str(root)]
+            if mode == 'focused':
+                arguments += ['--case', 'native-contributed-profile-focus']
+            with patch.object(sys, 'argv', arguments):
+                self.assertEqual(runner.main(), 2)
+            final = harness.read_json(root / 'status.json')
+            self.assertIn('requires its pinned minimal fixture', final['detail'])
+            self.assertFalse(final['acceptance_passed'])
 
     def test_unbranded_insiders_requires_pinned_source_version_evidence(self):
         product = self.root / 'product.json'

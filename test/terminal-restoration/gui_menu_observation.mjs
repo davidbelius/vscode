@@ -31,6 +31,17 @@ export function visiblePanelTabs(documentRoot) {
 	});
 }
 
+export function observePanelSelection(documentRoot) {
+	const tabs = [...documentRoot.querySelectorAll('.terminal-tabs-entry')].flatMap(element => {
+		const rect = element.getBoundingClientRect();
+		return rect.width > 0 && rect.height > 0 ? [{
+			label: (element.querySelector('.label-name')?.textContent || '').trim(),
+			active: element.classList.contains('is-active')
+		}] : [];
+	});
+	return { tabs, terminalInputFocused: documentRoot.activeElement?.classList.contains('xterm-helper-textarea') === true };
+}
+
 export function visibleTerminalLabels(documentRoot) {
 	return [...documentRoot.querySelectorAll('.terminal-tabs-entry,.single-terminal-tab,.editor-group-container .tabs-container .tab')]
 		.flatMap(element => {

@@ -69,7 +69,7 @@ def load_config(path):
     config = read_json(path)
     required = {"schema", "release", "commit", "source_repository", "required_commits",
                 "node", "extension_vsix", "extension_sha256", "lanes"}
-    optional = {'server_probe', 'inactive_build_cache_sources'}
+    optional = {'server_probe', 'inactive_build_cache_sources', 'contributed_profile_fixture'}
     if not isinstance(config, dict) or not required <= set(config) or set(config) - required - optional or config["schema"] != 1:
         raise InfrastructureError(f"Manifest requires these schema-1 keys {sorted(required)}; optional: {sorted(optional)}")
     if 'inactive_build_cache_sources' in config:
@@ -91,6 +91,14 @@ def load_config(path):
         raise InfrastructureError("extension_sha256 must pin the packaged extension")
     for key in ("source_repository", "node", "extension_vsix"):
         config[key] = str(Path(config[key]).expanduser().absolute())
+    if 'contributed_profile_fixture' in config:
+        fixture = config['contributed_profile_fixture']
+        if (not isinstance(fixture, dict) or set(fixture) != {'vsix', 'sha256'}
+                or not isinstance(fixture['vsix'], str) or not fixture['vsix']
+                or not isinstance(fixture['sha256'], str)
+                or not re.fullmatch(r'[a-f0-9]{64}', fixture['sha256'])):
+            raise InfrastructureError('contributed_profile_fixture requires a VSIX path and SHA256')
+        fixture['vsix'] = str(Path(fixture['vsix']).expanduser().absolute())
     if 'server_probe' in config:
         probe = config['server_probe']
         if not isinstance(probe, dict) or set(probe) != {'root', 'transport_source_repository'} or any(not isinstance(v, str) or not v for v in probe.values()):
@@ -284,6 +292,14 @@ def preflight(config, lane_name, scripts):
     facts = {"node": actual_node, "commit": commit, "source_version": source_version, "required_commits": config["required_commits"],
              "extension_sha256": config["extension_sha256"], "extension": extension,
              "disk_free": shutil.disk_usage(repo).free}
+    if 'contributed_profile_fixture' in config:
+        fixture = config['contributed_profile_fixture']
+        require_file(fixture['vsix'])
+        identity = extension_identity(fixture['vsix'])
+        if (digest(fixture['vsix']) != fixture['sha256']
+                or identity['id'] != 'vscode-regression-test.contributed-profile-focus'):
+            raise InfrastructureError('Contributed-profile fixture identity/checksum differs from manifest')
+        facts['contributed_profile_fixture'] = {**fixture, 'identity': identity}
     if 'server_probe' in config:
         probe = config['server_probe']
         facts['server_probe'] = inspect_product(Path(probe['root']) / 'product.json', commit, config['release'], source_version=source_version)
@@ -424,6 +440,8 @@ def environment(config, lane_name, scripts, run_root):
     if 'server_probe' in config:
         env['VSCODE_PACKAGED_SERVER_ROOT'] = config['server_probe']['root']
         env['VSCODE_PACKAGED_SERVER_SOURCE_REPO'] = config['server_probe']['transport_source_repository']
+    if 'contributed_profile_fixture' in config:
+        env['VSCODE_CONTRIBUTED_PROFILE_FIXTURE'] = config['contributed_profile_fixture']['vsix']
     return env
 
 

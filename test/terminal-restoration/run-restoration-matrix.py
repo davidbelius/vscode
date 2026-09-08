@@ -154,6 +154,8 @@ def main():
         config = load_config(args.manifest)
         if args.mode == 'full' and 'server_probe' not in config:
             raise InfrastructureError('Full mode requires server_probe so the packaged server gate cannot be silently skipped')
+        if (args.mode == 'full' or 'native-contributed-profile-focus' in args.case) and 'contributed_profile_fixture' not in config:
+            raise InfrastructureError('Contributed-profile focus coverage requires its pinned minimal fixture')
         if args.require_release and config["release"] != args.require_release:
             raise InfrastructureError("Manifest release differs from the selected compatibility entry point")
         if args.lane not in config["lanes"]:
@@ -175,6 +177,11 @@ def main():
         shutil.copy2(config["extension_vsix"], root / "extension.vsix")
         (root / "extension.vsix").chmod(0o444)
         config["extension_vsix"] = str(root / "extension.vsix")
+        if 'contributed_profile_fixture' in config:
+            fixture = root / 'contributed-profile-fixture.vsix'
+            shutil.copy2(config['contributed_profile_fixture']['vsix'], fixture)
+            fixture.chmod(0o444)
+            config['contributed_profile_fixture']['vsix'] = str(fixture)
         env = environment(config, args.lane, scripts, root)
         if args.case:
             env["VSCODE_MATRIX_CASE_FILTER"] = ",".join(dict.fromkeys(args.case))

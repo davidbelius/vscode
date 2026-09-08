@@ -1,7 +1,7 @@
 // Copyright (c) Microsoft Corporation. All rights reserved.
 // Licensed under the MIT License.
 import assert from 'node:assert/strict';
-import { observeCommandPalette, visibleMenuItems, visiblePanelTabs, visibleTerminalLabels } from './gui_menu_observation.mjs';
+import { observeCommandPalette, observePanelSelection, visibleMenuItems, visiblePanelTabs, visibleTerminalLabels } from './gui_menu_observation.mjs';
 
 const item = (label, width = 100) => ({
 	textContent: label,
@@ -74,3 +74,18 @@ assert.notDeepEqual(decoratedPanelRows.map(element => element.innerText), ['bash
 assert.deepEqual(visibleTerminalLabels(root(decoratedPanelRows)),
 	['bash', 'a', 'b'].map(label => ({ kind: 'panel', label })));
 console.log('PASS: operator panel icon whitespace uses the shared exact-label contract (1 case)');
+
+const selectionRow = (label, active, width = 120) => ({
+	...panel(label, width), classList: { contains: value => value === 'is-active' && active }
+});
+const selectionDocument = (rows, inputFocused) => ({
+	querySelectorAll: () => rows,
+	activeElement: { classList: { contains: value => value === 'xterm-helper-textarea' && inputFocused } }
+});
+for (const [active, focused] of [[false, false], [true, false], [false, true], [true, true]]) {
+	assert.deepEqual(observePanelSelection(selectionDocument([
+		selectionRow('old', !active), selectionRow('new', active), selectionRow('hidden', true, 0)
+	], focused)), { tabs: [{ label: 'old', active: !active }, { label: 'new', active }], terminalInputFocused: focused });
+}
+assert.deepEqual(observePanelSelection({ querySelectorAll: () => [], activeElement: null }), { tabs: [], terminalInputFocused: false });
+console.log('PASS: distinguish previous/new selection from actual terminal keyboard focus, excluding hidden rows (5 cases)');

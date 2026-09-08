@@ -2,6 +2,15 @@
 
 ## Current outermost loop — automatic harness improvement (2026-09-07)
 
+2026-09-08 21:04UTC: revalidated diagnostic run2106400/child2108005 terminal,
+completed20:52:14. Trace proves profile caller resumes before main-thread
+terminal creation; exactly one intended API assertion RED,3 API controls and
+1256 other Electron checks PASS+15pending. Evidence copied to workspace.
+Second upstream search documented; no credible claiming profile-focus PR found.
+No GUI/build active at this checkpoint. Next extend exact dropdown GUI coverage
+and establish raw-upstream GUI baseline before independent focus fix acceptance.
+Separate hint-overlap/PR gate remains pending. No personal installation changes.
+
 2026-09-08 20:46UTC: source r2 completed20:41:16; exact new terminal-profile
 ordering assertion RED (true!==false),3 API controls PASS,1197 terminal/storage/
 extension tests PASS+15pending,10 storage tests PASS, compilation/layers/transpile
