@@ -23,11 +23,16 @@ passed07:33:46 UTC: typecheck/layers/transpile,1256 Electron tests/15pending,
 and11 desktop-storage tests. The independent fix passed its source gate at
 07:27:06. Both upstream research gates and the separate diagnosis are recorded
 in the launch-metadata failure/diagnosis/fix notes. Matching packages and all
-Windows packaging and the remaining GUI gates are PENDING; no source pass
-substitutes for them. Linux desktop/server packaging passed07:50:04/07:54:35.
+The remaining GUI gates are PENDING; no source pass substitutes for them.
+Linux desktop/server packaging passed07:50:04/07:54:35.
 Local GUI smoke and all3 focused native cases passed07:59:44, with final panel
 and editor screenshots inspected. Windows source preparation passed08:01:35;
-the new Windows package has not yet been accepted.
+Windows packaging passed08:20:57.4685859UTC (task0, no remaining build child),
+and isolated Remote-SSH test metadata/payload receipts were verified08:22:20.
+Evidence: `evidence/build-launch-metadata-windows-20260908-r1-evidence`.
+Its packaged main entry is `./out/main.js`; native source-build updater support
+is explicitly disabled, with original product metadata backups retained.
+This is package validation, not Windows GUI acceptance.
 Use `harness-candidates/insiders-launch-metadata-current.json` for this candidate.
 
 Historical control evidence follows. The previous Insiders package `08c61b7872fd56d98df0270a41294b6c0eea22a4`

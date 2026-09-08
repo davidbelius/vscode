@@ -85,3 +85,14 @@ warning; Node continued bundling and its output-byte counter increased.
 The source identity separately comes from the pinned40-character
 BUILD_SOURCEVERSION via build/lib/getVersion.ts. Final product/payload checks
 are still mandatory; this explanation alone does not accept the build.
+
+Windows buildr1 subsequently PASSED08:20:57.4685859UTC, taskresult0 and no
+remaining Node build child. Test-package metadata prepared08:22:20.0213450UTC:
+version1.138.0, main`./out/main.js`, commitf884. Original unbranded metadata
+and the pre-updater-change product are retained. The source-built Electron
+versioned updater is disabled; matching official VSDA copied into this isolated
+package only. Hashes are in test-package-ready.json under workspace evidence:
+main401689945123…, workbench935cea1dda86…, extension-hostcddea6401018…,
+product4c3110dcf2bf…. Full hashes/receipts, logs and source readiness are kept in
+`evidence/build-launch-metadata-windows-20260908-r1-evidence`.
+Windows GUI gates remain pending; package readiness does not pass them.

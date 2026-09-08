@@ -55,8 +55,8 @@ made-up fixture.
 
 ## Next gates
 
-Let the active Insiders Windows full matrix finish; do not interrupt it or
-run another matrix concurrently. Before accepting the current Stable candidate:
+Respect the shared GUI lock; do not run matrix/operator sessions concurrently.
+Before accepting the current Stable candidate:
 
 1. In fresh isolated native GUI profiles, exercise an ordinary shell created
    with persistence disabled, enable persistence through the native settings
@@ -82,3 +82,33 @@ changed during this audit. Both current full matrices remain useful evidence
 for their exact candidates, not proof that this separate composition question
 has been resolved.
 
+## Insiders local GUI control — September8, completed08:31UTC
+
+Candidate `f884968bbeeffc1c7bc850ff14c5b2d1a0393ce7` retains the Insiders
+attachment-only guard and includes the new successful-attachment metadata fix.
+Native operator run: `~/persistence-setting-control-insiders-local-20260908-r1`.
+No Terminal Sessions, storage mutation or internal command API was used.
+This controlled audit is not the final freestyle acceptance round.
+
+Using the visible Settings UI, selected Workspace scope: the profile contains
+a workspace override, so changing the User checkbox alone would not suffice.
+Unchecked persistence (GUI screenshot and settings JSON false), closed Settings,
+and created a normal default bash terminal. GUI printf recorded shellPID1377740
+and TMUX=unset. Reopened Settings, searched the exact setting, selected Workspace
+scope and enabled it (GUI checked and JSON true). Kept the old bash open.
+
+Through native profile selection created Matrix native tmux1 and2, explicitly
+renamed them `a` and `b`, and inspected each resulting terminal. Before restart
+the panel showed exactly bash,a,b; the two named terminals had distinct sessions
+with one client each. Normal OS-GUI close completed08:29:58; native reopen
+completed08:30:01. Final screenshot
+`operator-33ae1001fa694aecb9612adf029edd27-capture.png` shows exactly `a`,`b`,
+with the non-persistent bash absent. The original tmux panes `%1611`/`%1612`,
+shellPIDs1383176/1384991 and cwd are unchanged; one client each, replaced by
+1386586/1386584 on reattachment. Before/after records are in operator/.
+
+Result: PASS for this Insiders local control. It does not establish a Stable
+failure or validate Windows behavior. Preserve both missing controls: repeat
+on Windows→SSH and compare against the actual Stable candidate with its extra
+guard, in both enabled settings. Do not modify the guard based on this pass.
+Workspace evidence contains screenshots/receipts; full profile retained on Arch.
