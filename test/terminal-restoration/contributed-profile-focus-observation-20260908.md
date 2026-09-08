@@ -61,9 +61,7 @@ this does not prove the old hint was repaired. Do not conflate this visual
 observation with missing/duplicated restored terminals or declare it resolved
 without a corresponding check. No independent upstream defect number yet.
 
-## Next gates
-
-## Insiders controls and isolated fixture (20:25UTC)
+## Insiders controls and isolated fixture (20:21UTC)
 
 Native operator `~/contributed-profile-focus-insiders-windows-20260908-r1`
 used matching Insiders f884968bbeeffc1c7bc850ff14c5b2d1a0393ce7 with

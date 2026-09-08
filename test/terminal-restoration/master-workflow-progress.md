@@ -2,7 +2,7 @@
 
 ## Current outermost loop — automatic harness improvement (2026-09-07)
 
-2026-09-08 20:25UTC: Insiders native control with built-in JavaScript Debug
+2026-09-08 20:21UTC: Insiders native control with built-in JavaScript Debug
 Terminal selected the newly created terminal correctly; NOT RED. Its r1 GUI
 operator finished and controller2081229/child2083765 are gone. Canonical
 isolated test branch `test/contributed-terminal-profile-focus-current` now
