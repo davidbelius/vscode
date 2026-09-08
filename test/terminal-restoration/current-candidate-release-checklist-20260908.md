@@ -94,6 +94,13 @@ to its packaged candidate. Preserve the source receipts under
 
 ## Remaining gates
 
+- [x] Stable50fa matching Linux desktop/server and Windows packages built and
+  payload identities verified; Windows server compatibility qualified by
+  smoke r3 at17:09:59. See repair1645 for two failed setup attempts and guards.
+- [x] Stable local focused11cases across r1/r2, plus native nonpersistent-neighbor
+  control r2 (17:14:09 cleanup). Final screenshots and original-session identities
+  inspected. These do not substitute for the full32-case matrix.
+- [ ] Stable Windows focused11cases and native nonpersistent-neighbor control.
 - [x] Qualify the namespace, saved-workspace lookup, profile-menu observation,
   creation readiness and run-profile isolation repairs in both enabled lanes.
   See `harness-workspace-lookup-20260908.md`.

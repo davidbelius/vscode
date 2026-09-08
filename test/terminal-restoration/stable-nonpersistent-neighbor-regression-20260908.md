@@ -1,7 +1,9 @@
 # Vibe coded regression for an apparent Stable backport/integration bug
 
 This is not currently classified as another upstream VS Code bug. It is
-Terminal Sessions-independent. No production fix has been made.
+Terminal Sessions-independent. The initial reproduction below is historical;
+the corrected Stable50fa composition retains already-validated Insiders
+behavior. Its local native GUI rerun passed on September8 (update below).
 
 ## Native GUI reproduction
 
@@ -84,3 +86,19 @@ guard; first upstream research; separate diagnosis; second research; correction
 of the independent Stable backport composition from verified Insiders behavior;
 focused/full enabled Stable gates and final Windows freestyle/handoff. Preserve
 the separate paired-snapshot backport audit and local panel-paint observation.
+
+## Corrected Stable local GUI — September8 17:14UTC
+
+Packaged50fa, native operator
+`~/stable-verified-backports-neighbor-local-20260908-r2`, passed the complete
+same control: Settings persistence off, ordinary bash, persistence on, native
+tmux profiles1/2 renamed a/b, Reload, normal close/reopen. Both final topology
+observations are exactly panel a,b; one client each and original panes%1795/
+%1796, shell PIDs1886749/1887056 and cwd survive unchanged. Final screenshot
+`operator-b430061f36fc49a1bdfc011805629caa-capture.png` was inspected.
+Finish request4cba25612ccf4f049038f139cc60458a succeeded17:14:08; controller
+1883472/start35102503 and child1885705/start35109749 were gone17:14:09.
+Full evidence is copied under the matching workspace evidence directory.
+The Windows mirror run is still required, as are full Stable/freestyle gates.
+The original panel-paint allegation mentioned above was withdrawn after exact
+original screenshot inspection; it is not a remaining product defect.
