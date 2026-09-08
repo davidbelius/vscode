@@ -22,8 +22,8 @@ launch-metadata fix48c8f985e1132fd2ab7a42e97052a6ed185a8f05. Source validation
 passed07:33:46 UTC: typecheck/layers/transpile,1256 Electron tests/15pending,
 and11 desktop-storage tests. The independent fix passed its source gate at
 07:27:06. Both upstream research gates and the separate diagnosis are recorded
-in the launch-metadata failure/diagnosis/fix notes. Matching packages and all
-The remaining GUI gates are PENDING; no source pass substitutes for them.
+in the launch-metadata failure/diagnosis/fix notes. Matching packages and the
+focused GUI gates now pass; comprehensive GUI acceptance remains PENDING.
 Linux desktop/server packaging passed07:50:04/07:54:35.
 Local GUI smoke and all3 focused native cases passed07:59:44, with final panel
 and editor screenshots inspected. Windows source preparation passed08:01:35;
@@ -32,7 +32,9 @@ and isolated Remote-SSH test metadata/payload receipts were verified08:22:20.
 Evidence: `evidence/build-launch-metadata-windows-20260908-r1-evidence`.
 Its packaged main entry is `./out/main.js`; native source-build updater support
 is explicitly disabled, with original product metadata backups retained.
-This is package validation, not Windows GUI acceptance.
+Windows GUI smoke and all3 focused native cases passed08:40:24 in
+`~/launch-metadata-focused-windows-20260908-r1`. Both controller and child
+are gone. This establishes focused behavior, not comprehensive acceptance.
 Use `harness-candidates/insiders-launch-metadata-current.json` for this candidate.
 
 Historical control evidence follows. The previous Insiders package `08c61b7872fd56d98df0270a41294b6c0eea22a4`
@@ -80,7 +82,7 @@ to its packaged candidate. Preserve the source receipts under
 - [x] Upstream source RED, two upstream research gates, separate diagnosis,
   independent launch-metadata fix and integration source validation. See
   `restored-terminal-launch-metadata-fix-20260908.md`; not GUI acceptance.
-- [ ] Build and verify matching f884 Linux desktop/server and Windows packages,
+- [x] Build and verify matching f884 Linux desktop/server and Windows packages,
   then run both focused panel/editor relaunch regressions in both enabled lanes.
 - [ ] Full 31-case Insiders local matrix on the new candidate. Historical
   control result: 28/28 passed at 01:46:57 UTC,

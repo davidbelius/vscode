@@ -2,6 +2,33 @@
 
 ## Current outermost loop — automatic harness improvement (2026-09-07)
 
+2026-09-08 08:43 UTC checkpoint: the Windows focused GUI run
+`~/launch-metadata-focused-windows-20260908-r1` PASSED at08:40:24. Mandatory
+smoke and all three native cases passed: restored panel→editor roundtrip,
+restored panel Relaunch, and restored editor Relaunch. Controller1390257 and
+its child are gone. This matches the local focused pass, not full acceptance.
+
+The f884 Windows package completed08:20:57 and its isolated test identity was
+verified08:22:20. The Insiders local persistence-setting control also PASSED
+at08:31:53: old intentionally non-persistent bash disappeared, while `a`/`b`
+returned with unchanged tmux shells and exactly one client each. See the
+composition-audit note; Windows and actual Stable controls remain open.
+
+Full31-case Insiders local matrix is now running:
+`~/launch-metadata-full-local-20260908-r1`, controller1401410/start32051275;
+smoke child1401470/start32051389 verified live at this checkpoint. No other
+GUI matrix/operator is running. Check this run before scheduling the next lane.
+The existing missing-PTY case's tolerated/no-op detach does not establish the
+fallback path; its coverage audit remains a separate acceptance gate even if
+this frozen matrix passes. No new harness failure since08:01:35 qualification.
+Stable backports/full matrices, Windows comprehensive testing, remaining
+controls, fresh Windows freestyle and exact personal handoff remain pending.
+The rule copies match SHA57104bd9acb3: third failure in30min or immediate
+reopening on recurrence of a previously claimed repaired mechanism.
+
+Historical checkpoints below describe state at their own timestamps, not
+currently live jobs or the latest candidate.
+
 2026-09-08 08:19 UTC live-job checkpoint: Windows build task
 `VSCodeRestoration-Build-f88496-20260908-r1` is still Running, not failed.
 Bundling completed08:09:34; it is now packaging. Node14052, creation
