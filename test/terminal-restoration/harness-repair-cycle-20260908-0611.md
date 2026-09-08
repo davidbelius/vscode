@@ -27,3 +27,22 @@ not product acceptance), plus the existing workspace-ID correction's focused
 Windows case. Keep this cycle open until their harness gates qualify, then
 resume automatically. Do not claim the old missing-PTY coverage question is
 resolved, or erase the retained failure timestamps.
+
+## Qualification completed — 06:28:50 UTC
+
+The new automated local case completed at06:22:14: GUI smoke and every initial
+round-trip assertion passed, then native Relaunch produced the same observed
+product RED (0 original clients, label/location retained). The Windows run
+`~/native-restored-relaunch-windows-20260908-r1` completed06:28:50: its fresh
+GUI smoke and the existing workspace-ID correction's focused round trip PASSED,
+then the new relaunch case produced the same intended product RED. Both final
+Windows screenshots were visually inspected; evidence copied into workspace.
+All relevant controller/child processes are gone, with no cleanup error.
+
+The runtime reports scenario failures as unresolved until classified; the
+retained samples and matching manual GUI action establish these as product
+failures, not another harness trigger. This repair cycle now qualifies and is
+handled. Resume the inner independent-regression/research/diagnosis workflow
+automatically; retain all original harness timestamps. The distinct missing-PTY
+coverage audit is OPEN, not resolved by the relaunch reproducer, and still
+blocks claiming a fully validated candidate.

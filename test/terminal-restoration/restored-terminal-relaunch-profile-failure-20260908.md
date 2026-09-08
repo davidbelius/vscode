@@ -32,10 +32,23 @@ existing native panel→editor round trip with the actual Relaunch command,
 exact visible name/topology checks, and exact original-session client counts.
 It uses no database mutation, injected internal command or Terminal Sessions.
 
-The automated test, independent upstream source regression, Windows GUI
-reproduction, both research gates, diagnosis branch and fix are still pending.
+The independent upstream source regression, formal research gates, diagnosis
+branch and fix are still pending.
 A test-only branch based on upstream is not itself evidence of an upstream RED.
 Keep the separately observed incorrect serialized launch metadata open.
+
+Automated reproduction now matches in both enabled GUI environments on cd2813:
+
+- Local `~/native-restored-relaunch-local-20260908-r1`, product RED06:22:14 UTC.
+- Windows→SSH `~/native-restored-relaunch-windows-20260908-r1`, product
+  RED06:28:50 UTC. The preceding native-restored-panel-to-editor case PASSED,
+  independently qualifying the workspace-ID RPC correction on this platform.
+
+Each run passed fresh GUI smoke and the initial complete native round trip;
+the failure is specifically after native Relaunch, with zero original tmux
+clients throughout the final samples, exact editor name `a` and placement.
+Screenshots were inspected and logs/receipts are copied into workspace evidence.
+No full matrix or independent upstream pass/RED is inferred from these runs.
 
 ## Rejected fault-injection attempt
 

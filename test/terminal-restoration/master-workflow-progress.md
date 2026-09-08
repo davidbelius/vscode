@@ -2,6 +2,24 @@
 
 ## Current outermost loop — automatic harness improvement (2026-09-07)
 
+2026-09-08 06:30 UTC: Windows focused run has completed, NOT live. Existing
+native-restored-panel-to-editor PASSED on cd2813, so the RPC correction now
+has matching local+Windows focused GUI passes. New native relaunch regression
+then produced the same product RED as local: originaltmuxclients0 while editor
+`a` remains. Final screenshots inspected, evidence copied into workspace.
+Windows controller1312690 and child1315092 are gone; no build is running.
+The06:11 harness repair cycle qualified06:28:50 and is handled, history retained.
+This does not resolve the separately uncovered missing-PTY coverage gap.
+
+Next reduce relaunch to panel restore→Relaunch without editor moves if possible,
+to isolate it from previous editor fixes; establish an actual upstream-based
+regression, then formal firstresearch, separate diagnosis, secondresearch and
+independent Insiders fix. No production change for this invariant exists yet.
+Do not mistake test-only branch0a1bed8daeb for an upstream tested RED. A fresh
+Windows operator reduction is being started; check its actual launch receipt
+and `~/native-panel-relaunch-reduction-windows-20260908-r1` status before input.
+All full matrices, Stable audit/backport, freestyle and personal handoff remain.
+
 2026-09-08 06:26 UTC checkpoint: all three matching cd2813 packages are now
 built, but no full new-candidate matrix is accepted. Windows r2 finished
 06:04:34.654 UTC (task0); exact source/product/payload receipts are copied to
