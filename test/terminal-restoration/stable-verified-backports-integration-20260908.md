@@ -75,7 +75,10 @@ rather than inflating the issue count.
 
 Matching Linux desktop/server and Windows packaging; focused and comprehensive
 GUI suites in local and Windows-to-SSH; native nonpersistent-neighbor GUI
-reruns; explanation of the retained initial panel-paint observation; fresh
-Windows freestyle with Terminal Sessions0.22.2; then exact personal installation
+reruns; fresh Windows freestyle with Terminal Sessions0.22.2; then exact personal installation
 testing and recoverable handoff. Linux-to-SSH is skipped by the user's override.
 No current personal installation/profile has been replaced.
+
+The initial panel-paint allegation was withdrawn16:25UTC after reopening the
+unchanged original screenshot, verifying its hash on both machines and seeing
+the complete prompt. It is not an unresolved rendering bug or another fix.

@@ -1,7 +1,24 @@
 # Local panel-content observation — 2026-09-08
 
-Status: a retained screenshot observation, **not a diagnosed product defect**
-or an additional accepted fix. Check the live GUI before classifying it.
+Status: **WITHDRAWN at16:25UTC: the original image was misread.** This is not
+a product defect or an additional fix. The earlier observation is retained
+below for accountability, not as an outstanding acceptance blocker.
+
+The exact original full image was reopened with the image viewer at16:24UTC.
+It visibly contains the complete `[vscode-patch-agent@archsurface workspace]$`
+prompt in the panel as well as the editor, with both panel names shown. Local
+and ArchSurface SHA256 still matchc34a8b6099ac79e0a3799dc8840c1f0e4b1a4ad49fe672c7ff4d45b9e133a19e;
+the remote timestamp remains15:37:35.218299422+0200 and size65866bytes.
+No image was replaced or taken later to dismiss the earlier claim. Thus the
+premise of a blank first frame was false, not merely unexplained/transient.
+
+The added5-second no-input captures remain useful supplementary evidence for
+future runs, but no separate rendering diagnosis, fix or reproduction is
+justified by this image. Do not count a new VS Code/Terminal Sessions issue,
+claim a rendering fix, or keep requiring a probe to explain a nonexistent
+blank area. This correction was explicitly reported to the user.
+
+## Original mistaken observation (withdrawn)
 
 The full local f884 matrix r2 passed its32 assertions at13:37:35 UTC. Its final
 `native-editor-reload-close-initial-workspace` frame shows the named editor

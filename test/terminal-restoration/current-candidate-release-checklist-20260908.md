@@ -157,11 +157,12 @@ to its packaged candidate. Preserve the source receipts under
   its authentication environment. Original tmux client/pane/shell survived.
   See `terminal-environment-warning-observation-20260908.md`; this is distinct
   from the extension-view registration badge and not a new lost-session defect.
-- [ ] Explain remaining observed errors or topology/rendering anomalies before
-  acceptance. In particular, verify the local early-close panel-paint frame
-  using initial and later no-input captures; see
-  `local-panel-initial-paint-observation-20260908.md`. One frame is not proof
-  of a persistent blank terminal, and a later prompt alone must not erase it.
+- [x] Re-open and verify the original local early-close panel-paint frame.
+  At16:25UTC its unchanged matching SHA256 confirms the exact original image
+  already shows a complete panel prompt. The blank-panel claim was a mistaken
+  visual interpretation, not a transient screenshot or product defect; see
+  `local-panel-initial-paint-observation-20260908.md`. Future anomalies still
+  require investigation before acceptance.
 - [ ] Test the exact personal installation and launch instructions on the
   accessible ArchSurface account and Windows setup; verify matching payloads,
   preserve backups/profile, then publish the handoff.
