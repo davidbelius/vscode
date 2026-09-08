@@ -168,7 +168,8 @@ if [[ $minimal_terminal_profile == true ]]; then
 fi
 if [[ ${VSCODE_TEST_MODE:-} == operator ]]; then
   tmp_settings="$profile/User/settings.json.tmp"
-  jq '."terminal.integrated.profiles.linux"["Matrix ordinary bash"] = {"path":"/bin/bash"}' \
+  jq '."terminal.integrated.profiles.linux"["Matrix ordinary bash"] = {"path":"/bin/bash"}
+      | ."terminal.integrated.defaultProfile.linux" = "Matrix ordinary bash"' \
     "$profile/User/settings.json" >"$tmp_settings"
   mv "$tmp_settings" "$profile/User/settings.json"
 fi

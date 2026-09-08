@@ -31,8 +31,12 @@ Fresh Insiders local full PASSED all 28 cases at 01:46:57 UTC under
 `~/master-complete-insiders-local-20260908-r2` (2035.8 seconds, no harness
 failures; controller and child exited). Receipts/artifacts are copied to
 `evidence/master-complete-insiders-local-20260908-r2`.
-Fresh full Insiders Windows is running at
-`~/master-complete-insiders-windows-20260908-r2`; check its actual status.
+Fresh full Insiders Windows `~/master-complete-insiders-windows-20260908-r2`
+FAILED at 02:31:58 UTC, after 16 cases passed. The second graceful Terminal
+Sessions restart retained three visible terminal names but relaunched one as
+bash instead of its original tmux process. Controller and child are terminal;
+this is not an accepted run. See `remote-revived-id-workspace-failure-20260908.md`
+for captured GUI/process evidence and the native reduction in progress.
 Insiders Windows and both Stable expanded matrices still require full passes.
 Repair details: `harness-workspace-lookup-20260908.md`.
 

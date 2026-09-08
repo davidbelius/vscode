@@ -17,6 +17,29 @@ with patch.dict(os.environ, {"LOCALAPPDATA": "/unused-test-location"}):
 
 
 class ReplacementTests(unittest.TestCase):
+    def test_editor_navigation_uses_extended_keys_and_releases_modifiers(self):
+        with patch.object(module, 'send_key') as send:
+            module.shortcut('ctrl+end')
+        self.assertEqual([call.kwargs for call in send.call_args_list], [
+            {'vk': 0x11, 'flags': 0}, {'vk': 0x23, 'flags': 1},
+            {'vk': 0x23, 'flags': 3}, {'vk': 0x11, 'flags': 2}])
+
+    def test_common_editor_chords_are_supported_before_any_input_is_sent(self):
+        for chord in ('ctrl+home', 'backspace', 'delete', 'left', 'right', 'up', 'down',
+                      'pageup', 'pagedown', 'ctrl+v', 'ctrl+z', 'ctrl+shift+f10', 'alt+1'):
+            with self.subTest(chord=chord), patch.object(module, 'send_key') as send:
+                module.shortcut(chord)
+                self.assertEqual(send.call_count, 2 * len(chord.split('+')))
+        with patch.object(module, 'send_key') as send:
+            with self.assertRaises(ValueError): module.shortcut('ctrl+not-a-key')
+            send.assert_not_called()
+
+    def test_failed_keydown_releases_already_pressed_modifier(self):
+        with patch.object(module, 'send_key', side_effect=[None, RuntimeError('input failed'), None]) as send:
+            with self.assertRaises(RuntimeError): module.shortcut('ctrl+end')
+        self.assertEqual([call.kwargs for call in send.call_args_list], [
+            {'vk': 0x11, 'flags': 0}, {'vk': 0x23, 'flags': 1}, {'vk': 0x11, 'flags': 2}])
+
     def test_result_read_uses_python_without_cmd_path_parsing_or_gui_input(self):
         payload = '{"id":"request-id","ok":true}'
         with patch.object(module, "RESULT") as result, patch.object(module, "serve_requests") as serve, \

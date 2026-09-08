@@ -283,7 +283,12 @@ actions. The allowlist is `command`, `shortcut`, `type`, `click`, `drag`,
 `wait-ready`, `capture`, `close`, `reopen`, `crash`, and `finish`.
 Input goes through the existing OS-input helpers, not DOM activation; read-only
 DevTools may locate controls and inspect/capture the result. Inspect after
-every action. `reopen` retains the initial workspace unless given an existing
+every action. `type` means keystrokes, not clipboard paste: editor auto-closing
+and indentation still apply. For changing settings, prefer the settings GUI or
+a targeted edit to typing a whole JSON document. The native operator fixture
+starts with ordinary bash as default and three explicit independent tmux
+profiles, so restoring the default by mistake is not hidden by a tmux default.
+`reopen` retains the initial workspace unless given an existing
 path within this isolated case (for example a workspace file saved via GUI).
 Use `close` for an observed normal GUI close, then `reopen`; `crash` is only an
 explicit diagnostic hard-stop stimulus and does not replace a normal close.

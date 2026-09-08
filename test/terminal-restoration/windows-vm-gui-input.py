@@ -93,14 +93,26 @@ VK = {
     "enter": 0x0D,
     "escape": 0x1B,
     "tab": 0x09,
-    "f1": 0x70,
-    "f4": 0x73,
-    "a": 0x41,
-    "p": 0x50,
-    "r": 0x52,
-    "s": 0x53,
-    "w": 0x57,
+    "backspace": 0x08,
+    "space": 0x20,
+    "pageup": 0x21,
+    "pagedown": 0x22,
+    "end": 0x23,
+    "home": 0x24,
+    "left": 0x25,
+    "up": 0x26,
+    "right": 0x27,
+    "down": 0x28,
+    "insert": 0x2D,
+    "delete": 0x2E,
 }
+VK.update({chr(code).lower(): code for code in range(0x41, 0x5B)})
+VK.update({str(digit): 0x30 + digit for digit in range(10)})
+VK.update({f"f{number}": 0x6F + number for number in range(1, 25)})
+# Dedicated navigation keys use the extended-key flag (not numeric-keypad
+# interpretation). https://learn.microsoft.com/windows/win32/api/winuser/ns-winuser-keybdinput
+EXTENDED_KEYS = {VK[name] for name in ('pageup', 'pagedown', 'end', 'home',
+                                     'left', 'up', 'right', 'down', 'insert', 'delete', 'meta')}
 
 
 class KEYBDINPUT(ctypes.Structure):
@@ -136,10 +148,15 @@ def shortcut(value: str):
         if name not in VK:
             raise ValueError(f"unsupported shortcut key {name!r}")
         keys.append(VK[name])
-    for key in keys:
-        send_key(vk=key)
-    for key in reversed(keys):
-        send_key(vk=key, flags=2)
+    pressed = []
+    try:
+        for key in keys:
+            flags = 1 if key in EXTENDED_KEYS else 0
+            send_key(vk=key, flags=flags)
+            pressed.append((key, flags))
+    finally:
+        for key, flags in reversed(pressed):
+            send_key(vk=key, flags=flags | 2)
 
 
 def type_text(value: str):
