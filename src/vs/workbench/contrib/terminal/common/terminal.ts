@@ -90,7 +90,8 @@ export interface ITerminalProfileService {
 }
 
 export interface ITerminalProfileProvider {
-	createContributedTerminalProfile(options: ICreateContributedTerminalProfileOptions): Promise<void>;
+	/** Resolve with the created terminal's instance id, or undefined if creation was cancelled. */
+	createContributedTerminalProfile(options: ICreateContributedTerminalProfileOptions): Promise<number | undefined>;
 }
 
 export interface IShellLaunchConfigResolveOptions {

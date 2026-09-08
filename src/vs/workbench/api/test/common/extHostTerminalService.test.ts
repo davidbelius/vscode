@@ -21,7 +21,7 @@ import { nullExtensionDescription } from '../../../services/extensions/common/ex
 suite('ExtHostTerminalService', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
-	test('contributed profile completion waits for main-thread terminal creation', async () => {
+	async function assertProfileCreationAcknowledged(customPty: boolean): Promise<void> {
 		const creationRequested = new DeferredPromise<void>();
 		const releaseCreation = new DeferredPromise<void>();
 		const creationCompleted = new DeferredPromise<void>();
@@ -44,8 +44,11 @@ suite('ExtHostTerminalService', () => {
 			override readonly remote = { authority: 'test+remote', isRemote: true, connectionData: null };
 		};
 		const service = store.add(new WorkerExtHostTerminalService(commands, rpcProtocol, initData));
+		const writeEmitter = store.add(new Emitter<string>());
 		store.add(service.registerProfileProvider(nullExtensionDescription, 'regression.profile', {
-			provideTerminalProfile: () => new TerminalProfile({ name: 'profile', shellPath: '/bin/bash' })
+			provideTerminalProfile: () => customPty
+				? new TerminalProfile({ name: 'profile', pty: { onDidWrite: writeEmitter.event, open() { }, close() { } } })
+				: new TerminalProfile({ name: 'profile', shellPath: '/bin/bash' })
 		}));
 
 		const profileCreation = service.$createContributedProfileTerminal('regression.profile', {});
@@ -58,15 +61,17 @@ suite('ExtHostTerminalService', () => {
 				timeout(0).then(() => false)
 			]);
 			await releaseCreation.complete();
-			await profileCreation;
+			const instanceId = await profileCreation;
 			await creationCompleted.p;
-			assert.strictEqual(completedBeforeTerminal, false);
+			assert.deepStrictEqual({ completedBeforeTerminal, instanceId }, { completedBeforeTerminal: false, instanceId: 42 });
 		} finally {
 			await releaseCreation.complete();
 			await profileCreation;
 			await creationCompleted.p;
 		}
-	});
+	}
+	test('contributed profile completion waits for main-thread terminal creation', () => assertProfileCreationAcknowledged(false));
+	test('custom pty profile completion waits for main-thread terminal creation', () => assertProfileCreationAcknowledged(true));
 
 	test('$acceptTerminalClosed cancels in-flight link providers and clears the link cache', async () => {
 		const rpcProtocol = new TestRPCProtocol();
