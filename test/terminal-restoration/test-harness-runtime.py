@@ -532,6 +532,14 @@ class HarnessTests(unittest.TestCase):
         electron.write_text('fixture'); electron.chmod(0o755)
         (electron_dir / 'version').write_text('42.8.1')
         self.config['node'] = str(toolchain / 'node')
+        with self.assertRaisesRegex(harness.InfrastructureError, 'Electron typings'):
+            builder.source_check_commands(self.config, source, electron)
+        typings = source / '.build/typings/electron.d.ts'
+        typings.parent.mkdir(parents=True)
+        typings.write_text('fixture Electron declarations')
+        checksums = source / 'build/checksums/electron.txt'
+        checksums.parent.mkdir(parents=True)
+        checksums.write_text(harness.digest(typings) + ' *electron.d.ts\n')
         checks = builder.source_check_commands(self.config, source, electron)
         self.assertEqual([name for name, _ in checks],
                          ['typecheck', 'layers', 'transpile', 'electron-regressions', 'electron-storage-regression'])
@@ -540,6 +548,9 @@ class HarnessTests(unittest.TestCase):
         self.assertEqual(checks[3][1], [str(electron), str(source / 'test/unit/electron/index.js'),
                                       '--runGlob', '**/{terminal,storage,extensions}/**/*.test.js'])
         self.assertIn('src/vs/platform/storage/test/electron-main/storageMainService.test.ts', checks[4][1])
+        typings.write_text('wrong Electron declarations')
+        with self.assertRaisesRegex(harness.InfrastructureError, 'Electron typings'):
+            builder.source_check_commands(self.config, source, electron)
         (electron_dir / 'version').write_text('wrong')
         with self.assertRaisesRegex(harness.InfrastructureError, 'matching'):
             builder.source_check_commands(self.config, source, electron)

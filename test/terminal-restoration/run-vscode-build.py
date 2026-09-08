@@ -22,7 +22,7 @@ def validate_source_inputs(config, source):
     # core code and lockfiles against the authoritative repository's commit.
     git = ['git', '-C', config['source_repository'], '--work-tree=' + str(source)]
     paths = ['src', '.nvmrc', 'package.json', 'package-lock.json', 'product.json',
-             'build/package.json', 'build/package-lock.json']
+             'build/package.json', 'build/package-lock.json', 'build/checksums/electron.txt']
     # Never borrow or modify the mirror's checked-out index: it may belong to
     # Stable while this pinned archive is Insiders (or vice versa).
     with tempfile.TemporaryDirectory(prefix='vscode-source-index-') as index_root:
@@ -85,6 +85,13 @@ def source_check_commands(config, source, electron):
     expected = re.search(r'^target="?([^"\s]+)', (source / '.npmrc').read_text(), re.MULTILINE)
     if not expected or (electron.parent / 'version').read_text().strip() != expected.group(1):
         raise InfrastructureError('Source checks require bare Electron matching the source .npmrc target')
+    typings = source / '.build/typings/electron.d.ts'
+    checksums = source / 'build/checksums/electron.txt'
+    if not typings.is_file() or not checksums.is_file():
+        raise InfrastructureError('Electron typings are missing; prepare .build/typings/electron.d.ts for this source before checking it')
+    checksum = re.search(r'^([a-f0-9]{64}) \*electron\.d\.ts$', checksums.read_text(), re.MULTILINE)
+    if not checksum or digest(typings) != checksum.group(1):
+        raise InfrastructureError('Electron typings do not match the pinned build/checksums/electron.txt')
     return [
         ('typecheck', [node, str(npm), 'run', 'typecheck-client']),
         ('layers', [node, str(npm), 'run', 'valid-layers-check']),
@@ -165,6 +172,8 @@ def main():
             if not args.electron:
                 raise InfrastructureError('source-checks requires --electron pointing to matching bare Electron')
             checks = source_check_commands(config, source, args.electron.expanduser().absolute())
+            write_json(root / 'electron-typings.json', {'path': str(source / '.build/typings/electron.d.ts'),
+                       'sha256': digest(source / '.build/typings/electron.d.ts')})
             local = config['lanes']['local']
             env.update(DISPLAY=local['display'], XAUTHORITY=local['xauthority'])
             env['PATH'] = str(Path(config['node']).parent) + ':/bin:' + env.get('PATH', '')
