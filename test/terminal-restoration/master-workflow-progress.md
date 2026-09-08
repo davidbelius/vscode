@@ -2,6 +2,44 @@
 
 ## Current outermost loop — automatic harness improvement (2026-09-07)
 
+2026-09-08 16:20UTC checkpoint: integration50fa full source PASS16:05:57
+(1250Electron/15pending+11storage), independently restored live-process3c540
+PASS16:08:44 (1194/15+10), pending-editorecc747 PASS16:10:46 (1195/15+10).
+All three also pass type/layer/transpile; all source controllers/children gone
+and complete evidence copied. Repair1601 QUALIFIED by actual integration r2.
+No additional harness failure occurred afterward. See stable-verified-backports-integration-20260908.md.
+
+Linux desktop build is LIVE: ~/build-stable-verified-backports-linux-20260908-r1,
+controller1827426/start34771507, child1827544/start34771857. At16:19:45 its
+core/extension compilation completed and package-linux-x64 began. Exact source
+~/src/vscode-stable-complete-current-server/src is50fa with materialized Stable
+dependencies. Old desktop5c2 and historical server-output0246 are fully compared,
+read-only recovery archives in that parent; unpacked old outputs were removed
+after physical path/owner/no-user checks. Installed control servers and all
+profiles/logs remain. Disk about6GiB after cleanup; memory4.7GB/noOOM.
+
+Windows source50fa is staged and source-hash verified in the fresh root
+%LOCALAPPDATA%/vscode-stable-verified-backports-current/src. The old inactive
+Stable source cache was moved there from src-current-stable-integration; its
+dependency inputs exactly match. No source deletions/build/extensions/lockfile
+changes occur between5c2 and50fa. The old Windows packaged5c2 control/profile
+remain in vscode-terminal-restoration-insiders-test. New build not started;
+use the shared build-hidden-client-current-windows.ps1 with explicit Quality
+stable, Resume/RebuildCoreOnly and SourceCommit50fa via start-windows-build-task.
+Updated shared builderSHA5a7b6149 is in the Windows source manifest/receipt.
+The new Windows app path is pinned in stable-verified-backports-current.json;
+it is not built or configured for Remote-SSH yet.
+
+Next: finish Linux package, matching server package/install, then Windows
+package. Verify all identities. Focused local/Windows regressions and complete
+32-case matrices, native neighbor GUI controls, initial panel-paint follow-up,
+fresh Windows freestyle and exact personal handoff remain. The rapid-reopen
+script now preserves a second no-input5s capture after its original first
+frame; no race stimulus/assertion changed. Use it for a fresh Insiders paint
+probe (f884 package unchanged) and final Stable coverage. Tooling66fec4fbe08
+is pushed to Arch mirror, workspace/Arch script copies synced. Personal
+installers/builds remain untouched. Linux→SSH skipped by user.
+
 2026-09-08 16:04UTC checkpoint: clean Stable integration50faeb0d141850041688e5fc8f8f97bc05938517
 is assembled from accepted612 plus independent live-process3c540, pending-editor
 ecc747, corrected paired3a4, RPC8b689 and launch-metadata6f6d. The latter passed
