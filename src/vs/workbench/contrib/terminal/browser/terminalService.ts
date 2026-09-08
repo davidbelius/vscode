@@ -410,7 +410,7 @@ export class TerminalService extends Disposable implements ITerminalService {
 		return this.focusInstance(this._activeInstance);
 	}
 
-	async createContributedTerminalProfile(extensionIdentifier: string, id: string, options: ICreateContributedTerminalProfileOptions): Promise<void> {
+	async createContributedTerminalProfile(extensionIdentifier: string, id: string, options: ICreateContributedTerminalProfileOptions): Promise<ITerminalInstance | undefined> {
 		await this._extensionService.activateByEvent(`onTerminalProfile:${id}`);
 
 		const profileProvider = this._terminalProfileService.getContributedProfileProvider(extensionIdentifier, id);
@@ -419,9 +419,12 @@ export class TerminalService extends Disposable implements ITerminalService {
 			return;
 		}
 		try {
-			await profileProvider.createContributedTerminalProfile(options);
-			this._terminalGroupService.setActiveInstanceByIndex(this._terminalGroupService.instances.length - 1);
-			await this._terminalGroupService.activeInstance?.focusWhenReady();
+			const instanceId = await profileProvider.createContributedTerminalProfile(options);
+			const instance = instanceId === undefined ? undefined : this.getInstanceFromId(instanceId);
+			if (instance) {
+				await this.focusInstance(instance);
+			}
+			return instance;
 		} catch (e) {
 			this._notificationService.error(e.message);
 		}
@@ -1024,18 +1027,16 @@ export class TerminalService extends Disposable implements ITerminalService {
 			} else {
 				location = typeof options?.location === 'object' && hasKey(options.location, { viewColumn: true }) ? options.location : resolvedLocation;
 			}
-			await this.createContributedTerminalProfile(contributedProfile.extensionIdentifier, contributedProfile.id, {
+			const instance = await this.createContributedTerminalProfile(contributedProfile.extensionIdentifier, contributedProfile.id, {
 				icon: contributedProfile.icon,
 				color: contributedProfile.color,
 				location,
 				cwd: shellLaunchConfig.cwd,
 				titleTemplate: contributedProfile.titleTemplate,
 			});
-			const instanceHost = resolvedLocation === TerminalLocation.Editor ? this._terminalEditorService : this._terminalGroupService;
-			// TODO@meganrogge: This returns undefined in the remote & web smoke tests but the function
-			// does not return undefined. This should be handled correctly.
-			const instance = instanceHost.instances[instanceHost.instances.length - 1];
-			await instance?.focusWhenReady();
+			if (!instance) {
+				throw new Error('The contributed profile did not create a terminal');
+			}
 			this._terminalHasBeenCreated.set(true);
 			return instance;
 		}
@@ -1048,21 +1049,17 @@ export class TerminalService extends Disposable implements ITerminalService {
 			} else {
 				location = typeof options?.location === 'object' && hasKey(options.location, { viewColumn: true }) ? options.location : resolvedLocation;
 			}
-			const instanceHost = resolvedLocation === TerminalLocation.Editor ? this._terminalEditorService : this._terminalGroupService;
 			for (const fallbackProfile of this._terminalProfileService.contributedProfiles) {
-				const instanceCount = instanceHost.instances.length;
-				await this.createContributedTerminalProfile(fallbackProfile.extensionIdentifier, fallbackProfile.id, {
+				const instance = await this.createContributedTerminalProfile(fallbackProfile.extensionIdentifier, fallbackProfile.id, {
 					icon: fallbackProfile.icon,
 					color: fallbackProfile.color,
 					location,
 					cwd: shellLaunchConfig.cwd,
 					titleTemplate: fallbackProfile.titleTemplate,
 				});
-				const instance = instanceHost.instances[instanceCount];
 				if (!instance) {
 					continue;
 				}
-				await instance.focusWhenReady();
 				this._terminalHasBeenCreated.set(true);
 				return instance;
 			}
