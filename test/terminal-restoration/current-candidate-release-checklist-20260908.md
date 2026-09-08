@@ -7,6 +7,24 @@ current runs.
 
 ## Pinned inputs
 
+Update22:45UTC: the32-case f884/50fa matrices below passed, but subsequent
+Windows GUI exploration exposed contributed-profile creation/focus ordering.
+The new native minimal fixture now proves RED on raw Insiders production
+(test branchf7de0d02fdfb66cf37722476a2cbfc97a4c4ff3a), without Terminal Sessions
+setup or activation. Separate diagnosis and both research gates are documented
+in the contributed-profile-focus notes; no credible current solving PR was found.
+
+The independent fix8241f4027d6d00e2f5b7886b8276c24d9fe9160d passes source and
+local GUI checks; its Windows package is building. Integration966d68056426fd743750419c9b876f13e4422486
+combines only that fix andf884. Source1259Electron/15pending+11storage+6API,
+Linux desktop/server package and local focused GUI checks pass. The full33-case
+local matrix is starting. Windows independent/integration and both full matrices
+remain required before Stable backport; no new Stable focus branch yet. The
+separate hint/prompt-resize observation and its candidate-PR gate remain open.
+These updates supersede the table's identity only for the new pending Insiders
+iteration;50fa is still the last complete Stable inner-matrix candidate, not a
+final accepted personal installation.
+
 | Component | Candidate |
 | --- | --- |
 | Insiders source candidate | `f884968bbeeffc1c7bc850ff14c5b2d1a0393ce7` |

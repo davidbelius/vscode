@@ -60,7 +60,32 @@ This file records the working rules and conventions for the VS Code terminal-res
 - Do not develop a new fix directly on the combined Stable branch.
 - Preserve diagnosis branches as evidence, but do not merge diagnosis logging into fix or integration branches.
 
-Current Insiders independent branches:
+### Current acceptance checkpoint (2026-09-08)
+
+The twenty-fix inventory below records the September 6 accepted baseline;
+it is historical, not the complete current candidate inventory. Consult
+`vscode-terminal-editor-restoration-issue/current-candidate-release-checklist-20260908.md`
+and `master-workflow-progress.md` for pinned candidate/evidence updates.
+
+- Latest complete 32-case inner matrices: Insiders
+  `integration/terminal-restoration-fixes-launch-metadata-current` (`f884968bbeeffc1c7bc850ff14c5b2d1a0393ce7`)
+  and Stable `stable/integration-terminal-restoration-verified-backports-current`
+  (`50faeb0d141850041688e5fc8f8f97bc05938517`), each with 25 logical fixes.
+  Neither is a final freestyle/personal-handoff acceptance.
+- New independent candidate: `fix/contributed-terminal-profile-focus-current`
+  (`8241f4027d6d00e2f5b7886b8276c24d9fe9160d`), based directly on raw Insiders.
+  Its test and diagnosis branches are retained separately. Raw Windows GUI RED
+  is established without Terminal Sessions; source/local fix checks pass.
+- Pending 26-fix combination:
+  `integration/terminal-restoration-contributed-profile-focus-current`
+  (`966d68056426fd743750419c9b876f13e4422486`). Source/package/local focused
+  checks pass; full matrices and Windows independent validation remain pending.
+  No Stable backport of this new fix is accepted or authorized to skip gates.
+- Linux → Remote SSH remains SKIPPED (user-disabled). Both currently enabled
+  lanes, the fresh Windows freestyle round, and exact personal handoff remain
+  mandatory; historical passes do not validate a changed candidate.
+
+Historical September 6 Insiders independent branches:
 
 - `fix/terminal-editor-to-panel-independent`
 - `fix/terminal-panel-to-editor-independent`
@@ -83,11 +108,11 @@ Current Insiders independent branches:
 - `fix/terminal-shutdown-layout-race-current`
 - `fix/terminal-remote-revived-layout-rewrite`
 
-Current accepted Insiders combination branch:
+Historical September 6 accepted Insiders combination branch:
 
 - `integration/terminal-restoration-fixes-remote-layout-rewrite` (`84c146ee9630700601b2601f93623dac092172a5`)
 
-Current Stable independent branches:
+Historical September 6 Stable independent branches:
 
 - `stable/fix-terminal-editor-to-panel-independent`
 - `stable/fix-terminal-panel-to-editor-independent`
@@ -110,12 +135,12 @@ Current Stable independent branches:
 - `stable/fix-terminal-shutdown-layout-race-current`
 - `stable/fix-terminal-remote-revived-layout-rewrite`
 
-Current accepted Stable combination branch:
+Historical September 6 accepted Stable combination branch:
 
 - `stable/integration-terminal-restoration-fixes-remote-layout-rewrite` (`6129346e66b019488298d302166b9c32ed292259`)
 
-The current Insiders and Stable integration branches contain twenty logical
-fixes. The full current integration completed both three-environment matrices
+Those September 6 Insiders and Stable integration branches contain twenty logical
+fixes. That integration completed both three-environment matrices
 on 2026-09-06:
 
 1. Editor-to-panel persistence handoff.

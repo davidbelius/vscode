@@ -72,3 +72,56 @@ its generated Copilot manifest matched the existing saved backup before being
 restored for the switch. Build controller2142077/start36835316 packages the
 independent Linux desktop with an explicitly selected4096MiB heap, unchanged
 memory guards and no overlapping Arch build. No raw control was overwritten.
+
+## Raw-upstream Windows GUI RED —22:22:46UTC
+
+`contributed-profile-focus-upstream-windows-20260908-r1` used the unmodified
+f7 production control on BOTH client and server. Its own four-cycle GUI smoke
+passed22:21:38. Native dropdown selection created `regression-bash-1`, but
+`bash` remained selected and keyboard-focused throughout the30-second read-only
+observation. No corrective click or terminal typing was sent. The failure
+matches the original freestyle symptom and the independently diagnosed ordering
+race; it is not a failure introduced by our other restoration fixes.
+
+Main agent inspected the retained full screenshot
+`matrix/native-contributed-profile-focus-state/artifacts/contributed-profile-created-1-failed.png`,
+SHA256 `43232de4b06e45fc364d526353e63faf1273584391a8e0f4ef44c671618d5547`.
+It shows the old bash row active and the new contributed row inactive.
+The old prompt's cursor also appears inside `workspace`, before its end; keep
+that separate from the proven focus assertion and the pending hint/resize
+investigation. No extra product defect number is assigned from that image.
+
+This run used the corrected native-only setup: preflight records
+`terminal_sessions_required=false`, `extension=null`; no `extension.vsix`
+snapshot or `VSCODE_TEST_EXTENSION_VSIX` adapter value exists, and no installed
+Terminal Sessions payload was required. Only the minimal bash fixture was
+temporarily installed, then successfully uninstalled. Controller2156248 and
+smokechild2156356 were verified gone. Evidence is copied into the workspace.
+Windows independent-fix GUI acceptance remains pending, not inferred from the
+local control/green result or from source tests.
+
+## Independent control and integration packages —22:43UTC
+
+Independent8241 Linux GUI r2 PASS22:26:15 under the corrected native-only
+harness (no TS payload setup). Final screenshot reopened: third/new row selected,
+complete prompt and input cursor. Desktop/server controls are preserved as
+`VSCode-linux-x64-control-8241f4027d` and
+`vscode-reh-linux-x64-control-8241f4027d` in the materialized source's parent.
+The independent server installation remains in its separate scoped root.
+
+Before switching the shared build source to integration966, its generated
+Copilot package was copied/compared to
+`~/contributed-profile-build-reuse-20260908/generated-copilot-package-8241.json`,
+SHA256 `80b047f57dfe64d6c2f3f36ad5e1a2ed17a2adc0d3761259ff266237f396471c`.
+Only that generated file was restored. Existing control packages were moved,
+not overwritten; source/build/extension dependency inputs match across commits.
+
+Integration966 desktop PASS22:32:13, server PASS22:40:57; both build receipts
+verify actual output identities. These are package gates, not GUI acceptance.
+The canonical Windows integration archive SHA256 is
+`420e5ba16574c2bc763db9c6fbab088eac5f4c3460abb8baa0fad9a017dcbd8b`;
+its source manifest pins37 changed core files using canonical Git objects
+(not sparse-worktree file availability). No deleted core files or changed
+build/extension/dependency inputs occur from independent8241 to integration966.
+Windows independent build is still active; its new integration archive is
+prepared/staged only, with no integration Windows build or pass yet.

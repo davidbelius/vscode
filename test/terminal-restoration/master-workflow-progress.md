@@ -2,6 +2,43 @@
 
 ## Current outermost loop — automatic harness improvement (2026-09-07)
 
+2026-09-08 22:41UTC: integration-local focused r1 preflight failed22:39:46
+because its declared packaged-server probe requires the966 server product,
+which was still building/not installed. No GUI scenario or smoke started;
+preserve the failed root. This is a second actual orchestration failure in30min,
+not a product failure. The preflight correctly rejected incomplete inputs;
+do not remove the probe or change assertions to pass. Wait for the existing
+server build's terminal PASS, install/verify its separate root, then use fresh
+focused r2. Windows independent build task is verified Running with pinned
+builder5a7b6149 and source8241. No other GUI owner exists.
+
+2026-09-08 22:40UTC: resumed after the count-repeat answer (that answer was
+status-only, not workflow progress). Revalidated actual task/process identities:
+integration Linux package966 PASS22:32:13, controller2163269 gone; Windows
+independent source-cache task Ready/result0, copied264392files/7.045GiB, ended
+22:32:25. Its separate source-preparation task Ready/result0, prepared22:38:16.
+Starting the independent8241 Windows core build and integration local focused
+GUI; verify their new receipts rather than assuming launch means completion.
+Matching integration server controller2169023/start37068158 is LIVE with
+child2172458/start37071112 at server-copilot. Arch memory3.56GB, max/oom/kill0.
+
+Raw-upstream Windows GUI r1 completed22:22:46 with the expected product RED:
+regression-bash-1 exists but the old bash remains selected/focused for30s.
+The screenshot was inspected and its hash retained in the package-controls
+note. This independently reproduces the focus bug on unmodified1512 production
+(test branchf7); it is not a harness failure. Native preflight records no TS
+requirement, no VSIX snapshot/environment export, and no installed TS needed.
+Independent local native-only requalification r2 PASS22:26:15; its final full
+image was reopened22:39, showing the new third row selected and a complete
+prompt/cursor. No Windows independent GREEN or full integration pass yet.
+
+One new harness invocation failure22:38UTC: used --heap-mib instead of the
+runner's --heap-mb; argument parsing stopped before creating a controller/root.
+Corrected after checking the parser; the server controller above passed
+preflight. Retain this one failed attempt (not a product failure). No third
+failure in30min or established recurrence of a previously repaired mechanism;
+repair count remains20 actual plus1 retrospective. Personal profiles unchanged.
+
 2026-09-08 22:20UTC: raw upstream Windows GUI r1 is LIVE, controller2156248/
 start36954460, smokechild2156356/start36955348. Preflight verified exactf7
 desktop/server, branded bootstrap and a fresh signing challenge. It is the sole

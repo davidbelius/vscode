@@ -13,12 +13,23 @@
   },
   "lanes": {
     "local": {
-      "client": "/home/vscode-patch-agent/src/vscode-restored-terminal-relaunch-test/VSCode-linux-x64/code-oss",
-      "launcher": "/home/vscode-patch-agent/src/vscode-restored-terminal-relaunch-test/VSCode-linux-x64/bin/code-oss",
+      "client": "/home/vscode-patch-agent/src/vscode-restored-terminal-relaunch-test/VSCode-linux-x64-control-8241f4027d/code-oss",
+      "launcher": "/home/vscode-patch-agent/src/vscode-restored-terminal-relaunch-test/VSCode-linux-x64-control-8241f4027d/bin/code-oss",
       "x11_python": "/home/vscode-patch-agent/vscode-stress-tools/bin/python",
       "display": ":2",
       "xauthority": "/home/vscode-patch-agent/.Xauthority",
       "window_title": "Visual Studio Code"
+    },
+    "windows-remote": {
+      "host": "agentuser@10.73.42.138",
+      "key": "/home/vscode-patch-agent/.ssh/vscode-windows-current",
+      "python": "C:/Users/agentuser.DESKTOP-V977O7C/AppData/Local/vscode-terminal-restoration-insiders-test/tools/python-3.13.7-embed-amd64/python.exe",
+      "state_root": "C:/Users/agentuser.DESKTOP-V977O7C/AppData/Local/vscode-terminal-restoration-insiders-test",
+      "app": "C:/Users/agentuser.DESKTOP-V977O7C/AppData/Local/vscode-contributed-profile-focus-independent/VSCode-win32-x64/Code - OSS.exe",
+      "staging_root": "C:/Users/agentuser.DESKTOP-V977O7C/Downloads/restoration-harness-runs",
+      "server_install_root": "/home/vscode-patch-agent/.vscode-server-oss-contributed-profile-focus-independent",
+      "server_data_dir": "/home/vscode-patch-agent/.vscode-server-oss-contributed-profile-focus-independent/.vscode-server-oss",
+      "remote_extensions": "/home/vscode-patch-agent/vscode-insiders-remote-probe21/extensions"
     }
   }
 }

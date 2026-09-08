@@ -1,0 +1,20 @@
+{
+  "rootName": "vscode-contributed-profile-focus-independent",
+  "cacheRootName": "vscode-contributed-profile-focus-upstream",
+  "copyTask": "VSCodeRestoration-Prepare-8241f4-20260908-r1",
+  "commit": "8241f4027d6d00e2f5b7886b8276c24d9fe9160d",
+  "cacheCommit": "f7de0d02fdfb66cf37722476a2cbfc97a4c4ff3a",
+  "archiveName": "vscode-contributed-profile-focus-independent-windows.tar.gz",
+  "archiveSha256": "6474de53b34326a768509d9f9aa99ed872db5731e9108e7f868a26e647507220",
+  "builderSha256": "5a7b61490a3559e46fe7742fc5e701084bc25adb6dd487e100081c625bb8e27d",
+  "changedFileSha256": {
+    "src/vs/workbench/api/common/extHost.protocol.ts": "6941b5200288ce10b9cc675c4dd7af1c1b9cd046bcb0e5e27a303c51233a1b29",
+    "src/vs/workbench/api/common/extHostTerminalService.ts": "68f53a0685ddf9d4b93a0b3a69d8346f09275a72ba997cac85e9a1ab90c4d485",
+    "src/vs/workbench/api/node/extHostTerminalService.ts": "960e4471b9120931ee286c05b4ac02b2f61e8a6a5c4be6065b243724275560fa",
+    "src/vs/workbench/api/test/common/extHostTerminalService.test.ts": "173cd0c18fcd3ac83c10c715e8d81dc551896d14c0168c4336eecf5c31262557",
+    "src/vs/workbench/contrib/terminal/browser/agentHostTerminalService.ts": "e4bf01d40733e17c84d528a52256e4f2b5a875edff3c008b91f60b77eeeabf74",
+    "src/vs/workbench/contrib/terminal/browser/terminalService.ts": "39c350517f805d1a45834631300b63c4b70258a7fb483fafd5c3b2f1a205d4d2",
+    "src/vs/workbench/contrib/terminal/common/terminal.ts": "5ba43624d0d3a6e0894fd51aed0681136e5234d7a646ab18375c729601028ea5",
+    "src/vs/workbench/contrib/terminal/test/browser/terminalService.test.ts": "0c2489ec97e07895607966216cf46a413e854130f8b4e7e05943d06e168fde32"
+  }
+}
