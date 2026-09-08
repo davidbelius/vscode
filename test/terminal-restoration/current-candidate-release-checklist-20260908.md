@@ -20,8 +20,8 @@ and no Terminal Sessions setup/activation. Integration966d68056426fd743750419c9b
 combines only that fix andf884. Source1259Electron/15pending+11storage+6API,
 Linux desktop/server package and local focused GUI checks pass. The full33-case
 local matrix passed23:21:09. Its Windows package passed23:26:21, configuration
-passed23:45:23, GUI pending. Windows integration focused/full matrix
-remain required before Stable backport; no new Stable focus branch yet. The
+passed23:45:23, focused GUI PASS23:52:18. Windows integration full33 matrix
+is running and remains required before Stable backport; no new Stable focus branch yet. The
 separate hint/prompt-resize observation and its candidate-PR gate remain open.
 These updates supersede the table's identity only for the new pending Insiders
 iteration;50fa is still the last complete Stable inner-matrix candidate, not a

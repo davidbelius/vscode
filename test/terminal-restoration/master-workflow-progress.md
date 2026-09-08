@@ -2,6 +2,28 @@
 
 ## Current outermost loop — automatic harness improvement (2026-09-07)
 
+2026-09-08 23:54UTC: integration966 Windows focused GUI r1 PASS23:52:18,
+187.5s with its own4smoke and cleanup. Controller2268547/start37492904 and
+child2271062 verified gone. Final image reopened at original resolution:
+new third row selected, complete prompt/cursor, SHA
+df73d51bc44e1be8a81b1eab3d7783d26e5284aef6c19ca55eb909895ba25f38.
+Full33 Windows r1 is LIVE, controller2272167/start37519685, smokechild2272252/
+start37520776, exact966 client/server and TS0.22.2 validated in preflight.
+No new failure since repair2329. The local full33 PASS remains separate.
+
+After the full Windows run completes, inspect its evidence, then directly
+reduce the already-recorded hint/cursor-resize observation on the preserved
+rawf7 Windows package in a fresh native operator (no concurrent GUI owner).
+The original pre/post images were reopened at original resolution this turn:
+the post-profile-creation cursor and hint really overlap the old prompt end,
+unlike the corrected blank-panel claim. No cause, new fix or standalone
+regression is asserted yet. Prefer a simple native width-change reduction
+before requiring the contributed-profile fixture; preserve before/after GUI,
+canvas/DOM geometry and actual output evidence. Keep the historical hint-PR
+gate if diagnosis establishes it as a candidate solution. Do not declare this
+resolved merely because the focus fix selects another terminal. Stable focus
+backport and final freestyle/personal handoff remain unstarted and gated.
+
 2026-09-08 23:49UTC: independent824 Windows native-focused GUI PASS23:48:41,
 186.8s, own4smoke and fixture uninstall/cleanup PASS; controller2264828/
 start37471344 and child2267507 gone. Both new profiles were correctly selected

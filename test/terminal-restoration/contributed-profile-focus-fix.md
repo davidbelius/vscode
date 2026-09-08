@@ -90,12 +90,16 @@ Full local33-case matrix PASS23:21:09; controller2178554/start37110334 and child
 gone. Windows966 package PASS23:26:21; exact compatibility configuration
 PASS23:45:23, productSHA6164ab25d2802b833bc073e12c7fe9a663ed3c3020a6d81630c02e5fcbd5fde5.
 Receipts/log in `evidence/contributed-profile-focus-integration-windows-build-evidence-20260908`.
-Windows integration focused/full GUI remain pending. The independent branch
+Windows integration focused GUI r1 PASS23:52:18 including its own4smoke and
+cleanup; both exact newly created rows selected with keyboard focus. Final
+original-resolution image SHA256
+`df73d51bc44e1be8a81b1eab3d7783d26e5284aef6c19ca55eb909895ba25f38`.
+Full33 Windows r1 is running; no full Windows pass is claimed. The independent branch
 remains based directly on raw1512.
 
 ## Gates still open
 
-Integration Windows focused/full GUI; then independent Stable
+Integration full Windows GUI and hint/cursor observation; then independent Stable
 backport and corresponding matrices. The separate initial-hint/resize overlap
 remains unresolved, including its upstream PR gate. Fresh Windows freestyle
 and exact personal installer/launcher tests must pass before handoff. No personal
