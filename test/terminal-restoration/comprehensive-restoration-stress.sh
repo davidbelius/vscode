@@ -136,6 +136,11 @@ run_case native-missing-pty-editor-title env "${common[@]}" \
   VSCODE_NATIVE_HANDOFF_BASE="$root/native-missing-pty-editor-title-state" \
   "$native" 19511
 
+run_case native-buffer-revival-editor-title env "${common[@]}" \
+  VSCODE_RESTART_MODE=graceful VSCODE_TEST_MODE=buffer-revival-editor-title \
+  VSCODE_NATIVE_HANDOFF_BASE="$root/native-buffer-revival-editor-title-state" \
+  "$native" 19511
+
 # Supplementary seeded-state diagnosis. The surrounding native GUI cases
 # remain required; this synthetic state is not an exact user-workflow replay.
 run_case native-overlap-revival env "${common[@]}" \

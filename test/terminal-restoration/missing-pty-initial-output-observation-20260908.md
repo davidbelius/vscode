@@ -80,7 +80,7 @@ OS captureceb0dae3ebc945d9801d7efeaf226ffc showed marker and editor correctly.
 Normal GUI closebe3f6bcad5a44c308ef024671d594c02 finished10:54:19;
 closed-state10:54:47 proved the client gone, zero attached clients, same
 pane/shell/cwd, and unchanged saved editor. Reopen28a7806c12ee44269e40dee4d4b602cc
-finished10:54:57. Before any post-reopen focus/input, OS capture
+finished10:54:57. Before any further operator focus/input, OS capture
 75f45ca07653480e828ff45a48f71f5910:55:01 and CDP223e317818d049b09f7c28668d404a93
 both showed the complete marker/prompt in the single correctly named editor.
 The actual Windows terminal warning12:54:55.827 explicitly ties failed
@@ -92,6 +92,34 @@ This is a positive control, not an explanation of r2. Repeat the earlier
 unmarked sequence with OS capture before classifying the initial blank as
 either product failure or screenshot behavior. No production change has been
 made and no candidate acceptance is claimed.
+
+Input-boundary clarification: the shared `launch()` function sends native
+Escape after workbench readiness on every launch, including r2 and r3. These
+are captures before subsequent operator input, not before all startup input.
+The OS capture itself performs no focus, redraw, resize or input action. The
+unmarked repeat retains the same launcher behavior as the original observation.
+
+### Unmarked repeat, 11:04 UTC
+
+Windows native operatorr4 (`~/missing-pty-setting-windows-20260908-r4`) also
+passed causal fallback and initial-display checks. It followed the unmarked
+r2 sequence: create explicit tmux1, GUI rename`fallback-a`, move into editor,
+disable Workspace persistence, Escape, normal close/reopen. OS capture
+ff3dd7ab37ac46ee80bfdf66e2d3ad7011:02:36 showed the prompt before closing.
+Before snapshot11:03:07 retained editorID307/PID1532915/start32876259,
+session`native-handoff-19527-d92130b89915f2a125fb0517-1`, pane%1668/shell1532917.
+Closef68b9f1d144f4e3f87b54dca6a1f6b4011:03:43; closed snapshot11:03:46 proves
+old client gone, unchanged editor data and original shell. Reopen
+dc839eac40054d1f82f41f66cba9a8fe11:03:57; OS32a9772c6d7a420ea546e2a7854b13e1
+11:04:01 and CDP75302a20f1184422a977b189144dac9d11:04:02 both show the complete
+prompt in the one correctly named editor. Log13:03:54.980 explicitly records
+failed attachment toID307/PID1532915. One replacement client1535332/start32901393,
+same shell/pane/cwd, and read-only capture-pane contains the prompt.
+
+Operator finished11:05:14; controller1529879 and child1532323 confirmed gone
+11:05:22. Evidence copied into the workspace; original profiles retained.
+Two fresh successes do not explain the intermittent r2 blank observation.
+Keep it open while running the strengthened repeatable causal regression.
 
 Strengthen the existing missing-PTY GUI regression using the demonstrated
 native Settings sequence and causal attachment warning, keeping normal revival

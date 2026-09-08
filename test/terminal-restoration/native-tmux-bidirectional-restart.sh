@@ -166,7 +166,7 @@ if [[ $minimal_terminal_profile == true ]]; then
     "$profile/User/settings.json" >"$tmp_settings"
   mv "$tmp_settings" "$profile/User/settings.json"
 fi
-if [[ ${VSCODE_TEST_MODE:-} == operator || ${VSCODE_TEST_MODE:-} == restored-panel-to-editor || ${VSCODE_TEST_MODE:-} == restored-terminal-relaunch || ${VSCODE_TEST_MODE:-} == restored-editor-relaunch ]]; then
+if [[ ${VSCODE_TEST_MODE:-} == operator || ${VSCODE_TEST_MODE:-} == restored-panel-to-editor || ${VSCODE_TEST_MODE:-} == restored-terminal-relaunch || ${VSCODE_TEST_MODE:-} == restored-editor-relaunch || ${VSCODE_TEST_MODE:-} == missing-pty-editor-title ]]; then
   tmp_settings="$profile/User/settings.json.tmp"
   jq '."terminal.integrated.profiles.linux"["Matrix ordinary bash"] = {"path":"/bin/bash"}
       | ."terminal.integrated.defaultProfile.linux" = "Matrix ordinary bash"' \
@@ -779,6 +779,11 @@ if [[ ${VSCODE_TEST_MODE:-} == restored-terminal-relaunch || ${VSCODE_TEST_MODE:
   exit $?
 fi
 
+if [[ ${VSCODE_TEST_MODE:-} == missing-pty-editor-title ]]; then
+  source "$(dirname "${BASH_SOURCE[0]}")/missing-pty-editor-fallback-regression.sh"
+  exit $?
+fi
+
 if [[ ${VSCODE_TEST_MODE:-bidirectional} == reload-close-during-startup ]]; then
   source "${VSCODE_RAPID_CLOSE_SCRIPT:-$(dirname "${BASH_SOURCE[0]}")/reload-close-during-startup.sh}"
   exit 0
@@ -1201,7 +1206,7 @@ if [[ ${VSCODE_TEST_MODE:-bidirectional} == hidden-tmux-client ]]; then
   exit $?
 fi
 
-if [[ ${VSCODE_TEST_MODE:-bidirectional} == missing-pty-editor-title ]]; then
+if [[ ${VSCODE_TEST_MODE:-bidirectional} == buffer-revival-editor-title ]]; then
   command 'Terminal: Move Terminal into Editor Area'
   wait_for 'panel=none editor=[0-9]*'
   rename_active_terminal missing-pty-title-marker
@@ -1224,26 +1229,16 @@ if [[ ${VSCODE_TEST_MODE:-bidirectional} == missing-pty-editor-title ]]; then
     exit 2
   fi
   sleep 1
-  # Model the user-visible close/reopen lifecycle. The unavailable PTY is
-  # established below by detaching the tmux client, not by killing VS Code.
+  # Ordinary close/reopen control. This may use backend buffer revival and is
+  # deliberately separate from the causally verified missing-PTY fallback case.
   restart_test_build
 
   db=$(workspace_db)
   editor_state=$(sqlite3 -cmd '.timeout 1000' "$db" \
     "select cast(value as text) from ItemTable where key='memento/workbench.parts.editor';")
-  printf '%s\n' "$editor_state" >"$artifacts/missing-pty-editor-title-before-corruption.json"
-  # Reproduce a genuinely unavailable persistent PTY without editing VS Code's
-  # database behind its storage service.  tmux survives, while detaching its
-  # client makes the backend's saved pty disappear and forces the restored
-  # editor to relaunch the serialized tmux command.
-  tmux detach-client -s "$session" 2>/dev/null || true
-  for _ in $(seq 1 100); do
-    [[ $(tmux display-message -p -t "$session" '#{session_attached}' 2>/dev/null || printf 0) -eq 0 ]] && break
-    sleep .05
-  done
-  printf '%s\n' "$editor_state" >"$artifacts/missing-pty-editor-title-after-corruption.json"
+  printf '%s\n' "$editor_state" >"$artifacts/buffer-revival-editor-title-before-reopen.json"
 
-  phase=missing-pty-editor-title-after-restart
+  phase=buffer-revival-editor-title-after-restart
   launch
   wait_for 'panel=none editor=[0-9]*'
   title_restored=false
@@ -1262,13 +1257,13 @@ if [[ ${VSCODE_TEST_MODE:-bidirectional} == missing-pty-editor-title ]]; then
   restored_editor_state=$(sqlite3 -cmd '.timeout 1000' "$db" \
     "select cast(value as text) from ItemTable where key='memento/workbench.parts.editor';")
   if [[ $title_restored != true ]]; then
-    printf 'FAIL: terminal editor fallback relaunched the process but lost its explicit title\n' |
+    printf 'FAIL: ordinary terminal editor revival lost its explicit title\n' |
       tee -a "$artifacts/results.log"
     printf '%s\n' "$restored_editor_state" >"$artifacts/$phase-editor-state.json"
     exit 1
   fi
   assert_exact_native_clients 1
-  printf 'PASS: missing-pty terminal editor fallback retained its explicit title\n' |
+  printf 'PASS: ordinary terminal editor revival retained its explicit title\n' |
     tee -a "$artifacts/results.log"
   exit 0
 fi

@@ -2,6 +2,26 @@
 
 ## Current outermost loop — automatic harness improvement (2026-09-07)
 
+2026-09-08 11:16 UTC checkpoint: source-fixture repair1109 qualified locally
+and on ArchSurface (3 real temporary-Git tests). Test branch
+`test/missing-pty-editor-gui-current` corrected to f2a1a609956 directly on1512;
+source subtree exactly unchanged. Invalid empty-index commit retained only
+on evidence branch. See repair1109 note; retained failure times are~10:50,
+11:08:57,11:09:53, not reset by qualification. No GUI/build currently running.
+
+Windows missing-PTYr4 unmarked repeat passed actual fallback and initial
+display, OS and CDP captures agree; r3 marked control also passed. r2 remains
+an unexplained intermittent blank observation, not a newly classified defect.
+r4 finished11:05:14, all owned processes gone11:05:22; evidence copied.
+The stronger automated GUI case is implemented, with5 evidence checks and
+1 scenario test including7 success/failure-injection subcases passing locally.
+It separates ordinary buffer revival from failed-attachment fallback and
+requires native Workspace Settings, old-client disappearance, durable launch
+identity before reopening, exact warning, same original shell/pane/cwd and
+one correctly named editor. Source/candidate fixes are unchanged. Stage and
+qualify fresh focused local and Windows runs next; keep open anomaly/Stable
+composition/full Windows/backport/freestyle/personal-handoff gates explicit.
+
 2026-09-08 10:52 UTC checkpoint: Windows native operatorr3 is running,
 controller1516534/start32694947, operator1518904/start32708223, port19527.
 The OS-level no-focus capture qualified on the actual empty workbench10:32:54
