@@ -224,12 +224,12 @@ suite('Workbench - TerminalProcessManager', () => {
 			await restoredManager.createProcess(restored, 80, 24, false);
 			strictEqual(attachments, 1);
 			strictEqual(creations, 0, 'reattachment must not create a replacement process');
-			console.log('REATTACH METADATA DIAGNOSIS', JSON.stringify({
+			const diagnosis = JSON.stringify({
 				remote, attachments, creations, metadataRequests,
 				frontendExecutable: restored.executable, frontendArgs: restored.args,
 				backendExecutable: original.executable, resolvedEvent: resolved ?? null
-			}));
-			deepStrictEqual(resolved, original, 'the instance must receive original launch metadata for relaunch and serialization');
+			});
+			deepStrictEqual(resolved, original, `REATTACH METADATA DIAGNOSIS: ${diagnosis}`);
 		});
 	}
 
