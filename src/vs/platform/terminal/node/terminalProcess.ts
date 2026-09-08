@@ -523,6 +523,8 @@ export class TerminalProcess extends Disposable implements ITerminalChildProcess
 			}
 			case ProcessPropertyType.Title:
 				return this.currentTitle as IProcessPropertyMap[T];
+			case ProcessPropertyType.ResolvedShellLaunchConfig:
+				return this.shellLaunchConfig as IProcessPropertyMap[T];
 			default:
 				return this.shellType as IProcessPropertyMap[T];
 		}
