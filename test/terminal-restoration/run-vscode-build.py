@@ -305,6 +305,14 @@ def package_build_commands(config, source, task):
     ]
 
 
+def heap_for_task(task, requested):
+    # Source checks previously qualified with 1 GiB JS heap. Their native
+    # compiler still retains the separate 1 GiB headroom allowance below.
+    # Do not accidentally request a packaging-sized heap after GUI runs warm
+    # the cgroup's page cache; explicit caller limits are never rewritten.
+    return requested if requested is not None else (1024 if task == 'source-checks' else 6144)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("manifest", type=Path)
@@ -314,9 +322,11 @@ def main():
     parser.add_argument('--electron', type=Path, help='Bare Electron for source-checks (must match source .npmrc target)')
     parser.add_argument('--electron-typings-from', type=Path,
                         help='Explicit cached declaration to restore if missing; must match the pinned checksum')
-    parser.add_argument("--heap-mb", type=int, default=6144)
+    parser.add_argument("--heap-mb", type=int,
+                        help="JavaScript heap MiB (default: 1024 for source checks, 6144 for packaging)")
     parser.add_argument("--detach", action="store_true", help="Start with verified preflight and persistent controller logs")
     args = parser.parse_args()
+    args.heap_mb = heap_for_task(args.task, args.heap_mb)
     root, source = args.run_root.expanduser().resolve(), args.source.expanduser().resolve()
     if args.detach:
         try:

@@ -889,6 +889,15 @@ class HarnessTests(unittest.TestCase):
         with self.assertRaisesRegex(harness.InfrastructureError, 'matching'):
             builder.source_check_commands(self.config, source, electron)
 
+    def test_source_checks_default_to_the_qualified_small_heap(self):
+        self.assertEqual(builder.heap_for_task('source-checks', None), 1024)
+        for task in ('vscode-linux-x64', 'vscode-reh-linux-x64'):
+            self.assertEqual(builder.heap_for_task(task, None), 6144)
+        for explicit in (512, 1024, 3072, 8192, 16384):
+            # Validation remains the caller's existing 1024..8192 guard;
+            # default selection must never silently clamp a requested value.
+            self.assertEqual(builder.heap_for_task('source-checks', explicit), explicit)
+
     def test_private_build_environment_pins_insiders_publish_counter(self):
         self.config['release'] = 'insider'
         inherited = {'PATH': '/usr/bin', 'VSCODE_PUBLISH_COUNTER': 'invalid',
