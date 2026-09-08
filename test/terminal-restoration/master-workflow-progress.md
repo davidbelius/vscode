@@ -2,6 +2,43 @@
 
 ## Current outermost loop — automatic harness improvement (2026-09-07)
 
+2026-09-08 16:34UTC checkpoint: Linux50fa desktop PASS16:20:20 and server
+PASS16:26:22, with complete package-output/commit/payload receipts copied into
+workspace evidence. New matching server installed under
+~/.vscode-server-oss-stable-matrix/.vscode-server/bin/50faeb0d141850041688e5fc8f8f97bc05938517;
+declaredCLIcode-server-oss resolved, entry-point hashes recorded. No personal
+installation/profile replaced. Four clean completed local linked worktrees
+became sparse, reclaiming1.1GiB; all Git history/source remains recoverable.
+
+Windows build LIVE: taskVSCodeRestoration-Build-50faeb-20260908-r1, started
+16:27:44UTC. Interactive builder1068 runs from the new verified root with
+Qualitystable/Resume/RebuildCoreOnly. Resource stage completed16:30:22; desktop
+core bundler29128 active,23377 localization strings emitted. Poll this exact
+task/process; quiet output is not failure. No ArchSurface build is active.
+
+Local focused GUI r1 LIVE: ~/stable-verified-backports-focused-local-20260908-r1,
+controller1840997/start34846091, matrixchild1843885/start34853257. GUI smoke
+passed16:29:14; native-hidden-tmux-client passed all3 reload/close cycles by
+16:34:14. Current restored-panel-to-editor, followed by native panel relaunch
+and initial-workspace early close. Run-specific frozen scripts/payloads unchanged.
+After this run, additional focused server-probe/editor-relaunch/missing-PTY/
+earlyclose-timing cases are required, as are native neighbor GUI controls and
+both full32-case Stable matrices, Windows focused/full/freestyle/personal gates.
+
+IMPORTANT correction16:25: the original alleged blank-panel screenshot was
+reopened and its unchanged hash verified on both machines. It already shows
+the complete panel prompt. The allegation is WITHDRAWN, not a new rendering
+bug or an unresolved acceptance blocker. See corrected observation note.
+The added5s no-input screenshot is supplementary future evidence, not a fix.
+No additional actual harness failure since16:01; repair1601 remains qualified.
+
+Independent paired/live-process/pending-editor branches now have documentation-only
+heads c19a2826d7c/c9d44a0da59/3a8f12c426f; tested source commits remain3a4/3c540/ecc747.
+Integration/package remains50fa; docs commits were not substituted for binaries.
+These newest documentation branch heads still need pushing to Arch mirror.
+Workspace/canonical tooling docs latestef7ee224b43 plus this pending checkpoint;
+Arch flat corrected visual-observation docs synced, master checkpoint needs sync.
+
 2026-09-08 16:20UTC checkpoint: integration50fa full source PASS16:05:57
 (1250Electron/15pending+11storage), independently restored live-process3c540
 PASS16:08:44 (1194/15+10), pending-editorecc747 PASS16:10:46 (1195/15+10).

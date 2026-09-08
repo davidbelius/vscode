@@ -119,3 +119,10 @@ was removed. Restore from the corresponding archive in this parent only if
 the original directory does not exist and enough space is available; do not
 extract over the new candidate output. About2.4GiB of unpacked output was
 removed, with both recovery archives retained.
+
+At16:29UTC, four additional clean completed linked worktrees (independent
+Stable paired, launch-metadata, live-process and pending-editor fixes) were
+converted to sparse checkouts, retaining terminal source/tests, instructions
+and issue docs. This reclaimed about1.1GiB without changing any branch/history.
+`git sparse-checkout disable` restores their omitted working files. The canonical
+dirty user checkout and active ArchSurface build/test sources were untouched.
