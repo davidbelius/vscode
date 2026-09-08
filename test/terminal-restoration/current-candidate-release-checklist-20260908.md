@@ -173,7 +173,20 @@ to its packaged candidate. Preserve the source receipts under
   against the existing Insiders cancellation contract:3a4 source checks pass.
   See `stable-paired-snapshot-diagnosis-20260908.md`; final packaged integration
   and all GUI gates remain separate requirements.
-- [ ] Full expanded Stable Windows 11 → Remote SSH matrix.
+- [x] Full expanded Stable Windows 11 → Remote SSH matrix:50fa, all32 cases
+  plus its4-cycle GUI smoke PASS19:46:21UTC,4685.5seconds, in
+  `~/stable-verified-backports-full-windows-20260908-r1`. Controller1990585,
+  matrixchild1992893 and smokechild1990669 are gone; scoped cleanup completed.
+  Final evidence copied. No recorded harness failure or command-log harness
+  failure/traceback/timeout marker. Final hard/graceful Terminal Sessions,
+  profile-dropdown and all three early-close screenshots were inspected, in
+  addition to the earlier native title/location/relaunch/fallback frames.
+  The final saved-workspace first/no-input5s frames are identical and show
+  complete panel/editor prompts:SHA256
+  `694df75a8ec6415cd1b3a5d102a064ab3c500d484c1e6226680328ab8a9095ac`.
+  Cases without stored screenshots are not claimed manually image-inspected;
+  their GUI/topology and original-session assertions passed separately.
+  This completes both enabled full Stable gates, not freestyle or handoff.
 - [ ] Fresh Windows GUI freestyle on the same final Stable candidate and VSIX:
   include default-profile plain `+` creation as well as dropdown creation,
   varied renames, placement/splits, Save Workspace As, Reload Window, and full

@@ -2,6 +2,29 @@
 
 ## Latest candidate qualification — 2026-09-08
 
+Stable50faeb0d141850041688e5fc8f8f97bc05938517 and Terminal Sessions0.22.2
+now pass both complete32-case GUI matrices, each with its own4-cycle GUI
+smoke and scoped cleanup:
+
+- Local:`~/stable-verified-backports-full-local-20260908-r1`, PASS18:22:19UTC,
+  1951.0seconds, controller1918710 and matrixchild1920810 gone.
+- Windows11→RemoteSSH:`~/stable-verified-backports-full-windows-20260908-r1`,
+  PASS19:46:21UTC,4685.5seconds, controller1990585 and matrixchild1992893 gone.
+
+Both exact candidates, matching server, VSIX and required source ancestry
+were verified by preflight. Complete evidence is copied to the corresponding
+workspace `evidence/` directories; original profiles remain on the test hosts.
+Neither run recorded a harness failure; command-log audits found no harness
+failure, traceback or timeout markers. Source/focused/neighbor gates also
+passed; see `current-candidate-release-checklist-20260908.md` for exact scope,
+screenshots inspected and the corrected downstream backport provenance.
+
+The Insiders full passes below remain valid. A fresh Windows freestyle round
+on unchanged50fa+0.22.2 is starting next, followed by the exact personal
+installer/permanent-command/rollback gates. Those are still pending: this is
+not a completed release or personal installation. Linux→SSH is skipped by
+user request. The later dated checkpoints supersede historical pending items.
+
 Insiders candidate `f884968bbeeffc1c7bc850ff14c5b2d1a0393ce7`, with matching
 desktop/server packages and Terminal Sessions 0.22.2, passed the complete
 **32-case Windows 11 → Remote SSH matrix** at **12:50:07 UTC**.

@@ -2,6 +2,29 @@
 
 ## Current outermost loop — automatic harness improvement (2026-09-07)
 
+2026-09-08 19:47UTC checkpoint: full Stable Windows r1 PASS19:46:21UTC,
+all32 cases plus own4-cycle GUI smoke,4685.5seconds. Identity checks and ps
+confirm controller1990585, matrixchild1992893 and smokechild1990669 gone.
+No recorded harness failure or command-log harness/traceback/timeout marker.
+Final evidence copied; final profile-dropdown, hard/graceful TS evolving and
+all three early-close frames inspected, plus earlier title/location/relaunch/
+causal-fallback frames. Full-prompt saved-workspace first/no-input5s images
+matchSHA694df75a8ec6415cd1b3a5d102a064ab3c500d484c1e6226680328ab8a9095ac.
+Both enabled full Stable gates and both Insiders gates now pass. No new bug.
+
+Fresh Windows freestyle operator is STARTING via the same qualified runner:
+`~/stable-verified-backports-freestyle-windows-20260908-r1`, unchanged50fa
+client/server and VSIX0.22.2. Verify its live controller and own smoke before
+interacting. It must remain the sole GUI owner. No exploration script was
+prewritten; use recorded native mouse/keyboard operator actions and inspect
+after each. Include Reload and full normal close/reopen, explore beyond the
+existing regressions, and preserve every unexplained anomaly. Manual mode's
+clean exit is not acceptance; document the actual observations separately.
+After a no-new-issue round, exact personal installation/upgrade/rollback and
+permanent-command GUI tests remain required before handoff. Personal setup
+is unchanged. Disk4.0GiB after recoverable archival of two more inactive
+controls; see package-archive-recovery-20260908.md. No build is active.
+
 2026-09-08 19:24UTC checkpoint: full Windows r1 has22/32 explicit case
 passes, now including both Terminal Sessions evolving restart cases and the
 exact GUI workflow. Controller1990585/start35567413 and matrixchild1992893/
