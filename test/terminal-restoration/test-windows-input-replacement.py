@@ -17,6 +17,18 @@ with patch.dict(os.environ, {"LOCALAPPDATA": "/unused-test-location"}):
 
 
 class ReplacementTests(unittest.TestCase):
+    def test_os_capture_never_focuses_or_sends_input_and_always_records_result(self):
+        for error in (None, RuntimeError('not foreground')):
+            with self.subTest(error=error), patch.object(module, 'REQUEST') as request, \
+                    patch.object(module, 'RESULT') as result, \
+                    patch('windows_window_capture.capture_request', return_value={'path': 'fixture.png'}, side_effect=error), \
+                    patch.object(module, 'focus_window') as focus, patch.object(module, 'shortcut') as shortcut:
+                request.read_text.return_value = json.dumps({'id': 'capture-id', 'action': 'capture_os', 'value': 'token'})
+                module.execute_request()
+                saved = json.loads(result.write_text.call_args.args[0])
+                self.assertEqual((saved['id'], saved['ok']), ('capture-id', error is None))
+                focus.assert_not_called(); shortcut.assert_not_called()
+
     def test_editor_navigation_uses_extended_keys_and_releases_modifiers(self):
         with patch.object(module, 'send_key') as send:
             module.shortcut('ctrl+end')
