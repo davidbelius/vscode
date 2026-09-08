@@ -1,7 +1,7 @@
 // Copyright (c) Microsoft Corporation. All rights reserved.
 // Licensed under the MIT License.
 import assert from 'node:assert/strict';
-import { observeCommandPalette, visibleMenuItems, visiblePanelTabs } from './gui_menu_observation.mjs';
+import { observeCommandPalette, visibleMenuItems, visiblePanelTabs, visibleTerminalLabels } from './gui_menu_observation.mjs';
 
 const item = (label, width = 100) => ({
 	textContent: label,
@@ -46,3 +46,18 @@ assert.deepEqual(observeCommandPalette(palette), {
 });
 assert.deepEqual(observeCommandPalette({ querySelectorAll: () => [] }), { input: '', rows: [] });
 console.log('PASS: palette labels exclude keybindings/separators/hidden rows; absent palette (2 cases)');
+
+const terminalLabel = (kind, label, width = 100) => ({
+	textContent: kind === 'single' ? label : label + 'workspace',
+	classList: { contains: value => value === (kind === 'single' ? 'single-terminal-tab' : kind === 'panel' ? 'terminal-tabs-entry' : 'tab') },
+	querySelector: selector => selector === '.terminal-tab' ? (kind === 'editor' ? {} : null) :
+		selector === '.label-name' && kind !== 'single' ? { textContent: label } : null,
+	getBoundingClientRect: () => ({ width, height: 20 })
+});
+assert.deepEqual(visibleTerminalLabels(root([terminalLabel('single', 'a - workspace')])), [{ kind: 'single', label: 'a - workspace' }]);
+assert.deepEqual(visibleTerminalLabels(root([terminalLabel('panel', 'a'), terminalLabel('editor', 'b')])),
+	[{ kind: 'panel', label: 'a' }, { kind: 'editor', label: 'b' }]);
+assert.deepEqual(visibleTerminalLabels(root([terminalLabel('file', 'README.md'), terminalLabel('editor', 'hidden', 0)])), []);
+assert.deepEqual(visibleTerminalLabels(root([terminalLabel('panel', '')])), [{ kind: 'panel', label: '' }]);
+assert.deepEqual(visibleTerminalLabels(root([terminalLabel('single', 'bash - workspace')])), [{ kind: 'single', label: 'bash - workspace' }]);
+console.log('PASS: exact single-toolbar, panel and editor labels; hidden/nonterminal tabs excluded, blank/wrong names retained (5 cases)');

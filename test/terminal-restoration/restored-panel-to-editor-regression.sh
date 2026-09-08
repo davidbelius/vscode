@@ -14,12 +14,18 @@ roundtrip_snapshot() {
 }
 
 roundtrip_assert_title() {
-  local observation
+  local observation observer expected
   # Require the exact visible label, not a substring such as 'a' in 'bash'.
+  observer=$(sed 's/^export //' "$(dirname "${BASH_SOURCE[0]}")/gui_menu_observation.mjs")
   observation=$("$driver" --port "$port" eval \
-    '(()=>{const panel=[...document.querySelectorAll(".terminal-tabs-entry,.single-terminal-tab")].filter(e=>e.offsetParent);const editor=[...document.querySelectorAll(".editor-group-container .tabs-container .tab")].filter(e=>e.offsetParent&&e.querySelector(".terminal-tab"));return [...panel,...editor].map(e=>e.querySelector(".label-name")?.textContent.trim()??null)})()')
+    "(()=>{$observer; return visibleTerminalLabels(document)})()")
   printf '%s\n' "$observation" >"$artifacts/$phase-labels.json"
-  if ! jq -e '.result.result.value == ["a"]' <<<"$observation" >/dev/null; then
+  if [[ $phase == *panel ]]; then
+    expected='[{"kind":"single","label":"a - workspace"}]'
+  else
+    expected='[{"kind":"editor","label":"a"}]'
+  fi
+  if ! jq -e --argjson expected "$expected" '.result.result.value == $expected' <<<"$observation" >/dev/null; then
     printf 'FAIL: %s did not retain exactly one visible terminal named a\n' "$phase" |
       tee -a "$artifacts/results.log"
     return 1

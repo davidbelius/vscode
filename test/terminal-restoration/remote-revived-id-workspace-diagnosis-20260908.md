@@ -1,4 +1,4 @@
-# Remote revival workspace identity — diagnosis in progress
+# Remote revival workspace identity — RPC diagnosis established
 
 Vibe coded diagnosis for an apparent VS Code bug. Not a fix or release claim.
 
@@ -8,7 +8,10 @@ Linked worktree: `/home/dev/vscode-remote-revived-id-workspace-diagnose`.
 It contains the independent regression and first research note, plus
 diagnosis-only logging of the expected workspace ID and the actual wire
 argument array. The array remains `[id]`; this branch does not fix the defect.
-This instrumentation has not yet been built or GUI-tested.
+This instrumentation has not been built or GUI-tested. The RPC diagnosis is
+established by the independent failing contract test, the unchanged server's
+actual one-argument trace, and inspection of both forwarding layers; it does
+not depend on claiming that the optional new log was executed.
 
 ## Established boundary
 
@@ -56,3 +59,28 @@ This confirms both observed boundaries without relying on extension behavior.
 It does not yet establish whether correcting the remote lookup alone provides
 sufficient recovery when the original remote PTY really is unavailable. Keep
 that fallback-metadata invariant separate during diagnosis and fix evaluation.
+
+## Second upstream research gate — 2026-09-08, after RPC diagnosis
+
+Repeated GitHub issue/PR searches for `getRevivedPtyNewId`, the symbol with
+`workspaceId`, terminal/revived/workspace PRs, terminal/workspace/revival PRs,
+and shellLaunchConfig/attach, plus a web search for the diagnosed code paths.
+The symbol-only search again returns only
+[PR151852](https://github.com/microsoft/vscode/pull/151852); the symbol plus
+workspaceId and terminal/workspace/revival PR searches return zero results.
+Broader hits concern agent sessions, initial profile selection or unrelated
+extension failures, so are not added as purported matches.
+
+PR151852 was already inspected at its exact head in the first gate: both ends
+then had the intentional one-argument contract. Its problem/similarity/
+difference/verdict entry remains in the companion note (not same bug).
+No credible PR claims to repair this demonstrated two-argument mismatch, so
+there is no candidate PR test to run before the independent RPC fix. This
+limited search is not a claim that no unpublished/unindexed fix exists.
+
+The minimal proposed correction is to send the current workspace ID followed
+by the old PTY ID, matching the service contract and existing neighboring
+workspace-scoped methods. Implement it on a fresh upstream-based fix branch,
+not this diagnosis branch; retain the source regression. GUI and full
+integration acceptance, and the separate metadata continuity question, remain
+open. Stable must not be changed before the Insiders gates pass.

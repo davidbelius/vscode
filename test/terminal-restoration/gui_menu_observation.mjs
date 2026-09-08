@@ -31,6 +31,26 @@ export function visiblePanelTabs(documentRoot) {
 	});
 }
 
+export function visibleTerminalLabels(documentRoot) {
+	return [...documentRoot.querySelectorAll('.terminal-tabs-entry,.single-terminal-tab,.editor-group-container .tabs-container .tab')]
+		.flatMap(element => {
+			const rect = element.getBoundingClientRect();
+			if (rect.width <= 0 || rect.height <= 0) {
+				return [];
+			}
+			if (element.classList.contains('single-terminal-tab')) {
+				// The single-tab toolbar renders title + separator + description as
+				// text/icon nodes, not an IconLabel with a .label-name child.
+				return [{ kind: 'single', label: element.textContent.trim() }];
+			}
+			const panel = element.classList.contains('terminal-tabs-entry');
+			if (!panel && !element.querySelector('.terminal-tab')) {
+				return [];
+			}
+			return [{ kind: panel ? 'panel' : 'editor', label: element.querySelector('.label-name')?.textContent.trim() ?? null }];
+		});
+}
+
 export function visibleMenuItems(documentRoot) {
 	const roots = [documentRoot];
 	const seen = new Set(roots);
