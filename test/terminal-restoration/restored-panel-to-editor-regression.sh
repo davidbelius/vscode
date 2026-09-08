@@ -21,7 +21,7 @@ roundtrip_assert_title() {
     "(()=>{$observer; return visibleTerminalLabels(document)})()")
   printf '%s\n' "$observation" >"$artifacts/$phase-labels.json"
   if [[ $phase == *panel ]]; then
-    expected='[{"kind":"single","label":"a - workspace"}]'
+    expected=$(jq -cn --arg label "a${remote_authority:+ - workspace}" '[{kind:"single",label:$label}]')
   else
     expected='[{"kind":"editor","label":"a"}]'
   fi

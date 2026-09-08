@@ -53,3 +53,14 @@ raw textContent; exact-name, count and tmux assertions are unchanged. All15
 observer cases pass after correction. Both enabled GUI environments must
 qualify this observer on fresh smoke + focused runs before leaving repair.
 Preserve the failure history and rerun the interrupted source gate afterward.
+
+Local r1's qualification at04:27:16 found a further expectation error: its
+visible single-terminal label is exactly `a`, not the remote fixture's
+`a - workspace`. The rendered-text observer now reads that correctly, but
+the scenario had assumed the remote description on both platforms. Count this
+actual failed qualification attempt and remain in the same repair cycle.
+The scenario now expects the exact platform/remote-context label observed in
+the real GUI. Ten oracle fixtures exercise local, remote and editor forms,
+and reject wrong, blank, null, duplicate or absent labels. The local fixture
+was RED before this correction and all ten are GREEN afterward. Fresh live
+qualification is still required; none of these failures is a product RED.
