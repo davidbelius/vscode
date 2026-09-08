@@ -10,6 +10,21 @@ listed in `current-candidate-release-checklist-20260908.md`. A passing harness
 qualification is not product acceptance or permission to advertise an older
 payload installer as installing a newer candidate.
 
+Remote server installation must satisfy the actual desktop product used by
+Remote-SSH, not merely contain a matching `product.commit`. The bootstrap
+looks up the desktop's `serverApplicationName` beneath its
+`serverDataFolderName`; an OSS package may need a relative branded launcher
+alias. Preflight verifies that the bootstrap and declared CLI resolve to the
+same installed payload and that the client data folder matches the manifest.
+It also uses the packaged server's Node to load `vsda` and validate a fresh
+signed challenge. A bare copy of a source-built server omits compatibility
+steps performed by `install-stable-matrix-server.sh` / its Insiders counterpart
+and is not a qualified Remote-SSH installation. Do not run those historical
+copying installers over a live installation; stop only scoped test processes,
+preserve existing payloads and verify identities before replacement. Neither a
+connected status label nor a successful CLI version check proves the signed
+remote filesystem connection; the real GUI smoke must pass as well.
+
 Run these on ArchSurface as `vscode-patch-agent`, using the staged workspace
 scripts. Always choose a fresh evidence directory:
 

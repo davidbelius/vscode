@@ -802,6 +802,56 @@ class HarnessTests(unittest.TestCase):
         with self.assertRaisesRegex(harness.InfrastructureError, 'outside the package'):
             harness.server_cli(output)
 
+    def test_remote_bootstrap_requires_the_client_declared_server_launcher(self):
+        _, output, _ = self.build_fixture(server=True)
+        client = {'serverApplicationName': 'code-server-oss', 'serverDataFolderName': '.vscode-server'}
+        with self.assertRaisesRegex(harness.InfrastructureError, 'Missing executable'):
+            harness.verify_remote_server_contract(output, client, '/test', '/test/.vscode-server')
+        (output / 'bin/code-server-oss').symlink_to('code-server')
+        result = harness.verify_remote_server_contract(output, client, '/test', '/test/.vscode-server')
+        self.assertEqual(result['bootstrap_cli'], str(output / 'bin/code-server-oss'))
+        self.assertEqual(result['bootstrap_cli_sha256'], harness.digest(output / 'bin/code-server'))
+
+    def test_remote_bootstrap_rejects_different_launcher_even_when_executable(self):
+        _, output, _ = self.build_fixture(server=True)
+        other = output / 'bin/other-server'
+        other.write_text('wrong launcher'); other.chmod(0o755)
+        client = {'serverApplicationName': 'other-server', 'serverDataFolderName': '.vscode-server'}
+        with self.assertRaisesRegex(harness.InfrastructureError, 'same packaged server'):
+            harness.verify_remote_server_contract(output, client, '/test', '/test/.vscode-server')
+
+    def test_remote_bootstrap_rejects_client_data_directory_mismatch(self):
+        _, output, _ = self.build_fixture(server=True)
+        client = {'serverApplicationName': 'code-server', 'serverDataFolderName': '.vscode-server-oss'}
+        with self.assertRaisesRegex(harness.InfrastructureError, 'server data directory'):
+            harness.verify_remote_server_contract(output, client, '/test', '/test/.vscode-server')
+
+    def test_remote_bootstrap_rejects_missing_or_escaping_client_metadata(self):
+        _, output, _ = self.build_fixture(server=True)
+        for key in ('serverApplicationName', 'serverDataFolderName'):
+            for value in (None, '../outside', '/bin/true', 'invalid name'):
+                client = {'serverApplicationName': 'code-server', 'serverDataFolderName': '.vscode-server'}
+                client[key] = value
+                with self.assertRaisesRegex(harness.InfrastructureError, key):
+                    harness.verify_remote_server_contract(output, client, '/test', '/test/.vscode-server')
+
+    def test_server_signing_requires_module_and_successful_packaged_node_probe(self):
+        _, output, _ = self.build_fixture(server=True)
+        with self.assertRaisesRegex(harness.InfrastructureError, 'vsda'):
+            harness.verify_server_signing(output)
+        package = output / 'node_modules/vsda/package.json'
+        package.parent.mkdir(parents=True); package.write_text('{}')
+        with patch.object(harness, 'command', return_value='signing-ok') as probe:
+            self.assertEqual(harness.verify_server_signing(output)['self_test'], 'passed')
+            self.assertEqual(probe.call_args.args[0][0], str(output / 'node'))
+            self.assertEqual(probe.call_args.kwargs['cwd'], str(output))
+        with patch.object(harness, 'command', return_value=''):
+            with self.assertRaisesRegex(harness.InfrastructureError, 'signing self-test'):
+                harness.verify_server_signing(output)
+        with patch.object(harness, 'command', side_effect=harness.InfrastructureError('wrong ABI')):
+            with self.assertRaisesRegex(harness.InfrastructureError, 'wrong ABI'):
+                harness.verify_server_signing(output)
+
     def test_source_checks_use_desktop_electron_for_shutdown_regressions(self):
         source = self.root / 'source'
         source.mkdir()

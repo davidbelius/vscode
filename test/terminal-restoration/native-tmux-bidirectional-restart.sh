@@ -749,7 +749,13 @@ if [[ ${VSCODE_TEST_MODE:-} == harness-smoke ]]; then
       fi
       sleep .2
     done
-    [[ $smoke_ready == true ]] || { echo 'HARNESS FAIL: Quick Open did not receive/resolve the requested filename'; exit 2; }
+    if [[ $smoke_ready != true ]]; then
+      printf '%s\n' "$ui" >"$artifacts/$phase-quick-open-failure-state.json"
+      "$driver" --port "$port" screenshot "$artifacts/$phase-quick-open-failure.png" || true
+      "$driver" --port "$port" text >"$artifacts/$phase-quick-open-failure.txt" 2>&1 || true
+      echo 'HARNESS FAIL: Quick Open did not receive/resolve the requested filename; inspect captured GUI and client logs before classifying input versus remote connection'
+      exit 2
+    fi
     gui_shortcut enter
     smoke_ready=false
     for _ in $(seq 1 60); do

@@ -190,6 +190,37 @@ def server_cli(root):
     return cli
 
 
+def verify_remote_server_contract(root, client, install_root, data_dir):
+    # Remote-SSH's bootstrap uses the desktop product names, not the server's
+    # own product.json. A valid OSS payload alone does not satisfy that lookup.
+    for key in ('serverApplicationName', 'serverDataFolderName'):
+        value = client.get(key)
+        if not isinstance(value, str) or not re.fullmatch(r'[A-Za-z0-9.][A-Za-z0-9._-]*', value) or value in {'.', '..'}:
+            raise InfrastructureError('Invalid or missing client ' + key)
+    expected_data_dir = Path(install_root) / client['serverDataFolderName']
+    if expected_data_dir != Path(data_dir):
+        raise InfrastructureError(f'Client bootstrap server data directory {expected_data_dir} differs from manifest {data_dir}')
+    declared = server_cli(root)
+    bootstrap = Path(root) / 'bin' / client['serverApplicationName']
+    require_file(bootstrap, executable=True)
+    if bootstrap.resolve() != declared.resolve():
+        raise InfrastructureError('Client bootstrap and declared CLI must resolve to the same packaged server')
+    return {'bootstrap_cli': str(bootstrap), 'bootstrap_cli_sha256': digest(bootstrap),
+            'bootstrap_data_dir': str(expected_data_dir)}
+
+
+def verify_server_signing(root):
+    root = Path(root)
+    module = root / 'node_modules/vsda'
+    require_file(module / 'package.json')
+    # Presence alone misses a wrong-platform/ABI module. Exercise the packaged
+    # Node binary and validate a fresh challenge without disclosing its bytes.
+    code = "const v=require('vsda');const c=new v.validator();if(c.validate(new v.signer().sign(c.createNewMessage('harness-preflight'))) !== 'ok')process.exit(2);console.log('signing-ok')"
+    if command([str(root / 'node'), '-e', code], cwd=str(root), timeout=15) != 'signing-ok':
+        raise InfrastructureError('Packaged remote server signing self-test failed')
+    return {'package_sha256': digest(module / 'package.json'), 'self_test': 'passed'}
+
+
 def extension_identity(vsix):
     with zipfile.ZipFile(vsix) as archive:
         package = json.loads(archive.read("extension/package.json"))
@@ -296,6 +327,7 @@ def preflight(config, lane_name, scripts):
         cli = server_cli(target)
         facts['server']['cli'] = str(cli)
         facts['server']['cli_sha256'] = digest(cli)
+        facts['server']['signing'] = verify_server_signing(target)
         verify_installed_extension(Path(lane["server_data_dir"]) / "extensions", extension)
         if not Path(lane["remote_extensions"]).is_dir():
             raise InfrastructureError("Remote-SSH extension fixture directory is missing")
@@ -322,9 +354,11 @@ $settings=Join-Path $root 'profile/user-data/User/settings.json'
 if (!(Test-Path -LiteralPath $settings)) {{ throw 'Isolated profile settings missing' }}
 $session=@(Get-Process -Name explorer -ErrorAction SilentlyContinue | Select-Object Id,SessionId)
 if (!$session.Count) {{ throw 'No Windows interactive shell is running' }}
-@{{commit=$p.commit; quality=$quality; version=$p.version; raw_quality=$p.quality; productSha256=(Get-FileHash -Algorithm SHA256 $product).Hash.ToLower(); sessions=$session}} | ConvertTo-Json -Compress
+@{{commit=$p.commit; quality=$quality; version=$p.version; raw_quality=$p.quality; serverApplicationName=$p.serverApplicationName; serverDataFolderName=$p.serverDataFolderName; productSha256=(Get-FileHash -Algorithm SHA256 $product).Hash.ToLower(); sessions=$session}} | ConvertTo-Json -Compress
 """
         facts["client"] = json.loads(powershell(lane, code))
+        facts['server'].update(verify_remote_server_contract(target, facts['client'],
+                              lane['server_install_root'], lane['server_data_dir']))
     return facts
 
 

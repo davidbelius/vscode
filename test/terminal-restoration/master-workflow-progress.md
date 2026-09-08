@@ -2,6 +2,33 @@
 
 ## Current outermost loop — automatic harness improvement (2026-09-07)
 
+2026-09-08 17:08UTC checkpoint: repair1645 remains OPEN after two failed
+Windows qualification attempts. R1 failed16:55:28 because Remote-SSH expected
+bin/code-server but the copied OSS server only had code-server-oss; private
+commit download returned404. R2 failed17:03:33 after Reload: the server also
+lackedvsda, so handshake validation rejected it. Quick Open was the first
+failed visible assertion, not a demonstrated keyboard failure. Both attempts
+and original timestamps are retained; all their controller/child processes
+are gone. Only exact failed-test server PIDs1876453/1876443 were stopped before
+adding the working612 Stable compatibility module, without changing any
+server production bundle or product metadata. New launcher-contract and real
+packaged-Node signing guards pass88 runtime tests. Quick Open failure evidence
+capture is strengthened. Details: harness-repair-cycle-20260908-1645.md.
+
+Fresh Windows smoke r3 is live: controller1879563/start35084226,
+child1879687/start35085122, root
+~/stable-verified-backports-windows-setup-smoke-20260908-r3. First initial
+connection reached ready; qualify all4 Reload/normal-close cycles and cleanup
+before resuming the product matrix. This remains the sole GUI owner. No build
+is running. Disk3.2GiB free, memory6.6GB/noOOM events. Windows build/source/
+configuration receipts and both failed smoke evidence sets are now copied to
+workspace. Source candidate remains50fa and Terminal Sessions0.22.2.
+Local focused r2 relaunch, zero-delay and buffer-revival final screenshots
+were inspected17:03: named editors, three panel terminals and complete prompts
+are visible, with no anomaly observed. Local/Windows neighbor controls,
+Windows11 focused cases, both full32-case Stable matrices and fresh Windows
+freestyle plus exact personal handoff remain required. Linux→SSH is skipped.
+
 2026-09-08 16:52UTC checkpoint: Stable50fa local focused r1 PASS16:36:10,
 4cases+smoke,487.6s; r2 PASS16:43:04,7cases+smoke,366.7s. Both controllers and
 children gone; full evidence copied. R1 includes hidden-client3cycles, restored
