@@ -25,7 +25,7 @@ state_workspace_root=${VSCODE_STATE_WORKSPACE_ROOT:-$profile/User/workspaceStora
 # Keep one identity through this case's restarts, never across fresh case roots.
 session="$(python3 "$(dirname "${BASH_SOURCE[0]}")/native_tmux_namespace.py" "$workspace" "$port")"
 separate_tmux_sessions=false
-if [[ ${VSCODE_TEST_MODE:-} == save-workspace-mixed-close-reopen || ${VSCODE_TEST_MODE:-} == operator || ${VSCODE_RAPID_CLOSE_MIXED_WORKSPACE:-0} == 1 ]]; then
+if [[ ${VSCODE_TEST_MODE:-} == save-workspace-mixed-close-reopen || ${VSCODE_TEST_MODE:-} == operator || ${VSCODE_TEST_MODE:-} == restored-panel-to-editor || ${VSCODE_RAPID_CLOSE_MIXED_WORKSPACE:-0} == 1 ]]; then
   separate_tmux_sessions=true
 fi
 external_launch=${VSCODE_EXTERNAL_LAUNCH:-}
@@ -166,7 +166,7 @@ if [[ $minimal_terminal_profile == true ]]; then
     "$profile/User/settings.json" >"$tmp_settings"
   mv "$tmp_settings" "$profile/User/settings.json"
 fi
-if [[ ${VSCODE_TEST_MODE:-} == operator ]]; then
+if [[ ${VSCODE_TEST_MODE:-} == operator || ${VSCODE_TEST_MODE:-} == restored-panel-to-editor ]]; then
   tmp_settings="$profile/User/settings.json.tmp"
   jq '."terminal.integrated.profiles.linux"["Matrix ordinary bash"] = {"path":"/bin/bash"}
       | ."terminal.integrated.defaultProfile.linux" = "Matrix ordinary bash"' \
@@ -767,6 +767,11 @@ if [[ ${VSCODE_TEST_MODE:-} == harness-smoke ]]; then
   done
   printf 'PASS: harness GUI smoke (4 reloads, keyboard, mouse, screenshots, 4 normal closes and 3 reopens)\n' | tee -a "$artifacts/results.log"
   exit 0
+fi
+
+if [[ ${VSCODE_TEST_MODE:-} == restored-panel-to-editor ]]; then
+  source "$(dirname "${BASH_SOURCE[0]}")/restored-panel-to-editor-regression.sh"
+  exit $?
 fi
 
 if [[ ${VSCODE_TEST_MODE:-bidirectional} == reload-close-during-startup ]]; then

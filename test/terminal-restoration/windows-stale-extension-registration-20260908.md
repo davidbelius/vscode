@@ -24,8 +24,20 @@ GUI receipts in `native-panel-roundtrip-windows-20260908-r3/operator/receipts`:
 b3623fe7127a428993b6bf635e49396b (Show invalid entry),
 8f2937e6b3ce42bf9401285e5737dc8e (open details).
 
-Before further acceptance runs, preserve the shared test extension registry,
-verify the exact missing target read-only, and remove only this stale local
-registration through a scoped recoverable operation. Do not alter the user's
-personal profile or the current remote0.22.2 extension. Cleanup is pending;
-no claim that this warning is already removed.
+## Scoped cleanup
+
+The missing package was verified read-only and the four-entry local registry
+was backed up to `extensions.json.before-stale-0221-20260908T0401Z` alongside
+the original. Backup SHA-256:
+`13951fa44d14746ccc4520becb0b8be16f6e1116606794aeda210d26f9171186`.
+At04:06:55 UTC, real Windows mouse input clicked the detail page's Uninstall
+button (receipt f64ab5d04d49476886106b84f0812716). The GUI reported Uninstalled
+and requested reload. Read-only verification at04:08 UTC showed only the
+three Remote SSH/Explorer entries remain. The stale0.22.1 local registration
+was removed; the backup makes the prior registry recoverable. No personal
+profile or remote0.22.2 extension was targeted. A fresh run's identity preflight
+must still verify the remote payload, and its GUI must be checked for the badge.
+
+Screenshot receipt78f01b1556594e1a94cd22c1176729b4 preserves the uninstalled
+detail. The operator finished at04:08:52 with ordinary scoped test cleanup,
+not product acceptance. All native RED artifacts remain preserved.

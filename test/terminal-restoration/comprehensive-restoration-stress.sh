@@ -33,6 +33,7 @@ sha256sum "$0" "$native" "$terminal_sessions" \
   "$script_dir/hidden-tmux-client-regression.sh" "$script_dir/assert-tmux-client-counts.py" \
   "$script_dir/reload-close-during-startup.sh" "$script_dir/x11_keys.py" \
   "$script_dir/reopen-close-during-startup.sh" \
+  "$script_dir/restored-panel-to-editor-regression.sh" \
   "$script_dir/windows-vm-gui-input.py" "$script_dir/windows-vm-process-observer.py" \
   "$script_dir/windows-vm-process-observer.sh" \
   "$script_dir/desktop-process-observer.py" \
@@ -88,6 +89,14 @@ run_case native-title-process-reattach env "${common[@]}" \
   VSCODE_RESTART_MODE=graceful VSCODE_TEST_MODE=process-reattach \
   VSCODE_NATIVE_HANDOFF_BASE="$root/native-title-process-reattach-state" \
   "$native" 19510
+
+# A restored panel terminal must retain the original non-default command when
+# moved into an editor and closed/reopened again. Native GUI reduction of the
+# Windows evolving-layout failure; no extension-created terminal is involved.
+run_case native-restored-panel-to-editor env "${common[@]}" \
+  VSCODE_RESTART_MODE=graceful VSCODE_TEST_MODE=restored-panel-to-editor \
+  VSCODE_NATIVE_HANDOFF_BASE="$root/native-restored-panel-to-editor-state" \
+  "$native" 19528
 
 # Preserve the failing Windows action sequence as a required regression, not
 # just a one-off diagnostic. Include early timings and a settled control on
