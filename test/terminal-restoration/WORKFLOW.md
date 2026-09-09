@@ -637,6 +637,8 @@ Tests must validate behavior, not merely whether VS Code stayed open. Relevant i
   linked outcomes; insert backfilled entries in chronological position while
   preserving their IDs. Order by first recorded time/checkpoint, keeping the
   verified completion time in the same session's outcome.
+- Do not put empty lines in the compact ledger. End each entry with a Markdown
+  hard line break (backslash) so adjacent source rows stay separate when rendered.
 - Before describing terminal canvas output as absent, reopen the exact retained
   PNG at original resolution and record its hash and original-pixel region.
   When using the JavaScript tool wrapper, forward the original-resolution hint

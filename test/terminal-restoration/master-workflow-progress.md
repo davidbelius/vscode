@@ -2,6 +2,28 @@
 
 ## Current outermost loop — automatic harness improvement (2026-09-07)
 
+2026-09-09 11:53UTC: independent Insiders fixture update d466f45ec69a9e7c3a168bf3d4037a6033e78413
+qualified in TERRA-004. Actual run11:49:06–11:50:21 (75.5s), all six stages PASS:
+type/layers/transpile,1200 broad Electron+15upstream pending,10storage and6API
+checks including all three acknowledgement/identity assertions and both
+upstream controls. Parent read the actual terminal status/source receipt and
+API log; no teardown leak or failing stage. Production is unchanged from8241;
+the raw4a and fixed d466 test files are identical. It is now appropriate to
+adapt this fixture to the independent Stable profile branch, retaining the
+separate upstream-disposal fix and its RED evidence. No Stable fixture change
+or new package has been made yet. No current test/build assignment is live.
+
+User then asked about deleting the189GiB source collection. Read-only audit
+confirms it; the three older highlighted roots total56.6GiB, while the14.5GiB
+relaunch tree remains a current dependency/package donor. The old full-
+integration root has a canonical-missing a20fd0e commit and modified ptyService
+source; preserve/import before whole-tree removal. Report in
+archsurface-source-disk-audit-20260909.md. No deletion or new harness failure
+occurred; all du/source-status handles completed. Current free disk roughly9.7GiB.
+Next safe master work remains Stable acknowledgement fixture/source validation,
+then independent package/focused GUI and remaining integration/full/freestyle/
+personal gates. Do not delete current donors on the basis of old directory names.
+
 2026-09-09 11:43UTC: ledger reformatted per user clarification: one global
 chronological list, no tables, aligned timestamp/ID/type prefixes and separate
 rows. Rule added to AGENT/WORKFLOW and HARNESS. Three Terra assignments are

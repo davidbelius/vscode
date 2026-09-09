@@ -1,5 +1,19 @@
 # Vibe-coded bug fix for an apparent VS Code contributed-profile focus race
 
+September9 11:50UTC fixture qualification update: independent branch head
+`d466f45ec69a9e7c3a168bf3d4037a6033e78413` changes only test teardown from the
+previously GUI-tested8241 runtime. The exact same test file on raw Insiders
+4a28591e50a1e05dfeab35cd4a41243d1118a67e has three intended acknowledgement/
+identity REDs and no teardown leaks. On d466 all source gates passed11:50:21:
+1200 broad Electron+15upstream pending,10storage and6API/registry checks,
+typechecking, layers and transpilation. Parent reviewed TERRA-004's actual
+source/status/API receipts. The one-shot fixture events and process-open/data/
+close sequence occur only in teardown, after unchanged race assertions.
+This isolates acknowledgement coverage from the independent older Stable
+disposal bug without suppressing leak checks or importing that fix. Adapt this
+fixture to Stable only after this Insiders qualification. Prior GUI receipts
+remain pinned to8241; no new d466 package or full GUI acceptance is claimed.
+
 Independent branch: `fix/contributed-terminal-profile-focus-current`, directly
 based on unmodified Insiders `1512d0c4bf14ee644cf3e8617930beae20999e00` plus this
 issue's test/documentation commits. The diagnostic branch is retained separately;

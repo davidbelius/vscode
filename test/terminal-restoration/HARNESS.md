@@ -481,6 +481,8 @@ and label uncertain backfilled times. The parent reviews and synchronizes it
 with workspace/canonical/ArchSurface copies; see `WORKFLOW.md` for full rules.
 Use one fully chronological list across all categories, with separate rows
 and aligned monospace timestamp/ID/type prefixes, never Markdown tables.
+Omit empty lines from the compact ledger; use Markdown hard line breaks to
+preserve each entry as a separate rendered row.
 
 The master workflow has an **outermost harness-improvement loop**, surrounding
 both the regression-first workflow and its Windows GUI freestyle loop:
