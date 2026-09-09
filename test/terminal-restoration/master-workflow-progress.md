@@ -2,6 +2,22 @@
 
 ## Current outermost loop — automatic harness improvement (2026-09-07)
 
+2026-09-09 06:29UTC: integratione2db focused LOCAL PASS06:26:58,141.7seconds
+with its own smoke and cleanup. Unchanged cursor44→44 and contributed-profile
+creation/focus both pass. Original final screenshots inspected: cursor
+SHAf7fd0e64b85b3df3cacc879483a2cec213d2569f22cb7f34769231376973f215;
+selected new third profile with complete prompt,
+SHAaa64f05e18cc2998b532d5c4a3f5c0ff612852bbb88d827eb992e8861f6918f0.
+Controller2492079/start39865473 and children gone. Selected receipts/artifacts
+copied into workspace; original full profiles stay on Arch to avoid duplication.
+
+Fresh full LOCAL run `cursor-tab-list-integration-full-local-20260909-r1` is
+starting via the same frozen runner; must pass cursor plus all33 dispatcher
+checks. Do not start Windows GUI concurrently. Windows build remains Running,
+packaging Node22004 emitted a deprecation warning, not a terminal failure.
+Task/result observation remains authoritative; do not restart on warning/quiet
+logs. No new harness failure; all Windows/Stable/freestyle/personal gates open.
+
 2026-09-09 06:25UTC: matching integration server PASS06:21:38; installed in
 fresh `.vscode-server-oss-terminal-tab-list-integration` and CLI/hash checks
 passed. Full server evidence copied. Additional inactive966 desktop archived
