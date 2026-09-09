@@ -71,7 +71,7 @@ terminal widening, and re-read VS CodePR334532's complete claims/limitations.
 problem: Widening a previously wrapped prompt with multiple invisible runs moves the cursor left by the last run's byte length.
 similarity: Our shell-only UTF-8 reduction emits eight backspaces, exactly the length of its final invisible marker.
 difference: The report uses a colored Readline prompt and tmux sizing, while ours uses Bash OSC633 markers and direct PTY ioctls.
-verdict: same bug (matching boundary conditions and exact suffix-length displacement; upstream-fix control pending).
+verdict: same bug (matching boundary conditions and exact suffix-length displacement; upstream-fix shell control passes, GUI control pending).
 
 The [maintainer's reply](https://www.mail-archive.com/bug-bash@gnu.org/msg36226.html)
 points to the May report and an existing development fix. The
@@ -87,6 +87,27 @@ do not present the entire commit as an isolated one-line experiment.
 The official source is `https://https.git.savannah.gnu.org/git/readline.git`.
 Exact head/base private builds and the same shell probe are next. No global
 library replacement, shell change, system package install or profile mutation.
+
+Update03:50UTC: both private builds now pass, with the documented
+`--with-shared-termcap-library` option and an ELF dependency check. Failed
+base attempts03:45:54 (undeclared termcap symbols) and03:47:23 (misspelled
+configure option) remain failed; fresh base r3 and head completed with exit0.
+The loader and `/proc/CHILD/maps` verify the actual private library in each
+probe, not just an environment intention.
+
+- Parent1e751ba librarySHAed93de56bb371762063ffbf241b08be4774fa4d7a16b6a75cd948ed86cb856e7:
+  same eight-backspace RED at1ms and50ms; zero-delay/some short-delay signals
+  coalesced. Other controls do not emit backspaces.
+- Headb72c50e librarySHA295fda4aa85a724eca51ed4d4692f385989d4992ba3e91eaf064318440954eb8:
+  all24 controlled cases emit no erroneous backspaces, including the previously
+  failing UTF-8 marked prompt with1ms and50ms delays.
+
+Full results are `cursor-resize-shell-upstream-base-20260909-r1.jsonl` and
+`cursor-resize-shell-upstream-head-20260909-r1.jsonl`. This verifies the
+upstream dependency repair at the shell boundary. A fresh raw-production
+Windows GUI control will select the private library only in its test workspace
+through native Settings, then repeat the unchanged GUI regression. No system
+library or test-harness assertion is replaced to turn the old result green.
 
 [VS Code PR334532](https://github.com/microsoft/vscode/pull/334532) reduces
 redundant dimensions and increases large-buffer horizontal debounce. It

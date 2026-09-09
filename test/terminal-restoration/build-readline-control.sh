@@ -23,10 +23,13 @@ ulimit -v 1048576
 mkdir -- "$root/src" "$root/build"
 tar -xzf "$archive" -C "$root/src"
 cd "$root/build"
-"$root/src/configure" --prefix="$root/prefix" --with-curses --enable-shared --disable-static
+"$root/src/configure" --enable-option-checking=fatal --prefix="$root/prefix" --with-curses --with-shared-termcap-library --enable-shared --disable-static
 make -j2 shared
 make install-shared
 test -f "$root/prefix/lib/libreadline.so.8"
 sha256sum "$root/prefix/lib/libreadline.so.8"
+# Readline otherwise leaves termcap symbols to its caller. Arch's Bash expects
+# its shared Readline to declare that dependency, as the packaged library does.
+readelf -d "$root/prefix/lib/libreadline.so.8" | grep -E 'NEEDED.*lib(ncursesw|tinfo)'
 LD_LIBRARY_PATH="$root/prefix/lib" ldd /usr/bin/bash
 LD_LIBRARY_PATH="$root/prefix/lib" /usr/bin/bash --noprofile --norc --version | head -n 1
