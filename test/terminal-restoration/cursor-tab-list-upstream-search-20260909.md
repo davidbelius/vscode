@@ -1,0 +1,77 @@
+# Cursor/tab-list resize: regression-stage upstream research
+
+Search date: September9,2026, after the isolated native Windows GUI regression
+was RED (column44→36) and the identical local control passed (44→44).
+No Terminal Sessions, tmux, test-extension activation, typing or reload is
+required. Direct sash resizes were a passing manual control. Cause remains
+undiagnosed; this search does not establish a shared mechanism by itself.
+
+## Strongest candidate: PR334344
+
+[Fix RemotePty.resize dropping the last resize of an A-B-A sequence](https://github.com/microsoft/vscode/pull/334344)
+is open and unmerged. Exact head `6343813675e20b24d447862b194e308e78041343`,
+base `4e7455b0774a04e794f6316c0ae76071c71e18ed` were read from the GitHub API.
+The fetched PR ref matches that head. Its source line is Insiders1.137.0,
+not our1.138.0 control, and its dependency locks differ.
+
+The author attributes remote-only terminal sizing errors to deduplication
+against dimensions updated one microtask too late, and moves that assignment
+before the asynchronous barrier. The patch includes two RemotePty tests.
+The PR body explicitly says its tests were not run by the author.
+
+problem: Revealing a hidden maximized remote terminal can leave its backend at the smaller restored dimensions.
+similarity: Our regression also changes terminal geometry during a GUI transition and passes locally but fails remotely.
+difference: Our trigger is revealing the terminal list through native +, with horizontal cursor drift rather than a maximized-panel height mismatch.
+verdict: not same bug (identity not established; credible candidate shared resize-ordering mechanism).
+
+Action: test the exact PR head and its base with our GUI regression before
+designing a competing fix; no pass or root-cause claim yet. Its linked reports
+[#325743](https://github.com/microsoft/vscode/issues/325743) and
+[#239310](https://github.com/microsoft/vscode/issues/239310) describe the same
+maximized-panel symptom; do not duplicate them as independent matches here.
+
+## Secondary resize candidate: PR334532 / issue329946
+
+[PR334532](https://github.com/microsoft/vscode/pull/334532) is open/unmerged,
+head `211fad5ab89c0b02b0b25272e0a3c59119c6a696`, base
+`fc0a9e94576224c89cc08d390b38ab760a261f1f`. It replaces closed, unmerged
+PR330040, whose original fork disappeared. The author proposes dropping
+redundant resizes and lengthening horizontal resize debounce, with explicit
+limitations for narrow/colored prompts. It is NOT tested with our regression.
+
+problem: [Issue329946](https://github.com/microsoft/vscode/issues/329946) reports new prompt lines appearing repeatedly while resizing the terminal panel.
+similarity: Both involve prompt/cursor state after terminal geometry changes.
+difference: Our unchanged single-line prompt still fits and does not duplicate; direct sash drags were a passing control.
+verdict: not same bug (keep as a secondary candidate only if diagnosis implicates resize ordering/debounce).
+
+## One historical near-match: issue88949
+
+[Splitting the terminal then closing changes cursor position](https://github.com/microsoft/vscode/issues/88949)
+was closed with an upstream Windows Terminal referral, not a documented
+VS Code fix.
+
+problem: A Windows terminal cursor moves incorrectly after long output, splitting, and closing the split.
+similarity: Creating another terminal changes layout and is followed by an incorrect cursor position.
+difference: That report requires long output and a local Windows console path; ours uses a fresh Linux bash through SSH without a split or long output.
+verdict: not same bug (the documented console path and trigger differ).
+
+## Scope and exclusions
+
+Used web search and primary GitHub API search, then read full bodies and relevant
+comments/PR diffs. Queries included `repo:microsoft/vscode is:issue terminal cursor
+"second"` (236 results, first15 titles), `terminal cursor tabs` (191,first15),
+`is:pr terminal cursor resize` (all14), `is:pr terminal resize hidden` (all21),
+`cursor in:title label:terminal` (110,first30), and terminal/cursor/tabs in issue
+bodies (37,first30). The xterm.js `is:issue cursor reflow` query returned36
+results; first15 titles were reviewed and5295/6130 bodies inspected.
+
+Excluded vague cursor report160887 (missing reproduction, later shell-integration
+question), xterm5295 (cursor-line wrapping/unwrapping), and6130 (truncated
+wrapped content) as insufficient matches for a fitting, unchanged one-line
+prompt. Earlier hint286080/PR286392 and zoom/DPR PR309165 remain documented in
+the contributed-profile search; the current reduction has no visible hint
+overlay and unchanged scale, so those symptoms alone cannot identify its cause.
+Do not collect more generic cursor, IME or font reports without causal relevance.
+
+The second required research gate remains after diagnosis. No own production
+fix has been implemented, and the candidate PRs above are not yet accepted.
