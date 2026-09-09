@@ -2,6 +2,15 @@
 
 ## Current outermost loop — automatic harness improvement (2026-09-07)
 
+2026-09-09 06:13UTC: integratione2db source gate PASS06:11:37; controller2480843
+and children gone. Typecheck/layers/transpile,1265Electron tests (15pending),
+11storage and6API checks passed. Full source receipts copied to workspace.
+Linux package runner is starting after a4096MiB plan passed with1.78GB current
+account memory. Windows cache task still Running06:12:02, actual robocopy10484
+has copied6.24GB in Session0. No replacement tasks or limit changes. Recovery
+archives are verified/read-only on Windows; removing only redundant Arch copies
+leaves4.1GiB free. Matching server/full34 local+Windows gates remain required.
+
 2026-09-09 06:10UTC: new canonical Insiders integratione2db3a2bc771 combines
 966 and independent cursor fixbea1 (documentation head92948f96054),27 logical
 fixes. Its production delta from966 is only terminalTabbedView.ts. Source gate

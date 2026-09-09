@@ -42,8 +42,10 @@ pass; Windows package and native GUI44→44 passed, final cleanup05:53:04.
 Original physical images and actual system-Readline mappings were verified.
 The new canonical27-fix combination is
 `integration/terminal-restoration-tab-list-resize-current`,
-e2db3a2bc771fab9264e42e8dac669369c65b6fb. Its source validation and Windows
-cache preparation are live; no integration or new Stable gate is accepted.
+e2db3a2bc771fab9264e42e8dac669369c65b6fb. Its source gate passed06:11:37:
+1265Electron tests,15pending,11storage and6API checks, typecheck/layers/transpile.
+Linux packaging and Windows cache preparation are in progress; no integration
+GUI or new Stable gate is accepted.
 See`terminal-tab-list-transient-resize-fix.md`.
 See `cursor-tab-list-regression.md` and
 `cursor-tab-list-upstream-search-20260909.md` for original captures and hashes.
