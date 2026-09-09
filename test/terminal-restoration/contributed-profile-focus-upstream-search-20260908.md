@@ -58,6 +58,45 @@ branch unless diagnosis establishes a genuine dependency.
 
 ## Separate hint overlap: candidate historical work, not a resolved verdict
 
+Follow-up search2026-09-09 at00:01–00:03UTC (while the unchanged966 Windows
+matrix owns the GUI): web queries for VS Code/xterm terminal resize, cursor,
+bash prompt and initial-hint overlap; primary GitHub issue search
+`repo:microsoft/vscode is:issue terminal cursor resize` returned149 results
+(first20 titles reviewed), and `repo:xtermjs/xterm.js is:issue cursor resize`
+returned84 (first15 reviewed). These are supplemental search results, NOT a
+replacement for an isolated resize regression and its diagnosis-stage search.
+No new source fix was designed or implemented from these reports.
+
+[Issue #309160](https://github.com/microsoft/vscode/issues/309160) and its
+open [PR #309165](https://github.com/microsoft/vscode/pull/309165), checked via
+the issue/PR bodies and primary API:
+
+- problem: Changing zoom leaves terminal canvas/font dimensions stale and misaligns prompt and suggestion output.
+- similarity: Our retained image also shows cursor/hint misalignment after the terminal becomes narrower.
+- difference: Our action created a profile and revealed the tab list without an explicit zoom change; DPR/font metrics have not yet been measured across that action.
+- verdict: not same bug (not established; retain as a candidate if diagnosis demonstrates stale zoom/DPR metrics).
+
+PR head `d8d5dd833e7e8ee09744d49865749f650c755b08`, base
+`63f7113ca6db5d3d3e341fa565ce5075e42f41d2`, open/unmerged as checked.
+It proposes zoom/DPR listeners and deferred full relayout; it has NOT been
+tested here. If the isolated invariant and diagnosis make this a credible
+solving PR, test its exact head before our own competing fix. Its description
+is the author's claim, not an independently established cause of our symptom.
+
+[Issue #291679](https://github.com/microsoft/vscode/issues/291679), open,
+body and all6 comments reviewed:
+
+- problem: A reopened bash terminal displays its cursor inside the prompt path.
+- similarity: Our old terminal's cursor also appears before the visible prompt end.
+- difference: That report ties the symptom to process revival and a previous project's path; our preserved sequence uses a freshly created shell before any reload or close.
+- verdict: not same bug (the documented restoration trigger does not match our fresh-shell trigger).
+
+Other broad matches (IME, ConPTY, multiline reflow and malformed colored
+prompts) were not collected as additional comparisons: none demonstrates the
+fresh Linux bash/no-input width-change invariant. The Arch account's PS1 was
+read-only checked as the ordinary `[\\u@\\h \\W]\\$ ` form, with no custom
+colored prompt/plugin inferred. This is not a diagnosis of the cursor shift.
+
 [Issue #286080](https://github.com/microsoft/vscode/issues/286080), closed January13,2026:
 
 - problem: A terminal's initial suggestion hint overlaps a lazily updated shell prompt.
