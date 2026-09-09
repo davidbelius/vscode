@@ -24,6 +24,41 @@ This file records the working rules and conventions for the VS Code terminal-res
 - The modified extension source is `/workspace/terminal-sessions_repo`.
 - Treat VS Code behavior and Terminal Sessions behavior as separate layers. Diagnose the VS Code layer without the extension whenever possible.
 
+## Model routing and test-runner ownership
+
+Standing user instruction, September9,2026: use **GPT-5.6 Terra at medium
+reasoning** for prescribed test runs from now on. This supersedes the initial
+one-run trial limitation. The parent remains **GPT-6 Astra at xhigh**, as
+requested by the user; spawning a worker does not change the parent model.
+
+- The parent owns the master/outer loops, regression design, diagnosis,
+  upstream research and PR selection, product and harness fixes, freestyle
+  exploration, final evidence review and acceptance decisions.
+- Delegate prescribed source checks, focused regressions, GUI smokes and
+  comprehensive stress runs to a `gpt-5.6-terra` worker with explicit `medium`
+  reasoning. Give it a concise handoff with exact candidate, manifest/helper
+  pins, commands, environment, fresh evidence paths and expected outcomes.
+- The assigned worker owns launch, authoritative task/process monitoring,
+  prescribed cleanup and evidence collection. Do not duplicate its controller
+  or routine polling. An already-running job may be handed over by its exact
+  identity; never restart it merely to change agent ownership.
+- On an unexpected failure, changed input, unclear result or resource guard,
+  the worker preserves evidence and reports promptly to the parent. It must
+  not edit source/harness/manifests, weaken assertions, improvise repairs or
+  repeat a failed attempt without an explicit new parent instruction.
+- The parent diagnoses and repairs, updates failure accounting, then assigns
+  the affected checks again with fresh evidence. Delegation does not relax
+  Insiders-first, branch independence, GUI-input, memory/disk, profile-safety,
+  sequential-matrix or harness-repair requirements.
+- Each report includes exact revisions/hashes, run and process identities,
+  timestamps, test counts/named assertions, skips, cleanup, artifact locations
+  and scope limitations. Parent independently reviews decisive evidence before
+  proceeding; a worker's summary or task exit0 alone is not acceptance.
+- Reuse an appropriate Terra worker when useful. If the requested model is
+  unavailable, report that fact rather than silently substituting another one.
+  Do not claim usage savings without measurement or change global model
+  settings merely to implement this project workflow.
+
 ## Permanent personal test command
 
 - The command the user runs is always:
@@ -582,6 +617,26 @@ Tests must validate behavior, not merely whether VS Code stayed open. Relevant i
 
 ## Evidence and documentation
 
+- Maintain the compact, timestamped session ledger at
+  `/workspace/vscode-terminal-editor-restoration-issue/master-workflow-log.md`.
+  Add at least one row for every harness-improvement session (including
+  isolated work and reopened cycles) and every Terra assignment, even when
+  reusing a worker. Also log major regression, diagnosis/research, fix,
+  build/matrix, freestyle and recovery stages. Add the row on start and update
+  its verified end/outcome; do not wait for a user status request.
+- Use UTC, a stable session ID, scope, status and one short outcome sentence
+  with a link to detailed evidence. Keep raw logs, failure timestamps and
+  stack traces out of this compact ledger. Distinguish formal repair
+  activations, retries within a cycle, isolated improvements, harness failures
+  and expected product REDs. Preserve history and explicitly label approximate
+  or unknown backfilled times. Parent reviews worker rows and synchronizes the
+  workspace ledger to canonical tooling documentation and ArchSurface.
+- Keep the ledger as one fully chronological list across all session types,
+  not separate lists by category. Do not use Markdown tables. Use separate
+  rows with aligned monospace timestamp/session-ID/type prefixes and brief
+  linked outcomes; insert backfilled entries in chronological position while
+  preserving their IDs. Order by first recorded time/checkpoint, keeping the
+  verified completion time in the same session's outcome.
 - Before describing terminal canvas output as absent, reopen the exact retained
   PNG at original resolution and record its hash and original-pixel region.
   When using the JavaScript tool wrapper, forward the original-resolution hint

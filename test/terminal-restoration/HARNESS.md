@@ -5,6 +5,15 @@ Windows → Remote SSH use the same existing GUI scenarios. Release lines and
 builds are data in a candidate manifest, not copied shell environments. Linux
 → Remote SSH remains disabled at the user's request.
 
+Prescribed execution is delegated to a **GPT-5.6 Terra / medium** worker under
+the standing September9 user instruction in `AGENT.md`. The parent owns test
+design, diagnosis/repairs, research, freestyle and final acceptance. Supply
+exact pins, commands, evidence paths and expected results; one worker owns a
+run's launch/monitoring/cleanup. It escalates unexpected failures without edits
+or blind retries. Parent reviews decisive evidence and maintains the existing
+failure ledger and resource/GUI safeguards. Do not duplicate the worker's
+controller or reset a running job merely to transfer ownership.
+
 The pending candidate gates and historical personal-installer safeguards are
 listed in `current-candidate-release-checklist-20260908.md`. A passing harness
 qualification is not product acceptance or permission to advertise an older
@@ -462,6 +471,16 @@ existing matrix artifacts. The controller reports its live child PID and
 current matrix case every 30 seconds. `passed`, `infrastructure_failure`,
 `unresolved_failure`, and `interrupted` are distinct outcomes. A scenario exit
 code alone does not establish whether VS Code or the harness failed.
+
+Keep `master-workflow-log.md` as the compact UTC session ledger. On start and
+verified completion, record every harness-improvement session, reopened cycle
+and Terra assignment, plus major workflow stages. One short outcome and a
+detailed-evidence link suffice; do not duplicate chat or raw logs. Separate
+formal activations from isolated improvements and retries, retain failures,
+and label uncertain backfilled times. The parent reviews and synchronizes it
+with workspace/canonical/ArchSurface copies; see `WORKFLOW.md` for full rules.
+Use one fully chronological list across all categories, with separate rows
+and aligned monospace timestamp/ID/type prefixes, never Markdown tables.
 
 The master workflow has an **outermost harness-improvement loop**, surrounding
 both the regression-first workflow and its Windows GUI freestyle loop:

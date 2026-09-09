@@ -1,5 +1,24 @@
 # Model routing trial — September 9, 2026
 
+## Standing policy adopted after the trial
+
+The user subsequently instructed: use Terra for prescribed test runs from
+now on. This is now the standing workflow, recorded in `/workspace/AGENT.md`
+under Model routing and test-runner ownership. The historical trial below
+remains evidence; its one-run limitation no longer governs future assignments.
+Terra medium executes/monitors the prescribed runs and escalates ambiguity;
+the parent retains design, repairs, research, freestyle and final review.
+
+Official OpenAI documentation supports explicit per-subagent model/effort
+selection and otherwise describes inheritance from the parent. We use explicit
+`gpt-5.6-terra`/`medium` for workers, without changing global or parent settings.
+[Subagent configuration](https://learn.chatgpt.com/docs/agent-configuration/subagents),
+[Terra model](https://developers.openai.com/api/docs/models/gpt-5.6-terra).
+This guidance informed explicit worker selection and ownership boundaries;
+it does not establish measured savings or replace the local trial evidence.
+
+## Historical bounded trial
+
 The user authorized one Terra medium test-runner trial after discussing this
 division: Astra xhigh retains orchestration, regression design, diagnosis,
 upstream research, product/harness fixes, freestyle exploration and acceptance;

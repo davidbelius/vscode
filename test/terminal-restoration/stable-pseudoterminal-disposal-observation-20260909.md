@@ -94,5 +94,29 @@ Do not write a competing disposal fix, suppress the leak detector, or remove
 the custom-PTY assertion to obtain green. First qualify the exact upstream
 candidate, then keep any necessary Stable disposal backport independent from
 the profile-focus and resize fixes. No disposal backport or combined Stable27
-branch has yet been created. Source/focused/full GUI, fresh Windows freestyle
-and exact personal installation/rollback gates remain.
+branch had been created at the observation checkpoint. Source/focused/full GUI,
+fresh Windows freestyle and exact personal installation/rollback gates remain.
+
+## Independent faithful Stable backport — September 9, 11:07 UTC
+
+After the exact upstream Windows source test passed, created canonical branch
+`stable/fix-pseudoterminal-disposal-upstream` directly from raw Stable08d4889.
+Commit `c107dba2e6cd7f1204941df141dd28bf0c0b81c7` is an unchanged `-x`
+cherry-pick of the upstream PR head, retaining Simon Siefke's authorship and
+both original files byte-for-byte. It contains no profile-focus or tab-list
+fix. This is vibe-coded verification/backport work for an apparent VS Code
+bug already fixed upstream, not a claim of authorship of the upstream fix.
+
+A fresh, separately staged Arch source tree and explicit source-only manifest
+pin this commit. The previous raw-Stable RED source and logs remain intact.
+Stable source validation is being run with the matching42.8.1 bare Electron,
+unchanged leak checks and explicitly declared lockfile-identical dependencies.
+No combined Stable candidate or full GUI acceptance is claimed here.
+
+Independent Stable source run `source-stable-pseudoterminal-disposal-fix-20260909-r1`
+passed at11:14:09UTC (80.2seconds): typecheck, layers, transpilation,
+1187 Electron terminal/storage/extensions tests (15upstream pending),10storage
+tests and3API/registry tests. Both the explicit upstream disposal regression
+and final raw source/lockfile identity check passed. Controller2750432 and its
+children exited. Evidence is copied to the workspace under that run name.
+This is a source pass, not a GUI or combined-release acceptance.

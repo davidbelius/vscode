@@ -2,6 +2,87 @@
 
 ## Current outermost loop — automatic harness improvement (2026-09-07)
 
+2026-09-09 11:43UTC: ledger reformatted per user clarification: one global
+chronological list, no tables, aligned timestamp/ID/type prefixes and separate
+rows. Rule added to AGENT/WORKFLOW and HARNESS. Three Terra assignments are
+documented, including reuse of the original worker; no assignment left running
+in the ledger after its verified completion.
+
+TERRA-003 completed the prescribed one-time Windows84b configuration and
+focused native-cursor-tab-list check. Configuration11:33:49.805UTC preserved
+the original product backup and executable/workbench hashes from TERRA-002;
+actual commit84b/version1.135.0 and official template hash matched. GUI dispatch
+11:34:42, final PASS11:37:43 (181.3s), own smoke and scoped cleanup completed.
+Parent read actual status, configuration and regression receipts and reopened
+both original PNGs: full prompt present, cursor remains at its original prompt
+end after the native list appears. OS capture SHA26411145d85f7ff287cd0dbf954a137120240e1ab22a281b675a83af384e0c58.
+Evidence is copied under stable-tab-list-independent-focused-windows-20260909-r1.
+This passes the independent cursor fix's remaining enabled focused GUI gate,
+not a combined Stable full matrix or freestyle/personal handoff. No live test
+assignment remains; next parent work is the Insiders acknowledgement-fixture
+fixed-source qualification before adapting the fixture to Stable. No additional
+actual harness failure or formal repair session was added.
+
+2026-09-09 11:39UTC: user-requested compact session ledger added as
+`master-workflow-log.md`, backfilled from automatic-loop adoption on September7.
+It links all26 dated repair reports and the older-named sessions:30 formal
+activations (3/21/6 by day), one retrospective missed trigger, isolated
+improvements, Terra assignments and major product checkpoints. Unknown or
+minute-only historical times are explicitly marked; failed retries are not
+extra formal activations. Future sessions require start/end/outcome rows in
+AGENT/WORKFLOW and HARNESS, not merely narrative chat updates.
+
+Terra medium is now the standing prescribed-test executor; parent retains
+design/diagnosis/research/repairs/freestyle and final evidence review. TERRA-002
+verified the existing Stable84b Windows build terminal PASS (built11:23:07,
+observed11:25:49; assignment11:25:46–11:26:48), exact commit/version and
+exe/workbench hashes. Parent reviewed its actual receipt. TERRA-003 owns the
+one-time checked compatibility configuration and fresh focused Windows native
+cursor run; do not duplicate its GUI controller or routine monitoring.
+
+Raw Insiders acknowledgement-fixture run4a285 completed11:22:07. Parent read
+the full API log: exactly three intended acknowledgement/identity assertions
+RED, registry and both upstream API controls PASS, no leaked-disposable or
+afterEach error;1197 other Electron checks PASS/15pending. The generic runner
+status stays `unresolved_failure`; evidence review classifies this as expected
+product RED, not a new harness failure. Fixed-Insiders fixture qualification
+still precedes adapting it to Stable. All remaining independent/combined
+Stable, full GUI, freestyle and personal-handoff gates remain open.
+
+2026-09-09 11:21UTC: resumed after cleanup. Windows independent Stable84b
+package task `VSCodeRestoration-Build-Stable84b-20260909-r1` started11:07:11,
+and remains verified Running11:19:26. Its Node4368 CPU counters advanced between
+11:17 and11:19 despite a quiet packaging tail; do not restart it. Source-ready
+and all28 changed-file pins were rechecked before dispatch, with no other
+scoped task running and about73GB Windows free. No build-ready/GUI pass yet.
+
+After exact PR qualification, canonical independent branch
+`stable/fix-pseudoterminal-disposal-upstream` was created directly on raw Stable.
+Runtimec107dba2e6cd7f1204941df141dd28bf0c0b81c7 is a faithful unchanged `-x`
+cherry-pick of upstream481d87f, preserving author and separate test/diagnosis
+branches. Its source gate passed11:14:09 (80.2s): type/layers/transpile,
+1187Electron+15upstream pending,10storage,3API/registry. Source identity and
+cleanup passed; workspace evidence retained. Documentation head6ea6fcadb8a
+is local; runtime branch had already been mirrored to Arch before testing.
+
+The profile acknowledgement fixture is being qualified with teardown-only
+isolation from the independent disposal bug. All race stimuli and timing/id
+assertions remain unchanged. After the assertions, its test-owned write/close
+events are one-shot; teardown starts the real PTY, observes its open, emits one
+data event and closes synchronously while that buffer is live. No internal
+process-registration stub, leak-detector suppression or weaker assertion is
+used. The unchanged ordinary-subscription/empty-buffer disposal regression is
+retained separately. Original failed Stable fixture and its logs are preserved.
+
+Insiders-first raw test branch `test/contributed-profile-ack-cleanup-current`
+4a28591e50a1e05dfeab35cd4a41243d1118a67e is based directly on raw1512. Its
+fresh source gate `source-profile-ack-cleanup-insiders-red-20260909-r1` is live:
+controller2752882/start41643391, child2753071/start41644780 at layers11:21:09.
+Expected RED must still demonstrate acknowledgement failure without teardown
+leaks. No existing Insiders/Stable profile fix branch or integration has yet
+received this fixture change. Qualify on Insiders before adapting Stable.
+No new full integration/freestyle/personal handoff pass is claimed.
+
 2026-09-09 11:04UTC: urgent cleanup completed with11084480512 available bytes
 (10.3GiB/11.1GB, compared with786MiB before recovery). Additional removals
 were the agent's re-downloadable npm content cache and three reinstallable
