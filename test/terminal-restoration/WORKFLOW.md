@@ -681,17 +681,17 @@ Tests must validate behavior, not merely whether VS Code stayed open. Relevant i
   and expected product REDs. Preserve history and explicitly label approximate
   or unknown backfilled times. Parent reviews worker rows and synchronizes the
   workspace ledger to canonical tooling documentation and ArchSurface.
-- Keep the ledger as one fully chronological list across all session types,
-  not separate lists by category. Do not use Markdown tables. Use separate
-  rows with aligned monospace type/timestamp/session-ID prefixes and brief
-  linked outcomes; insert backfilled entries in chronological position while
+- Keep the ledger as one fully chronological Markdown table across all session
+  types, not separate tables by category. Use columns for type, time, session
+  ID and brief linked outcome; insert backfilled entries in chronological position while
   preserving their IDs. Order by first recorded time/checkpoint, keeping the
   verified completion time in the same session's outcome.
 - Put the type (`REPAIR`, `STAGE`, `TERRA`, etc.) first. Display timestamps as
   `MM-DD HH:MM`, without seconds; state UTC and the year once in the header.
   Preserve approximate/checkpoint markers and full precision in linked evidence.
-- Do not put empty lines in the compact ledger. End each entry with a Markdown
-  hard line break (backslash) so adjacent source rows stay separate when rendered.
+- Use Markdown pipe borders and a header separator so the ledger renders as
+  a table in Markdown viewers. Do not put empty lines or rows between entries;
+  retain blank lines around headings, paragraphs and the table for rendering.
 - Before describing terminal canvas output as absent, reopen the exact retained
   PNG at original resolution and record its hash and original-pixel region.
   When using the JavaScript tool wrapper, forward the original-resolution hint
