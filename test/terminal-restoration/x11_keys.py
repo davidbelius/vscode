@@ -88,12 +88,17 @@ if args.action == "drag":
     d.sync()
     xtest.fake_input(d, X.ButtonPress, 1)
     d.sync()
-    for step in range(1, 16):
-        x = round(x1 + (x2 - x1) * step / 15)
-        y = round(y1 + (y2 - y1) * step / 15)
+    # Electron's native drag-and-drop recognizer needs a held press plus a
+    # threshold-crossing pointer path; a rapid synthetic teleport is treated
+    # as a click on some X11 runs.
+    time.sleep(.15)
+    for step in range(1, 41):
+        x = round(x1 + (x2 - x1) * step / 40)
+        y = round(y1 + (y2 - y1) * step / 40)
         window.warp_pointer(x, y)
         d.sync()
-        time.sleep(.03)
+        time.sleep(.025)
+    time.sleep(.25)
     xtest.fake_input(d, X.ButtonRelease, 1)
 elif args.action == "click":
     # CDP reports CSS geometry as floating-point values even when X11's
@@ -106,7 +111,10 @@ elif args.action == "click":
     xtest.fake_input(d, X.ButtonRelease, 1)
 elif args.action == "shortcut":
     aliases = {"ctrl": "Control_L", "shift": "Shift_L", "alt": "Alt_L", "meta": "Super_L",
-               "enter": "Return", "escape": "Escape", "f1": "F1"}
+               "enter": "Return", "escape": "Escape", "tab": "Tab", "backspace": "BackSpace",
+               "space": "space", "pageup": "Prior", "pagedown": "Next", "end": "End",
+               "home": "Home", "left": "Left", "up": "Up", "right": "Right", "down": "Down",
+               "insert": "Insert", "delete": "Delete", "f1": "F1"}
     aliases.update({f"f{i}": f"F{i}" for i in range(1, 25)})
     keys = [aliases.get(part.lower(), part) for part in args.value.split("+")]
     for key in keys:

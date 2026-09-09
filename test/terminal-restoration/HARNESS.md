@@ -549,6 +549,12 @@ explicit diagnostic hard-stop stimulus and does not replace a normal close.
 
 Each request has a unique matching receipt, log and verified live process
 identity. An outstanding/timed-out request is never silently replayed. An
+operator shortcut is normalized and validated before queueing: `esc` becomes
+`escape`; malformed/unsupported chords never reach the GUI worker. Other
+canonical examples are `ctrl+s`, `ctrl+w`, `ctrl+shift+p`, `enter` and `escape`.
+Check the supported vocabulary before dispatching input, not in parallel with
+that dispatch. See `harness-repair-cycle-20260909-0358.md` for retained evidence.
+An
 unexpected input/lifecycle failure preserves its receipt and stops that attempt
 for diagnosis and the ordinary harness-failure accounting. This mode always
 records `acceptance_passed: false`: the operator must separately document the

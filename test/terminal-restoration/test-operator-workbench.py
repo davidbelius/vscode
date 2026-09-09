@@ -3,6 +3,7 @@
 # Licensed under the MIT License. See License.txt in the project root for license information.
 """Manual GUI transport tests with fake OS-input helpers; no product acceptance."""
 import importlib.util
+import ast
 import json
 import os
 from pathlib import Path
@@ -74,6 +75,38 @@ class OperatorTests(unittest.TestCase):
         write_json(directory / 'state.json', meta)
         with self.assertRaises(InfrastructureError): operator.send(self.root, 'finish', timeout=.01)
         self.assertFalse((directory / 'pending.json').exists())
+
+    def test_shortcut_input_is_validated_before_queueing(self):
+        directory = self.prepare_live_metadata()
+        for value in ('ctrl+not-a-key', 'ctrl++a', 'escape;exit', 'ctrl+shift'):
+            with self.subTest(value=value), self.assertRaisesRegex(InfrastructureError, 'shortcut'):
+                operator.send(self.root, 'shortcut', value, timeout=.01)
+            self.assertFalse((directory / 'pending.json').exists())
+
+    def test_escape_alias_is_canonical_before_native_dispatch(self):
+        child = self.start_fake()
+        receipt = operator.send(self.root, 'shortcut', 'esc', timeout=5)
+        operator.send(self.root, 'finish', timeout=5)
+        child.communicate(timeout=5)
+        self.assertEqual(receipt['request']['value'], 'escape')
+        self.assertEqual((self.artifacts / 'input.txt').read_text(), 'shortcut:escape\n')
+
+    def test_canonical_named_keys_have_both_backend_mappings(self):
+        scripts = Path(__file__).resolve().parent
+        def dictionaries(filename, variable):
+            tree = ast.parse((scripts / filename).read_text())
+            return [ast.literal_eval(n.value) for n in ast.walk(tree) if isinstance(n, ast.Assign)
+                    and isinstance(n.value, ast.Dict)
+                    and any(isinstance(t, ast.Name) and t.id == variable for t in n.targets)]
+        x11 = next(d for d in dictionaries('x11_keys.py', 'aliases') if 'ctrl' in d)
+        windows = dictionaries('windows-vm-gui-input.py', 'VK')[0]
+        for key in windows:
+            if key in ('ctrl', 'shift', 'alt', 'meta'):
+                continue
+            self.assertEqual(operator.normalize_shortcut(key), key)
+            self.assertIn(key, x11)
+        self.assertEqual({key: x11[key] for key in ('escape', 'backspace', 'left', 'end')},
+                         {'escape': 'Escape', 'backspace': 'BackSpace', 'left': 'Left', 'end': 'End'})
 
     def test_timeout_preserves_request_and_prevents_duplicate_dispatch(self):
         directory = self.prepare_live_metadata()

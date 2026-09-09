@@ -18,6 +18,22 @@ ACTIONS = ('command', 'shortcut', 'type', 'click', 'drag', 'workspace-setting', 
            'close', 'crash', 'reopen', 'capture', 'capture-os', 'finish')
 
 
+def normalize_shortcut(value):
+    """Reject malformed chords before any GUI request is queued or focused."""
+    if not isinstance(value, str):
+        raise InfrastructureError('Unsupported shortcut; expected a string')
+    modifiers = {'ctrl', 'shift', 'alt', 'meta'}
+    keys = {'enter', 'escape', 'tab', 'backspace', 'space', 'pageup', 'pagedown',
+            'end', 'home', 'left', 'up', 'right', 'down', 'insert', 'delete'}
+    keys.update('abcdefghijklmnopqrstuvwxyz0123456789')
+    keys.update(f'f{i}' for i in range(1, 25))
+    parts = [{'esc': 'escape'}.get(part.lower(), part.lower()) for part in value.split('+')]
+    if (not parts or parts[-1] not in keys or any(part not in modifiers for part in parts[:-1])
+            or len(set(parts[:-1])) != len(parts[:-1])):
+        raise InfrastructureError('Unsupported shortcut; use modifiers plus a named key (for example escape or ctrl+s)')
+    return '+'.join(parts)
+
+
 def validate(request, metadata):
     if (not isinstance(request, dict) or set(request) != {'id', 'action', 'value'}
             or not isinstance(request['id'], str) or not re.fullmatch(r'[a-f0-9]{32}', request['id'])):
@@ -27,6 +43,8 @@ def validate(request, metadata):
         raise InfrastructureError('Invalid operator action or value')
     if action in ('command', 'shortcut', 'type', 'click', 'drag') and not value:
         raise InfrastructureError('This input action requires a value')
+    if action == 'shortcut' and normalize_shortcut(value) != value:
+        raise InfrastructureError('Queued shortcut must use canonical key names')
     if action in ('close', 'crash', 'wait-ready', 'capture', 'capture-os', 'finish') and value:
         raise InfrastructureError('This action takes no value')
     if action in ('click', 'drag'):
@@ -59,6 +77,8 @@ def alive(root):
 def send(root, action, value='', timeout=180):
     directory = root / 'operator'
     meta = alive(root)
+    if action == 'shortcut':
+        value = normalize_shortcut(value)
     request = {'id': uuid.uuid4().hex, 'action': action, 'value': value}
     validate(request, meta)
     with (directory / 'input.lock').open('a') as lock:

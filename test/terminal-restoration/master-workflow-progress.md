@@ -2,6 +2,21 @@
 
 ## Current outermost loop — automatic harness improvement (2026-09-07)
 
+2026-09-09 04:10UTC: resumed after the count-repeat answer; that answer-only
+turn made no workflow progress. Revalidated the failed Windows operator r1
+as terminal infrastructure_failure, controller/child gone since03:58:27.
+Repair0358 is OPEN: third failure in30minutes, second formal activation today;
+nine actual attempts remain in the history. No product defect is added.
+
+Shortcut validation now has11 passing operator tests on Docker and Arch,
+11 Windows-input tests and100 runner tests on Docker. Staged script hashes
+match. Fresh local native GUI qualification is LIVE:
+`~/harness-shortcut-local-20260909-r1`, controller2431925/start39057941,
+smokechild2431983/start39057964. Its own smoke precedes Settings→esc and
+cleanup checks. Windows qualification and the private Readline GUI control
+must follow sequentially; do not resume product gates on unit tests alone.
+No heavy build or second GUI owner; disk1.5GiB, personal profiles unchanged.
+
 2026-09-09 03:51UTC: exact Readline parent1e751ba private build r3 PASS03:48:31,
 headb72c50e PASS03:49:14, loader/ELF identities verified. Parent reproduces8
 backspaces at1ms/50ms; head has0 in all24 controlled cases. Diagnosis4a38307ca0b
