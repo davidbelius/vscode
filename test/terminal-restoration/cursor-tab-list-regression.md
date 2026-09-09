@@ -70,8 +70,13 @@ First upstream research is in `cursor-tab-list-upstream-search-20260909.md`.
 PR334344 is a credible remote-resize candidate, with a different reported
 trigger. Its exact head now passes locally and reproduces the same44→36 RED
 on Windows (03:03:29UTC, original physical image inspected), so it does not
-resolve this regression. Exact base controls are still running; see the search
-note for package identities, capture hashes and retained failed harness attempt.
-No separate
-diagnosis/fix branch yet. Repeat research after diagnosis. Linux → Remote SSH
-remains user-disabled.
+resolve this regression. Exact base controls are complete: local PASS44→44,
+Windows RED44→36. See the search note for package identities, capture hashes
+and retained failed harness attempts. The PR is not adopted as our fix.
+
+Separate diagnosis branch `diagnose/terminal-cursor-tab-list-resize-current`
+starts at current integration966d68056426fd743750419c9b876f13e4422486.
+Existing remote PTY traces show a transient43-column width and eight actual
+backspace bytes; the passing local trace reaches only45 columns. This is a
+causal lead, not yet a complete diagnosis. No independent fix branch exists.
+Repeat research after diagnosis. Linux → Remote SSH remains user-disabled.
