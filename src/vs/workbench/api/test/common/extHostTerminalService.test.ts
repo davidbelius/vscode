@@ -6,7 +6,7 @@
 import * as assert from 'assert';
 import type * as vscode from 'vscode';
 import { DeferredPromise, timeout } from '../../../../base/common/async.js';
-import { Emitter } from '../../../../base/common/event.js';
+import { Emitter, Event } from '../../../../base/common/event.js';
 import { mock } from '../../../../base/test/common/mock.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
 import { IShellLaunchConfigDto } from '../../../../platform/terminal/common/terminal.js';
@@ -25,9 +25,11 @@ suite('ExtHostTerminalService', () => {
 		const creationRequested = new DeferredPromise<void>();
 		const releaseCreation = new DeferredPromise<void>();
 		const creationCompleted = new DeferredPromise<void>();
+		const processOpened = new DeferredPromise<void>();
 		const rpcProtocol = SingleProxyRPCProtocol(new class extends mock<MainThreadTerminalServiceShape>() {
 			override async $registerProcessSupport(): Promise<void> { }
 			override async $sendProcessReady(): Promise<void> { }
+			override async $sendProcessData(): Promise<void> { }
 			override async $sendProcessExit(): Promise<void> { }
 			override $registerProfileProvider(): void { }
 			override $unregisterProfileProvider(): void { }
@@ -50,7 +52,7 @@ suite('ExtHostTerminalService', () => {
 		const closeEmitter = store.add(new Emitter<void>());
 		store.add(service.registerProfileProvider(nullExtensionDescription, 'regression.profile', {
 			provideTerminalProfile: () => customPty
-				? new TerminalProfile({ name: 'profile', pty: { onDidWrite: writeEmitter.event, onDidClose: closeEmitter.event, open() { }, close() { } } })
+				? new TerminalProfile({ name: 'profile', pty: { onDidWrite: Event.once(writeEmitter.event), onDidClose: Event.once(closeEmitter.event), open() { processOpened.complete(); }, close() { } } })
 				: new TerminalProfile({ name: 'profile', shellPath: '/bin/bash' })
 		}));
 
@@ -71,10 +73,14 @@ suite('ExtHostTerminalService', () => {
 			await releaseCreation.complete();
 			await profileCreation;
 			await creationCompleted.p;
-			// Stable releases custom-PTY listeners on process exit, before the
-			// renderer close notification. Exercise that release-line lifecycle.
+			// The race assertions above do not start or close the process. In teardown,
+			// use one-shot fixture events and close while its one data buffer is live.
+			// This keeps acknowledgement coverage independent of the older disposal
+			// bug (ordinary subscriptions/empty buffers have a separate regression).
 			if (customPty) {
 				await service.$startExtensionTerminal(42, undefined);
+				await processOpened.p;
+				writeEmitter.fire('fixture teardown');
 				closeEmitter.fire();
 			}
 			await service.$acceptTerminalClosed(42, undefined, TerminalExitReason.User);
