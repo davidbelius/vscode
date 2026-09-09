@@ -2,6 +2,23 @@
 
 ## Current outermost loop — automatic harness improvement (2026-09-07)
 
+2026-09-09 02:23UTC: repair0210 qualified and resuming. Desktop r3's compiler
+exited0 at02:19:21 with3GiB heap, but the final path check failed because a GUI
+control manifest was supplied to a build. Retained as fourth actual harness
+failure during the same repair. A source manifest now names the real output;
+early path validation and all100 runtime checks pass on both hosts. Separate
+read-only output revalidation verifies unchanged634 source and packaged1.137
+payload, retaining r3's failed status/compile exit rather than relabeling it.
+Evidence: `~/pr334344-desktop-output-revalidation-20260909-r1/result.json`.
+
+The completed desktop is retained at `VSCode-linux-x64-control-6343813675`.
+Fresh native PR local operator r1 is starting through the shared runner, with
+its own smoke gate. Run the frozen minimal cursor test after operator readiness.
+The original Windows task remains live; do not start its base cache copy until
+it actually completes. September9 count:4 actual harness failures,1repair
+activation, no new diagnosed product defect. All PR/base, diagnosis/fix,
+Stable/freestyle/personal-handoff requirements remain open.
+
 2026-09-09 02:16UTC: automatic repair triggered02:10:30 by the third actual
 harness failure in30minutes (01:54:40 observer,02:02:07 memory,02:10:30 memory).
 This is September9's first actual repair activation. See

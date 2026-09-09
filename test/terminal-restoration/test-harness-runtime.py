@@ -983,6 +983,18 @@ class HarnessTests(unittest.TestCase):
             self.assertEqual(facts['heap_mb'], 4096)
             self.assertEqual(facts['native_reserve_mb'], 1024)
 
+    def test_build_output_location_is_checked_before_packaging_exists(self):
+        source = self.root / 'new-build/src'
+        expected = source.parent / 'VSCode-linux-x64'
+        self.config['lanes']['local']['client'] = str(expected / 'code-oss')
+        self.assertEqual(builder.expected_build_output(self.config, source, 'vscode-linux-x64'), expected)
+        self.assertFalse(expected.exists())
+        self.config['lanes']['local']['client'] = str(source.parent / 'archived-control/code-oss')
+        with self.assertRaisesRegex(harness.InfrastructureError, 'configured local client directory'):
+            builder.expected_build_output(self.config, source, 'vscode-linux-x64')
+        self.assertEqual(builder.expected_build_output(self.config, source, 'vscode-reh-linux-x64'),
+                         source.parent / 'vscode-reh-linux-x64')
+
     def test_plan_is_read_only_and_does_not_claim_source_or_build_validation(self):
         output = io.StringIO()
         args = ['run-vscode-build.py', str(self.root / 'candidate.json'),

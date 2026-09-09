@@ -76,13 +76,19 @@ def validate_test_diagnostics(config, source):
     return facts
 
 
-def validate_build_output(config, source, task):
+def expected_build_output(config, source, task):
     desktop = task == 'vscode-linux-x64'
     output = source.parent / ('VSCode-linux-x64' if desktop else 'vscode-reh-linux-x64')
     if desktop and 'local' in config['lanes']:
         expected = Path(config['lanes']['local']['client']).parent
         if output.resolve() != expected.resolve():
             raise InfrastructureError(f'Build output {output} is not the configured local client directory {expected}')
+    return output
+
+
+def validate_build_output(config, source, task):
+    desktop = task == 'vscode-linux-x64'
+    output = expected_build_output(config, source, task)
     product = output / ('resources/app/product.json' if desktop else 'product.json')
     require_file(product)
     facts = inspect_product(product, config['commit'], config['release'],
@@ -369,6 +375,8 @@ def main():
         journal.record("build_preflight", "running")
         lock = acquire_lock("build")
         config = load_config(args.manifest)
+        if args.task != 'source-checks':
+            expected_build_output(config, source, args.task)
         source_facts = validate_source_inputs(config, source)
         write_json(root / 'source-inputs.json', source_facts)
         if not 1024 <= args.heap_mb <= 8192:

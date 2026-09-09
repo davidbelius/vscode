@@ -216,6 +216,11 @@ reserve and must pass a real build before being treated as qualified. Preserve
 failed preflights and do not repeatedly retry an unchanged rejected budget.
 See `harness-repair-cycle-20260909-0210.md`.
 
+Build manifests must point to the actual generated `VSCode-linux-x64` output,
+not a future archived-control path. Use a separate GUI manifest if retaining
+the completed output under another name. Agreement is checked before starting
+compilation, while final payload/hash validation still runs after packaging.
+
 For a new test-only sparse linked worktree in the canonical workspace repo,
 use `scripts/create_test_worktree.py REPOSITORY TARGET test/BRANCH FULL_BASE_SHA`.
 It refuses existing targets/branches, initializes and materializes the index,

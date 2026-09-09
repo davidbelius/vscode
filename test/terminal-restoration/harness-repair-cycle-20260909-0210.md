@@ -48,3 +48,28 @@ The pre-implementation tests were RED; existing harness checks remain required.
 Actual desktop package qualification and final runtime identity are pending.
 After qualification, resume the exact PR head/base GUI controls and the full
 remaining master workflow. Repair does not reset failure history or any product gate.
+
+## Qualification failure and completion
+
+The3072MiB desktop compilation/package child exited0 at02:19:21 (232seconds),
+but its final output check failed: the GUI manifest named the future retained
+control directory, while the build produced the normal `VSCode-linux-x64`.
+This is a fourth actual September9 harness failure, during the same repair;
+it does not trigger a second simultaneous repair cycle. Original r3 status
+remains `infrastructure_failure`, with the successful compiler-stage receipt.
+
+Split the source-build manifest from the GUI/control manifest. Output-path
+agreement is now checked before compilation as well as after it; a new fixture
+rejects the mismatch without requiring a built package.100 runtime checks pass
+in Docker and on ArchSurface. The repaired Windows log observer already passed
+its real-host fixtures and continued to read the unchanged live build cleanly.
+
+At02:22 the failed output check was rerun using the corrected source manifest,
+without recompiling or changing the product. It verified the actual source
+against6343813675e and the finished1.137.0 package/entry points:
+`~/pr334344-desktop-output-revalidation-20260909-r1/result.json`.
+Workbench SHA256f198b0a6bd15733af7b0878b5f1db283167dd616f9cf1cbb08f6398aa588e7b0.
+The receipt explicitly retains the original failed run and successful compile
+exit, and says `build_reexecuted:false`; do not relabel r3 as a clean pass.
+This completes the affected memory/output-boundary qualification and allows
+automatic resume. Product GUI/freestyle acceptance remains unproven.
