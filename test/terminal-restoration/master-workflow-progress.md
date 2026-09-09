@@ -2,6 +2,38 @@
 
 ## Current outermost loop — automatic harness improvement (2026-09-07)
 
+Count audit September9,08:21UTC, against the last actual audit on September8
+at19:22UTC (subsequent historical-answer repeats did not reset that baseline):
+six additional formal harness repair activations, at September8 20:38/21:48/
+23:29 and September9 02:10/03:58/05:35. Two newly diagnosed terminal-behavior
+issues: contributed-profile acknowledgement/focus ordering in VS Code, and
+the terminal-list transient resize that exposes a known Readline cursor bug
+(mitigated in VS Code). No new Terminal Sessions bug. This is not a claim of
+two new upstream VS Code root causes. Isolated repairs are not additional
+triggered cycles; the latest broken-cache-junction repair is one such repair.
+September9 retains13 failed harness attempts/3 formal activations so far.
+
+At08:20UTC Windows full r1 had cursor plus27 dispatcher passes (28/34), through
+native Save Workspace As panel layout, with mixed Save Workspace As reload
+running. Existing controller2572931/dispatcher2575868 remains the sole owner.
+The cache-junction fixture passed08:18:03 and the actual two-link repair task
+passed after08:19:26, preserving original/new targets in its receipt. The
+authentication mock's two file hashes match canonical50fa. Full corrected
+cache copying has NOT yet been retried; new Stable source/backports remain
+gated by the still-running full Windows matrix. See cache-directories note.
+
+2026-09-09 08:10UTC: Windows full r1 remains LIVE2572931/2575868, cursor
+plus22 dispatcher cases pass (23/34), including all3 Terminal Sessions normal-
+close/reopen evolving rounds. Exact GUI workflow is running. Separately, the
+Stable cache copy ended08:04:47 with Robocopy9/two failed directories, all
+263375 files copied. Actual task terminal/result1 and original processes gone
+confirmed; no retry. This is one actual setup failure:13 attempts/3 formal
+cycles today, one failure in30min. Cause is pending, not yet a demonstrated
+recurrence. A read-only `/L` diagnostic is tracked under
+VSCodeRestoration-Inspect-Stable27-20260909-r1; see the new cache-directories
+note. It cannot mutate source/cache files or affect the sole active GUI owner.
+Insiders full acceptance and all Stable/freestyle/handoff gates remain open.
+
 2026-09-09 08:05UTC: Windows full r1 now passes cursor plus21 dispatcher
 cases (22/34), including all3 Terminal Sessions hard-evolving restarts. The
 normal-close evolving case is running under the same live owner. Original

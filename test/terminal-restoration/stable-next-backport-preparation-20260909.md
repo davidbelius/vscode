@@ -66,6 +66,11 @@ Windows matrix must remain untouched.
 
 ## Unchanged Windows integration cache copy — started07:45:12UTC
 
+Update08:10UTC: this copy FAILED at08:04:47 with Robocopy9 (two failed
+directories, all263375 files copied). It is not a usable qualified cache yet.
+No blind retry was started. See`harness-windows-cache-directories-20260909.md`
+for the retained result and the separately tracked read-only investigation.
+
 Task `VSCodeRestoration-Prepare-Stable27-20260909-r1` copies only the existing
 50fa source/dependency cache from `%LOCALAPPDATA%/vscode-stable-verified-backports-current/src`
 to the new `%LOCALAPPDATA%/vscode-stable-terminal-tab-list-integration/src`.
