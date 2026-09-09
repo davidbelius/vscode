@@ -2,6 +2,16 @@
 
 ## Current outermost loop — automatic harness improvement (2026-09-07)
 
+2026-09-09 13:48UTC: workflow BLOCKED on external Windows access after the
+same outage persisted across three consecutive goal turns. Latest exact-host
+SSH probe exited255 with `No route to host`; Arch's neighbor entry is FAILED.
+The supplied connection file is unchanged and still specifies10.73.42.138.
+Safe available dispatch/audit qualification is complete; required Windows
+qualification cannot be replaced with local tests or bypassed. No test/build
+job is live. Resume when that host is reachable or a new authorized address
+is supplied, starting with the retained pinned fixture controls above the
+product gates. This is not successful completion or a counter reset.
+
 2026-09-09 13:46UTC: comprehensive I-017 is open alongside H-031. The broader
 audit added upfront pins for private helper dependencies and bounded typed
 hashtable arguments, removing another reason for nested inline maintenance
