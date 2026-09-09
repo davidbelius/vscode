@@ -2,6 +2,19 @@
 
 ## Current outermost loop — automatic harness improvement (2026-09-07)
 
+2026-09-09 00:24:30 UTC: same966 Windows full33 reached13/33 explicit PASS.
+Missing-PTY recovery, ordinary buffer revival and overlapping revival claims
+passed; post-revival move is running. Both recorded handles remain live
+(controller2272167/start37519685, child2274707/start37538277). No new actual
+failure or repair trigger. Missing-PTY native physical capture inspected at
+original resolution: retained missing-pty-title-marker editor and complete
+prompt, SHA91c8282692adc3b971fc6371d8c1bcf835aabb90ad91ab6cb1dea1bd50be70cc.
+Keep that visual evidence separate from its causal oracle, which also passed
+original command/shell, failed-attachment/relaunch and exact tmux checks.
+Do not call the still-live full matrix accepted. Next gates remain its final
+result/cleanup/evidence, direct hint/cursor GUI reduction, then the applicable
+Stable/freestyle/permanent-command handoff workflow. Personal profiles untouched.
+
 2026-09-09 00:19UTC: same966 Windows full33 run reached10/33 PASS, including
 panel/editor relaunch and all0s/4s/settled reopen-close variants. Missing-PTY
 editor-title case is running. Controller2272167/start37519685 and child2274707/
