@@ -1,5 +1,11 @@
 # Cursor/tab-list resize: regression-stage upstream research
 
+Later diagnosis and the second research gate are recorded in
+`cursor-tab-list-diagnosis-20260909.md`: a shell-only UTF-8 reduction identifies
+the Readline invisible-prompt-run bug; exact upstream dependency head/base
+controls now give GREEN/RED. The symptom-only comparisons below are preserved
+as the earlier research stage, not a competing current root-cause claim.
+
 Search date: September9,2026, after the isolated native Windows GUI regression
 was RED (column44→36) and the identical local control passed (44→44).
 No Terminal Sessions, tmux, test-extension activation, typing or reload is
