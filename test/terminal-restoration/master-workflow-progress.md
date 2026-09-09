@@ -2,6 +2,22 @@
 
 ## Current outermost loop — automatic harness improvement (2026-09-07)
 
+2026-09-09 06:25UTC: matching integration server PASS06:21:38; installed in
+fresh `.vscode-server-oss-terminal-tab-list-integration` and CLI/hash checks
+passed. Full server evidence copied. Additional inactive966 desktop archived
+with two comparisons, recovery archive retained; disk2.7GiB before GUI launch.
+Local focused run `cursor-tab-list-integration-focused-local-20260909-r1`
+controller2492079/start39865473 is LIVE, smokechild2492143/start39865801,
+preflightPASS06:24:39. It must pass both unchanged native cursor and contributed
+profile focus cases, then all34 full checks in a fresh run. Windows e2db build
+still Running; bundle completed at06:23:50 observation, packaging pending.
+
+Canonical integration documentation head7a84368370b retains package provenance;
+runtime/source-tested/package commit remains e2db3a2bc771 (docs-only delta).
+Toolingacd33377c81 preserves current evidence. No new harness or product failure.
+Do not start a second GUI lane until this owner finishes. Stable/freestyle/
+personal gates remain open; no installation handoff implied by package passes.
+
 2026-09-09 06:18UTC: Linux integration desktop PASS06:16:20, exacte2db/1.138.0
 and packaged entries verified; evidence copied. Controller2482521/start39793268
 and child2482656 gone. Matching server is starting after a4096MiB memory plan
