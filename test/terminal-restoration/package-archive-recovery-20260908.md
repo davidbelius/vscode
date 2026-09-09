@@ -1,5 +1,24 @@
 # Recoverable inactive-package archival — September8, 2026
 
+## Additional recovery location update — September9,02:43UTC
+
+Two more historical archives moved to the same Windows directory below:
+
+- `VSCode-linux-x64-invalid-packaging-r1.tar.zst`, SHA256
+  `8889ca84ecd6048d104a177601d13ed5e4792208b79966b239d495631d364b4b`,
+  718755084 bytes; original parent `~/src/vscode-stable-paired-revival-current-r2`.
+- `VSCode-linux-x64-control-5c2e8e2.tar.zst`, SHA256
+  `292c353d31e83b45dca4e1fb9573b02a9e4c3869258e5c13bbc30a573bfe3fea`,
+  396914351 bytes; original parent `~/src/vscode-stable-complete-current-server`.
+
+Transfer completed before checking both destination hashes and lengths and
+making the Windows copies read-only. Exact Arch source ownership, physical
+path/non-symlink and no-active-reader guards passed before removing only those
+two archive files. About1.04GiB reclaimed; both remain recoverable from Windows.
+The original-location statements in the historical sections below are superseded
+for these two files. No current package, source, evidence or personal profile
+was removed.
+
 ## Recovery location update — September9,02:01UTC
 
 The two historical recovery archives named below have moved off ArchSurface

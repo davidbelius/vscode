@@ -2,6 +2,29 @@
 
 ## Current outermost loop — automatic harness improvement (2026-09-07)
 
+2026-09-09 02:43UTC: resumed after the requested historical-count repeat
+(that narrow answer was no progress toward the goal). Verified original
+Windows task `VSCodeRestoration-Build-pr334344-20260909-r1` still Running,
+same Node19536/creation1788919845212 with advancing CPU/I/O, now packaging.
+Do not restart it or copy its source cache before completion.
+
+Exact PR-head local native cursor regression PASS02:26:04, column44→44;
+final original screenshot SHA256
+`d96024dc925810c6afcaf2f298978eb43c7f427b78132bede0c4e7811c22fb73`.
+Root `~/native-cursor-tab-list-pr334344-local-20260909-r1`, own smoke passed,
+finish/cleanup PASS02:27:52; no active GUI. This is a control result, not a
+Windows fix claim. Raw local also passed. Head Windows remains required.
+
+Canonical PR base4e7455b0774 is staged in the shared Arch source. Head-only
+remotePty.test.ts was moved recoverably outside source; base remotePty.ts hash
+verified53c4097a09169cc3ea5fa4d8c85f7829efd063aa45771f76045f05a64c55081f.
+Additional historical archives moved recoverably to Windows, freeing1.04GiB;
+see package-archive-recovery. Source manifest names actual package output.
+Read-only3GiB plan now passes its advisory512MiB margin; starting base desktop
+r1 through guarded runner. Head installed server and retained desktop unchanged.
+No new actual harness failure or diagnosed product defect; September9 remains
+4 failures,1 repair activation. All remaining product/release/handoff gates open.
+
 2026-09-09 02:23UTC: repair0210 qualified and resuming. Desktop r3's compiler
 exited0 at02:19:21 with3GiB heap, but the final path check failed because a GUI
 control manifest was supplied to a build. Retained as fourth actual harness
