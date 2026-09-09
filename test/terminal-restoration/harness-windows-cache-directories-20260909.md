@@ -75,3 +75,15 @@ source preparation. Original r1 evidence remains under
 An additional early-copy junction guard is a possible harness follow-up, not
 implemented or claimed qualified. Do not confuse this scoped repair and its
 fixture with a successful full cache copy, source build or product acceptance.
+
+## Corrected full copy passed08:24:23UTC
+
+Fresh task`VSCodeRestoration-Prepare-Stable27-20260909-r2` completed in14seconds,
+Ready/result0. The unchanged copier reports34899 directories,263382 files,
+zero failures/mismatches/extras. Exactly two directories and seven files were
+added; previously copied263375 files were skipped. The ordinary error guard
+was not weakened. Use this r2 task in the future source-preparation manifest,
+not failedr1. Recovery/fixture logs and the repair receipt are retained beside
+the original failure under`evidence/harness-windows-cache-directory-inspection-20260909`.
+This qualifies the scoped cache repair/copy, not any new Stable source or build.
+No additional actual failed attempt or formal repair activation occurred.

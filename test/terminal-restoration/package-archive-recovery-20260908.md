@@ -1,5 +1,26 @@
 # Recoverable inactive-package archival — September8, 2026
 
+## Inactive Stable50fa desktop archived — September9,08:28UTC
+
+The inactive desktop packaging output at
+`/home/vscode-patch-agent/src/vscode-stable-complete-current-server/VSCode-linux-x64`
+was verified as50faeb0d141850041688e5fc8f8f97bc05938517, renamed to
+`VSCode-linux-x64-control-50faeb0d14`, and archived before removing only that
+unpacked control. Physical path, owner, no portable data and repeated executable
+`fuser` checks passed, plus two full tar ACL/xattr comparisons. Compression used
+one low-priority/idle-I/O worker. The permanent personal launcher points to the
+separate`.local/opt` installation and was not changed.
+
+Read-only archive in the same parent:
+`VSCode-linux-x64-control-50faeb0d14.tar.zst`,464776035bytes,
+SHA256`4a347ed907cb99e4386a580d3b3f5e7b1460cbc3275ee0ad286574eb938a9c66`.
+It contains the named control directory, not a replacement for a newer default
+output. Restore only to an absent control directory after hash/space checks.
+This freed about1.1GiB net; available space3.7GiB. Source/dependency caches,
+matching server, Windows50fa control, current Insiders GUI and profiles remain.
+Historical local50fa manifests require restoration/repointing to this exact
+control before reuse; no historical evidence is relabeled as a new candidate.
+
 ## Inactivef884 server output archived — September9,08:03UTC
 
 Removed only `vscode-reh-linux-x64-control-f884968bbe` beneath

@@ -71,6 +71,13 @@ directories, all263375 files copied). It is not a usable qualified cache yet.
 No blind retry was started. See`harness-windows-cache-directories-20260909.md`
 for the retained result and the separately tracked read-only investigation.
 
+Update08:26UTC: the two broken relocated junctions were repaired after an actual
+Windows regression fixture passed. Corrected copy task
+`VSCodeRestoration-Prepare-Stable27-20260909-r2` passed08:24:23, zero failed
+files/directories. Use r2 in a new source-preparation manifest. This remains
+an unchanged50fa cache, not a new Stable backport or build; the full Insiders
+Windows gate is still running.
+
 Task `VSCodeRestoration-Prepare-Stable27-20260909-r1` copies only the existing
 50fa source/dependency cache from `%LOCALAPPDATA%/vscode-stable-verified-backports-current/src`
 to the new `%LOCALAPPDATA%/vscode-stable-terminal-tab-list-integration/src`.

@@ -2,6 +2,20 @@
 
 ## Current outermost loop — automatic harness improvement (2026-09-07)
 
+2026-09-09 08:29UTC: resumed with concrete prior-turn progress (scoped cache
+repair/fixture and retained actual GUI evidence), not a restarted matrix.
+Windows full r1 remains identity-checked LIVE2572931/2575868. Cursor plus31
+dispatcher cases pass (32/34), through native reload/early close; mixed early
+close is running. Corrected cache-copy r2 passed08:24:23, zero failures, with
+only the two repaired directories/seven files added. The fixture, repair receipt
+and copy logs are now copied into workspace. No new actual failure or formal
+repair activation. The old Linux50fa desktop output is safely archived and
+removed after both comparisons/executable-use guards; see archive-recovery note.
+Free space3.7GiB; personal launcher/profile and current Insiders packages/server
+are untouched. No new Stable source branch/backport exists before full Windows
+acceptance and cleanup. Remaining Stable, freestyle and exact handoff gates
+still apply without reduction.
+
 Count audit September9,08:21UTC, against the last actual audit on September8
 at19:22UTC (subsequent historical-answer repeats did not reset that baseline):
 six additional formal harness repair activations, at September8 20:38/21:48/
