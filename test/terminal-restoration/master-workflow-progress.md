@@ -2,6 +2,20 @@
 
 ## Current outermost loop — automatic harness improvement (2026-09-07)
 
+2026-09-09 06:18UTC: Linux integration desktop PASS06:16:20, exacte2db/1.138.0
+and packaged entries verified; evidence copied. Controller2482521/start39793268
+and child2482656 gone. Matching server is starting after a4096MiB memory plan
+passed; scoped inactive cache advice reduced memory to2.65GB, no limit changes.
+One additional inactive966 server output archived recoverably to maintain disk
+headroom, with two tar comparisons; installed966 andbea1 servers are untouched.
+
+Windows S4U copy Ready/0 completed06:13:33; source task Ready/0, exact canonical
+archive/core hashes verified06:16:16. Build-e2db3a-r1 is starting with the shared
+builder (Resume/RebuildCoreOnly, verified unchanged dependency/build inputs).
+Do not relaunch it on a quiet log. No integration GUI test yet, no new harness
+failure;11actualattempts/3formalrepaircycles today. Full34 and all Stable/
+freestyle/exact personal handoff gates remain open.
+
 2026-09-09 06:13UTC: integratione2db source gate PASS06:11:37; controller2480843
 and children gone. Typecheck/layers/transpile,1265Electron tests (15pending),
 11storage and6API checks passed. Full source receipts copied to workspace.

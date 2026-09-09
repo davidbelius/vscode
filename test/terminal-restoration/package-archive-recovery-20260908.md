@@ -1,5 +1,20 @@
 # Recoverable inactive-package archival — September8, 2026
 
+## Inactive966 server packaging output archived — September9,06:18UTC
+
+Removed only `vscode-reh-linux-x64-control-966d680564` beneath
+`/home/vscode-patch-agent/src/vscode-restored-terminal-relaunch-test` after
+physical path/ownership/no-portable-data and executable-use checks, and two
+full tar ACL/xattr comparisons. This is the inactive packaging output, not
+the installed966 server or any source/profile/evidence. Product commit
+966d68056426fd743750419c9b876f13e4422486 was verified first.
+
+Read-only recovery archive remains in that same parent:
+`vscode-reh-linux-x64-control-966d680564.tar.zst`,208735495bytes,
+SHA256`53405c46c356c993b37f6a13e11570d3aeb826bc21700bd743b8ebe4edfdac1c`.
+It replaces778MiB of unpacked output. Restore only to an absent original
+directory after hash/space checks with the documented ACL/xattr tar procedure.
+
 ## Inactive f884 and8241 controls archived — September9,06:02–06:05UTC
 
 Removed only these inactive desktop directories beneath
