@@ -12,9 +12,12 @@ tar ACL/xattr comparisons. Compression used one low-priority worker.
 | `VSCode-linux-x64-control-f884968bbe` |395558276|`fa5d356360bc593dd36b59dfce1fb894ae54a734a1bd3b09c27dd49b16aae3a0`|
 | `VSCode-linux-x64-control-8241f4027d` |395314589|`7571aa0964353796033bcfd60b885761bbbae8a036cf91d75708f8dd64a776ee`|
 
-Both `.tar.zst` archives are currently read-only in that same parent; a
-Windows-VM copy is in progress, not yet a verified replacement recovery copy.
-Free space after removal3.4GiB. Existingbea1/966/raw controls, installed servers,
+Both `.tar.zst` archives were transferred to the Windows VM at
+`C:/Users/agentuser.DESKTOP-V977O7C/Downloads/archsurface-package-archives-20260909/`.
+Full destination hashes/byte sizes were verified against the table and both
+copies made read-only. After rechecking the original hashes, only those two
+Arch archive files were removed; recovery copies now live on the VM.
+Free space after initial directory removal3.4GiB. Existingbea1/966/raw controls, installed servers,
 source history and user/test profiles were not removed. Restore only to an
 absent original target after hash/space checks, using the documented ACL/xattr
 tar extraction procedure. Do not overwrite newer package outputs.

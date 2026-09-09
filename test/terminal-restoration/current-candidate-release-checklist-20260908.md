@@ -38,12 +38,20 @@ private upstream-fixed library. No system library was changed. A new independent
 VS Code mitigation avoids the unnecessary transient equal-split resize:
 `fix/terminal-tab-list-transient-resize-current`, tested commit
 bea1e03ff38b1e09c1869432e83aac9bdc0a88b2. Its source gate and local packaged GUI
-pass; Windows build/GUI are pending. No cursor integration or new Stable
-backport is accepted. See`terminal-tab-list-transient-resize-fix.md`.
+pass; Windows package and native GUI44→44 passed, final cleanup05:53:04.
+Original physical images and actual system-Readline mappings were verified.
+The new canonical27-fix combination is
+`integration/terminal-restoration-tab-list-resize-current`,
+e2db3a2bc771fab9264e42e8dac669369c65b6fb. Its source validation and Windows
+cache preparation are live; no integration or new Stable gate is accepted.
+See`terminal-tab-list-transient-resize-fix.md`.
 See `cursor-tab-list-regression.md` and
 `cursor-tab-list-upstream-search-20260909.md` for original captures and hashes.
 The33-case integration passes do not cover or resolve this new regression;
-it must enter the full matrix before final release/freestyle acceptance.
+The full runner now requires this same native cursor stage before all33
+existing dispatcher cases; boundary tests and both actual GUI controls qualify
+that integration. The new candidate must pass all34 checks in both enabled
+lanes before release progression, then the Stable and fresh freestyle gates.
 These updates supersede the table's identity only for the new pending Insiders
 iteration;50fa is still the last complete Stable inner-matrix candidate, not a
 final accepted personal installation.

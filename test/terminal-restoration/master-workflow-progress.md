@@ -2,6 +2,25 @@
 
 ## Current outermost loop — automatic harness improvement (2026-09-07)
 
+2026-09-09 06:10UTC: new canonical Insiders integratione2db3a2bc771 combines
+966 and independent cursor fixbea1 (documentation head92948f96054),27 logical
+fixes. Its production delta from966 is only terminalTabbedView.ts. Source gate
+controller2480843/start39773780 is live: typecheck PASS06:09:45, layer checks
+running. Actual bare Electron42.10.0 verified; explicit1024MiB plan passed
+after scoped inactive-cache advice (250991files,0errors). No limit increase.
+Windows S4U cache taskPrepare-e2db3a remains Running since06:06:02. Canonical
+archive/source manifest and new exact integration manifest are staged.
+
+Tooling12371d766da commits the mandatory unchanged cursor full-runner stage,
+qualified S4U repair and evidence.106 boundary tests passed again. Full matrices
+now require cursor plus33 dispatcher checks; no integration GUI gate has run.
+Inactive f884/8241 desktops are recoverably archived on the Windows VM after
+double tar comparisons and complete destination hash verification; only their
+unpacked directories and verified redundant Arch archives were removed.
+Both actual Windows fixed Bash processes2477048/2477111 map original system
+Readline; no private library. No new harness/product failure. Stable/personal
+installation unchanged; pending backports/full matrices/freestyle/handoff open.
+
 2026-09-09 05:57UTC: resumed after the count-answer turn (no goal progress).
 Independentbea1 automatic Windows GUI PASS44→44, final cleanup05:53:04;
 controller2474422/start39658581 and child gone. Original physical fixed/raw

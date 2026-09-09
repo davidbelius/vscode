@@ -88,6 +88,17 @@ and `master-workflow-progress.md` for pinned candidate/evidence updates.
   lanes, the fresh Windows freestyle round, and exact personal handoff remain
   mandatory; historical passes do not validate a changed candidate.
 
+September9 06:10UTC update: the cursor/list issue has an independent raw-based
+fix, runtime `bea1e03ff38b1e09c1869432e83aac9bdc0a88b2` (documentation head
+`92948f96054d1deb6dcbc1cdd679f5971b7f3ce2`). Source and both packaged native GUI
+controls pass using system Readline. New canonical branch
+`integration/terminal-restoration-tab-list-resize-current`, commit
+`e2db3a2bc771fab9264e42e8dac669369c65b6fb`, combines it with966 (27 logical fixes).
+Its source validation/builds are in progress, not accepted. Full runs now
+require the unchanged native cursor stage plus all33 prior dispatcher cases.
+Both enabled Insiders integration lanes must pass before either pending fix
+(contributed-profile focus or cursor resize) is backported to Stable.
+
 Historical September 6 Insiders independent branches:
 
 - `fix/terminal-editor-to-panel-independent`
