@@ -17,7 +17,7 @@ spec.loader.exec_module(helper)
 
 class DispatchTests(unittest.TestCase):
     def request(self):
-        return {'script': "C:/Users/Agent O'Brien/Downloads/helper.ps1", 'sha256': 'a' * 64,
+        return {'script': "C:/Users/Agent O'Brien/Downloads/helper.ps1", 'sha256': 'a' * 64, 'dependencies': [],
                 'parameters': {'Path': "C:/literal/$HOME/O'Brien/a;$(throw)", 'Resume': True, 'Count': 2}}
 
     def test_arguments_are_literals_not_expanded_source(self):
@@ -37,6 +37,44 @@ class DispatchTests(unittest.TestCase):
                        {'unexpected': 'source'}):
             with self.subTest(change=change), self.assertRaises(ValueError):
                 helper.invocation({**self.request(), **change})
+
+    def test_every_dependency_is_checked_before_entry_point(self):
+        request = self.request()
+        request['dependencies'] = [{'path': 'C:/tools/archive reader.py', 'sha256': 'b' * 64},
+                                   {'path': "C:/tools/O'Brien/copy.ps1", 'sha256': 'c' * 64}]
+        code = helper.invocation(request)
+        self.assertEqual(code.count('Pinned Windows dependency checksum mismatch'), 2)
+        self.assertLess(code.rindex('Pinned Windows dependency checksum mismatch'), code.index('& $helper @parameters'))
+        self.assertIn("'C:/tools/O''Brien/copy.ps1'", code)
+
+    def test_build_task_parameter_hashtable_stays_typed_and_literal(self):
+        request = self.request()
+        request['parameters'] = {'Parameters': {'RootName': "$HOME/O'Brien/$(throw)",
+                                               'Resume': True, 'Nested': {'Count': 3}}}
+        self.assertIn("'Parameters' = @{ 'RootName' = '$HOME/O''Brien/$(throw)'; 'Resume' = $true; "
+                      "'Nested' = @{ 'Count' = 3 } }", helper.invocation(request))
+
+    def test_rejects_excessive_or_invalid_nested_parameters(self):
+        nested = {'Value': 'ok'}
+        for _ in range(10):
+            nested = {'Value': nested}
+        for value in (nested, {'bad\nkey': 'value'}, {'Value': [1]}, {'Value': None}):
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                helper.invocation({**self.request(), 'parameters': {'Parameters': value}})
+
+    def test_refuses_missing_invalid_and_duplicate_dependency_contracts(self):
+        request = self.request()
+        del request['dependencies']
+        with self.assertRaisesRegex(ValueError, 'explicit dependencies'):
+            helper.invocation(request)
+        for dependencies in (None, {}, [{'path': 'relative.py', 'sha256': 'b' * 64}],
+                             [{'path': 'C:/reader.py', 'sha256': 'unpinned'}],
+                             [{'path': 'C:/reader.py'}],
+                             [{'path': self.request()['script'].upper(), 'sha256': 'b' * 64}],
+                             [{'path': 'C:/reader.py', 'sha256': 'b' * 64},
+                              {'path': 'c:\\READER.py', 'sha256': 'b' * 64}]):
+            with self.subTest(dependencies=dependencies), self.assertRaises(ValueError):
+                helper.invocation({**self.request(), 'dependencies': dependencies})
 
     def test_request_checks_precede_any_transport(self):
         with tempfile.TemporaryDirectory(prefix='windows-dispatch-test-') as directory:

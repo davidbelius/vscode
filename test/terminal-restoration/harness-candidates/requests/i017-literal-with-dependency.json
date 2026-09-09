@@ -1,0 +1,15 @@
+{
+  "script": "C:/Users/agentuser.DESKTOP-V977O7C/Downloads/test-windows-helper-literal-arguments.ps1",
+  "sha256": "7edbd96cbe6c3dd0e7be9e44ff42295bf053d4bcc02dc7417e27d6f6b8ef008f",
+  "dependencies": [
+    {
+      "path": "C:/Users/agentuser.DESKTOP-V977O7C/Downloads/windows-helper-dependency-fixture.txt",
+      "sha256": "f7da4b81cfa92a2048506ea8ac039033dfbaad238119208aba82985658788e78"
+    }
+  ],
+  "parameters": {
+    "Path": "C:/literal/$HOME/O'Brien/a;$(throw)",
+    "Resume": true,
+    "Count": 2
+  }
+}

@@ -502,8 +502,11 @@ entries consecutive without empty rows; retain blank lines around sections.
 
 Standalone Windows maintenance uses `scripts/invoke-windows-helper.py` with
 the existing candidate manifest and a checksum-pinned JSON request. The request
-contains the absolute staged `.ps1` path, helper SHA256 and literal typed
-parameters. Invoke its absolute Arch path directly; do not reconstruct nested
+contains the absolute staged `.ps1` path, helper SHA256, an explicit pinned
+dependency list (empty for standalone helpers) and literal typed parameters,
+including bounded hashtables for scheduled-build arguments. All private helper
+dependencies are checked before the entry point can mutate state. Invoke its
+absolute Arch path directly; do not reconstruct nested
 Python/PowerShell strings, expand `$HOME`, add a `cd` step or invent timing tools.
 The helper checks input pins before execution and preserves failure status;
 it never retries. Keep full original stdout/stderr, not only summary receipts.

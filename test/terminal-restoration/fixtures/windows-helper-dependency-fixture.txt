@@ -1,0 +1,1 @@
+Pinned Windows helper dependency fixture v1.
