@@ -24,7 +24,7 @@ before describing absent canvas output. Foreground alone is not a pass.
 ## Qualification
 
 - Docker:9 pixel tests PASS,3 PNG tests explicitly SKIPPED (Pillow absent).
-- ArchSurface:all12 tests PASS, reconfirmed23:42UTC, including actual PNG
+- ArchSurface:all12 tests PASS, reconfirmed during this repair, including actual PNG
   read-only hash, transparency rejection and no-overwrite fixtures.
 - Retained966 mixed round3 and native rapid-close no-input5s PNGs: rectangle
   `(360,625,590,30)` has1545 foreground pixels each, bounds

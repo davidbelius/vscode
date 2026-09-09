@@ -2,6 +2,45 @@
 
 ## Current outermost loop — automatic harness improvement (2026-09-07)
 
+2026-09-09 00:19UTC: same966 Windows full33 run reached10/33 PASS, including
+panel/editor relaunch and all0s/4s/settled reopen-close variants. Missing-PTY
+editor-title case is running. Controller2272167/start37519685 and child2274707/
+start37538277 remain live; no new actual failure/repair cycle. Original-resolution
+editor-relaunch image inspected (SHA570c68ef92378f426884205409d9b79ee78b222a3c749ae6ecd673fec204877c):
+terminal a in editor with full prompt/cursor. Settled-after-second-close image
+inspected (SHA66993301052378ece63d626ac1c90fd7a217a9a836771ee1892ccd8c5826e4a7):
+three panel rows, full active prompt, saved workspace. Exact full names/identities
+passed the case's independent GUI/process assertions; visible truncation of
+long row labels is not name loss. Partial evidence resynced without touching
+the active frozen harness/profile. All remaining gates unchanged.
+
+2026-09-09 00:09UTC: same966 Windows full33 run remains LIVE, controller
+2272167/start37519685 and matrixchild2274707/start37538277 revalidated. Six
+explicit cases PASS: packaged server creation, contributed focus, hidden tmux
+client, title/process reattach, restored panel→editor, restored panel relaunch.
+Editor relaunch is running. Hidden-client case completed all3 move/reload/
+normal-close/reopen cycles with one client; no new harness/product failure.
+No OOM/max events; last measured cgroup8.12GB below hard10GiB. The current
+wait is verified against live kernel handles, not merely the status journal.
+
+Partial evidence copied; original-resolution restored-title image inspected
+(SHAc816f33ff6ad2a972d89ffbd3c276e1d78c266be44985e25f847d2cbf2078424),
+custom name/full prompt present. Restored editor roundtrip image inspected
+(SHAe636848ba4624d8f7c4298a887d141c2a96fce694b03200e3fa7bccf51581c46),
+terminal a in editor, full prompt, no panel duplicate. These do not certify
+unrun cases. Full source ancestry/diff rechecked:966 containsf884 and exactly
+the new fix's8 source/test files relative to it.
+
+Supplemental hint/cursor research saved in the contributed-profile upstream
+search note and canonical tooling aef2ae692fb (pushed only Arch mirror).
+Strongest additional candidate is open zoom/DPR PR309165, exact head
+d8d5dd833e7e8ee09744d49865749f650c755b08; NOT tested or established as our
+bug. Issue291679 is explicitly distinguished as process-revival cursor drift.
+No competing resize fix implemented; next direct GUI reduction remains gated
+on current GUI owner finishing. September8 repair total remains21actual+1
+retrospective; no new September9 failure/repair activation so far. Stable focus
+backport, full gates, fresh freestyle and personal handoff remain incomplete.
+
 2026-09-08 23:54UTC: integration966 Windows focused GUI r1 PASS23:52:18,
 187.5s with its own4smoke and cleanup. Controller2268547/start37492904 and
 child2271062 verified gone. Final image reopened at original resolution:
