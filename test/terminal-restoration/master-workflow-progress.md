@@ -2,6 +2,57 @@
 
 ## Current outermost loop — automatic harness improvement (2026-09-07)
 
+2026-09-09 01:53UTC: resumed after repeating the historical counts (that turn
+was no progress). Verified all previous GUI/build processes had ended; no
+duplicate controller was started. The minimal cursor/list test is now RED on
+raw Windows (44→36) and PASS on raw local (44→44), with original final images
+inspected. Both operator controllers/children completed cleanup. Details are
+in `cursor-tab-list-regression.md`; the new case is not in the completed33-case
+integration matrices yet.
+
+First upstream research found credible open PR334344, exact head6343813675e,
+base4e7455b0774, source1.137.0 with different dependency locks from raw1.138.
+Both refs now have clean canonical test branches/worktrees. No own diagnosis
+or production fix yet. Windows taskVSCodeRestoration-Build-pr334344-20260909-r1
+is verified Running (started01:50:12), installing the exact source archive
+SHA02f2ade978f842c3c00ca74f163175c16c71ea1893e2c11fdfb5f19b2f426ad8.
+Matching fresh Arch dependency installation is live in
+`~/src/vscode-upstream-pr334344/src` (tool session60126), with2native jobs and
+2GiB Node heap. Prior inactive966 file-cache pages were advised only, not
+deleted (291077files,0errors); all earlier packages/profiles remain intact.
+
+The shared Windows package configurer gained an explicit pinned version input
+for this PR; its real Windows fixtures PASS, including wrong-version refusal
+and unchanged defaults. Fixture evidence is under VMLOCALAPPDATA
+`vscode-package-fixture-f7df18b1d8fe4dab873537b8d6190719`. This is planned
+version support, not a harness failure/repair activation. September9 actual
+failure/repair counts remain0. Next: exact PR head/base GUI regression before
+own diagnosis/fix; all remaining Insiders/Stable/freestyle/handoff gates stay open.
+
+2026-09-09 01:30UTC: native rawf7 Windows operator r1 confirmed the cursor
+component of the retained hint anomaly without TS, a profile fixture, tmux,
+shell input or process restoration. Ordinary sash drags60/120CSS pixels and
+back preserved column44. Native + revealed the tab list and moved the original
+terminal cursor to36; reselecting it shows the cursor inside the unchanged
+prompt. Physical OS PNGf191d6cc338bb9a651909371ef8f61f7c0b6a43f6bb8b4a3f94226b78c5750c9
+inspected at original resolution. DPR2/cell7.5 unchanged; prompt still fits.
+Evidence and read-only geometry are preserved under
+`evidence/native-cursor-resize-upstream-windows-20260909-r1`. Finish/cleanup
+PASS01:24:43, both controller2351338/start38003182 and child2353766 gone;
+operator success is not product acceptance. Root cause/layer is not yet diagnosed.
+
+Isolated direct-raw test branch `test/terminal-cursor-tab-list-resize-current`
+at0b2d4a45814 contains only the minimal native GUI script,5passing oracle tests,
+and documentation. No production change. It removes exploratory sash drags.
+Fresh Windows raw operator `~/native-cursor-tab-list-upstream-windows-20260909-r1`
+is in smoke, controller2357966/start38092005, child2358041, both live. After
+smoke, run its FROZEN `harness/cursor-tab-list-regression.py RUN_ROOT`, inspect
+the final original image and classify its result, then the local raw control.
+First/second upstream research and diagnosis/fix gates remain required; do not
+implement another fix from a guessed hint/resize mechanism. No September9
+harness failure/repair activation. Full966 local/Windows33 passes remain
+valid but cannot close this newly reduced anomaly or accept a personal handoff.
+
 2026-09-09 01:14UTC:966 full Windows33 PASS01:13:15,4776.6seconds with own
 smoke and final cleanup. Controller2272167/start37519685 and child2274707/
 start37538277 both gone. All33 explicit case passes verified; no harness-failure

@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "release": "insider",
+  "commit": "6343813675e20b24d447862b194e308e78041343",
+  "source_repository": "/home/vscode-patch-agent/src/vscode-insiders-gui-red",
+  "required_commits": ["4e7455b0774a04e794f6316c0ae76071c71e18ed"],
+  "node": "/home/vscode-patch-agent/.local/toolchains/node-v24.18.0-linux-x64/bin/node",
+  "extension_vsix": "/home/vscode-patch-agent/terminal-sessions-native-first-0.22.2.vsix",
+  "extension_sha256": "9e3cdfe008350a9b8c3e00243016a3fa7382a2cfb815ba01aeb5a576e0883b0c",
+  "lanes": {
+    "local": {
+      "client": "/home/vscode-patch-agent/src/vscode-upstream-pr334344/VSCode-linux-x64-control-6343813675/code-oss",
+      "launcher": "/home/vscode-patch-agent/src/vscode-upstream-pr334344/VSCode-linux-x64-control-6343813675/bin/code-oss",
+      "x11_python": "/home/vscode-patch-agent/vscode-stress-tools/bin/python",
+      "display": ":2",
+      "xauthority": "/home/vscode-patch-agent/.Xauthority",
+      "window_title": "Visual Studio Code"
+    },
+    "windows-remote": {
+      "host": "agentuser@10.73.42.138",
+      "key": "/home/vscode-patch-agent/.ssh/vscode-windows-current",
+      "python": "C:/Users/agentuser.DESKTOP-V977O7C/AppData/Local/vscode-terminal-restoration-insiders-test/tools/python-3.13.7-embed-amd64/python.exe",
+      "state_root": "C:/Users/agentuser.DESKTOP-V977O7C/AppData/Local/vscode-terminal-restoration-insiders-test",
+      "app": "C:/Users/agentuser.DESKTOP-V977O7C/AppData/Local/vscode-upstream-pr334344/VSCode-win32-x64/Code - OSS.exe",
+      "staging_root": "C:/Users/agentuser.DESKTOP-V977O7C/Downloads/restoration-harness-runs",
+      "server_install_root": "/home/vscode-patch-agent/.vscode-server-oss-upstream-pr334344",
+      "server_data_dir": "/home/vscode-patch-agent/.vscode-server-oss-upstream-pr334344/.vscode-server-oss",
+      "remote_extensions": "/home/vscode-patch-agent/vscode-insiders-remote-probe21/extensions"
+    }
+  }
+}

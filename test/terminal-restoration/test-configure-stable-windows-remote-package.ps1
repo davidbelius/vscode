@@ -26,6 +26,11 @@ $insiderRoot = Join-Path $env:LOCALAPPDATA $insiderName
 Copy-Item -LiteralPath $root -Destination $insiderRoot -Recurse
 $insiderApp = Join-Path $insiderRoot 'VSCode-win32-x64/resources/app'
 @{version='1.138.0';main='./out/main.js'} | ConvertTo-Json | Set-Content -Encoding ascii (Join-Path $insiderApp 'package.json')
+$prName = $name + '-pr'
+$prRoot = Join-Path $env:LOCALAPPDATA $prName
+Copy-Item -LiteralPath $root -Destination $prRoot -Recurse
+$prApp = Join-Path $prRoot 'VSCode-win32-x64/resources/app'
+@{version='1.137.0';main='./out/main.js'} | ConvertTo-Json | Set-Content -Encoding ascii (Join-Path $prApp 'package.json')
 $originalHash = (Get-FileHash (Join-Path $app 'product.json') -Algorithm SHA256).Hash
 function Expect-Rejection([hashtable]$Parameters, [string]$Message) {
     $rejected = $false
@@ -62,5 +67,16 @@ if ($insiderActual.quality -ne 'insider' -or $insiderActual.version -ne '1.138.0
     $insiderActual.commit -ne $commit -or $insiderActual.serverDataFolderName -ne '.vscode-server-oss' -or
     $insiderActual.serverApplicationName -ne 'code-server-insiders' -or $insiderActual.win32VersionedUpdate -or
     $insiderReceipt.quality -ne 'insider') { throw 'Insiders identity/bootstrap configuration mismatch.' }
-Write-Output "PASS: mismatched build/template/release refusal, unchanged payloads, original backup, BOM-free configuration, repeated-call refusal and explicit Insiders server identity. Evidence: $root"
+$prArgs = $argsMap.Clone(); $prArgs.RootName = $prName; $prArgs.Quality = 'insider'
+Expect-Rejection $prArgs 'release-line candidate'
+$prArgs.ExpectedVersion = '1.136.0'
+Expect-Rejection $prArgs 'release-line candidate'
+if (Test-Path (Join-Path $prRoot 'packaged-product-original.json')) { throw 'Wrong PR version changed metadata.' }
+$prArgs.ExpectedVersion = '1.137.0'
+& $Configurer @prArgs | Out-Null
+$prActual = Get-Content (Join-Path $prApp 'product.json') -Raw | ConvertFrom-Json
+$prReceipt = Get-Content (Join-Path $prRoot 'package-qualified.json') -Raw | ConvertFrom-Json
+if ($prActual.version -ne '1.137.0' -or $prActual.quality -ne 'insider' -or
+    $prActual.commit -ne $commit -or $prReceipt.version -ne '1.137.0') { throw 'Explicit upstream PR version mismatch.' }
+Write-Output "PASS: mismatched build/template/release refusal, unchanged payloads, original backup, BOM-free configuration, repeated-call refusal, explicit Insiders server identity and pinned upstream PR version. Evidence: $root"
 exit 0

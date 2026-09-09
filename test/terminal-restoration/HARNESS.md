@@ -196,6 +196,13 @@ commit/version before mutation. Insiders declares `.vscode-server-oss` and
 suite checks both release lines and rejects an implicit Stable/Insiders mismatch.
 Do not substitute unverified inline product edits for this shared configurer.
 
+For an upstream PR on an older Insiders revision, pass `-ExpectedVersion` read
+from that exact source commit (for example `1.137.0` for PR334344). Omission
+retains the maintained release defaults; a wrong explicit version is rejected
+before any metadata backup or mutation. The real Windows fixtures cover this
+control. It does not authorize reusing dependencies from a different revision:
+install the PR's lockfiles, test its exact head and base, and record both results.
+
 ## Build-output qualification
 
 For a new test-only sparse linked worktree in the canonical workspace repo,

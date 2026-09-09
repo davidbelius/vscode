@@ -4,7 +4,8 @@ param(
     [Parameter(Mandatory=$true)][ValidatePattern('^[a-f0-9]{40}$')][string]$ExpectedCommit,
     [Parameter(Mandatory=$true)][string]$OfficialProductJson,
     [Parameter(Mandatory=$true)][ValidatePattern('^[a-f0-9]{64}$')][string]$OfficialProductSha256,
-    [ValidateSet('stable', 'insider')][string]$Quality = 'stable'
+    [ValidateSet('stable', 'insider')][string]$Quality = 'stable',
+    [ValidatePattern('^1\.[0-9]+\.[0-9]+$')][string]$ExpectedVersion
 )
 $ErrorActionPreference = 'Stop'
 $root = Join-Path $env:LOCALAPPDATA $RootName
@@ -19,8 +20,8 @@ if ((Get-Content (Join-Path $root 'build-ready.json') -Raw | ConvertFrom-Json).s
 }
 $product = Get-Content $productPath -Raw | ConvertFrom-Json
 $packageJson = Get-Content (Join-Path $app 'package.json') -Raw | ConvertFrom-Json
-$expectedVersion = if ($Quality -eq 'insider') { '1.138.0' } else { '1.135.0' }
-if ($product.commit -ne $ExpectedCommit -or $packageJson.version -ne $expectedVersion) {
+if (!$ExpectedVersion) { $ExpectedVersion = if ($Quality -eq 'insider') { '1.138.0' } else { '1.135.0' } }
+if ($product.commit -ne $ExpectedCommit -or $packageJson.version -ne $ExpectedVersion) {
     throw 'Actual package identity is not the expected maintained release-line candidate.'
 }
 if (Get-CimInstance Win32_Process -Filter "Name='Code - OSS.exe'" |
@@ -48,7 +49,7 @@ $targetVsda = Join-Path $app 'node_modules/vsda'
 if (!(Test-Path $sourceVsda -PathType Container)) { throw 'Official compatibility module is missing.' }
 Copy-Item $productPath $backup
 $compat.commit = $ExpectedCommit
-$compat | Add-Member -NotePropertyName version -NotePropertyValue $expectedVersion -Force
+$compat | Add-Member -NotePropertyName version -NotePropertyValue $ExpectedVersion -Force
 $compat.quality = $Quality
 if ($Quality -eq 'insider') {
     $compat | Add-Member -NotePropertyName serverDataFolderName -NotePropertyValue '.vscode-server-oss' -Force
