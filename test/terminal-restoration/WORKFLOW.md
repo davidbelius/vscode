@@ -24,6 +24,39 @@ This file records the working rules and conventions for the VS Code terminal-res
 - The modified extension source is `/workspace/terminal-sessions_repo`.
 - Treat VS Code behavior and Terminal Sessions behavior as separate layers. Diagnose the VS Code layer without the extension whenever possible.
 
+## Host disk-space floor
+
+Standing user instruction, September 9, 2026: **never let ArchSurface's free
+disk space fall below 100 GB during the master workflow**. Use the slightly
+stricter **100 GiB (107,374,182,400 bytes)** as the operational floor.
+
+- Measure filesystem space available to the unprivileged account, not space
+  including root's reserved blocks. Use `df -B1` on the actual source, build,
+  package, cache and evidence destinations. Count a shared filesystem only
+  once; the container's `/workspace` and ArchSurface's home directory currently
+  use the same host filesystem. This is host filesystem availability, not a
+  per-container allocation or the sum of unrelated/unmounted disks.
+- Before downloads, archive extraction, dependency installation, worktree or
+  package copies, builds and tests, budget their peak additional disk usage,
+  including temporary files, retained evidence and rollback copies. Require
+  at least the floor plus that budget plus a 10 GiB safety margin. If the peak
+  is unknown, establish a conservative budget before starting. Never treat
+  a helper's older, smaller minimum-space check as satisfying this rule.
+- The assigned runner must check free space at least every 60 seconds while
+  a space-growing job runs, and before each phase and after copies/installs.
+  Include the disk budget and this monitoring requirement in Terra handoffs;
+  report measured available bytes with resource checkpoints.
+- Warn at 120 GiB. If remaining space cannot cover the floor, outstanding
+  writes and safety margin, do not dispatch more work; safely wind down only
+  scoped workflow jobs before the floor is crossed. Preserve failure evidence
+  and recover space only through verified, authorized cleanup/offloading of
+  unused artifacts. Never delete unique source, active dependencies, profiles
+  or the only evidence/rollback copy to satisfy the floor.
+- Resume only after a fresh measurement covers the floor and next job's
+  complete budget. Report external consumption or unavailable measurements;
+  other host users/processes can consume space independently, so do not claim
+  that these workflow checks reserve capacity or control every host writer.
+
 ## Model routing and test-runner ownership
 
 Standing user instruction, September9,2026: use **GPT-5.6 Terra at medium

@@ -82,6 +82,7 @@ acceptance. Linux → SSH remains user-disabled.
 `2026-09-09 11:46    by W-016      STAGE  `  Independent Insiders d466: same RED-proven acknowledgement fixture applied, production unchanged; fixed-source qualification being prepared. [Candidate](harness-candidates/profile-ack-cleanup-insiders-fix-source.json)\
 `2026-09-09 11:47       TERRA-004  TERRA  `  Independent Insiders d466 source PASS at 11:50:21; 1,200 broad + 10 storage + 6 API checks, 15 upstream pending; cleanup verified. [Evidence](evidence/source-profile-ack-cleanup-insiders-fix-20260909-r1/)\
 `2026-09-09 11:51    by W-017      STAGE  `  Read-only disk audit: 189 GiB under src; three older roots total 56.6 GiB, current donor protected, unique old commit/diff require preservation; no deletion. [Audit](archsurface-source-disk-audit-20260909.md)\
+`2026-09-09 12:05:38    W-018      POLICY `  Added 100 GiB ArchSurface free-space floor, peak-write budget and 60-second monitoring; host and container both report about 301 GB available. [Rules](HARNESS.md)\
 ## Accounting and upkeep
 Through H-030: **30 formal repair sessions** (Sep 7: 3, including adoption;
 Sep 8: 21; Sep 9: 6), plus **one retrospective missed trigger**. Retries within

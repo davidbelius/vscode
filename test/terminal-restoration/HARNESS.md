@@ -75,6 +75,17 @@ the recurrence and real Session0/cache/subprocess/HTTPS plus GUI qualification.
 S4U does not establish authenticated network or encrypted-file access.
 Recheck free disk space after copying/installing packages and before starting
 a GUI run; an older pre-install sample does not satisfy the evidence-space gate.
+Standing September 9 rule: preserve at least **100 GiB available on ArchSurface**
+(a conservative interpretation of the user's 100 GB floor). Before any
+space-growing operation, require that floor plus its peak additional writes
+and a 10 GiB safety margin; warn at 120 GiB. The assigned runner checks actual
+destination filesystems before each phase, after copying/installing and at
+least every 60 seconds during active jobs. Stop dispatch and safely wind down
+scoped jobs if the remaining budget is unsafe; preserve evidence and use only
+verified, authorized cleanup/offloading before resuming. Include this budget
+and monitoring in each Terra handoff. Legacy helper minimum-space checks are
+not sufficient for this stronger workflow gate. See `WORKFLOW.md`, "Host
+disk-space floor", for scope, shared-filesystem accounting and safety rules.
 
 In the canonical Git repo these files live directly in
 `test/terminal-restoration`; from that directory omit the `scripts/` prefix
