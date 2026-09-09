@@ -68,6 +68,10 @@ regression. Both final records/captures are preserved in workspace evidence.
 
 First upstream research is in `cursor-tab-list-upstream-search-20260909.md`.
 PR334344 is a credible remote-resize candidate, with a different reported
-trigger; its exact head and base must be tested before an own fix. No separate
+trigger. Its exact head now passes locally and reproduces the same44→36 RED
+on Windows (03:03:29UTC, original physical image inspected), so it does not
+resolve this regression. Exact base controls are still running; see the search
+note for package identities, capture hashes and retained failed harness attempt.
+No separate
 diagnosis/fix branch yet. Repeat research after diagnosis. Linux → Remote SSH
 remains user-disabled.
