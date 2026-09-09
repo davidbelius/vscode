@@ -2,6 +2,24 @@
 
 ## Current outermost loop — automatic harness improvement (2026-09-07)
 
+2026-09-09 01:14UTC:966 full Windows33 PASS01:13:15,4776.6seconds with own
+smoke and final cleanup. Controller2272167/start37519685 and child2274707/
+start37538277 both gone. All33 explicit case passes verified; no harness-failure
+markers in case command logs. Final evidence copied to workspace, original
+host profiles preserved. Profile-dropdown normal-reopen original screenshot
+inspected: three panel rows and complete prompt, SHA8741f00c1e61736417381f216cb249a93cf4730caa81941a6c10daa86e156a36.
+Exact full names/tmux identities pass independent assertions. Cases without
+success PNGs are not claimed manually image-inspected. Full LOCAL33 is already
+PASS on the same966 candidate. No new September9 repair/product failure.
+
+Next native rawf7 Windows operator is STARTING at
+`~/native-cursor-resize-upstream-windows-20260909-r1`, through the shared runner
+with no TS setup/activation. Require its own smoke before real mouse/keyboard
+width-change investigation of the retained hint/cursor observation. Do not
+conflate this remaining anomaly with the separately fixed focus race or the
+corrected blank-panel inspection error. No Stable focus branch or personal
+replacement yet; remaining Stable/freestyle/exact-handoff gates stay open.
+
 2026-09-09 00:49UTC: resumed after the historical-count repeat answer
 (answer-only/no workflow progress). Revalidated the SAME full Windows966
 controller2272167/start37519685 and child2274707/start37538277 against live

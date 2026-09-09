@@ -60,7 +60,7 @@ This file records the working rules and conventions for the VS Code terminal-res
 - Do not develop a new fix directly on the combined Stable branch.
 - Preserve diagnosis branches as evidence, but do not merge diagnosis logging into fix or integration branches.
 
-### Current acceptance checkpoint (2026-09-08)
+### Current acceptance checkpoint (2026-09-09)
 
 The twenty-fix inventory below records the September 6 accepted baseline;
 it is historical, not the complete current candidate inventory. Consult
@@ -75,12 +75,14 @@ and `master-workflow-progress.md` for pinned candidate/evidence updates.
 - New independent candidate: `fix/contributed-terminal-profile-focus-current`
   (`8241f4027d6d00e2f5b7886b8276c24d9fe9160d`), based directly on raw Insiders.
   Its test and diagnosis branches are retained separately. Raw Windows GUI RED
-  is established without Terminal Sessions; source/local fix checks pass.
+  is established without Terminal Sessions; source and both enabled focused
+  GUI fix checks pass.
 - Pending 26-fix combination:
   `integration/terminal-restoration-contributed-profile-focus-current`
   (`966d68056426fd743750419c9b876f13e4422486`). Source/package/local focused
-  checks pass, including the full33-case local matrix at23:21UTC; Windows
-  independent/integration validation remains pending.
+  checks pass, including full33-case local (September8 23:21UTC) and Windows
+  RemoteSSH (September9 01:13:15UTC) matrices with final cleanup. The separate
+  retained hint/cursor observation remains unresolved before release progression.
   No Stable backport of this new fix is accepted or authorized to skip gates.
 - Linux → Remote SSH remains SKIPPED (user-disabled). Both currently enabled
   lanes, the fresh Windows freestyle round, and exact personal handoff remain

@@ -94,12 +94,20 @@ Windows integration focused GUI r1 PASS23:52:18 including its own4smoke and
 cleanup; both exact newly created rows selected with keyboard focus. Final
 original-resolution image SHA256
 `df73d51bc44e1be8a81b1eab3d7783d26e5284aef6c19ca55eb909895ba25f38`.
-Full33 Windows r1 is running; no full Windows pass is claimed. The independent branch
-remains based directly on raw1512.
+Full33 Windows r1 PASS September9 01:13:15UTC,4776.6seconds, including own
+smoke, frozen-input verification and scoped cleanup. Controller2272167/
+start37519685 and child2274707/start37538277 verified gone. All33 explicit
+case passes and no command-log harness-failure markers; evidence copied under
+`evidence/contributed-profile-focus-integration-full-windows-20260908-r1`.
+The profile-dropdown close/reopen original screenshot was inspected: three
+panel rows and a complete prompt, SHA256
+`8741f00c1e61736417381f216cb249a93cf4730caa81941a6c10daa86e156a36`.
+Full exact-name/session assertions passed separately from the visibly truncated
+row labels. The independent branch remains based directly on raw1512.
 
 ## Gates still open
 
-Integration full Windows GUI and hint/cursor observation; then independent Stable
+Resolve the hint/cursor observation; then independent Stable
 backport and corresponding matrices. The separate initial-hint/resize overlap
 remains unresolved, including its upstream PR gate. Fresh Windows freestyle
 and exact personal installer/launcher tests must pass before handoff. No personal

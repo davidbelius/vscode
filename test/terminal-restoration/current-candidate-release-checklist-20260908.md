@@ -21,7 +21,10 @@ combines only that fix andf884. Source1259Electron/15pending+11storage+6API,
 Linux desktop/server package and local focused GUI checks pass. The full33-case
 local matrix passed23:21:09. Its Windows package passed23:26:21, configuration
 passed23:45:23, focused GUI PASS23:52:18. Windows integration full33 matrix
-is running and remains required before Stable backport; no new Stable focus branch yet. The
+PASS September9 01:13:15UTC,4776.6seconds, including its own smoke and final
+cleanup; controller2272167/start37519685 and child2274707 are gone. Evidence:
+`evidence/contributed-profile-focus-integration-full-windows-20260908-r1`.
+There is no new Stable focus branch yet. The
 separate hint/prompt-resize observation and its candidate-PR gate remain open.
 These updates supersede the table's identity only for the new pending Insiders
 iteration;50fa is still the last complete Stable inner-matrix candidate, not a
