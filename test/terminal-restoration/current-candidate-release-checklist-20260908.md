@@ -26,6 +26,16 @@ cleanup; controller2272167/start37519685 and child2274707 are gone. Evidence:
 `evidence/contributed-profile-focus-integration-full-windows-20260908-r1`.
 There is no new Stable focus branch yet. The
 separate hint/prompt-resize observation and its candidate-PR gate remain open.
+September9 reduction: `test/terminal-cursor-tab-list-resize-current` now contains
+an unchanged native GUI regression that fails on raw Windows→RemoteSSH44→36
+and passes locally44→44, without Terminal Sessions, tmux, a test extension,
+typing or restoration. Exact PR334344 head6343813675e also fails on Windows
+and passes locally; its base4e7455b0774 passes locally and its Windows control
+is still pending. No own cursor diagnosis/fix or new Stable backport yet.
+See `cursor-tab-list-regression.md` and
+`cursor-tab-list-upstream-search-20260909.md` for original captures and hashes.
+The33-case integration passes do not cover or resolve this new regression;
+it must enter the full matrix before final release/freestyle acceptance.
 These updates supersede the table's identity only for the new pending Insiders
 iteration;50fa is still the last complete Stable inner-matrix candidate, not a
 final accepted personal installation.
