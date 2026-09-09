@@ -2,6 +2,43 @@
 
 ## Current outermost loop — automatic harness improvement (2026-09-07)
 
+2026-09-09 08:06UTC: Windows full r1 now passes cursor plus21 dispatcher
+cases (22/34), including all3 Terminal Sessions hard-evolving restarts. The
+normal-close evolving case is running under the same live owner. Original
+round1/round3 hard-restart frames were inspected with explicit native output
+hints: panel workspace#1, editor workspace#3/#2 then added#4, complete prompts,
+no misplaced duplicate. SHA256 values4b56bc128e56fec527384439a48980c2c1d62728499df9ded9a2098d139f76cf
+and3bcf17ed189e1d87f00bff1913e3f4fe0ba6c87f1aaa0871922edd59be0f9e58.
+Partial artifacts/logs are copied to workspace. Established Git-environment
+warning icons remain visible; they are not lost names or a new observation.
+No new product or harness failure. Remaining Windows cases, cleanup, Stable
+backports, both Stable GUI gates, fresh freestyle and exact handoff are pending.
+
+2026-09-09 08:04UTC: the inactivef884 server output is now removed only after
+verified recoverable archival; see package-archive-recovery-20260908.md for the
+exact target/hash and inspection limitations. Archive retained in the original
+parent; free space2.7GiB. Current Windows controller2572931/dispatcher2575868
+remain live, in the third hard-evolving Terminal Sessions restart round, with
+no test failure. First two round topology screenshots now exist for inspection.
+No new Stable branch or package, and no user-profile change.
+
+2026-09-09 08:01UTC: resumed after the requested historical-count repeat
+(answer-only, no workflow progress). Revalidated existing Windows full r1:
+controller2572931/start40124284 and dispatcher2575868/start40141969 are LIVE.
+Cursor plus20 dispatcher cases pass (21/34), including all3 mixed-ID repeats;
+Terminal Sessions hard evolving is running. No replacement GUI owner started.
+The unchanged50fa Stable integration cache copy is also live in Session0,
+taskVSCodeRestoration-Prepare-Stable27-20260909-r1, Robocopy10376/parent18352;
+see the Stable preparation note. It is not a backport or build. No new actual
+test failure or repair activation; counts remain12 failed attempts/3 cycles.
+The inactivef884 server packaging control passed physical/owner/no-portable-
+data/commit/executable-use checks. A single-worker low-priority recovery
+archive and comparison are running; no directory has been removed yet.
+Only about2.1GiB was free before this operation. Current packages, installed
+servers, profiles and source history remain untouched. Remaining Windows,
+independent Stable, integration, freestyle and exact personal-handoff gates
+stay open.
+
 2026-09-09 07:36UTC: Windows full r1 controller2572931/start40124284 and
 dispatcher2575868/start40141969 remain identity-checked LIVE. Thirteen main
 cases plus cursor pass (14/34 checks), through all3 reopen-close timings,

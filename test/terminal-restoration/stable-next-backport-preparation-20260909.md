@@ -1,7 +1,8 @@
 # Pending Stable backport preparation — September9, 2026
 
-This is read-only preparation while the27-fix Insiders Windows full GUI matrix
-runs. It is not a Stable branch, a backport, or acceptance of a new Stable build.
+This began as read-only preparation while the27-fix Insiders Windows full GUI
+matrix runs. The unchanged Windows cache copy below is now also running; it
+is not a Stable branch, a backport, or acceptance of a new Stable build.
 Do not implement either pending backport before both enabled Insiders full
 matrices pass. The local34-check integration gate passed07:02:06UTC; the
 Windows counterpart remains pending in
@@ -62,6 +63,35 @@ avoid duplicating the entire dependency cache. Validate/declare exact inactive
 donors, use scoped cache advice and the read-only heap plan, and respect the
 hard10GiB account limit. All current Insiders sources/outputs and the active
 Windows matrix must remain untouched.
+
+## Unchanged Windows integration cache copy — started07:45:12UTC
+
+Task `VSCodeRestoration-Prepare-Stable27-20260909-r1` copies only the existing
+50fa source/dependency cache from `%LOCALAPPDATA%/vscode-stable-verified-backports-current/src`
+to the new `%LOCALAPPDATA%/vscode-stable-terminal-tab-list-integration/src`.
+The source build-ready receipt and three lockfile hashes match canonical50fa.
+Destination/task/log were absent before creation. No source overlay, new Stable
+branch, compilation or packaging is authorized by this copy.
+
+The shared `copy-windows-build-cache.ps1` has SHA256
+`49cb99c55325bca962f9c64cd0e837c98a7cdc39f7b9c9ecc590c24a7186cf86`;
+the S4U task wrapper has SHA256
+`47345f78aead2c2e4150502f1fb5ac499dd48692196bbd43a445e99ea08dd8b1`.
+Both VM copies matched before dispatch. Absolute root-output exclusions retain
+installed dependency runtime folders. The copy uses Session0 and does not own
+or focus the interactive GUI desktop.
+
+At07:59UTC the task was Running and the original Robocopy process10376,
+parent18352, was live in Session0 with creation epoch1788939913371 and about
+4.2GB transferred. Its quiet log is not a stopped-task signal. Observe this
+same task with `query-windows-build-task.ps1`; do not launch another copy.
+Log: `C:/Users/agentuser.DESKTOP-V977O7C/Downloads/stable27-cache-copy-20260909-r1.log`.
+Completion is not yet established. After the Insiders gates pass, source
+preparation must use the exact new canonical archive/manifest and verify the
+changed files. This integration cache is not a clean raw-Stable independent
+source tree: merely overlaying an independent archive could leave baseline
+files that are absent from that archive. Resolve and verify such differences
+explicitly before qualifying an independent candidate.
 
 ## Personal handoff remains separate
 

@@ -1,5 +1,25 @@
 # Recoverable inactive-package archival — September8, 2026
 
+## Inactivef884 server output archived — September9,08:03UTC
+
+Removed only `vscode-reh-linux-x64-control-f884968bbe` beneath
+`/home/vscode-patch-agent/src/vscode-restored-terminal-relaunch-test`.
+Its product commit wasf884968bbeeffc1c7bc850ff14c5b2d1a0393ce7, and the exact
+physical path, ownership, absence of portable data and repeated executable
+`fuser` checks passed. Single-worker low-priority compression and repeated full
+tar ACL/xattr comparisons passed before removal. An optional broader open-file
+probe could not run: `lsof` is absent, and `/proc/8469/cwd` is protected (that
+PID is the user's systemd). These observation limitations are not represented
+as complete process-tree inspections; the executable-use guard passed.
+
+The read-only recovery archive remains in that same parent:
+`vscode-reh-linux-x64-control-f884968bbe.tar.zst`,239862368bytes,
+SHA256`d99614a1c2d8353280583a6bf32451274457f7a601813098bedb59454bd428a9`.
+It replaces778MiB of unpacked historical packaging output; free space is now
+about2.7GiB. The installed servers, currente2db package, source and profiles
+were untouched; the sole Windows matrix continued. Restore only to an absent
+original target after hash/space checks, using the ACL/xattr tar procedure.
+
 ## Recovery-location update for966 controls — September9,07:07UTC
 
 The two966 archives in the following sections now live on the Windows VM at
