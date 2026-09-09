@@ -45,13 +45,16 @@ not a fictitious stopped build. Its plain-string JSON avoids PowerShell
 provider-metadata expansion. Run `test-query-windows-build-task.ps1` on Windows
 when changing this observation boundary.
 
-Background build/copy tasks use `start-windows-build-task.ps1` with an explicit
-hidden console. A visible elevated PowerShell console can take foreground
-ownership from the normal-privilege GUI worker and prevent both input and
-scoped GUI cleanup. Preserve the failed attempt; do not replay input blindly.
+Background build/copy tasks use `start-windows-build-task.ps1` with S4U logon
+on a non-interactive desktop. A hidden elevated console can still take
+foreground ownership on an interactive desktop and prevent both input and
+scoped GUI cleanup; hiding alone was insufficient. GUI launch/input tasks
+remain interactive. Preserve failed attempts; do not replay input blindly.
 Use `inspect-windows-input-desktop.py` in a one-shot interactive pythonw task
 for input-free ownership diagnosis. See `harness-background-console-20260909.md`
-for the regression, real qualification status and retained evidence.
+for the original evidence and `harness-repair-cycle-20260909-0535.md` for
+the recurrence and real Session0/cache/subprocess/HTTPS plus GUI qualification.
+S4U does not establish authenticated network or encrypted-file access.
 Recheck free disk space after copying/installing packages and before starting
 a GUI run; an older pre-install sample does not satisfy the evidence-space gate.
 
@@ -455,6 +458,36 @@ Lookup is bounded and records the current query and visible labels in
 `*-command-palette-state.json`; ambiguous/missing targets and observation
 errors remain harness failures. See `harness-command-palette-repair-20260908.md`
 for the automatic repair-cycle evidence and qualification status.
+
+### Terminal-list cursor regression in full runs
+
+The common runner now schedules `native-cursor-tab-list` before the existing
+comprehensive dispatcher in every full run. It is also selectable with
+`--mode focused --case native-cursor-tab-list`. Full acceptance therefore
+requires this native GUI gate as well as all33 existing dispatcher cases.
+The action sequence and cursor oracle remain byte-identical to the independently
+established regression (`cursor-tab-list-regression.py`, SHA256e0518419495ad056d94094fdfa67070f64e8de15931c691c2e2bc57ace31460b).
+
+It uses the existing operator actor, frozen mouse/keyboard helpers and scoped
+cleanup. A nested case directory retains real native-only preflight facts,
+without overwriting the parent's extension-dependent full-matrix preflight.
+No Terminal Sessions payload is read or exported for this case. A clean actor
+exit cannot erase a regression RED; input/cleanup failures cannot count as a
+pass. The parent controller retains the same shared matrix lock and Windows
+tasks; no second runner, mutable snapshot or concurrent GUI is created.
+
+Boundary tests now total106 and pass in Docker/ArchSurface; cursor-oracle5 and
+operator-protocol11 tests also pass. Automatic local qualification
+`cursor-automatic-fix-local-20260909-r1` passed05:30:36UTC, including its own
+smoke, unchanged44→44 cursor assertion and cleanup. Original final image was
+inspected, SHA256f7fd0e64b85b3df3cacc879483a2cec213d2569f22cb7f34769231376973f215.
+Parent/native preflight separation and absence of a TS adapter payload are
+verified in the real run. Windows raw r2 reproduced44→36 and cleaned up05:47:51;
+independent fix r1 passed44→44 and cleaned up05:53:04, both with their own smoke.
+Original physical PNGs were inspected: raw SHA256d0501d8b27537282c0c015b7664e554b97ef23618dc1a669de46bdcdf67bfab8,
+fixed SHA256f1f724663ac58a263c90177ef345b35a8d2736d17087027e656b56df85875cfb.
+The first Windows attempt's foreground failure remains recorded in repair0535;
+it is not a cursor result. These focused gates are not full product acceptance.
 
 Single-terminal toolbar text, panel-list labels and editor labels have
 different DOM structures. `visibleTerminalLabels` reads the actual renderer,

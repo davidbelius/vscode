@@ -44,6 +44,7 @@ class HarnessTests(unittest.TestCase):
             ('smoke', (), None, False), ('operator', (), None, False),
             ('operator', (), 'terminal-sessions', True),
             ('focused', ('native-contributed-profile-focus',), None, False),
+            ('focused', ('native-cursor-tab-list',), None, False),
             ('focused', ('packaged-server-create-process', 'native-hidden-tmux-client'), None, False),
             ('focused', ('native-hidden-tmux-client', 'terminal-sessions-hard-evolving'), None, True),
             ('focused', ('unknown-case',), None, True),
@@ -491,6 +492,66 @@ class HarnessTests(unittest.TestCase):
                                   os.environ.copy(), self.root, journal, timeout=5)
         self.assertEqual(status, 7)
         self.assertEqual(harness.read_json(self.root / "status.json")["status"], "unresolved_failure")
+
+    def test_cursor_case_is_mandatory_in_full_and_explicit_in_focused(self):
+        for mode, cases, expected in (
+            ('full', (), True), ('focused', ('native-cursor-tab-list',), True),
+            ('focused', ('native-hidden-tmux-client',), False), ('smoke', (), False),
+            ('operator', (), False), ('preflight', (), False),
+        ):
+            with self.subTest(mode=mode, cases=cases):
+                self.assertEqual(runner.cursor_case_requested(mode, cases), expected)
+
+    def test_cursor_outcome_distinguishes_product_and_input_failures(self):
+        self.assertEqual(runner.cursor_result_status(0, {'status': 'passed'}), 0)
+        self.assertEqual(runner.cursor_result_status(1, {'status': 'unresolved_failure', 'type': 'AssertionError'}), 1)
+        self.assertEqual(runner.cursor_result_status(1, {'status': 'unresolved_failure', 'type': 'InfrastructureError'}), 2)
+        for code, record in ((0, {}), (0, {'status': 'unresolved_failure'}), (1, {'status': 'passed'})):
+            with self.subTest(code=code, record=record), self.assertRaises(harness.InfrastructureError):
+                runner.cursor_result_status(code, record)
+
+    def test_cursor_case_retains_full_facts_but_uses_native_only_adapter(self):
+        scripts = self.root / 'frozen'
+        scripts.mkdir()
+        harness.write_json(self.root / 'preflight.json', {'terminal_sessions_required': True})
+        native_facts = {'terminal_sessions_required': False, 'extension': None}
+        with patch.object(runner, 'preflight', return_value=native_facts) as check, \
+                patch.object(runner, 'run_stage', return_value=0) as stage:
+            result = runner.run_native_cursor_case(self.config, 'local', scripts, self.root, harness.Journal(self.root))
+        self.assertEqual(result, 0)
+        check.assert_called_once_with(self.config, 'local', scripts, require_terminal_sessions=False)
+        case_root = self.root / 'native-cursor-tab-list'
+        self.assertEqual(harness.read_json(case_root / 'preflight.json'), native_facts)
+        self.assertTrue(harness.read_json(self.root / 'preflight.json')['terminal_sessions_required'])
+        env = stage.call_args.args[2]
+        self.assertNotIn('VSCODE_TEST_EXTENSION_VSIX', env)
+        self.assertEqual(env['VSCODE_TEST_MODE'], 'operator')
+        self.assertEqual((case_root / 'harness').resolve(), scripts)
+
+    def test_clean_operator_cannot_erase_regression_red(self):
+        result = runner.run_stage('operator-red', [sys.executable, '-c', 'pass'],
+                                  os.environ.copy(), self.root, harness.Journal(self.root), timeout=5,
+                                  on_started=lambda child, env: 1)
+        self.assertEqual(result, 1)
+        self.assertEqual(harness.read_json(self.root / 'status.json')['status'], 'unresolved_failure')
+
+    def test_operator_cleanup_failure_cannot_become_a_scenario_pass(self):
+        result = runner.run_stage('operator-cleanup', [sys.executable, '-c', 'raise SystemExit(2)'],
+                                  os.environ.copy(), self.root, harness.Journal(self.root), timeout=5,
+                                  on_started=lambda child, env: 0)
+        self.assertEqual(result, 2)
+        self.assertEqual(harness.read_json(self.root / 'status.json')['status'], 'infrastructure_failure')
+
+    def test_operator_callback_receives_owned_environment_and_reaps_on_failure(self):
+        children = []
+        def fail(child, env):
+            children.append(child)
+            self.assertIn(runner.OWNER_ENV, env)
+            raise harness.InfrastructureError('deliberate callback failure')
+        with self.assertRaisesRegex(harness.InfrastructureError, 'deliberate callback failure'):
+            runner.run_stage('operator-callback', [sys.executable, '-c', 'import time; time.sleep(20)'],
+                             os.environ.copy(), self.root, harness.Journal(self.root), timeout=5, on_started=fail)
+        self.assertIsNotNone(children[0].poll())
 
     def test_observation_failure_retains_infrastructure_status(self):
         code = runner.run_stage("lost-observer", [sys.executable, "-c", "raise SystemExit(2)"],

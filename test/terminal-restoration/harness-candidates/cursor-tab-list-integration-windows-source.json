@@ -1,0 +1,14 @@
+{
+  "rootName": "vscode-terminal-tab-list-integration",
+  "cacheRootName": "vscode-contributed-profile-focus-integration",
+  "copyTask": "VSCodeRestoration-Prepare-e2db3a-20260909-r1",
+  "commit": "e2db3a2bc771fab9264e42e8dac669369c65b6fb",
+  "cacheCommit": "966d68056426fd743750419c9b876f13e4422486",
+  "archiveName": "vscode-terminal-tab-list-integration-windows.tar.gz",
+  "archiveSha256": "ccd853beac31d3238aff5be81c4a010378c998f1c1eb846f5d4233f275d41589",
+  "builderSha256": "5a7b61490a3559e46fe7742fc5e701084bc25adb6dd487e100081c625bb8e27d",
+  "changedFileSha256": {
+    "src/vs/workbench/contrib/terminal/browser/terminalTabbedView.ts": "4ec74b026df6cf3bfe9de397cd3153d7b82049296bded62d79df4fe23d1a406e",
+    "src/vs/workbench/contrib/terminal/test/browser/terminalTabbedView.test.ts": "1d5f0dd98781f30900918c0f4205c0c45fc2d7fbcfa0406c7a733f1da904fbb2"
+  }
+}

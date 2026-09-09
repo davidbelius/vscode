@@ -32,8 +32,14 @@ and passes locally44→44, without Terminal Sessions, tmux, a test extension,
 typing or restoration. Exact PR334344 head6343813675e also fails on Windows
 and passes locally; its base4e7455b0774 also passes locally and fails on Windows.
 The candidate-PR check is complete: PR334344 does not fix this regression.
-Separate cursor diagnosis branch now starts at966; no own cursor fix or new
-Stable backport yet.
+Separate cursor diagnosis branch starts at966. The causal Readline issue is
+confirmed by exact parent/head shell controls and a Windows GUI pass with the
+private upstream-fixed library. No system library was changed. A new independent
+VS Code mitigation avoids the unnecessary transient equal-split resize:
+`fix/terminal-tab-list-transient-resize-current`, tested commit
+bea1e03ff38b1e09c1869432e83aac9bdc0a88b2. Its source gate and local packaged GUI
+pass; Windows build/GUI are pending. No cursor integration or new Stable
+backport is accepted. See`terminal-tab-list-transient-resize-fix.md`.
 See `cursor-tab-list-regression.md` and
 `cursor-tab-list-upstream-search-20260909.md` for original captures and hashes.
 The33-case integration passes do not cover or resolve this new regression;

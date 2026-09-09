@@ -2,6 +2,63 @@
 
 ## Current outermost loop — automatic harness improvement (2026-09-07)
 
+2026-09-09 05:57UTC: resumed after the count-answer turn (no goal progress).
+Independentbea1 automatic Windows GUI PASS44→44, final cleanup05:53:04;
+controller2474422/start39658581 and child gone. Original physical fixed/raw
+PNGs inspected: full prompt/correct cursor versus known44→36 raw RED. Both
+controls use native input and no Terminal Sessions. Repair0535 QUALIFIED:
+actual S4U probe r2 Session0 parent/child/cache/HTTPS200 ran05:48:12–05:53:12,
+overlapping the complete fixed GUI run; task Ready/result0. See repair note.
+No new actual harness failure; totals11attempts/3formal cycles today.
+
+Windowsbea1 package configuration was completed05:49:05, verified exact
+1.138.0/commit and unchanged payload hashes. Local/source independent gates
+also pass. Next: commit evidence, combine the independent fix with966 in a
+new canonical Insiders integration branch, then its source/package/full34
+enabled GUI gates. Stable/backport/freestyle/personal gates remain open.
+Disk1.1GiB requires recoverable inactive-package archival before new builds;
+only two validated inactive f884/8241 desktop controls are being archived.
+
+2026-09-09 05:42UTC: automatic repair0535 OPEN. Raw Windows automatic cursor
+r1 failed during smoke05:32:23 and cleanup05:32:43, before the regression.
+Read-only desktop observation proves the background build's elevated hidden
+console7356 still owned the foreground (`npm ls`). Same mechanism as the
+claimed03:04 repair: immediate recurrence trigger,11actualattempts/3formal
+activations today.106 runner tests and automatic local cursor PASS remain
+valid, but Windows/full qualification is incomplete. See repair0535.
+
+Windowsbea1 build completed05:35:49, Ready/0. Exact failed desktop cleaned
+using original frozen tasks once its interfering build console exited;
+tasks removed, failure not relabeled. S4U wrapper candidate passes the real
+Windows boundary fixture after an expected old-wrapper RED. A real Session0,
+subprocess/cache/HTTPS coexistence probe is starting; do not resume product
+gates on the mocked scheduler fixture alone. No user profile or Stable change.
+
+2026-09-09 05:28UTC: independentbea1 local GUI PASS44→44, original screenshot
+inspected; normal close/finish completed05:20:07 and both processes gone.
+Windows build task remains Running, progressing through packaging after the
+desktop bundle completed. No Windows package/GUI pass yet. Server package
+PASS05:15:36 and new scoped installation/version checks passed.
+
+The unchanged cursor reproducer is now wired into the shared full runner as
+a required stage before the existing33-case dispatcher. Native-only preflight
+and actor cleanup remain separate from the full matrix's TS facts.106 boundary
+tests PASS Docker/Arch, plus5 cursor and11 protocol tests. Fresh automatic
+local qualification is starting; do not count unit tests as GUI qualification.
+No actual failed attempt or repair activation added. Prior PR archives moved
+to the Windows VM with hash verification; exact Arch copies removed, recoverable
+there. Disk1.3GiB. No integration or Stable/personal installation changed.
+
+2026-09-09 05:14UTC: independentbea1 Linux desktop package PASS05:12:12,
+actual1.138.0 commit/entry hashes verified and evidence copied. Workbench hash
+46a20e8baad8c866d4a54e346fb8d9dedbca60be8e80113c81df3537d4f1f5b1.
+Matching server controller2456625 is live after a4096MiB-heap plan passed.
+No GUI is live yet. Windows cache-copy task remains Running; actual robocopy
+PID21988 had read/written7.37GB at05:13:24, not a stopped or restarted build.
+Tooling81f15091ac2 is committed canonically and mirrored to Arch, not GitHub.
+Preserved966 package paths and new canonical Windows source hashes are in
+terminal-tab-list-package-controls-20260909.md. No new failed test attempt.
+
 2026-09-09 05:08UTC: resumed after the requested historical-count answer;
 that answer-only turn made no goal progress. Source r2 is terminal RED at
 04:48:23 with exactly six intended resize-vector assertions,1197PASS/15pending.

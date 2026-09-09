@@ -1,6 +1,33 @@
 # Recoverable inactive-package archival — September8, 2026
 
+## Inactive f884 and8241 controls archived — September9,06:02–06:05UTC
+
+Removed only these inactive desktop directories beneath
+`/home/vscode-patch-agent/src/vscode-restored-terminal-relaunch-test` after
+physical/owner/no-portable-data checks, executable fuser checks and two full
+tar ACL/xattr comparisons. Compression used one low-priority worker.
+
+| Removed directory | Archive bytes | Recovery archive SHA256 |
+| --- | ---: | --- |
+| `VSCode-linux-x64-control-f884968bbe` |395558276|`fa5d356360bc593dd36b59dfce1fb894ae54a734a1bd3b09c27dd49b16aae3a0`|
+| `VSCode-linux-x64-control-8241f4027d` |395314589|`7571aa0964353796033bcfd60b885761bbbae8a036cf91d75708f8dd64a776ee`|
+
+Both `.tar.zst` archives are currently read-only in that same parent; a
+Windows-VM copy is in progress, not yet a verified replacement recovery copy.
+Free space after removal3.4GiB. Existingbea1/966/raw controls, installed servers,
+source history and user/test profiles were not removed. Restore only to an
+absent original target after hash/space checks, using the documented ACL/xattr
+tar extraction procedure. Do not overwrite newer package outputs.
+
 ## Completed PR334344 controls archived — September9,05:03–05:05UTC
+
+Recovery-location update05:18UTC: both archives below were transferred to
+`C:/Users/agentuser.DESKTOP-V977O7C/Downloads/archsurface-package-archives-20260909/`
+on the Windows test VM. Both complete destination hashes matched the table;
+the copies are read-only. The two exact Arch archive files were then removed
+after ownership/physical-file/no-reader checks, recovering another754MiB.
+Restore by copying back the selected hash-verified archive before extraction.
+The previous same-parent recovery location below is historical, not current.
 
 The two inactive Linux desktop controls under
 `/home/vscode-patch-agent/src/vscode-upstream-pr334344` are now retained as

@@ -33,7 +33,27 @@ storage and extension-host suites passed10 and3 checks respectively. Evidence:
 `evidence/source-cursor-tab-list-fix-20260909-r1/`. The controller and child
 have exited. This is not packaged-GUI acceptance.
 
-Required next gates: independent local/Windows GUI checks using the original system
-Readline; full Insiders integration; Stable backport and its full enabled
+Local packaged GUI regression PASS05:18:53UTC, original column44→44 with
+unchanged scale and the complete prompt still fitting. Run:
+`native-cursor-tab-list-fix-local-20260909-r1`, with its own four-cycle smoke.
+Original-resolution final PNG was inspected and shows the cursor after the
+complete prompt, not inside it; SHA256
+`d96024dc925810c6afcaf2f298978eb43c7f427b78132bede0c4e7811c22fb73`.
+System Bash and Readline hashes remain the original diagnostic baseline;
+both actual Bash processes2463749/2463837 mapped the system Readline library.
+Windows packaged GUI PASS05:52:57UTC on the exactbea1 client/matching server:
+`cursor-automatic-fix-windows-20260909-r1`, final cleanup05:53:04. The unchanged
+regression records44→44, same scale and prompt fitting. Original physical PNG
+shows the cursor after the complete prompt, SHA256
+`f1f724663ac58a263c90177ef345b35a8d2736d17087027e656b56df85875cfb`.
+The ordinary `/bin/bash` profile has no private Readline dependency override.
+Raw-production automatic Windows r2 is RED44→36 with original physical PNG
+SHA256`d0501d8b27537282c0c015b7664e554b97ef23618dc1a669de46bdcdf67bfab8`.
+The new shared full runner also executes this exact native regression before
+all33 pre-existing dispatcher cases. Automatic local qualification passed
+05:30:36. The Windows foreground harness failure/repair is retained separately;
+it does not weaken the cursor oracle or count as a product pass.
+
+Required next gates: full Insiders integration; Stable backport and its full enabled
 matrix; fresh Windows freestyle and exact personal handoff. Linux→Remote SSH
 remains user-disabled. No personal installation or launcher is changed.

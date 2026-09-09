@@ -53,3 +53,56 @@ Task `VSCodeRestoration-Prepare-bea1e0-20260909-r1` started05:08:36UTC and is
 running. No Windows source-preparation or build pass yet. The planned core-only
 rebuild reuses the qualified shared builder, not a new generation-specific
 implementation. No personal installation/profile or default launcher changed.
+
+## Package and first GUI updates
+
+Linux desktop PASS05:12:12UTC; server PASS05:15:36UTC. Both actual packages
+identifybea1/1.138.0, with entry-point hashes in copied build evidence. The
+matching server was installed into the new scoped root
+`~/.vscode-server-oss-terminal-tab-list-fix/.vscode-server-oss/bin/bea1e03ff38b1e09c1869432e83aac9bdc0a88b2`;
+its branded CLI returns that version/commit. No older server was overwritten.
+
+Local GUI operator passed its own smoke, then the unchanged cursor regression
+at05:18:53 (44→44). Original final PNG inspected, prompt/cursor correct; see the
+fix note. Both actual Bash processes mapped system`/usr/lib/libreadline.so.8.3`.
+Native close and finish passed05:20:06/05:20:07; controller2461077 and child
+2463111 are gone. GUI receipts and artifacts are copied into workspace evidence.
+
+Windows cache copy completed05:14:04 (264392 files,7.045GiB, task Ready/0).
+Source-preparation task Ready/0 after exact archive and core hash checks.
+`VSCodeRestoration-Build-bea1e0-20260909-r1` started05:17:12 and is still
+running. Revalidate that exact task and bounded log tail; do not start a
+replacement because a log is quiet. No Windows package or GUI pass yet.
+
+Windows independent build completed05:35:49UTC, task Ready/result0. Package
+compatibility configured05:49:05 with unchanged production hashes and exact
+bea1/1.138.0. The automatic native Windows regression passed44→44 and cleaned
+up05:53:04; original physical image inspected. Both retained Bash processes
+2477048/2477111, whose cwd exactly matches this case workspace, map system
+`/usr/lib/libreadline.so.8.3`. Bash SHA256575e03ac834b739349a4484de481abcd06a6f7193cefc795260a32a1943f20a5;
+Readline SHA256e860c46c8ec8a37d9ade7cc5eb75e6973a3bb12c8cdc50f849887f88095da200.
+No private dependency override was used. Build/source/configuration receipts
+are under `evidence/cursor-independent-windows-build-evidence-20260909/`.
+
+## New integration source — September9
+
+Canonical branch `integration/terminal-restoration-tab-list-resize-current`
+at e2db3a2bc771fab9264e42e8dac669369c65b6fb merges the independent branch
+(documentation head92948f96054, tested runtimebea1) into966. This is the
+27-logical-fix Insiders candidate, not an accepted Stable or personal build.
+Relative to966 the only core changes are terminalTabbedView.ts and its new
+test file. Build, extension, dependency and release-tool inputs are unchanged.
+
+The inactive materialized Linux source was switched to this integration after
+backing up/byte-comparing only its generated Copilot manifest at
+`~/cursor-package-reuse-20260909/generated-copilot-package-bea1.json` (same
+80b047f57dfe64d6c2f3f36ad5e1a2ed17a2adc0d3761259ff266237f396471c hash as966).
+Both completedbea1 outputs were preserved with suffix`-control-bea1e03ff3`;
+the independent GUI manifest now points at that desktop. Its installed server
+and original evidence remain unchanged. No user checkout changes were reset.
+
+New Windows root `vscode-terminal-tab-list-integration` uses the verified966
+cache. Canonical archive SHA256ccd853beac31d3238aff5be81c4a010378c998f1c1eb846f5d4233f275d41589;
+its two changed core hashes are pinned in the new Windows-source manifest.
+Cache preparation uses the qualified S4U background wrapper; this actual
+build still needs its own completion and package/GUI gates.

@@ -5,7 +5,12 @@ $global:buildTaskFixture = @{registered=$false; arguments=$null; identity=$null;
 # Mock only Task Scheduler operations. Exercise actual script encoding,
 # PowerShell argument binding, current-token lookup, file checksums and exit.
 function Get-ScheduledTask { param($TaskName,$ErrorAction) if($global:buildTaskFixture.registered) { @{State='Ready'} } }
-function New-ScheduledTaskPrincipal { param($UserId,$LogonType,$RunLevel) $global:buildTaskFixture.identity=$UserId; @{} }
+function New-ScheduledTaskPrincipal {
+    param($UserId,$LogonType,$RunLevel)
+    $global:buildTaskFixture.identity=$UserId
+    $global:buildTaskFixture.logonType=$LogonType
+    @{}
+}
 function New-ScheduledTaskAction { param($Execute,$Argument) $global:buildTaskFixture.arguments=$Argument; @{} }
 function New-ScheduledTaskSettingsSet {
     param($ExecutionTimeLimit,$MultipleInstances,[switch]$AllowStartIfOnBatteries,[switch]$DontStopIfGoingOnBatteries)
@@ -21,6 +26,9 @@ try {
     $helper=Join-Path $PSScriptRoot 'start-windows-build-task.ps1'
     & $helper -TaskName 'VSCodeRestoration-Fixture' -Script $scriptPath -Parameters @{Value=$value; Enabled=$true} -Log $logPath | Out-Null
     if($global:buildTaskFixture.identity -ne [Security.Principal.WindowsIdentity]::GetCurrent().Name) {throw 'Wrong task identity'}
+    if($global:buildTaskFixture.logonType -ne 'S4U') {
+        throw 'Background build/copy task must use a non-interactive desktop, not merely a hidden console'
+    }
     if($global:buildTaskFixture.arguments -notmatch '(?i)(?:^|\s)-WindowStyle\s+Hidden(?:\s|$)') {
         throw 'Background build/copy task must not create a visible elevated console on the GUI desktop'
     }

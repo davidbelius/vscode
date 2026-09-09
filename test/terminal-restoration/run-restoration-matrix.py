@@ -51,7 +51,7 @@ def capture_failure_logs(config, env, root):
     write_json(root / "windows-client-failure-logs.json", json.loads(output))
 
 
-def run_stage(stage, args, env, root, journal, *, timeout, lock_fd=None, cwd=None):
+def run_stage(stage, args, env, root, journal, *, timeout, lock_fd=None, cwd=None, on_started=None):
     owner = uuid.uuid4().hex
     env = {**env, OWNER_ENV: owner}
     with (root / f"{stage}.log").open("w") as log:
@@ -61,9 +61,14 @@ def run_stage(stage, args, env, root, journal, *, timeout, lock_fd=None, cwd=Non
                                      start_new_session=True, pass_fds=(() if lock_fd is None else (lock_fd,)))
             deadline = time.monotonic() + timeout
             journal.record(stage, "running", child_pid=child.pid, log=str(root / f"{stage}.log"))
+            scenario_status = on_started(child, env) if on_started else None
             while True:
                 try:
                     status = child.wait(timeout=min(30, max(0.01, deadline - time.monotonic())))
+                    if status == 0 and scenario_status is not None:
+                        # A clean operator exit/cleanup must never erase the
+                        # regression's RED or infrastructure failure.
+                        status = scenario_status
                     journal.record(stage, "passed" if status == 0 else "infrastructure_failure" if status == 2 else "unresolved_failure",
                                    child_pid=child.pid, exit_code=status)
                     return status
@@ -92,6 +97,67 @@ def run_stage(stage, args, env, root, journal, *, timeout, lock_fd=None, cwd=Non
                             child.wait(timeout=5)
                         except subprocess.TimeoutExpired as error:
                             raise InfrastructureError(f'Could not reap the directly owned {stage} child {child.pid}') from error
+
+
+def cursor_case_requested(mode, cases):
+    return mode == 'full' or (mode == 'focused' and 'native-cursor-tab-list' in cases)
+
+
+def cursor_result_status(exit_code, result):
+    if exit_code == 0 and result.get('status') == 'passed':
+        return 0
+    if exit_code != 0 and result.get('status') == 'unresolved_failure':
+        return 2 if result.get('type') == 'InfrastructureError' else 1
+    raise InfrastructureError('Cursor regression exit status and result receipt disagree')
+
+
+def run_native_cursor_case(config, lane, scripts, root, journal):
+    # Reuse the exact operator protocol and unchanged GUI reproducer. This
+    # nested evidence directory has its own truthful native-only preflight,
+    # while the parent retains the full matrix's extension-dependent facts.
+    case_root = root / 'native-cursor-tab-list'
+    case_root.mkdir()
+    (case_root / 'harness').symlink_to(scripts, target_is_directory=True)
+    write_json(case_root / 'candidate.json', config)
+    facts = preflight(config, lane, scripts, require_terminal_sessions=False)
+    write_json(case_root / 'preflight.json', facts)
+    env = environment(config, lane, scripts, root, require_terminal_sessions=False)
+    env.update(VSCODE_OPERATOR_ROOT=str(case_root), VSCODE_TEST_MODE='operator',
+               VSCODE_NATIVE_HANDOFF_BASE=str(case_root / 'operator-state'))
+    write_json(case_root / 'adapter.json', {key: value for key, value in env.items() if key.startswith('VSCODE_')})
+
+    def drive(child, stage_env):
+        journal.record('native-cursor-tab-list', 'running', child_pid=child.pid)
+        deadline = time.monotonic() + 120
+        while not (case_root / 'operator/state.json').exists():
+            if child.poll() is not None:
+                raise InfrastructureError('Native cursor operator exited before readiness')
+            if time.monotonic() >= deadline:
+                raise InfrastructureError('Native cursor operator did not become ready')
+            time.sleep(.2)
+        with (case_root / 'regression.log').open('w') as log:
+            try:
+                result = subprocess.run([sys.executable, str(scripts / 'cursor-tab-list-regression.py'), str(case_root)],
+                                        env=stage_env, stdout=log, stderr=subprocess.STDOUT, timeout=300)
+            except subprocess.TimeoutExpired as error:
+                # A queued action might still execute: do not replay it or
+                # enqueue another action. The scoped stage cleanup owns it.
+                raise InfrastructureError('Native cursor regression timed out; preserve its pending action') from error
+        record_path = case_root / 'operator/cursor-tab-list-regression/result.json'
+        if not record_path.is_file():
+            raise InfrastructureError('Native cursor regression did not record its outcome')
+        outcome = cursor_result_status(result.returncode, json.loads(record_path.read_text()))
+        # Finish only after acknowledged actions; the existing protocol rejects
+        # an outstanding request or dead actor. Cleanup failure remains failure.
+        command([sys.executable, str(scripts / 'operator_workbench.py'), 'send', str(case_root), 'finish'],
+                env=stage_env, timeout=190)
+        return outcome
+
+    result = run_stage('operator', ['bash', str(scripts / 'native-tmux-bidirectional-restart.sh'), '19527'],
+                       env, case_root, Journal(case_root), timeout=900, on_started=drive)
+    journal.record('native-cursor-tab-list', 'passed' if result == 0 else
+                   'infrastructure_failure' if result == 2 else 'unresolved_failure', exit_code=result)
+    return result
 
 
 def cleanup_windows(config, env, scenario_started):
@@ -198,8 +264,9 @@ def main():
             fixture.chmod(0o444)
             config['contributed_profile_fixture']['vsix'] = str(fixture)
         env = environment(config, args.lane, scripts, root, require_terminal_sessions=needs_sessions)
-        if args.case:
-            env["VSCODE_MATRIX_CASE_FILTER"] = ",".join(dict.fromkeys(args.case))
+        matrix_cases = [name for name in args.case if name != 'native-cursor-tab-list']
+        if matrix_cases:
+            env["VSCODE_MATRIX_CASE_FILTER"] = ",".join(dict.fromkeys(matrix_cases))
         env["VSCODE_MATRIX_LOCK_FD"] = str(lock.fileno())
         # Values contain paths, never private-key contents or ambient env.
         write_json(root / "adapter.json", {k: v for k, v in env.items() if k.startswith("VSCODE_")})
@@ -220,7 +287,13 @@ def main():
         verify_snapshot(scripts, hashes)
         if args.lane == "windows-remote":
             verify_windows(config, env)
-        if args.mode in ("focused", "full"):
+        if cursor_case_requested(args.mode, args.case):
+            result = run_native_cursor_case(config, args.lane, scripts, root, journal)
+            if result:
+                journal.record('run', 'infrastructure_failure' if result == 2 else 'unresolved_failure',
+                               acceptance_passed=False, failed_stage='native-cursor-tab-list')
+                return result
+        if args.mode == 'full' or (args.mode == 'focused' and matrix_cases):
             result = run_stage("matrix", ["bash", str(scripts / "comprehensive-restoration-stress.sh")],
                                env, root, journal, timeout=21600, lock_fd=lock.fileno())
         elif args.mode == "operator":

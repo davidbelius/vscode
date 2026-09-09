@@ -9,8 +9,8 @@
   "extension_sha256": "9e3cdfe008350a9b8c3e00243016a3fa7382a2cfb815ba01aeb5a576e0883b0c",
   "lanes": {
     "local": {
-      "client": "/home/vscode-patch-agent/src/vscode-restored-terminal-relaunch-test/VSCode-linux-x64/code-oss",
-      "launcher": "/home/vscode-patch-agent/src/vscode-restored-terminal-relaunch-test/VSCode-linux-x64/bin/code-oss",
+      "client": "/home/vscode-patch-agent/src/vscode-restored-terminal-relaunch-test/VSCode-linux-x64-control-bea1e03ff3/code-oss",
+      "launcher": "/home/vscode-patch-agent/src/vscode-restored-terminal-relaunch-test/VSCode-linux-x64-control-bea1e03ff3/bin/code-oss",
       "x11_python": "/home/vscode-patch-agent/vscode-stress-tools/bin/python",
       "display": ":2",
       "xauthority": "/home/vscode-patch-agent/.Xauthority",

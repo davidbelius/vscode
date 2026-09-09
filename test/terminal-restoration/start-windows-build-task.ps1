@@ -17,7 +17,11 @@ if ([IO.Path]::GetExtension($scriptPath) -ne '.ps1' -or !(Test-Path (Split-Path 
 # Match the GUI harness: SSH environment account names need not be usable
 # Windows principals. Resolve the actual current security token, not USERNAME.
 $identity = [Security.Principal.WindowsIdentity]::GetCurrent().Name
-$principal = New-ScheduledTaskPrincipal -UserId $identity -LogonType Interactive -RunLevel Highest
+# A hidden elevated console can still own foreground input on the interactive
+# desktop (observed during npm ls). Isolate the complete build process tree,
+# not just the first console window. No password is stored; S4U restricts
+# network/EFS access, so inputs must be locally staged/cached.
+$principal = New-ScheduledTaskPrincipal -UserId $identity -LogonType S4U -RunLevel Highest
 $spec = @{script=$scriptPath; parameters=$Parameters; log=$logPath} | ConvertTo-Json -Depth 20 -Compress
 $payload = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($spec))
 $code = @'
