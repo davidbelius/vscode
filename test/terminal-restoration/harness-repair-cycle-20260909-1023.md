@@ -56,7 +56,28 @@ and inactive dependencies at the user's urgent request; recovery is documented
 in package-archive-recovery-20260908.md. Terra then rechecked5.26GiB free before
 starting fresh qualification. Local smoke reports PASS10:41:52; Windows smoke
 is live with controller2743014/start41414695, child2743142/start41416002.
-Final parent evidence review and Windows smoke/cleanup remain pending.
-Product progression remains paused until
-qualification, then the exact PR test can run as a fresh r2 under Terra.
+Windows smoke passed10:45:03UTC,135.0seconds, including all expected actions
+and final controller/child cleanup. Parent reviewed both actual status/results
+logs and original-resolution final PNGs. Local SHA256
+`73f64279b2bee3063fe7ca6126adfb84474301e3635e6369c0d49663cd9a2191`;
+Windows SHA256`37f9008befd8b163f516f2fe739eba722eb56f681325aad13e9548ae3955a0a6`.
+Selected copies live directly under each evidence run's `artifacts/` folder;
+the parent initially assumed the remote `smoke-state/artifacts/` layout and
+corrected that read-only lookup after listing the copied paths. No test attempt
+failed at that observation boundary. Repair1023 is qualified; counts remain
+19 actual failed attempts/6 formal activations. These are smoke-only results.
+
+Parent authorized exact PR source r2 after that review. Terra verified fresh
+task/evidence/log absence and all staged pins, then dispatched
+`VSCodeRestoration-Test-PR333397-20260909-r2` at10:47UTC. It is running exact
+source transpilation, not yet a regression pass. Original r1 remains retained.
 The parent owns repair/acceptance; Terra may not repair or retry on its own.
+
+Update10:56UTC: source r2 completed at10:52:26.5041842UTC, Ready/result0,
+3passing (registry setup plus both unchanged upstream tests), all13 post-test
+raw source hashes unchanged and no remaining scoped source processes. Parent
+reviewed the actual receipt and Electron output. This passes the interrupted
+source-regression gate only; no GUI/product/full-workflow acceptance follows.
+No additional failed harness attempt occurred in r2. Original failure evidence
+and Node/GPU stderr are retained. See the model-routing and upstream-disposal
+documents for the reviewed trial result and outstanding independent Stable work.

@@ -2,6 +2,45 @@
 
 ## Current outermost loop — automatic harness improvement (2026-09-07)
 
+2026-09-09 11:04UTC: urgent cleanup completed with11084480512 available bytes
+(10.3GiB/11.1GB, compared with786MiB before recovery). Additional removals
+were the agent's re-downloadable npm content cache and three reinstallable
+extension dependency directories in the already-inactive PR334344 build.
+All source/history, current builds/dependencies, user profiles and logs remain;
+historical packages have verified recovery archives. Exact removal/guard and
+recovery/reinstall records are in package-archive-recovery-20260908.md.
+No test/build controller is currently running; PR333397 r2 completed, not idle
+or stuck. Resume at the remaining independent Stable gates, not by repeating
+that passed source trial or declaring the whole master workflow complete.
+
+2026-09-09 10:56UTC: exact upstream PR333397 source regression r2 passed at
+10:52:26.5041842UTC. Terra observed Ready/result0 and no remaining scoped
+source process; parent reviewed the receipt and Electron results:3passing
+(clean-registry check and both named ExtHostTerminalService tests), no skips
+or suppressed leak checks, all13 post-test input hashes matching. This is
+source-only upstream qualification, not GUI/full-workflow acceptance. No
+Stable disposal fix branch has been created yet. Model-routing trial evidence
+and its scope are in model-routing-trial-20260909.md.
+
+Urgent space recovery continues at the user's request. After the six verified
+archive offloads and inactive PR334344 dependency cleanup, the obsolete
+September5 ff52 package was archived/compared before removing its unpacked
+copy. Its recovery archive hash is reverified; free space is6.3GiB at10:56:26.
+Current builds, source, profiles and logs remain intact. See the recovery
+document for exact targets, checksums, locations and reinstall requirements.
+No new heavy build has been dispatched during this additional cleanup.
+
+2026-09-09 10:48UTC: parent reviewed both repair1023 GUI smoke receipts and
+original-resolution final images; local PASS10:41:52 (71.5s), Windows
+PASS10:45:03 (135.0s), full scoped cleanup verified by Terra. Repair1023 is
+qualified;19 actual failed attempts/6 formal activations today. Terra has now
+dispatched the explicitly authorized fresh exact PR333397 source regression
+task `VSCodeRestoration-Test-PR333397-20260909-r2` with RunName
+`exact-head-20260909-r2` and the corrected r2 manifest. It passed preflight
+and is running transpilation. Parent does not duplicate its monitoring.
+No regression pass or new Stable disposal fix is claimed yet. Recovery/history
+and repaired manifest are committed as toolingb5ca17afb12 and mirrored to Arch.
+
 2026-09-09 10:40UTC: Terra trial r1 correctly stopped at a source-manifest
 preflight mismatch before transpilation/tests. The canonical Git archive
 materializes scripts/test.bat with committed CRLF attributes; the old manifest

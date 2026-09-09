@@ -54,3 +54,24 @@ and began the explicitly authorized sequential repair smokes. No assertion,
 source byte or helper was changed by Terra. These are encouraging execution
 and escalation checks, not yet a completed regression-run trial or proven
 usage savings. Parent retains the final qualification/acceptance decision.
+
+The authorized repair smokes subsequently passed: local10:41:52UTC and
+Windows10:45:03UTC, each with4reloads/4normal closes/3reopens and scoped
+cleanup. Parent reviewed the receipts and original-resolution final images
+before explicitly authorizing source-regression r2.
+
+Final bounded trial result: r2 passed at10:52:26.5041842UTC on the exact
+upstream commit. Terra observed the actual task terminal state (Ready/result0),
+reported both named ExtHostTerminalService assertions plus the clean-registry
+check (3passing), and verified all13 post-test raw source hashes and absence
+of scoped source processes. Parent independently read the result, verification
+receipt and Electron output. No test was skipped or its leak guard suppressed.
+The retained Electron log includes Node warnings and GPU subprocess recovery
+messages; these do not establish GUI qualification. `guiAcceptance` is false.
+Evidence: `evidence/upstream-pr333397-exact-head-test-20260909-r2/`.
+
+Terra followed the frozen plan, escalated the preparation error and low-disk
+condition, and supplied adequate evidence without taking over diagnosis or
+changing assertions. This supports the execution-only delegation trial; it
+does not measure usage savings, establish blanket delegation policy, or pass
+the remaining Stable integration, GUI, freestyle and personal-install gates.

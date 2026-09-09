@@ -62,8 +62,33 @@ locks differ from current Insiders, so do not substitute that dependency cache.
 Windows task `VSCodeRestoration-Build-PR333397-20260909-r1` started09:05:07UTC
 under S4U/Session0, with a fresh scoped source and the ordinary foreground
 dependency-install pipeline. Root: %LOCALAPPDATA%/vscode-upstream-pr333397-exact-head.
-Observed live09:05:36: Node26728/parent11132/session0. This is a running build,
-not proof that the PR fixes the regression.
+Observed live09:05:36: Node26728/parent11132/session0. Packaging subsequently
+passed at10:08:55UTC with a build receipt pinned to the exact PR head.
+
+The first source attempt stopped at10:23:11 before any tests: its manifest
+pinned LF Git-blob bytes for scripts/test.bat instead of the canonical archive's
+committed CRLF materialization. This was a harness preparation failure, retained
+and repaired separately in harness-repair-cycle-20260909-1023.md. No source
+bytes or test assertions were changed. Parent qualified both GUI repair smokes
+before the explicitly authorized fresh source r2 attempt.
+
+Exact-head source r2 passed10:52:26.5041842UTC. Actual Windows task
+`VSCodeRestoration-Test-PR333397-20260909-r2` reached Ready/result0, its own
+source transpilation completed, and its ordinary Electron test entry point
+ran the unchanged upstream module:3passing (clean-registry setup check,
+link-provider/cache cleanup, and extension-process release on terminal close).
+No skips, test failures or suppressed leak guard; all13 pinned raw source
+inputs still matched afterward. Terra reported scoped process cleanup and
+parent independently reviewed the receipt and test output. Evidence is in
+`evidence/upstream-pr333397-exact-head-test-20260909-r2/`.
+
+This qualifies the exact upstream candidate at source-regression scope;
+`guiAcceptance` is false. Node deprecation and GPU recovery stderr remain
+in the original Electron log, not silently removed. The separate raw Stable
+RED above is preserved. The PR parent's production module is byte-identical
+to raw Stable's module (SHA256
+75232e1ca6c0788de8851761048dc2de4a5d3906821c58419a5089ad04816ac5),
+supporting a faithful independent backport without mixing the profile fix.
 
 Do not write a competing disposal fix, suppress the leak detector, or remove
 the custom-PTY assertion to obtain green. First qualify the exact upstream

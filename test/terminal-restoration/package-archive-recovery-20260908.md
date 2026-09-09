@@ -1,5 +1,74 @@
 # Recoverable inactive-package archival — September8, 2026
 
+## Three inactive extension dependency trees removed — September 9, 11:03 UTC
+
+Removed these exact directories from the same completed, inactive PR334344
+source whose root/build/remote dependencies were already removed at10:39:
+
+- `/home/vscode-patch-agent/src/vscode-upstream-pr334344/src/extensions/copilot/node_modules`
+- `/home/vscode-patch-agent/src/vscode-upstream-pr334344/src/extensions/markdown-language-features/node_modules`
+- `/home/vscode-patch-agent/src/vscode-upstream-pr334344/src/extensions/mermaid-markdown-features/node_modules`
+
+They occupied approximately1.6GiB,289MiB and411MiB respectively. Exact physical
+paths and ownership of every entry were checked. No tracked source lies under
+these three paths in the canonical PR commit. The home-wide symlink search
+found no links with targets naming this historical source; current candidate
+references do not use it as an Arch dependency donor. No build/application
+process was active, and a source-directory fuser check required status1 with
+empty diagnostics. All three targets were independently confirmed absent.
+
+One preliminary maintenance check incorrectly passed the source directory to
+the regular-file-only `assert-file-unused.sh`. It correctly refused without
+mutation. The subsequent directory check used fuser without `--`, captured
+both its status and diagnostics, and required the unused-directory outcome.
+This was a corrected maintenance invocation, not an executed regression/GUI
+attempt or a weakened runtime guard.
+
+All three package lockfiles remain byte-identical before/after removal:
+Copilot `8a6592570322f5c160667fc8f896ebb944f7fc0e0e6f56d0ae3854ffb3db4913`,
+Markdown `e39a382fc66e41f4d5fd4f24b4814c84a17dcac93fcbc2e8cbfd3d2e4214e987`,
+Mermaid `5caa2361b5598650f855f92e85597c6e4097696d032f20eb7d67c225ef10998b`.
+These dependency copies have no backup; restore through the original source's
+lockfile-based installation before reusing that historical build tree. Source,
+compiled package controls, current dependencies, profiles and evidence remain.
+
+Final available bytes:11084480512 (about10.3GiB, or11.1GB; `df -h` rounds to11G).
+This is up from786MiB before urgent reclamation, not a claim about exclusively
+attributable freed bytes on a filesystem shared with other activity.
+
+## Re-downloadable npm content cache removed — September 9, 10:59 UTC
+
+Removed only `/home/vscode-patch-agent/.npm/_cacache` (approximately1.8GiB).
+The exact physical directory and all entries were agent-owned; no Node/npm,
+gulp, Electron or Code-OSS process was active during removal. The npm logs,
+installed dependencies, lockfiles and all other cache directories remain.
+There is no backup of this download cache: npm repopulates it on demand from
+the package registry. Rebuilding dependencies may therefore require downloads.
+The exact target was confirmed absent afterward. Free space at10:59:45UTC
+was8.1GiB. This is maintenance, not a test or a product change.
+
+## Obsolete September 5 package archived — September 9, 10:50–10:56 UTC
+
+Removed only the inactive unpacked directory
+`/home/vscode-patch-agent/src/VSCode-linux-x64.previous-20260905T195101`
+after creating and twice comparing its full ACL/xattr-preserving archive.
+The package identifies commit `ff52a0da2eeb3d4c590a85cf14ca13a9d6c1b2cd`,
+version1.137.0-insider. Physical path, agent ownership, no portable data,
+absence from current candidate references and the qualified executable-use
+guard were checked before removal. Compression used one low-priority worker.
+
+- Retained on ArchSurface: the same exact path with `.tar.zst` appended.
+- Size:460934388 bytes; mode0400.
+- SHA256:`cd339eaa7e23ba4f2d83a362f304d88284f5f70a0d6e8467b0cc3ef8f1fa4238`.
+- Final read-only verification at10:56:26UTC found the original directory
+  absent, the archive hash/size unchanged and **6.3GiB free**.
+
+The removal command's terminal output was unavailable after conversation
+compaction; it was not dispatched again. The absent original and retained
+archive were verified independently. Restore only to the absent original
+directory from its parent, using the hash/space checks and ACL/xattr extraction
+procedure below. Current packages, source, history, profiles and logs remain.
+
 ## Urgent space recovery — September 9, 10:35–10:39 UTC
 
 Six remaining inactive-package archives were copied to this new recovery folder:
