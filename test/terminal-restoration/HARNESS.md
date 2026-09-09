@@ -181,6 +181,14 @@ The resolver, preflight and build-output validator use that exact name, require
 an executable inside the package and never silently substitute a Stable CLI.
 Validate the candidate/VSIX first and keep previous extensions recoverable.
 
+A newly installed server is not automatically ready for a full Windows matrix.
+After resolving its CLI, install the manifest-pinned modified Terminal Sessions
+VSIX explicitly into `<server_data_dir>/extensions`, then verify the installed
+code against that VSIX before full/preflight mode. A native-only focused pass
+does not establish this extension prerequisite. Never add a TS requirement to
+native-only regressions or silently auto-install from the read-only preflight.
+See `harness-remote-extension-prerequisite-20260909.md` for the retained omission.
+
 For a packaged Windows OSS client, `configure-packaged-windows-test.ps1`
 disables copied `win32VersionedUpdate` branding: stock Electron cannot accept
 the proprietary `appUpdate` path, even with normal updates disabled. Supply

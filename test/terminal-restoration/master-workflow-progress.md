@@ -2,6 +2,43 @@
 
 ## Current outermost loop — automatic harness improvement (2026-09-07)
 
+2026-09-09 06:40UTC: Windows preflight r1 FAILED06:38:46, controller2510409
+gone, no GUI started. I omitted TS installation in the new server's extension
+directory. The guard correctly rejected full readiness; this is one actual
+setup failure, not a product failure. Totals12attempts/3formalcycles today,
+one failure in30min; prior wrong-CLI repair is a different demonstrated cause.
+See harness-remote-extension-prerequisite-20260909.md. Install/check only the
+pinned VSIX in this new root and rerun a fresh preflight; keep r1 evidence.
+Local full matrix's frozen inputs are unaffected and its live owner continues.
+
+2026-09-09 06:38UTC: Windows integration build PASS06:35:59, actual task
+Ready/result0 and Node22004 gone. Shared explicit-Insiders compatibility
+configuration passed06:38:09, preserving production bytes: workbench SHA
+7d57bb2c53877844bbc9272506b6b160cc89f5439685b8437d33596a4809e008;
+product SHAe2ea6ebbacae2c171213661d7895b2bda5413d0353a9fa67c00e41b81049a1a3.
+Source/build/configuration receipts and build log retained in
+`cursor-integration-windows-build-evidence-20260909`. Read-only Windows
+preflight is running; no Windows GUI owner or acceptance yet.
+
+Local full matrix remains live2496143/2499006, six dispatcher cases passed
+through restored-terminal-relaunch in addition to cursor. Original process-title
+reattach and restored-editor screenshots inspected; names and placements correct:
+SHA69f49c34817a0e3282d734e5f6bf2000a25d2d428e2d6ca04d03197fb3191a8f and
+3379e177967b39da7d15099f00d2695111ecd7d1517a2d78bb74d102bf5222bd.
+Copies are in full-local evidence/inspected-frames. No new actual failure.
+
+2026-09-09 06:36UTC: full LOCAL matrix is LIVE, controller2496143/start39890482,
+dispatcher2499006/start39900870. Own smoke and mandatory cursor stage pass;
+four dispatcher cases pass through native-title-process-reattach, including
+all3 hidden-client reload/normal-close/reopen cycles with exactly one client.
+Restored panel-to-editor case is running. This is partial evidence, not a
+full pass. Windows package task is now Ready/result0, completed06:35:59 under
+S4U; actual Node22004 is gone. Its previously advancing counters correctly
+distinguished active packaging from the quiet deprecation-warning tail.
+Configure/verify the completed package before Windows GUI gates. No new actual
+failure; disk2.6GiB. Continue the existing local matrix, not a replacement.
+All remaining integration/Stable/freestyle/handoff gates stay.
+
 2026-09-09 06:29UTC: integratione2db focused LOCAL PASS06:26:58,141.7seconds
 with its own smoke and cleanup. Unchanged cursor44→44 and contributed-profile
 creation/focus both pass. Original final screenshots inspected: cursor
