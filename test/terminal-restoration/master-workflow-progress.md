@@ -2,6 +2,29 @@
 
 ## Current outermost loop — automatic harness improvement (2026-09-07)
 
+2026-09-09 06:58UTC: resumed after the historical-count repeat answer (that
+answer-only turn made no workflow progress). Revalidated the existing local
+full run: controller2496143/start39890482 and dispatcher2499006/start39900870
+are both live. Cursor plus28 dispatcher cases now pass; mixed Save Workspace
+As normal-close/reopen is running. No duplicate matrix was started. Original
+final TS hard/graceful evolving PNGs were inspected: panel workspace#1,
+editor workspace#3/#2/#4, complete prompts in both visible terminal canvases.
+Their SHA256 values are11c10a895190b99c892a3257a039b5f3d017594b553f89db5706d24074784155
+and22a7f2933594ee99828467f9e2ba340fb334de7e7edb8ae70f5709bdd166c8f6;
+copies are in the current full-local evidence/inspected-frames directory.
+No new product failure or harness attempt failure. Existing counts remain
+12 actual harness failures/3 formal repair activations for September9.
+Windows focused/full GUI still follows local cleanup, before Stable changes.
+
+2026-09-09 06:49UTC: local full matrix remains live2496143/2499006. Cursor
+and20 dispatcher cases pass through native hard/graceful evolving topology
+and all3 mixed-identity repetitions. TS hard evolving is starting. No new
+actual failure since06:38:46; disk2.2GiB. Native evolving cases retain topology
+and process assertions but do not write success PNGs; no screenshot inspection
+of those completed phases is claimed. The explicitly listed title/editor PNGs
+above were inspected. Windows build/preflight ready; focused/full GUI must
+still run after local cleanup, then all pending Stable/freestyle/handoff gates.
+
 2026-09-09 06:45UTC: local full controller2496143/dispatcher2499006 remain
 live;15 dispatcher cases plus cursor passed, through native drag-location-race.
 Hard evolving topology is running. Missing-PTY and buffer-revival original
