@@ -25,3 +25,11 @@ directory, then compare the installed code against the VSIX. Do not move or
 replace another server's extensions. Run a fresh read-only Windows preflight;
 only later focused/full Windows GUI gates can establish product acceptance.
 Native-only regressions must continue to omit Terminal Sessions dependencies.
+
+Correction verified: declared Insiders CLI installed0.22.2 successfully in the
+explicit new data root. Installed extension main hash
+`c778f1c18411c5410e5a87809815183d162cf2fb9c3add1f1833f90e9b834ec0`
+matches the pinned VSIX. Fresh Windows preflight r2 passed06:42:06UTC, including
+matching client/server and signing checks. Original r1 remains a failed attempt.
+The later Windows focused/full GUI gates remain pending behind the live local
+matrix; a read-only preflight pass is not GUI acceptance.

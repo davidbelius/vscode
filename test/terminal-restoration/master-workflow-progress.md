@@ -2,6 +2,16 @@
 
 ## Current outermost loop — automatic harness improvement (2026-09-07)
 
+2026-09-09 06:42UTC: Windows setup corrected with explicit pinned VSIX0.22.2
+installation under the newe2db server data root; installed main hash matches
+c778f1c18411c5410e5a87809815183d162cf2fb9c3add1f1833f90e9b834ec0.
+Fresh read-only Windows preflight r2 PASS06:42:06, exact client/server/signing
+and installed-code checks. Both preflight attempts are copied into workspace.
+No further failed attempt; r1 remains one retained omission (12today/3cycles).
+Local full matrix continues, eleven dispatcher cases passed through missing-PTY
+editor title plus the cursor stage; buffer revival is running. Windows focused
+and full GUI await the shared lock's release. No new product issue found.
+
 2026-09-09 06:40UTC: Windows preflight r1 FAILED06:38:46, controller2510409
 gone, no GUI started. I omitted TS installation in the new server's extension
 directory. The guard correctly rejected full readiness; this is one actual
