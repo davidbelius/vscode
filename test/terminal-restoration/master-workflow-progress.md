@@ -2,6 +2,23 @@
 
 ## Current outermost loop — automatic harness improvement (2026-09-07)
 
+2026-09-09 07:03UTC: integratione2db full LOCAL PASS07:02:06,2000.3seconds,
+all33 dispatcher cases plus mandatory native cursor stage and own GUI smoke.
+Final cleanup/frozen-input verification passed; controller2496143 and child
+2499006 are gone. Selected complete case artifacts/receipts and cursor evidence
+are copied into workspace (full profiles/frozen harness retained on Arch).
+No command-log HARNESS FAIL/Traceback/timeout markers found. The final mixed
+saved-workspace early-close image was inspected at original resolution:
+two panel terminals and one editor terminal, complete prompts; immediate and
+no-input5s PNGs have matching SHAc34a8b6099ac79e0a3799dc8840c1f0e4b1a4ad49fe672c7ff4d45b9e133a19e.
+That is visual evidence in addition to exact title/session/topology assertions,
+not a claim that every phase retained a screenshot.
+
+Windows focused r1 is LIVE, controller2568557/start40093452, smokechild2568648/
+start40094626, exacte2db client/server. Native-only preflight passed and no TS
+setup is required for these two regressions. Windows full34 remains next after
+focused cleanup. No new failure; all Stable/freestyle/personal gates stay open.
+
 2026-09-09 06:58UTC: resumed after the historical-count repeat answer (that
 answer-only turn made no workflow progress). Revalidated the existing local
 full run: controller2496143/start39890482 and dispatcher2499006/start39900870

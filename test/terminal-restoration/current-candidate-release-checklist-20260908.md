@@ -48,8 +48,13 @@ Linux desktop/server packages passed06:16:20/06:21:38, and matching server was
 installed separately. Windows package passed06:35:59, compatibility configuration
 06:38:09, corrected full read-only preflight06:42:06. Missing TS installation in
 the first new-server preflight remains a retained setup failure, not a product
-result. Local focused cursor/profile checks passed06:26:58; full34 local is live.
-Windows focused/full, all new Stable and final freestyle/handoff gates remain.
+result. Local focused cursor/profile checks passed06:26:58. Full local34 passed
+07:02:06,2000.3seconds, including own smoke and final cleanup; controller2496143
+and child2499006 are gone. Evidence is in
+`evidence/cursor-tab-list-integration-full-local-20260909-r1`. The final saved-
+workspace early-close images match at SHA256c34a8b6099ac79e0a3799dc8840c1f0e4b1a4ad49fe672c7ff4d45b9e133a19e
+and show complete panel/editor prompts. Windows focused r1 is live; its full34,
+all new Stable and final freestyle/handoff gates remain.
 See`terminal-tab-list-transient-resize-fix.md`.
 See `cursor-tab-list-regression.md` and
 `cursor-tab-list-upstream-search-20260909.md` for original captures and hashes.
