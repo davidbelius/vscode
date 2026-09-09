@@ -2,7 +2,8 @@
 
 Branch: `test/terminal-cursor-tab-list-resize-current`, directly based on raw
 Insiders `1512d0c4bf14ee644cf3e8617930beae20999e00`. No production fix or
-diagnosis logging is included. Cause is not yet established.
+diagnosis logging is included. The later shell-only diagnosis and upstream
+Readline fix controls are in `cursor-tab-list-diagnosis-20260909.md`.
 
 ## Observed GUI failure
 
@@ -77,6 +78,22 @@ and retained failed harness attempts. The PR is not adopted as our fix.
 Separate diagnosis branch `diagnose/terminal-cursor-tab-list-resize-current`
 starts at current integration966d68056426fd743750419c9b876f13e4422486.
 Existing remote PTY traces show a transient43-column width and eight actual
-backspace bytes; the passing local trace reaches only45 columns. This is a
-causal lead, not yet a complete diagnosis. No independent fix branch exists.
-Repeat research after diagnosis. Linux → Remote SSH remains user-disabled.
+backspace bytes; the passing local trace reaches only45 columns. A UTF-8
+shell-only reduction now matches a known Readline prompt-wrap bug, and exact
+upstream dependency head/base controls give GREEN/RED respectively. Its Windows
+GUI control now passes44→44 with the private fixed library; no independent
+VS Code fix branch exists. Diagnosis-stage
+research is recorded separately. Linux → Remote SSH remains user-disabled.
+
+## Source-level resize invariant
+
+The same isolated test branch now adds
+`src/vs/workbench/contrib/terminal/test/browser/terminalTabbedView.test.ts`.
+It constructs the actual TerminalTabbedView and SplitView with observed
+terminal layouts, then emits the ordinary instance-change event that reveals
+the list. Six cases cover left/right placement and default/narrow/saved widths.
+Each asserts the complete delivered width sequence, not just the final list
+width: there must be one direct resize to the final allocation, with no
+temporary minimum-width or equal-split allocation. This is a VS Code layout
+invariant; it does not claim to fix Readline for arbitrary terminal resizes.
+The source regression is written but not yet executed or claimed RED.
