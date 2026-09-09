@@ -2,6 +2,24 @@
 
 ## Current outermost loop — automatic harness improvement (2026-09-07)
 
+2026-09-09 13:22UTC: user approved a separate comprehensive IMPROVE trigger:
+two repair cycles in one subsystem, or three cycles since the last qualified
+comprehensive improvement. REPAIR's existing three-in30/recurrence trigger is
+unchanged. Legacy IMPROVE labels are not automatically comprehensive passes.
+H-029/H-030/H-031 already make a broader session due at the next safe checkpoint;
+record scope/cycle tags and qualify before resetting counters. Measure actual
+failures per comparable completed run, with maintenance failures separate.
+
+TERRA-011's4 dispatcher and106 runtime tests passed13:16:50UTC; actual raw logs
+are copied. Its local GUI smoke passed13:18:26UTC (74.6seconds), with four
+reloads, mouse/keyboard, four normal closes/three reopens and scoped cleanup.
+Parent read status/preflight/logs and original final PNG. H-031 remains open:
+Windows10.73.42.138 was unreachable at13:13,13:15,13:18 and13:20UTC, with failed
+neighbor resolution/SSH `No route to host`. No fixture upload, Windows package
+configuration or GUI test happened. First failed staging adds one actual
+attempt (today24); subsequent read-only connectivity polls do not add retries.
+No live test controller remains. Windows qualification must not be waived.
+
 2026-09-09 13:01UTC: H-031 reopens nested maintenance-dispatch quoting after
 TERRA-006's inline observer wrapper and TERRA-009's literal-HOME precheck failed
 before reaching Windows. The Windows2600 build itself passed12:47:20UTC;

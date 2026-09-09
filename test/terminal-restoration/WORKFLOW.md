@@ -96,6 +96,13 @@ requested by the user; spawning a worker does not change the parent model.
   the worker preserves evidence and reports promptly to the parent. It must
   not edit source/harness/manifests, weaken assertions, improvise repairs or
   repeat a failed attempt without an explicit new parent instruction.
+- Prescribed maintenance handoffs must supply runnable absolute commands or
+  pinned data requests, not require the worker to reconstruct nested shell,
+  Python or PowerShell source. Use `invoke-windows-helper.py` with the candidate
+  manifest, an absolute JSON request and its SHA256 for standalone Windows
+  helpers. Do not add `cd $HOME`, heredocs, timing wrappers or unrequested tools.
+  Preserve actual stdout/stderr and timestamps alongside summaries; a rewritten
+  receipt is not a substitute for the original command output.
 - The parent diagnoses and repairs, updates failure accounting, then assigns
   the affected checks again with fresh evidence. Delegation does not relax
   Insiders-first, branch independence, GUI-input, memory/disk, profile-safety,
@@ -388,6 +395,13 @@ recurs after we claimed to repair it, immediately reopen that repair cycle**,
 regardless of the failure count or elapsed time. The three-in-30-minute
 frequency trigger remains in effect for other failures.
 
+Additional user rule, 2026-09-09: distinguish incident-driven **REPAIR** from
+comprehensive preventive **IMPROVE**. The existing REPAIR trigger above stays
+unchanged. Queue an IMPROVE session when either two repair cycles involve the
+same subsystem (even with different mechanisms), or three repair cycles have
+occurred since the last qualified comprehensive improvement. Start at the next
+safe checkpoint; do not wait for another failure burst.
+
 1. Run the current master workflow, with all existing regression, research,
    diagnosis, fix, integration, release-line and enabled-environment gates,
    followed by its Windows GUI freestyle loop. Continue while there are at
@@ -400,14 +414,59 @@ frequency trigger remains in effect for other failures.
    regression/failure-injection coverage and verify the repair, including
    affected environment smoke checks. Do not weaken product assertions,
    conceal failures, or replace required GUI interactions with shortcuts.
-3. After the harness repair qualifies, automatically return to step 1 without
-   asking for routine confirmation. Rerun the interrupted/invalidated checks
+3. After the harness repair qualifies, run any due comprehensive IMPROVE session
+   below, then automatically return to step 1 without routine confirmation.
+   Rerun the interrupted/invalidated checks
    under the repaired harness and continue through all remaining gates.
    Repeat whenever new failures trigger another repair cycle. Stop
    successfully only when the existing master workflow, including a fresh
    freestyle round on the same accepted candidate, passes without unresolved
    anomalies. If a repair genuinely needs user input or new authority, report
    that blocker instead of assuming permission.
+
+### Comprehensive preventive IMPROVE sessions
+
+- REPAIR diagnoses a concrete incident and verifies recovery, including the
+  root-cause hardening needed to avoid a superficial workaround. IMPROVE audits
+  an entire failure class and related paths beyond that incident: shared
+  interfaces, prerequisites, input validation, lifecycle/cleanup, observability
+  and failure propagation as relevant. A small correction is not comprehensive
+  merely because its log row says IMPROVE.
+- Tag each repair cycle with its affected subsystem(s). Count each new/reopened
+  cycle once globally and once for each affected subsystem; retries and minor
+  corrections inside it do not add cycles. Trigger on **two cycles in the same
+  subsystem**, regardless of mechanism, or **three cycles overall since the
+  last qualified comprehensive improvement**, whichever happens first.
+- At a safe checkpoint preserve or cleanly wind down scoped runs, record the
+  triggering cycle IDs and audit scope, and perform the broader improvement.
+  An immediate REPAIR trigger takes precedence; the IMPROVE remains due.
+  Repairs and improvements may share relevant evidence, but keep their scope
+  and accounting distinct. Do not duplicate jobs just to label them twice.
+- Inspect adjacent callers and similar failure paths, replace fragile repeated
+  patterns with checked shared interfaces where warranted, add failure-injection
+  coverage, and qualify affected real environments, including GUI smokes and
+  cleanup where applicable. Preserve product assertions and existing acceptance
+  gates. The parent owns design/changes; Terra runs prescribed qualification.
+- Resume automatically after qualification. Reset the overall improvement
+  counter only after a comprehensive session qualifies; reset subsystem
+  counters only for subsystems actually covered. Starting a session, applying
+  a patch or renaming a log row does not reset counters. Retain the full history
+  and the separate rolling 30-minute REPAIR failure accounting.
+- Measure effectiveness using actual harness failures per completed comparable
+  test run/attempt, with sample sizes and before/after windows. Separate lanes
+  and run kinds; track maintenance/setup failures separately so unit-test volume
+  cannot dilute the rate. Retain failed retries; exclude deliberate injected
+  failures and known product REDs from the harness-failure numerator. Do not
+  claim improvement merely from elapsed time or number of sessions completed.
+- Reserve new IMPROVE rows for these broader sessions. Put minor corrections
+  in the related repair record (or an explicitly minor record if unrelated).
+  Preserve historical IDs/failures: legacy IMPROVE rows that recorded isolated
+  corrections are not retroactive comprehensive qualifications or counter resets.
+
+Adoption checkpoint: no legacy IMPROVE label alone establishes qualification
+under this definition. Recent cycles H-029/H-030/H-031 already meet the three-
+cycle trigger; a comprehensive session is due at the next safe checkpoint.
+H-031 and its required Windows qualification remain open, not implicitly passed.
 
 ### Harness failure accounting
 
@@ -669,11 +728,13 @@ Tests must validate behavior, not merely whether VS Code stayed open. Relevant i
 
 - Maintain the compact, timestamped session ledger at
   `/workspace/vscode-terminal-editor-restoration-issue/master-workflow-log.md`.
-  Add at least one row for every harness-improvement session (including
-  isolated work and reopened cycles) and every Terra assignment, even when
+  Add at least one row for every comprehensive IMPROVE session, formal REPAIR
+  or reopened repair cycle, and every Terra assignment, even when
   reusing a worker. Also log major regression, diagnosis/research, fix,
   build/matrix, freestyle and recovery stages. Add the row on start and update
   its verified end/outcome; do not wait for a user status request.
+  Keep minor corrections in their related repair detail, rather than creating
+  a misleading comprehensive IMPROVE row.
 - Use UTC, a stable session ID, scope, status and one short outcome sentence
   with a link to detailed evidence. Keep raw logs, failure timestamps and
   stack traces out of this compact ledger. Distinguish formal repair

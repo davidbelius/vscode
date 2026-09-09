@@ -1,5 +1,7 @@
 # Reopened nested transport quoting repair — September 9, 13:01 UTC
 
+Subsystems: maintenance transport/dispatch; prescribed-runner handoff.
+
 Status: OPEN. No product GUI run is active. The independent Stable2600 builds
 and local profile-focus GUI evidence remain valid; Windows configuration and
 its focused run have not executed.
@@ -52,3 +54,28 @@ Still required: real Windows pinned-dispatch refusal/success controls, actual
 one-time candidate configuration, and both enabled GUI smoke/cleanup gates.
 Do not accept the repair or resume product tests on unit results alone. Keep
 worker handoffs to exact available commands; do not add timing wrappers.
+
+At13:13:28UTC the fixture upload began but failed before transfer: ArchSurface
+cannot reach10.73.42.138 (SSH reports `No route to host`). A13:15 diagnostic
+shows the wlan0 neighbor entry FAILED. This is an external transport interruption,
+not evidence of a broken dispatcher or product behavior. The failed upload adds
+one actual setup attempt (today24); diagnostic reachability polls are waiting
+observations, not repeated test attempts. TERRA-011 was prepared in the ledger
+but never assigned/dispatched; its provisional row was corrected to stageW-021.
+Do not claim that provisional Windows session ran. No Windows package/configuration was changed.
+
+The actual TERRA-011 assignment subsequently ran Arch-only qualification:
+4 dispatcher and106 runtime checks passed13:16:50UTC, preserving their actual
+stdout/stderr in `evidence/h031-dispatch-arch-units-20260909-r1/`. Local GUI
+smoke passed13:18:26UTC (74.6seconds); controller2824264/start42340970 and child
+exited. Parent reviewed status, log and original final PNG SHA256
+73f64279b2bee3063fe7ca6126adfb84474301e3635e6369c0d49663cd9a2191.
+Evidence: `evidence/h031-dispatch-local-smoke-20260909-r1/`. This is partial
+harness qualification, not a complete repair or product acceptance. Windows
+remained unreachable on the13:18 and13:20 diagnostic polls.
+
+At13:22UTC the user approved a separate comprehensive IMPROVE trigger. Recent
+H-029/H-030/H-031 satisfy its three-cycle rule. A broad audit is due; neither
+these local passes nor legacy IMPROVE labels reset that counter. Qualify the
+Windows boundary and remaining affected environments before closing H-031 or
+claiming the broader improvement complete.

@@ -500,6 +500,17 @@ REPAIR red, IMPROVE amber, RETRO pink, TERRA blue, STAGE green, POLICY purple.
 Retain readable text labels and usable table structure without styles. Keep
 entries consecutive without empty rows; retain blank lines around sections.
 
+Standalone Windows maintenance uses `scripts/invoke-windows-helper.py` with
+the existing candidate manifest and a checksum-pinned JSON request. The request
+contains the absolute staged `.ps1` path, helper SHA256 and literal typed
+parameters. Invoke its absolute Arch path directly; do not reconstruct nested
+Python/PowerShell strings, expand `$HOME`, add a `cd` step or invent timing tools.
+The helper checks input pins before execution and preserves failure status;
+it never retries. Keep full original stdout/stderr, not only summary receipts.
+The literal-argument fixture tests quotes, dollar signs, parentheses, booleans
+and integers through real Windows transport; wrong-helper pins must refuse
+before invocation. See `harness-repair-cycle-20260909-1301.md` for qualification.
+
 The master workflow has an **outermost harness-improvement loop**, surrounding
 both the regression-first workflow and its Windows GUI freestyle loop:
 
@@ -508,7 +519,8 @@ both the regression-first workflow and its Windows GUI freestyle loop:
    scoped test execution, preserve evidence and report the failures. Diagnose
    and improve the harness, add focused regression/failure-injection coverage,
    and qualify the repair with affected environment smoke checks.
-3. Resume the master workflow automatically, rerunning interrupted/invalidated
+3. Complete any due comprehensive IMPROVE session below, then resume the master
+   workflow automatically, rerunning interrupted/invalidated
    checks, and repeat. No routine user confirmation is required. Successful
    completion still requires all existing gates and a fresh freestyle pass
    on the same accepted candidate; harness repair is not product acceptance.
@@ -529,6 +541,28 @@ frequency comparison and stop-and-await-user rule.
 See `AGENT.md` (the repository copy is `WORKFLOW.md`) for the full rule.
 This loop is executed by the agent under the workflow instructions; the runner
 does not itself diagnose, edit or autonomously retry the harness.
+
+Separate preventive IMPROVE trigger (September 9): **two repair cycles in the
+same subsystem, even with different mechanisms, or three repair cycles since
+the last qualified comprehensive improvement**. Start at the next safe checkpoint.
+The immediate REPAIR trigger remains unchanged and takes precedence; it does
+not cancel a due improvement. Count cycles, not retries within them.
+
+An IMPROVE session audits related paths and whole failure classes, standardizes
+fragile shared interfaces, adds failure-injection coverage, and qualifies the
+affected real environments before automatic resumption. Minor incident fixes
+belong in repair records, not new comprehensive IMPROVE rows. Keep historical
+labels but do not retrospectively count them as comprehensive qualifications.
+Reset the overall counter only after qualification, and per-subsystem counters
+only where actually covered. Retain the independent rolling failure history.
+
+Compare actual harness failures per completed comparable run/attempt before
+and after, stating sample sizes and separating lane/run type; track maintenance
+failures separately. Exclude deliberate injections and known product REDs from
+the failure numerator, retain failed retries, and do not use a growing unit-test
+count or the number of repair sessions as proof of robustness. Recent cycles
+H-029/H-030/H-031 already make the first comprehensive session due; H-031 is
+still open pending Windows qualification. Full details are in WORKFLOW.md.
 
 ### Manual GUI operator mode
 
