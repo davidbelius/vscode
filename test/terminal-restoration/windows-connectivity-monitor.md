@@ -33,3 +33,19 @@ the assistant, send a chat notification, or resume the master workflow.
 It depends on ArchSurface and its user service manager remaining available;
 recreate it after a reboot. Windows qualification and all remaining product
 gates remain pending until actual connectivity is restored and checked.
+
+## Probe history (UTC, September 9)
+
+- 14:23:52–14:23:55: timer invoked SSH; exit255, `No route to host`.
+  Parent reviewed the actual service timestamps/status and journal at14:24:21.
+  Timer remains active, next scheduled14:53:52. This is expected monitoring,
+  not an additional harness failure; no product job was launched.
+- 14:53:53–14:53:56: scheduled SSH exit255, `No route to host` again.
+  Parent reviewed actual service/journal at14:54:24; timer remains scheduled
+  for15:23:53. Monitoring continues; no new test attempt or repair activation.
+- 15:23:54–15:23:57: scheduled SSH exit255, `No route to host`.
+  Actual service/journal reviewed15:24:20; next timer deadline15:53:54.
+  Expected connectivity wait continues; all qualification gates remain pending.
+- 15:53:55–15:53:58: scheduled SSH exit255, `No route to host`.
+  Actual service/journal reviewed15:54:24; timer still scheduled for16:23:55.
+  No product test, harness repair activation, or additional manual probe.
