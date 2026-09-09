@@ -1,5 +1,23 @@
 # Recoverable inactive-package archival — September8, 2026
 
+## Recovery-location update for966 controls — September9,07:07UTC
+
+The two966 archives in the following sections now live on the Windows VM at
+`C:/Users/agentuser.DESKTOP-V977O7C/Downloads/archsurface-package-archives-20260909/`:
+
+- `VSCode-linux-x64-control-966d680564.tar.zst`,395616367bytes,
+  SHA256`5ab1af6b38f28d56404d6912c7ac378e53ba2581db763bcc4f06dce48b86f486`.
+- `vscode-reh-linux-x64-control-966d680564.tar.zst`,208735495bytes,
+  SHA256`53405c46c356c993b37f6a13e11570d3aeb826bc21700bd743b8ebe4edfdac1c`.
+
+Both full destination hashes and sizes matched, then the Windows copies were
+made read-only. Exact Arch source ownership/physical regular-file/no-reader
+checks and a second source hash comparison passed before unlinking only those
+two redundant archive files. About576MiB recovered; available space2.4GiB.
+No current package, installed server, source, profile or test evidence changed.
+The same-parent locations below are now historical. Restore by copying back
+the selected verified archive, then follow the absent-target extraction rules.
+
 ## Inactive966 desktop output archived — September9,06:24UTC
 
 Removed only `VSCode-linux-x64-control-966d680564` beneath

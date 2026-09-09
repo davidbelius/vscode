@@ -2,6 +2,20 @@
 
 ## Current outermost loop — automatic harness improvement (2026-09-07)
 
+2026-09-09 07:08UTC: integratione2db focused Windows r1 PASS07:06:25,
+229.4seconds, its own4-cycle smoke, both cursor/profile cases and cleanup.
+Controller2568557/start40093452 and child2571735 are gone. Original physical
+cursor PNG inspected (complete prompt/cursor after$), SHAf2ca778dc1472173fc29413a88923acb1fe426591aec6e7c54a0e503ac5dd839;
+profile-created-2 original PNG shows the new third row selected with a complete
+prompt, SHAdf68713836cc14014a38cce0f5c76ecf9ffdbcd8583c4bad134f47509baae0f2.
+Focused evidence copied; native setup remains TS-free. Fresh Windows full34 r1
+is LIVE, controller2572931/start40124284, smokechild2573010/start40125480.
+Run`cursor-tab-list-integration-full-windows-20260909-r1` remains the sole GUI
+owner. No new failures. Stable/freestyle/personal gates remain; do not relabel
+focused success as full acceptance. Two966 recovery archives moved safely to
+the Windows archive directory, with both destination/source hashes verified
+before removing only the redundant Arch copies; disk2.4GiB. See recovery note.
+
 2026-09-09 07:03UTC: integratione2db full LOCAL PASS07:02:06,2000.3seconds,
 all33 dispatcher cases plus mandatory native cursor stage and own GUI smoke.
 Final cleanup/frozen-input verification passed; controller2496143 and child

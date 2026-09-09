@@ -53,8 +53,10 @@ result. Local focused cursor/profile checks passed06:26:58. Full local34 passed
 and child2499006 are gone. Evidence is in
 `evidence/cursor-tab-list-integration-full-local-20260909-r1`. The final saved-
 workspace early-close images match at SHA256c34a8b6099ac79e0a3799dc8840c1f0e4b1a4ad49fe672c7ff4d45b9e133a19e
-and show complete panel/editor prompts. Windows focused r1 is live; its full34,
-all new Stable and final freestyle/handoff gates remain.
+and show complete panel/editor prompts. Windows focused r1 passed07:06:25,
+229.4seconds with both native regressions, own smoke and cleanup. Original
+cursor/profile screenshots inspected; full34 Windows r1 is live. All new
+Stable and final freestyle/handoff gates remain.
 See`terminal-tab-list-transient-resize-fix.md`.
 See `cursor-tab-list-regression.md` and
 `cursor-tab-list-upstream-search-20260909.md` for original captures and hashes.
