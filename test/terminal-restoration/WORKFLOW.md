@@ -381,6 +381,36 @@ existing resource limits and user-profile safeguards.
 The currently observed hidden-extra-tmux-client issue must complete its inner
 workflow before the next freestyle acceptance round can qualify as a pass.
 
+## Connectivity wait loop around the master workflow
+
+User override, September 9, 2026: when the authorized Windows test host is
+temporarily unreachable, keep a resumed master goal in an explicit monitoring
+phase: retry every 30 minutes until it returns, then resume the pending gates.
+The objective and completion conditions are unchanged.
+
+- Preserve the current checkpoint and any live job identity. Do not restart a
+  job merely because its observer lost connectivity.
+- Record the latest actual probe and next due UTC time. Use the available
+  wait mechanism between deadlines, in interruptible intervals no longer than
+  60 seconds; do not busy-loop model turns or probe more frequently.
+- The existing ArchSurface connectivity timer may supply the scheduled probe.
+  Inspect its real service result/journal at the deadline; if unavailable,
+  perform one bounded SSH probe against the authorized host. Avoid duplicate
+  probing by coordinating with that timer.
+- An unchanged offline result during this explicitly requested monitoring
+  phase is expected waiting, not a new product/harness failure or by itself a
+  reason to mark the goal blocked. Report the result briefly and wait again.
+  A genuinely different blocker (new credentials, authority, missing host
+  choice, or unavailable execution environment) still follows the blocker rules.
+- On recovery verify host identity, Windows disk/resources, scoped task/process
+  state and package/client/server identities before resuming H-031/I-017
+  qualification and all remaining product gates. Do not waive a gate.
+- This requires a running/resumed agent session. The goal is not itself a
+  durable wall-clock scheduler; the systemd timer records probes but cannot
+  wake the chat. A stopped/blocked goal must be resumed through the product.
+- Log entry/recovery as a compact STAGE record; keep repeated probe outcomes
+  in the monitor evidence, not as new repair or improvement sessions.
+
 ## Outermost master workflow loop: harness improvement
 
 Latest user override, 2026-09-07: wrap the entire existing master workflow,

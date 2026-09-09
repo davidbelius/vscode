@@ -1,5 +1,13 @@
 # Windows connectivity monitor
 
+The master workflow now includes a user-approved connectivity wait loop.
+After `/goal resume`, the parent waits between half-hour deadlines, reviews
+this timer's actual result (or makes a bounded probe if the timer is absent),
+and resumes pending qualification on recovery after identity/resource checks.
+Expected repeated offline readings do not themselves end that monitoring phase.
+See `AGENT.md` / `WORKFLOW.md`, Connectivity wait loop, for the complete rule.
+The parent must remain operational; this timer alone cannot wake it.
+
 User-requested read-only retry every 30 minutes, installed September 9, 2026
 on ArchSurface as `vscode-patch-agent`. The transient user timer
 `vscode-windows-connectivity.timer` invokes a bounded SSH `hostname` command

@@ -500,6 +500,12 @@ REPAIR red, IMPROVE amber, RETRO pink, TERRA blue, STAGE green, POLICY purple.
 Retain readable text labels and usable table structure without styles. Keep
 entries consecutive without empty rows; retain blank lines around sections.
 
+User-approved connectivity wait loop: after goal resume, wait between 30-minute
+Windows probe deadlines and resume pending gates when the host returns. Read
+the existing timer's actual result to avoid duplicate probes. Expected offline
+readings are monitoring, not new harness failures. This requires a live agent
+session; see WORKFLOW.md and windows-connectivity-monitor.md.
+
 Standalone Windows maintenance uses `scripts/invoke-windows-helper.py` with
 the existing candidate manifest and a checksum-pinned JSON request. The request
 contains the absolute staged `.ps1` path, helper SHA256, an explicit pinned
