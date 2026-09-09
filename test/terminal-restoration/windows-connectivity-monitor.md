@@ -49,3 +49,19 @@ gates remain pending until actual connectivity is restored and checked.
 - 15:53:55–15:53:58: scheduled SSH exit255, `No route to host`.
   Actual service/journal reviewed15:54:24; timer still scheduled for16:23:55.
   No product test, harness repair activation, or additional manual probe.
+- 16:23:56–16:23:59: scheduled SSH exit255, `No route to host`.
+  Actual service/journal reviewed16:24:25; next scheduled16:53:56.
+  Monitoring remains active; product qualification has not resumed.
+- 16:53:57–16:54:00: scheduled SSH exit255, `No route to host`.
+  Actual service/journal reviewed16:54:30; next timer deadline17:23:57.
+  No additional manual probe or product/harness test attempt.
+- 17:23:58–17:24:01: scheduled SSH exit255, `No route to host`.
+  Actual service/journal reviewed17:24:33; next scheduled17:53:58.
+  The requested monitoring phase continues without restarting tests.
+- 17:53:59–17:54:02: scheduled SSH exit255, `No route to host`.
+  Actual service/journal reviewed17:54:09; next scheduled18:23:59.
+  No new product/harness failure; connectivity monitoring remains active.
+- 18:24:00–18:24:03: scheduled SSH exit255, `No route to host`.
+  Actual service/journal reviewed18:24:18; next scheduled18:54:00.
+  Monitoring continues. Timer accuracy introduces about one second of drift
+  per interval; reported deadlines follow actual timer state, not fixed guesses.
