@@ -22,3 +22,16 @@ No system shell/library changes or other terminal-restoration fixes are included
 Stable source and both packaged focused GUI gates are pending. The combined
 Stable suite, fresh Windows freestyle and exact personal installation tests
 are separate requirements; this independent branch is not a release.
+
+September9 update: source84b23ed04cae9c3f41160b4448a9305d4c3de62c passed
+08:56:38UTC (1193Electron/15pending,10storage,2API checks, typecheck/layers/
+transpile). Matching Linux desktop package passed09:15:38, and local focused
+native cursor GUI passed09:18:14 with own smoke and cleanup,44→44, same
+scale and complete prompt. Final original PNG SHA256
+0b3e31f5f72528c813152ec15b01c62d877f3dc22e6a8d4db7fbdb1b5f774a1b.
+Evidence directories: source-stable-tab-list-fix-20260909-r1,
+build-stable-tab-list-independent-linux-20260909-r1,
+stable-tab-list-independent-focused-local-20260909-r1. Windows is pending.
+Separately, the profile backport exposed a known Stable disposal bug already
+fixed by upstream PR333397 in Insiders; keep that investigation/backport
+separate and do not remove any assertion to obtain green.
