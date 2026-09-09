@@ -491,13 +491,14 @@ detailed-evidence link suffice; do not duplicate chat or raw logs. Separate
 formal activations from isolated improvements and retries, retain failures,
 and label uncertain backfilled times. The parent reviews and synchronizes it
 with workspace/canonical/ArchSurface copies; see `WORKFLOW.md` for full rules.
-Use one fully chronological Markdown table across all categories, with columns
-for type, time, session ID and brief linked outcome. Put
-`REPAIR`, `STAGE`, etc. first; use `MM-DD HH:MM` timestamps without seconds,
-with UTC/year stated once in the header and precise times in linked evidence.
-Use pipe borders and a header separator for rendering in Markdown viewers.
-Keep entries consecutive without empty rows; retain blank lines around
-headings, paragraphs and the table.
+Use one fully chronological table across all categories, with columns Type,
+Start, Stop, Duration (mins), Outcome / evidence, ID. Put `REPAIR`, `STAGE`, etc.
+first and ID last; use `MM-DD HH:MM` times without seconds, UTC/year stated once,
+and precise times in evidence. Mark estimated durations and unknown/bounded
+times; never invent missing intervals. Use embedded HTML for whole-row colors:
+REPAIR red, IMPROVE amber, RETRO pink, TERRA blue, STAGE green, POLICY purple.
+Retain readable text labels and usable table structure without styles. Keep
+entries consecutive without empty rows; retain blank lines around sections.
 
 The master workflow has an **outermost harness-improvement loop**, surrounding
 both the regression-first workflow and its Windows GUI freestyle loop:

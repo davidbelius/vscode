@@ -2,6 +2,42 @@
 
 ## Current outermost loop — automatic harness improvement (2026-09-07)
 
+2026-09-09 13:01UTC: H-031 reopens nested maintenance-dispatch quoting after
+TERRA-006's inline observer wrapper and TERRA-009's literal-HOME precheck failed
+before reaching Windows. The Windows2600 build itself passed12:47:20UTC;
+its actual identity/cleanup receipt is reviewed. TERRA-008's local focused GUI
+also passed12:47:38UTC with native input, no TS, and original PNG review.
+TERRA-009 made no Windows configuration or GUI mutation. New file/data-based
+dispatch has4 unit checks plus106 runtime checks passing under TERRA-010;
+its unrequested missing-time-wrapper attempt is retained separately. H-031
+still needs real dispatch and both GUI smoke qualifications before resuming
+the Windows independent product gate. Today23 actual harness attempts/7 formal
+activations, not new VS Code/TS defects. No live test controller remains.
+See harness-repair-cycle-20260909-1301.md for scope and original timestamps.
+The compact ledger now uses the user's colored whole-row HTML table with
+Start/Stop/duration and ID last; missing historical times remain explicit.
+
+2026-09-09 12:43UTC: TERRA-007 completed independent2600 Linux desktop and
+server builds at12:33:32/12:37:53UTC (221/208.8seconds). Parent inspected both
+actual terminal status/build-output/source-input receipts: commit2600,
+version1.135.0, physical dependencies and canonical inputs verified. No other
+Arch build controller remains. Desktop workbench SHA9d3960cca5ed7eb22ccb49977b8a7abba54567b23ef4873f21486adb2acd7409;
+server pty SHAea405918dc97bae34e58ea81fcdf77796fbb4fe0f8261d2f45ab9677bdcc5b0b.
+TERRA-008 will install the matching isolated server and run the native local
+profile-focus GUI gate. Windows TERRA-006 still monitors its single S4U build
+task, VSCodeRestoration-Build-StableProfile-20260909-r1, begun12:30:04UTC.
+Do not restart on its quiet package log; authoritative task/process evidence
+is required. The source-copy/stage tasks passed, all nine source pins matched.
+
+The delegated synthetic-HEAD gate was an isolated orchestration failure,
+not a source mismatch: parent canonical actual-file validation of the84b donor
+passed before staging resumed. See harness-delegated-build-handoff-20260909.md.
+After staging warmed cache pages, the read-only4096MiB plan correctly refused
+the initial budget. Parent used the existing scoped file-cache helper:
+489153 files advised, zero errors/no deletion, memory6.96GB→3.15GB. The changed
+resource state then passed the same plan; no failed build was retried.
+Disk remains roughly286GB available, above the latest100GB recovery threshold.
+
 2026-09-09 12:16UTC checkpoint: TERRA-005 qualified the independent Stable
 acknowledgement fixture after Insiders-first qualification. Raw5628 completed
 12:11:42 with exactly three expected acknowledgement/identity REDs and no
