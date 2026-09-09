@@ -44,8 +44,12 @@ The new canonical27-fix combination is
 `integration/terminal-restoration-tab-list-resize-current`,
 e2db3a2bc771fab9264e42e8dac669369c65b6fb. Its source gate passed06:11:37:
 1265Electron tests,15pending,11storage and6API checks, typecheck/layers/transpile.
-Linux packaging and Windows cache preparation are in progress; no integration
-GUI or new Stable gate is accepted.
+Linux desktop/server packages passed06:16:20/06:21:38, and matching server was
+installed separately. Windows package passed06:35:59, compatibility configuration
+06:38:09, corrected full read-only preflight06:42:06. Missing TS installation in
+the first new-server preflight remains a retained setup failure, not a product
+result. Local focused cursor/profile checks passed06:26:58; full34 local is live.
+Windows focused/full, all new Stable and final freestyle/handoff gates remain.
 See`terminal-tab-list-transient-resize-fix.md`.
 See `cursor-tab-list-regression.md` and
 `cursor-tab-list-upstream-search-20260909.md` for original captures and hashes.

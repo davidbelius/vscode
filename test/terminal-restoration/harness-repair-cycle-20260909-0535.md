@@ -82,3 +82,12 @@ qualifies this cache/subprocess/public-download boundary and GUI coexistence,
 not every future full build or authenticated network/EFS access. The next
 real integration build still requires its own terminal successful receipt.
 Counts remain11 actual harness failed attempts and3 formal cycles today.
+
+The subsequent real Windows integration build also completed under S4U:
+`VSCodeRestoration-Build-e2db3a-20260909-r1`,06:18:39–06:35:59UTC, Ready/result0.
+Its packaging Node22004 ran in Session0 and exited normally; canonical source,
+completed package and unchanged compatibility-configuration payload hashes are
+retained in `evidence/cursor-integration-windows-build-evidence-20260909/`.
+This is actual full-package qualification, not only the small coexistence probe.
+The later missing-extension preflight omission is separately counted/documented;
+it does not recur from the repaired desktop ownership mechanism.

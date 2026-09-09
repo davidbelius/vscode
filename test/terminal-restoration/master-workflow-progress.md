@@ -2,6 +2,16 @@
 
 ## Current outermost loop — automatic harness improvement (2026-09-07)
 
+2026-09-09 06:45UTC: local full controller2496143/dispatcher2499006 remain
+live;15 dispatcher cases plus cursor passed, through native drag-location-race.
+Hard evolving topology is running. Missing-PTY and buffer-revival original
+screenshots inspected: correct editor titles, complete prompts, no extra panel
+terminal. PNG hashes76dde14dc720de1858ea2bce4e80804ce8843c8a57615cf122f53c5dccec6218
+and ae81e5461ae49d045cde3e2a1c027f84ffdb359440eacde460f5b5bfd26826b4,
+copied into full-local evidence/inspected-frames. Disk2.3GiB. No further harness
+failure since06:38:46; no new product issue. Windows source/package/preflight
+are ready, but actual focused/full GUI gates await this local owner completing.
+
 2026-09-09 06:42UTC: Windows setup corrected with explicit pinned VSIX0.22.2
 installation under the newe2db server data root; installed main hash matches
 c778f1c18411c5410e5a87809815183d162cf2fb9c3add1f1833f90e9b834ec0.
