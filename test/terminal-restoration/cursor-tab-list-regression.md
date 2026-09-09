@@ -97,3 +97,11 @@ width: there must be one direct resize to the final allocation, with no
 temporary minimum-width or equal-split allocation. This is a VS Code layout
 invariant; it does not claim to fix Readline for arbitrary terminal resizes.
 The source regression is written but not yet executed or claimed RED.
+
+First source attempt `source-cursor-tab-list-red-20260909-r1` completed
+04:44:03 with1197 other checks passing/15 pending, but all six new cases
+failed during setup: assigning to TerminalConfigurationService's getter-only
+`config` property is invalid. This is one fixture/harness failed attempt, not
+six product failures. The fixture now uses the existing
+TestTerminalConfigurationService.setConfig API; product code and resize
+assertions are unchanged. A fresh run must establish the actual source RED.

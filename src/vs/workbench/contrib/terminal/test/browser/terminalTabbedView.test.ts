@@ -14,7 +14,7 @@ import { TerminalTabbedView } from '../../browser/terminalTabbedView.js';
 import { TerminalTabsChatEntry } from '../../browser/terminalTabsChatEntry.js';
 import { TerminalTabList, TerminalTabsListSizes } from '../../browser/terminalTabsList.js';
 import { TerminalStorageKeys } from '../../common/terminalStorageKeys.js';
-import { TestTerminalGroupService, workbenchInstantiationService } from '../../../../test/browser/workbenchTestServices.js';
+import { TestTerminalConfigurationService, TestTerminalGroupService, workbenchInstantiationService } from '../../../../test/browser/workbenchTestServices.js';
 
 suite('Workbench - TerminalTabbedView resize', () => {
 
@@ -34,8 +34,10 @@ suite('Workbench - TerminalTabbedView resize', () => {
 				}()];
 				groupService.onDidChangeInstances = changedInstances.event;
 				instantiationService.stub(ITerminalGroupService, groupService);
-				instantiationService.stub(ITerminalConfigurationService, 'config', {
-					tabs: { enabled: true, hideCondition: 'singleTerminal', location }
+				const terminalConfigurationService = instantiationService.get(ITerminalConfigurationService) as TestTerminalConfigurationService;
+				terminalConfigurationService.setConfig({
+					...terminalConfigurationService.config,
+					tabs: { ...terminalConfigurationService.config.tabs, enabled: true, hideCondition: 'singleTerminal', location }
 				});
 				instantiationService.stub(ITerminalService, {
 					setContainers: () => { },
