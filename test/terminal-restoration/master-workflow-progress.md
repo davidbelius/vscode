@@ -2,6 +2,113 @@
 
 ## Current outermost loop — automatic harness improvement (2026-09-07)
 
+2026-09-09 09:53UTC: repair0940 qualified. Windows smoke passed09:51:01,
+387.1seconds, with all4reloads/4normal closes/3reopens and cleanup; the original
+controller2680009/child are gone. Its final original-resolution screenshot
+was inspected (hash37f9008b...); evidence is copied to workspace. Together
+with local73.5second PASS and all preparation fixtures, resume product work.
+Counts remain16 actual failed attempts/4 activations; no new product issue.
+
+The new Stable84b server is installed at
+`~/.vscode-server-oss-stable-tab-list-independent/.vscode-server/bin/84b23ed04cae9c3f41160b4448a9305d4c3de62c`;
+version1.135.0 and fresh signing challenge passed. Stable84b Windows source
+staging is being dispatched through verified helpers; full build has not
+started. Its archiveSHA256aafeb04a6c2418ca301c4075fb8e2f67f637d32f7e0cb0630354afbce750684a
+and explicit source/GUI manifests are retained. The exact upstream PR build
+remains Running09:51:07, now esbuild-bundle-win32-x64. Its archive-only Git
+date warning fell through to the existing build-date fallback; no task failure
+or completed package is inferred. Exact PR regression is still pending.
+No new disposal backport or combined Stable integration exists. Full Stable,
+freestyle and personal handoff gates remain; personal profiles untouched.
+
+2026-09-09 09:48UTC: automatic preparation repair0940 is in progress. The
+missing staged installer failed before copying files at approximately09:40,
+third failure in30min with09:10:52/09:35. Counts16 actual failed attempts and
+4 formal activations today. New checked-helper dispatch fixtures pass on both
+Linux hosts; Windows clean-core staging fixture passed, preserving legacy RED
+and backups. Fresh local GUI smoke passed09:43:47 including cleanup; Windows
+smoke2680009/start41065277 is live and has reopened/reconnected successfully.
+Its final reload/cleanup are pending. See repair0940 for all qualification.
+
+The existing PR333397 Windows package task is still Running; Node23884,
+parent13920,Session0 is verified live and CPU times increased between09:44
+and09:46 despite the quiet Copilot packaging log. No replacement build was
+started. The Stable84b Windows archive was prepared and transferred with a
+manifest, but no source preparation/build task has started. Its reused root
+name contains `integration`; its manifest intentionally pins the independent
+84b commit and removes old50fa core files, not a combined candidate. The local
+Stable84b server was installed through checksum-gated dispatch in a fresh
+root, with final version/signing observation still being collected. No user
+profile or personal installation changed. Preserve all remaining product gates.
+
+2026-09-09 09:37UTC: the prior user-answer turn was status-only. Existing
+Windows PR333397 build was revalidated Running09:35:29, compiling Copilot;
+it has not been restarted. An oversized supplementary observation that also
+hashed all historical archives timed out; a bounded task-only recheck succeeded.
+That observation timeout does not establish a failed/stopped build. Subsequent
+hash checks were limited to the three intended archives and passed.
+
+Stable84b server package passed09:35:43 (135.7seconds), controller2672712 and
+child gone; source/output identity passed. Before starting, the existing scoped
+cache-advice helper ran under the build lock after source validation, reducing
+memory7.56GB→3.20GB (304681 files,0errors), then the fresh4096MiB plan passed
+including its margin. No memory limits or source bytes changed. Matching server
+installation and independent Windows GUI remain pending.
+
+Three recovery archives are now verified read-only on Windows and redundant
+Arch copies removed; see the recovery note. A supplementary fuser usage error
+was incorrectly treated as unused during that deletion. Record one actual
+orchestration failure at09:35UTC, taking today to15 failed attempts/3 formal
+repair activations. It and09:10:52 are two failures within30min; no third or
+demonstrated same-mechanism recurrence. The new guard's real Arch controls
+pass and reject diagnostic errors. No product assertions were changed and
+no personal installation/profile was modified. Exact upstream PR regression,
+remaining independent/combined Stable tests, both full GUI lanes, fresh
+freestyle and exact personal handoff remain required; goal incomplete.
+
+2026-09-09 09:21UTC: Stable independent resize84b23ed source gate passed
+08:56:38 (1193terminal/storage/extensions Electron tests,15pending,10separate
+storage and2API tests); Linux package passed09:15:38,207seconds, output identity
+verified. Local native cursor focused GUI passed09:18:14,98.3seconds, its own
+smoke and cleanup. Original controller2667902/child are gone. Unchanged cursor
+oracle44→44, prompt fits, same scale. The final original-resolution PNG was
+inspected: two bash rows and complete prompt, cursor after the prompt; SHA256
+0b3e31f5f72528c813152ec15b01c62d877f3dc22e6a8d4db7fbdb1b5f774a1b.
+Source/build/focused evidence is copied to workspace. This is not a full or
+Windows pass. The known upstream disposal issue remains an additional gate.
+
+One actual source-staging failure occurred at approximately09:10:52 (see
+stable-source-staging-audit-20260909.md): missing50fa in the chosen mirror,
+followed by an incorrectly continued but recoverable core rotation. Original
+tracked core and replacement core have since been verified before building.
+Counts now14 actual harness failed attempts/3 formal activations today.
+The inactivebea1 desktop was safely archived/removed; recovery documented.
+Stable materialized cache now contains84b core;50fa src/out backups are retained.
+Windows PR333397 task remains the sole build on that host, observed Running
+09:17:38 while installing its own remote dependencies; do not restart it.
+No new combined Stable branch or disposal backport exists yet. All remaining
+focused/full/Windows/freestyle/personal gates apply unchanged.
+
+2026-09-09 09:09UTC: both pending independent Stable regression branches
+reproduced their intended source RED on unchanged08d4889 production. Cursor
+backport84b23ed04cae9c3f41160b4448a9305d4c3de62c applied without adaptation
+and passed all source gates08:56:38. Profile backport29516a11189 preserves
+Stable's returned listener-disposable assignment; both acknowledgement cases
+passed, but the source run failed08:54:14 in custom-PTY cleanup. A separate
+raw-Stable test using upstream PR333397's unchanged regression now proves a
+pre-existing disposal bug (09:05:25 RED: input still reaches a closed terminal).
+This is not the old omitted-close fixture recurrence. See the new Stable
+pseudoterminal observation note; harness counts remain13/3, with one additional
+already upstream-known product issue observed. No new original fix or TS bug.
+
+Exact upstream PR333397 head481d87fda375a8fb427c5cb79ad98bc1c965b968 is
+building in a fresh Windows source with its own dependency locks under
+VSCodeRestoration-Build-PR333397-20260909-r1. Last actual observation09:05:36:
+task Running, Node26728/parent11132/session0. Do not restart on a quiet log.
+No new combined Stable branch/disposal backport or personal installation exists.
+Preserve all later gates. The inactive Insidersbea1 desktop recovery archive
+was created/compared, but its original directory has NOT yet been removed.
+
 2026-09-09 08:42UTC: the preceding user-question turn was answer-only, not
 implementation progress. Revalidated final Insiders Windows full r1 directly
 on ArchSurface: PASS08:33:33UTC,5148.6seconds, acceptance_passed=true; original

@@ -1,0 +1,21 @@
+{
+  "rootName": "vscode-upstream-pr333397-exact-head",
+  "commit": "481d87fda375a8fb427c5cb79ad98bc1c965b968",
+  "buildTask": "VSCodeRestoration-Build-PR333397-20260909-r1",
+  "testModule": "src/vs/workbench/api/test/common/extHostTerminalService.test.ts",
+  "fileSha256": {
+    ".npmrc": "73e9274b0825dc41429687cb3b8d86ee29f5fa225e72919172ddf8f577d438e2",
+    ".nvmrc": "55075b5ec4e8b31936cbbc282b8829116d1fd48f2f2f1856dee592a6650700ce",
+    "package.json": "fdffb0e9f76d236febdfd9ff0a603b5a1feaf4a7522fa96a2ec59c980f97bb05",
+    "package-lock.json": "dc056d9eacba01af6fa6c54484e4e77fbe0afd487757b8dc9f78b1e8fefc4d18",
+    "build/package.json": "530ab718e125d1502de7f033482e11c00ffb9905d8d9ca45afee723cd93d6619",
+    "build/package-lock.json": "a5817b2a610f8ca1aa485a58d0cfa38ad8151f42498d407ef2f03d87fdbaeccb",
+    "build/checksums/electron.txt": "251fc210fb45b0a14501c6b8844a30408842c0b1566ef6ab43ede56f94113fd6",
+    "remote/package.json": "8b3600d59bb6caf93b6ce7e3cb1ecd1d199a894e6323cacf934c28c35452b468",
+    "remote/package-lock.json": "62e9f69df4b880cdd337f07be29fe5f8a23e4ffd565a50274a5ece9061e2ae89",
+    "src/vs/workbench/api/common/extHostTerminalService.ts": "b15ddbb8bcc1d4352784a86457935f0e500d5da78af72eead27eb4f9e1df0e52",
+    "src/vs/workbench/api/test/common/extHostTerminalService.test.ts": "32946f41bdd246e2e44389449611f4b88f59fba34d388011e35649c5c5855a17",
+    "scripts/test.bat": "9058120b093a8a36c9c8a049369dd53fc9c3e2b588ed5e02e6cd5825e1b81a87",
+    "test/unit/electron/index.js": "1e5ca27b8f358a9fc770cd0d3c3f43819bac561a19d3b949bb88f287958800f0"
+  }
+}

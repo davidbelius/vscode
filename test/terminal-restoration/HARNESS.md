@@ -38,6 +38,15 @@ Copy scripts with their modes when staging, and inspect the resolved entry
 point before invoking a long-running job. Do not create a second controller
 because an observation command failed.
 
+For standalone Linux preparation/installer actions, explicitly deploy the
+workspace helper and use `run-verified-helper.py --script ABSOLUTE_PATH
+--sha256 WORKSPACE_SHA --interpreter /usr/bin/bash -- ARGUMENTS`. Add each
+imported helper with `--dependency SHA ABSOLUTE_PATH`. Missing or changed
+staged files must prevent dispatch, not be discovered after other mutations.
+Use `assert-file-unused.sh` for read-only file-use checks: never interpret
+fuser status1 alone as unused, because usage/inspection errors can share it.
+See the retained preparation repair0940 and their failure-injection fixtures.
+
 For Windows build/copy tasks, use `query-windows-build-task.ps1 -TaskName ...
 -Log ...`. It obtains actual task state first and reads only a bounded shared
 log tail. Missing/exclusively locked logs produce a separate `logWarning`,

@@ -28,8 +28,9 @@ try {
     # with a bare 'out' exclusion can omit installed dependency runtime files.
     & (Join-Path $PSScriptRoot 'copy-windows-build-cache.ps1') -Source $baseline -Destination $source
     if ($LASTEXITCODE -ne 0) { throw "Source-cache recovery failed: $LASTEXITCODE" }
-    & "$env:WINDIR\System32\tar.exe" -xf $archive -C $source --exclude='extensions/terminal-suggest/src/test/fixtures/symlink-test/symlink-executable.sh'
-    if ($LASTEXITCODE -ne 0) { throw "Archive extraction failed: $LASTEXITCODE" }
+    & (Join-Path $PSScriptRoot 'stage-windows-core-archive.ps1') -Source $source -Archive $archive `
+        -ArchiveSha256 $spec.archiveSha256 -BaselineCommit $spec.cacheCommit
+    if ($LASTEXITCODE -ne 0) { throw "Clean core staging failed: $LASTEXITCODE" }
     foreach ($entry in $spec.changedFileSha256.PSObject.Properties) {
         if ($entry.Name -notmatch '^src[\\/]' -or $entry.Name.Contains('..')) { throw 'Invalid source-hash path.' }
         if ((Get-FileHash (Join-Path $source $entry.Name) -Algorithm SHA256).Hash.ToLower() -ne $entry.Value) {

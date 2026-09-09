@@ -1,5 +1,56 @@
 # Recoverable inactive-package archival — September8, 2026
 
+## Recovery location and guard correction — September9,09:35UTC
+
+The three archives named below now reside read-only on the Windows VM at
+`C:/Users/agentuser.DESKTOP-V977O7C/Downloads/archsurface-package-archives-20260909/`:
+`VSCode-linux-x64-control-50faeb0d14.tar.zst`,
+`vscode-reh-linux-x64-control-f884968bbe.tar.zst`, and
+`VSCode-linux-x64-control-bea1e03ff3.tar.zst`.
+The full destination hashes and sizes match the original records below;
+destination hashes were checked again before setting read-only. Source hashes,
+physical-file and ownership checks also passed before removing those three
+redundant Arch archive files, recovering about1GiB. Copy back the selected
+verified archive before following the absent-target restoration procedure.
+
+Correction: the supplementary no-reader check used `fuser -- PATH`, which this
+host rejects with a usage diagnostic and status1. The inline guard incorrectly
+treated that status as unused and continued. Thus a valid no-reader check is
+NOT established for this removal. The archives were already fully copied and
+verified; recovery copies are intact and no live package/profile was removed.
+This is an actual isolated orchestration failure, not a product defect. The
+new `assert-file-unused.sh` rejects any diagnostic output as well as active
+readers; the real Arch fixture passed unused, live-reader, closed-reader and
+injected-diagnostic-error controls. Use that guard for future file removals.
+
+## Inactive Stable50fa server archived — September9,09:23UTC
+
+The old default server packaging output was renamed to
+`vscode-reh-linux-x64-control-50faeb0d14`, verified, archived and removed after
+two full tar ACL/xattr comparisons and the recorded pre-removal checks.
+Read-only recovery archive remains beneath
+`~/src/vscode-stable-complete-current-server`:
+`vscode-reh-linux-x64-control-50faeb0d14.tar.zst`,214370356bytes,
+SHA256`cdb2f34d5bec89b7238a75dce9b197d313599b11ed516d8113902fd7a541c993`.
+This archive was not among the three offloaded files. The installed50fa server
+and user profiles are unchanged. The default packaging output is now the
+independent Stable84b server built September9,09:35:43UTC.
+
+## Inactive Insidersbea1 desktop archived — September9,09:09UTC
+
+Removed only the inactive packaging control
+`~/src/vscode-restored-terminal-relaunch-test/VSCode-linux-x64-control-bea1e03ff3`
+after physical-directory/owner/no-portable-data guards, matchingbea1 product
+identity, repeated executable fuser checks and two full tar ACL/xattr compares.
+Its read-only recovery archive remains in that same parent:
+`VSCode-linux-x64-control-bea1e03ff3.tar.zst`,395393392bytes,
+SHA256`e4e81219e671e9b07fc8fa628eda50c02c97aeb5ab96bb1d1b1d53d6833e1b7d`.
+Single-worker low-priority compression was used. Recover only into the absent
+named control directory; the historical independent Insiders GUI manifest
+requires that restoration before reuse. Currente2db packages/server, personal
+profiles/installations and thebea1 server were not changed. About1.2GiB net
+space was recovered; the archive has not been offloaded to Windows.
+
 ## Inactive Stable50fa desktop archived — September9,08:28UTC
 
 The inactive desktop packaging output at
