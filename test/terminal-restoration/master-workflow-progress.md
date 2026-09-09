@@ -2,6 +2,29 @@
 
 ## Current outermost loop — automatic harness improvement (2026-09-07)
 
+2026-09-09 02:06UTC: exact PR634 server build PASS01:58:14; controller2371939
+and child are gone, package/source hashes verified. Installed separately under
+`.vscode-server-oss-upstream-pr334344`, CLI reports1.137.0/6343813675e.
+Windows original build task remains Running, last verified02:05:59, through
+fresh remote and extension dependency installation; do not restart it.
+
+Linux desktop r1 never compiled: memory preflight refused02:02:07 after its
+bounded candidate cache advice, current6683725824bytes with4GiB heap+1GiB
+native reserve. Controller2376616/start38288921 is gone; failed evidence copied.
+Investigating remaining file-cache/kernel usage before a fresh attempt; no
+limit/guard/heap reduction, no broad process termination or global cache drop.
+The01:54:40 UTF16 log-tail observation failure was separately reproduced and
+fixed; real Windows fixtures and same-task poll pass (see
+`harness-log-tail-encoding-20260909.md`). These are2 actual September9 harness
+failures, not product failures. The memory failure's relationship to the earlier
+cache repairs is still being diagnosed; no retry or passed gate is inferred.
+
+Two already compressed historical package archives were checksum-verified and
+moved to the Windows test host, reclaiming1.79GiB on Arch; recovery locations
+are recorded in `package-archive-recovery-20260908.md`. No active installation,
+source/history or personal profile was removed. Exact PR head/base GUI gates,
+diagnosis/research/fix, Stable and final freestyle/handoff remain pending.
+
 2026-09-09 01:53UTC: resumed after repeating the historical counts (that turn
 was no progress). Verified all previous GUI/build processes had ended; no
 duplicate controller was started. The minimal cursor/list test is now RED on

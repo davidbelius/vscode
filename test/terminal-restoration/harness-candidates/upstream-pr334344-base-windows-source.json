@@ -1,0 +1,13 @@
+{
+  "rootName": "vscode-upstream-pr334344-base",
+  "cacheRootName": "vscode-upstream-pr334344",
+  "copyTask": "VSCodeRestoration-Prepare-pr334344-base-20260909-r1",
+  "commit": "4e7455b0774a04e794f6316c0ae76071c71e18ed",
+  "cacheCommit": "6343813675e20b24d447862b194e308e78041343",
+  "archiveName": "vscode-upstream-pr334344-base.tar.gz",
+  "archiveSha256": "d7fed32b8a5b5d02e550f9babb51caca38f67e7c709d9545039bc398a760d023",
+  "builderSha256": "5a7b61490a3559e46fe7742fc5e701084bc25adb6dd487e100081c625bb8e27d",
+  "changedFileSha256": {
+    "src/vs/workbench/contrib/terminal/browser/remotePty.ts": "53c4097a09169cc3ea5fa4d8c85f7829efd063aa45771f76045f05a64c55081f"
+  }
+}

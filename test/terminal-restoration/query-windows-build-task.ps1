@@ -30,9 +30,19 @@ if ($Log) {
         # provider metadata that ConvertTo-Json can expand into megabytes.
         $stream = [IO.FileStream]::new([IO.Path]::GetFullPath($Log), [IO.FileMode]::Open,
             [IO.FileAccess]::Read, ([IO.FileShare]::ReadWrite -bor [IO.FileShare]::Delete))
+        # Seeking past the BOM prevents StreamReader's automatic detection.
+        # Windows PowerShell redirection uses UTF16LE; transcript logs may be
+        # UTF8 instead. Detect at the start, then align UTF16 tail offsets.
+        $first = $stream.ReadByte()
+        $second = $stream.ReadByte()
+        $encoding = [Text.Encoding]::UTF8
+        $unit = 1
+        if ($first -eq 255 -and $second -eq 254) { $encoding = [Text.Encoding]::Unicode; $unit = 2 }
+        elseif ($first -eq 254 -and $second -eq 255) { $encoding = [Text.Encoding]::BigEndianUnicode; $unit = 2 }
         $offset = [Math]::Max(0, $stream.Length - 65536)
+        $offset -= $offset % $unit
         [void]$stream.Seek($offset, [IO.SeekOrigin]::Begin)
-        $reader = [IO.StreamReader]::new($stream, [Text.Encoding]::UTF8, $true)
+        $reader = [IO.StreamReader]::new($stream, $encoding, $true)
         $text = $reader.ReadToEnd()
         $lines = $text -split '\r?\n'
         if ($offset -gt 0 -and $lines.Length -gt 1) { $lines = $lines[1..($lines.Length - 1)] }

@@ -1,5 +1,27 @@
 # Recoverable inactive-package archival — September8, 2026
 
+## Recovery location update — September9,02:01UTC
+
+The two historical recovery archives named below have moved off ArchSurface
+to the Windows test host `agentuser@10.73.42.138`, directory
+`C:/Users/agentuser.DESKTOP-V977O7C/Downloads/archsurface-package-archives-20260909`:
+
+- `VSCode-linux-x64-before-pending-persist-fix.tar.zst`, SHA256
+  `87082859953dfa438e20f3898e9e891efc8ab5a19ba9cd84fc45c3c42c75a0b2`,
+  1168365175bytes.
+- `VSCode-linux-x64-before-layout-await.tar.zst`, SHA256
+  `789d7c0d5e734bd2a656af85250ff593dbf49b3918ca295b2f4f3add0cb9b28e`,
+  753387963bytes.
+
+Both destination hashes and lengths were verified and the Windows copies made
+read-only before the two exact Arch archive files were removed. Ownership,
+non-symlink and no-active-reader guards passed. About1.79GiB was recovered;
+no source checkout, installed package, test evidence or personal profile was
+removed. All other archive locations below are unchanged. To recover either
+package, copy its named archive back from this Windows directory, verify the
+hash, then follow the original absent-target tar extraction procedure. The
+historical paragraphs below retain the original packaging/evidence history.
+
 ArchSurface's filesystem had approximately6.6GiB available. No active build,
 current control, source checkout, Git history, personal profile or failure log
 was removed. One inactive **failed packaging** output was compressed to keep

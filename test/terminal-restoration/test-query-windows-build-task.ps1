@@ -33,6 +33,14 @@ if ($status.state -ne 'Running' -or !$status.logWarning) { throw 'Missing log hi
 $raw = & $Query -TaskName VSCodeRestoration-Fixture -Log $log -TailLines 2
 if (($raw | ConvertFrom-Json).tail -join ',' -ne 'final1,final2') { throw 'Bounded tail lost final lines.' }
 if ($raw.Length -gt 1500) { throw 'Tail output was not bounded.' }
+foreach ($encoding in @([Text.Encoding]::Unicode, [Text.Encoding]::BigEndianUnicode)) {
+    $unicodeTail = 'final-' + [char]0x03bb
+    [IO.File]::WriteAllText($log, (('x' * 100000) + "`n$unicodeTail`nfinal2"), $encoding)
+    $status = & $Query -TaskName VSCodeRestoration-Fixture -Log $log -TailLines 2 | ConvertFrom-Json
+    if ($status.logWarning -or ($status.tail -join ',') -ne ($unicodeTail + ',final2')) {
+        throw "UTF16 bounded tail decoding failed: $($encoding.WebName)"
+    }
+}
 try { & $Query -TaskName VSCodeRestoration-Missing; throw 'Missing task accepted.' }
 catch { if ($_.Exception.Message -ne 'Task not found') { throw } }
-Write-Output "PASS: live writer, compact JSON, exclusive lock, missing log, bounded tail, missing-task refusal; evidence: $root"
+Write-Output "PASS: live writer, compact JSON, exclusive lock, missing log, UTF8/UTF16LE/UTF16BE bounded tails, missing-task refusal; evidence: $root"
