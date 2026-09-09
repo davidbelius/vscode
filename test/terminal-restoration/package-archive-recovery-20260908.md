@@ -1,5 +1,59 @@
 # Recoverable inactive-package archival — September8, 2026
 
+## Urgent space recovery — September 9, 10:35–10:39 UTC
+
+Six remaining inactive-package archives were copied to this new recovery folder:
+`C:/Users/agentuser.DESKTOP-V977O7C/Downloads/archsurface-package-archives-20260909-1033/`.
+Every Windows copy's exact size and SHA256 matched the original and was marked
+read-only. After transfer completion, each Arch file was rechecked for physical
+path, ownership, checksum and absence of readers with the qualified guard.
+Only then were these six redundant Arch archive files removed:
+
+| Archive basename | Bytes | SHA256 |
+| --- | ---: | --- |
+| VSCode-linux-x64-control-8ffbb3e4ba.tar.zst | 396277517 | dc04455cbdfd5da341d17708a616068ab9ceca763f923371e19b818186e7bc35 |
+| VSCode-linux-x64-control-5c600f8a6f.tar.zst | 396244078 | bf5163e43e7a9d0539a4530a4181d478057d3b871c0db1cc1242bdb46c939f70 |
+| vscode-reh-linux-x64.tar.zst | 208780487 | f10880b20f0d23fac6a33c1c4c20ef524b3ca50a7068870f60214aeaa3d9d03c |
+| VSCode-linux-x64.tar.zst | 395470900 | 77128db29e94e5a090a2f3a7a6235e75f29e5010279c96eb6ec7e9b49b7d327c |
+| vscode-reh-linux-x64-control-50faeb0d14.tar.zst | 214370356 | cdb2f34d5bec89b7238a75dce9b197d313599b11ed516d8113902fd7a541c993 |
+| vscode-reh-linux-x64-control-0246ad5.tar.zst | 215808191 | 73960abc771d998943aa9c131144f2af53d3efea5f18aa9960077bc508f833b0 |
+
+The first two originated beneath `~/src/vscode-hidden-client-integration-work`,
+the next two beneath `~/src/vscode-revival-workspace-integration` (cd2813), and
+the last two beneath `~/src/vscode-stable-complete-current-server`. These new
+locations supersede older same-parent recovery instructions below. Copy back
+the needed archive, verify its hash, then use the existing absent-target
+ACL/xattr extraction procedure. Never extract over a current package.
+
+Free-space observations did not immediately reflect the deleted archive bytes;
+they first stayed below1GiB, then reached2.3GiB. Do not infer a cause or a fixed
+reclaimed-space total from one sample. The user explicitly requested urgent
+further reclamation. At10:39, removed only these reinstallable dependency trees
+from the completed, inactive PR334344 build:
+
+- `/home/vscode-patch-agent/src/vscode-upstream-pr334344/src/node_modules`
+- `/home/vscode-patch-agent/src/vscode-upstream-pr334344/src/build/node_modules`
+- `/home/vscode-patch-agent/src/vscode-upstream-pr334344/src/remote/node_modules`
+
+Together they occupied approximately3.0GiB. All were physical agent-owned
+directories, with no external symlink references found under the agent home
+at the checked depth and no process using the source directory. No currently
+enabled candidate declares this historical source as its dependency donor.
+A supplementary broad `/proc` scan could not read the long-running user
+systemd's cwd; it is not claimed as a successful whole-process-reference audit.
+No active build or GUI controller existed during this removal.
+
+The source, root/build/remote lockfiles, Git history, evidence, packaged-control
+archives and all other dependencies remain. This source now requires its normal
+lockfile-based dependency installation before another source test/build; it is
+not a ready dependency cache. Root/build/remote lockfile hashes were respectively
+`dcdfd4fcf203ca54d476fe03b63b923c2a7a27a60800fcd9c64f4dd2ff90fb2b`,
+`a5817b2a610f8ca1aa485a58d0cfa38ad8151f42498d407ef2f03d87fdbaeccb`,
+`148c848122d7f46a2f3fa485e5829678e5346bc5307100f1098682ee59bf739e`.
+Available space was5.3GiB afterward; Terra independently rechecked
+5,648,150,528 bytes at10:40:28UTC before dispatching fresh qualification.
+No personal profile, installation or logs were removed.
+
 ## Recovery location and guard correction — September9,09:35UTC
 
 The three archives named below now reside read-only on the Windows VM at

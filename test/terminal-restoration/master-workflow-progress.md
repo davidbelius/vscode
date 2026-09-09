@@ -2,6 +2,27 @@
 
 ## Current outermost loop — automatic harness improvement (2026-09-07)
 
+2026-09-09 10:40UTC: Terra trial r1 correctly stopped at a source-manifest
+preflight mismatch before transpilation/tests. The canonical Git archive
+materializes scripts/test.bat with committed CRLF attributes; the old manifest
+incorrectly pinned LF blob bytes. Parent independently confirmed the cause and
+added canonical-archive attestation plus3 passing fixtures. Corrected manifest
+ee7c309b... and all13 live Windows raw source hashes now pass. Original failure
+and manifest are preserved. This is harness preparation failure19 today and
+formal repair6 (1023); no new product failure or competing disposal fix.
+
+Terra's required disk check then found786MiB free and correctly did not launch
+a GUI runner. Parent urgently reclaimed space at the user's request: six
+verified package archives moved to Windows recovery storage, and approximately
+3GiB of reinstallable dependencies removed only from the completed inactive
+Arch PR334344 source. Source/locks/evidence/current packages/profiles are intact;
+see package-archive-recovery-20260908.md. Free space rechecked5.26GiB at10:40:28.
+Terra now owns fresh sequential local/Windows repair smokes
+`harness-archive-pin-repair-{local,windows}-20260909-r1`; no source r2 dispatch
+until parent reviews qualification. Exact PR333397 Windows build remains intact.
+Tooling6fb8ca20ede preserves qualified repair0954; repair1023 changes are pending
+commit. Full remaining Stable/freestyle/personal gates remain unchanged.
+
 September 9, after the 10:20 checkpoint: the user explicitly authorized one
 Terra-medium trial. Subagent `terra_pr333397_trial` now owns the existing exact
 PR333397 Windows source regression and its monitoring; the parent must not

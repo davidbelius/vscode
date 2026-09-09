@@ -381,6 +381,15 @@ before piping the array to Sort-Object. The real Windows multi-file/Unicode
 fixture and traversal checks cover both boundaries. Keep failed staging trees
 and receipts; do not overwrite them on a retry. See repair0954 for evidence.
 
+Pin hashes for archived build inputs to the canonical `git archive` bytes,
+not automatically to `git show` blob bytes: committed `.gitattributes` can
+materialize batch files with CRLF. `git_archive_input_hashes.py` independently
+compares the checksummed source archive with an export of the exact commit
+and reports mismatches without modifying anything. Keep the runtime hash
+checks byte-exact; do not normalize live files or update expected hashes merely
+to whatever happens to exist on the test machine. See repair1023 and its three
+fixture tests, including rejection of a real command change.
+
 Stage cleanup retains direct Popen-child ownership even if that executable
 sanitizes its environment, with bounded terminate/reap/escalation alongside
 the existing descendant-marker checks. Cancellation must produce a final

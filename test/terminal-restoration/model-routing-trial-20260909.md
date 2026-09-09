@@ -36,4 +36,21 @@ Check whether Terra follows the frozen test plan, notices real stoppages,
 preserves failures, reports the correct test scope, and returns sufficient
 evidence without requiring the parent to duplicate routine monitoring. Do not
 claim savings from model pricing alone or call this trial successful before
-reviewing its actual report. Results are pending.
+reviewing its actual report.
+
+First outcome: Terra dispatched the intended source task once and reported
+its terminal preflight failure at10:23:11UTC, without retry or edits. It
+identified zero executed tests rather than reporting a product failure/pass,
+and preserved the log/build receipt. Parent independently reviewed those files
+and the canonical archive, confirming a manifest Git-blob/CRLF-materialization
+mistake. This is counted as a harness preparation failure under the broad
+workflow rule, not omitted because Electron had not started.
+
+Parent repaired the manifest and added canonical-archive attestation tests.
+Terra verified all13 actual Windows raw input hashes against the corrected pin
+and preserved a structured receipt. Its next disk-space check correctly stopped
+before dispatch at786MiB; after parent cleanup, it independently observed5.26GiB
+and began the explicitly authorized sequential repair smokes. No assertion,
+source byte or helper was changed by Terra. These are encouraging execution
+and escalation checks, not yet a completed regression-run trial or proven
+usage savings. Parent retains the final qualification/acceptance decision.
