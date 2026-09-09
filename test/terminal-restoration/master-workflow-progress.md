@@ -2,7 +2,7 @@
 
 ## Current outermost loop — automatic harness improvement (2026-09-07)
 
-2026-09-09 08:06UTC: Windows full r1 now passes cursor plus21 dispatcher
+2026-09-09 08:05UTC: Windows full r1 now passes cursor plus21 dispatcher
 cases (22/34), including all3 Terminal Sessions hard-evolving restarts. The
 normal-close evolving case is running under the same live owner. Original
 round1/round3 hard-restart frames were inspected with explicit native output
