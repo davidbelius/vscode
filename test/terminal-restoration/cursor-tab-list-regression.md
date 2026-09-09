@@ -46,10 +46,26 @@ prompt that still fits. It refuses an occupied operator and never replays an
 unacknowledged action. Final screenshots still need original-image inspection;
 DOM geometry alone is not a visual-content or whole-product acceptance claim.
 
-This new minimal script has not yet run; do not label it RED from the longer
-manual sequence. Run it on both enabled raw-production GUI controls. Once RED
-is established, perform the regression-stage upstream issue/PR search, create
-a separate diagnosis branch, then repeat research using the actual mechanism.
-Test any credible solving PR at its exact head before implementing a fix.
-Retain the already-recorded hint/DPR PR candidates as untested hypotheses, not
-as established matches. Linux → Remote SSH remains user-disabled.
+The unchanged script (SHA256e0518419495ad056d94094fdfa67070f64e8de15931c691c2e2bc57ace31460b)
+now ran in both enabled raw-production controls, each after its own GUI smoke:
+
+- Windows `native-cursor-tab-list-upstream-windows-20260909-r1`: RED01:32:46UTC,
+  column44→36, same scale, original prompt still fits. Physical final capture
+  `8fa1874c16d645d1ab285cae8883c993`, SHA256
+  `c1808b733c21661d73953ccff302ed1776d240c1a9e816683a1ed8372b1873bf`,
+  inspected at original resolution and confirms the cursor inside the prompt.
+  Cleanup01:33:23, controller2357966/start38092005 and child2360252 gone.
+- Local `native-cursor-tab-list-upstream-local-20260909-r1`: PASS01:36:00UTC,
+  column44→44. Original final screenshotfbcbcc1ed9dd4f9db2a1944bb7f06c97
+  shows the cursor after the complete prompt. Cleanup01:37:14,
+  controller2361703/start38120197 and child2363769/start38127350 gone.
+
+This separates the initial manual resize controls from the minimal automated
+RED. Operator exit success only records cleanup, not acceptance of the failed
+regression. Both final records/captures are preserved in workspace evidence.
+
+First upstream research is in `cursor-tab-list-upstream-search-20260909.md`.
+PR334344 is a credible remote-resize candidate, with a different reported
+trigger; its exact head and base must be tested before an own fix. No separate
+diagnosis/fix branch yet. Repeat research after diagnosis. Linux → Remote SSH
+remains user-disabled.
