@@ -27,6 +27,8 @@ suite('ExtHostTerminalService', () => {
 		const creationCompleted = new DeferredPromise<void>();
 		const rpcProtocol = SingleProxyRPCProtocol(new class extends mock<MainThreadTerminalServiceShape>() {
 			override async $registerProcessSupport(): Promise<void> { }
+			override async $sendProcessReady(): Promise<void> { }
+			override async $sendProcessExit(): Promise<void> { }
 			override $registerProfileProvider(): void { }
 			override $unregisterProfileProvider(): void { }
 			override async $createTerminal(extHostTerminalId: string): Promise<void> {
@@ -45,9 +47,10 @@ suite('ExtHostTerminalService', () => {
 		};
 		const service = store.add(new WorkerExtHostTerminalService(commands, rpcProtocol, initData));
 		const writeEmitter = store.add(new Emitter<string>());
+		const closeEmitter = store.add(new Emitter<void>());
 		store.add(service.registerProfileProvider(nullExtensionDescription, 'regression.profile', {
 			provideTerminalProfile: () => customPty
-				? new TerminalProfile({ name: 'profile', pty: { onDidWrite: writeEmitter.event, open() { }, close() { } } })
+				? new TerminalProfile({ name: 'profile', pty: { onDidWrite: writeEmitter.event, onDidClose: closeEmitter.event, open() { }, close() { } } })
 				: new TerminalProfile({ name: 'profile', shellPath: '/bin/bash' })
 		}));
 
@@ -68,8 +71,12 @@ suite('ExtHostTerminalService', () => {
 			await releaseCreation.complete();
 			await profileCreation;
 			await creationCompleted.p;
-			// Model the renderer close notification, which releases the custom-PTY
-			// process listeners separately from disposing the API terminal wrapper.
+			// Stable releases custom-PTY listeners on process exit, before the
+			// renderer close notification. Exercise that release-line lifecycle.
+			if (customPty) {
+				await service.$startExtensionTerminal(42, undefined);
+				closeEmitter.fire();
+			}
 			await service.$acceptTerminalClosed(42, undefined, TerminalExitReason.User);
 		}
 	}
