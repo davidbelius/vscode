@@ -26,9 +26,11 @@ This file records the working rules and conventions for the VS Code terminal-res
 
 ## Host disk-space floor
 
-Standing user instruction, September 9, 2026: **never let ArchSurface's free
-disk space fall below 100 GB during the master workflow**. Use the slightly
-stricter **100 GiB (107,374,182,400 bytes)** as the operational floor.
+Latest user override, September 9, 2026: **if ArchSurface's free disk space
+falls below 100 GB (100,000,000,000 bytes), stop workflow jobs and try to free
+space autonomously. If cleanup does not restore at least 100 GB, wait and poll
+until it does.** This replaces the earlier absolute-floor instruction and its
+conservative 100 GiB interpretation; it does not authorize unsafe deletion.
 
 - Measure filesystem space available to the unprivileged account, not space
   including root's reserved blocks. Use `df -B1` on the actual source, build,
@@ -46,16 +48,26 @@ stricter **100 GiB (107,374,182,400 bytes)** as the operational floor.
   a space-growing job runs, and before each phase and after copies/installs.
   Include the disk budget and this monitoring requirement in Terra handoffs;
   report measured available bytes with resource checkpoints.
-- Warn at 120 GiB. If remaining space cannot cover the floor, outstanding
-  writes and safety margin, do not dispatch more work; safely wind down only
-  scoped workflow jobs before the floor is crossed. Preserve failure evidence
-  and recover space only through verified, authorized cleanup/offloading of
-  unused artifacts. Never delete unique source, active dependencies, profiles
-  or the only evidence/rollback copy to satisfy the floor.
-- Resume only after a fresh measurement covers the floor and next job's
-  complete budget. Report external consumption or unavailable measurements;
-  other host users/processes can consume space independently, so do not claim
-  that these workflow checks reserve capacity or control every host writer.
+- Warn at 120 GB. If the next job's complete budget is unsafe, do not dispatch
+  it. If measured free space falls below 100 GB during work, safely stop only
+  scoped workflow jobs, preserve their evidence, and start an autonomous space
+  recovery cycle. The parent owns cleanup; Terra reports the threshold breach
+  and its stopped job identities instead of improvising deletions.
+- Identify unused workflow build outputs, caches and redundant artifacts with
+  read-only checks; reclaim or offload verified candidates without routine
+  confirmation. Preserve unique source/history, active dependencies, profiles
+  and the only evidence/rollback copy. Validate exact targets and prove archives
+  recoverable before deletion. Log the recovery cycle, what was removed and
+  measured space recovered. Existing destructive-action safeguards still apply.
+- If safe recovery still leaves less than 100 GB available, enter a disk-space
+  wait: poll actual free space every 60 seconds, report brief status periodically,
+  and resume automatically when at least 100 GB is available and the next job's
+  budget fits. Do not ask for routine confirmation, restart jobs while below
+  the threshold, or call expected low-space waiting a product/harness pass or
+  a permanent blocker. Preserve interrupted attempts and use fresh run evidence.
+- Report external consumption or unavailable measurements. Other host
+  users/processes can consume space independently, so do not claim that these
+  workflow checks reserve capacity or control every host writer.
 
 ## Model routing and test-runner ownership
 
