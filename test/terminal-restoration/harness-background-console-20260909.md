@@ -61,3 +61,18 @@ new run. The two new failures are below the rolling three-in30 threshold;
 September9 repair-cycle activations remain1. The prior memory/output repair
 history is retained, not reset. Recheck actual free space after installations,
 not a stale pre-install df sample.
+
+Qualification03:03UTC: fresh Windows head r2 completed its own4-cycle GUI smoke
+while base build task `VSCodeRestoration-Build-pr334344-base-20260909-r1` was
+Running under the hidden wrapper. An input-free interactive snapshot at02:59:19
+shows the VS Code window foreground and no visible elevated console. Actual
+palette, mouse clicks, normal close/reopen and reload succeeded. The subsequent
+native cursor regression executed fully and reproduced its known product RED;
+that is not a harness failure. All100 runtime and11 input-helper checks pass.
+Window cleanup is still checked separately before starting another GUI lane.
+
+Head r2 finish03:04:33 and final cleanup03:04:45 succeeded; controller2400091
+and operator2402785 are gone. The next local control started only afterward.
+The original r1 failed attempt is not relabeled. This qualifies the isolated
+background-console repair through the affected real input and cleanup paths;
+future recurrence still reopens it under the workflow rule.

@@ -22,7 +22,7 @@ The PR body explicitly says its tests were not run by the author.
 problem: Revealing a hidden maximized remote terminal can leave its backend at the smaller restored dimensions.
 similarity: Our regression also changes terminal geometry during a GUI transition and passes locally but fails remotely.
 difference: Our trigger is revealing the terminal list through native +, with horizontal cursor drift rather than a maximized-panel height mismatch.
-verdict: not same bug (identity not established; credible candidate shared resize-ordering mechanism).
+verdict: not same bug (identity not established; the exact PR head leaves our cursor regression failing).
 
 Action: test the exact PR head and its base with our GUI regression before
 designing a competing fix; no pass or root-cause claim yet. Its linked reports
@@ -37,10 +37,33 @@ same scale, prompt fits; original screenshot8107770cb23a463090d389afb44f6a55
 shows the cursor after the full prompt, SHA256
 d96024dc925810c6afcaf2f298978eb43c7f427b78132bede0c4e7811c22fb73.
 Evidence: `evidence/native-cursor-tab-list-pr334344-local-20260909-r1`.
-This is only the local control, where raw1.138 also passed. The critical
-Windows head comparison and exact base controls remain pending; this does not
-establish that the PR fixes our bug. The separate build-memory/output harness
+This is only the local control, where raw1.138 also passed. The separate build-memory/output harness
 repair is documented in `harness-repair-cycle-20260909-0210.md`.
+
+Head Windows → RemoteSSH GUI **RED03:03:29UTC**, unchanged regression SHA
+e0518419495ad056d94094fdfa67070f64e8de15931c691c2e2bc57ace31460b.
+Exact634 head desktop1.137 and separately installed matching server; native
+operator r2's own4-cycle GUI smoke passed first. Cursor44→36 with an unchanged,
+fitting prompt and identical display scale. Original physical screen capture
+`operator-ec15c756bc1149d299f785e28bcc1ef2-capture-os.png` was inspected and
+shows the cursor inside `workspace`, SHA256
+3598b478ae029a39db18171cc89cc6bd3fb3ab8b8a6c8b4fbd5d2187ce339a73.
+Evidence: `evidence/native-cursor-tab-list-pr334344-windows-20260909-r2`.
+The exact PR head therefore does **not** satisfy our regression. This does not
+negate its proposed fix for the separate maximized-panel report. Exact base
+Windows control remains pending. The earlier r1 foreground failure was harness-only,
+never a cursor-test result; see `harness-background-console-20260909.md`.
+
+Base local GUI **PASS03:07:20UTC**, exact4e7455b0774/package1.137.0 and the same
+unchanged regression. Own4-cycle smoke passed; cursor44→44, same scale and
+fitting prompt. Original final capture3c5cef7da0f6438abd31be1d83b8fd47 inspected,
+SHA256c33fd63b180b10f07168e552ad8307f0b7546c5405eb765406848a7b6febe339;
+the cursor is after the complete prompt. Evidence:
+`evidence/native-cursor-tab-list-pr334344-base-local-20260909-r2`.
+Base local r1 stopped at the disk preflight before any GUI; it is not a control
+result. Both exact source archives and separate server/package identities are
+retained. Head and base dependencies/build/extension sources are identical;
+base staging removes the head-added test file instead of leaving it behind.
 
 ## Secondary resize candidate: PR334532 / issue329946
 

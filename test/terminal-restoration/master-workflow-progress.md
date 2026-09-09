@@ -2,6 +2,34 @@
 
 ## Current outermost loop — automatic harness improvement (2026-09-07)
 
+2026-09-09 03:08UTC: PR334344 exact head **does not fix the cursor regression**.
+Head Windows r2 native regression RED03:03:29,44→36, unchanged fitting prompt
+and scale. Original physical PNGec15c756bc1149d299f785e28bcc1ef2
+inspected; SHA3598b478ae029a39db18171cc89cc6bd3fb3ab8b8a6c8b4fbd5d2187ce339a73.
+Own4-cycle smoke passed and native input/cleanup worked while hidden base build
+was live. Finish03:04:33, final cleanup03:04:45; controller2400091 and child gone.
+
+Base local r2 native regression PASS03:07:20,44→44; original PNG3c5cef7da0f6438abd31be1d83b8fd47
+inspected, SHAc33fd63b180b10f07168e552ad8307f0b7546c5405eb765406848a7b6febe339.
+Own smoke and final cleanup03:08:01 PASS, controller2404626/start38670074 and
+operator2406633/start38677134 gone. Both head/local and base/local pass; Windows
+head reproduces raw1.138 RED. Full details in cursor-tab-list-upstream-search.
+
+**Only base Windows build is live**, task
+`VSCodeRestoration-Build-pr334344-base-20260909-r1`, started02:58:46. Core bundle
+completed214.4s; packaging Node13868/creation1788923236490 replaced generation
+Node6312 normally. Observe this same task; do not restart. Once Ready/0 and
+build-ready matches4e7455b0774, configure through shared helper with explicit
+ExpectedVersion1.137.0/Qualityinsider, then fresh Windows native operator and
+unchanged cursor regression. Matching base server already separately installed.
+Disk1.6GiB; check again before launch. No other GUI or Arch build remains active.
+
+Background-console repair has real overlapping-build GUI qualification and
+cleanup; six actual harness failed attempts today, one trigger-driven repair
+activation.100 runtime,11 input and7 lifecycle checks PASS. Original failures
+and archive recovery paths remain recorded. No new own cursor diagnosis/fix
+branch, Stable backport, accepted freestyle or personal replacement yet.
+
 2026-09-09 03:00UTC: exact PR-head Windows build PASS02:44:29, package
 configured02:45:17 with explicit1.137.0/634 identity and unchanged JS hashes.
 Base Arch desktop PASS02:47:00 and server PASS02:53:19, both exact4e7455b0774;
