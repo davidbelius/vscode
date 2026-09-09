@@ -2,6 +2,23 @@
 
 ## Current outermost loop — automatic harness improvement (2026-09-07)
 
+2026-09-09 07:36UTC: Windows full r1 controller2572931/start40124284 and
+dispatcher2575868/start40141969 remain identity-checked LIVE. Thirteen main
+cases plus cursor pass (14/34 checks), through all3 reopen-close timings,
+causal missing-PTY title recovery, ordinary buffer revival and seeded overlap.
+Post-revival editor/panel move is running. Original-resolution physical missing-
+PTY and CDP buffer-revival screenshots were inspected with explicit original
+output hints: both show complete prompts and the expected editor title.
+Hashes74c2e7bad3b537f2c8de57fb6d7a93c164abf905c140441e54fe734dcf9e00bd
+and173143915d904c18025c7bd296a59b24e20ebf7792d196885a89a281b3f00297.
+Partial receipts/artifacts are copied to workspace. No new confirmed product
+or harness failure; no gate or assertion was narrowed. The full Windows run
+is the only GUI owner and must finish/clean up before subsequent GUI work.
+Current disk2.2GiB. The inactivef884 server control was inspected read-only as
+a possible later recovery target but was NOT archived or removed; its folder
+still exists. No Stable implementation, personal installer or profile changed.
+All remaining full Windows, Stable, freestyle and handoff requirements remain.
+
 2026-09-09 07:31UTC: the same full Windows controller2572931/dispatcher2575868
 remain live. Cursor and9 dispatcher cases pass through both0s and4s reopen/
 close variants; settled control is running. Partial receipts/case artifacts
