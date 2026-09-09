@@ -17,8 +17,8 @@
   },
   "lanes": {
     "local": {
-      "client": "/home/vscode-patch-agent/src/vscode-restored-terminal-relaunch-test/VSCode-linux-x64/code-oss",
-      "launcher": "/home/vscode-patch-agent/src/vscode-restored-terminal-relaunch-test/VSCode-linux-x64/bin/code-oss",
+      "client": "/home/vscode-patch-agent/src/vscode-restored-terminal-relaunch-test/VSCode-linux-x64-control-966d680564/code-oss",
+      "launcher": "/home/vscode-patch-agent/src/vscode-restored-terminal-relaunch-test/VSCode-linux-x64-control-966d680564/bin/code-oss",
       "x11_python": "/home/vscode-patch-agent/vscode-stress-tools/bin/python",
       "display": ":2",
       "xauthority": "/home/vscode-patch-agent/.Xauthority",

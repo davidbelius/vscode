@@ -70,3 +70,10 @@ input boundary in both enabled lanes. The live Windows operator remains
 available for the separate dependency experiment; its final cleanup is still
 required and is not claimed yet. No product assertions or input retries were
 introduced, and the failed r1 remains failed.
+
+Final04:25:37: the Windows operator completed its separate dependency control
+and scoped cleanup successfully. Its controller2435246/start39079634 and
+operator2437576/start39093747 are gone. The original OS qualification capture
+88c18fe32a1f46de8bd56413d74ce2bf was inspected with Settings absent. The repair
+is fully qualified; resume the master workflow with all product gates intact.
+No additional failed harness attempt occurred during these qualifications.

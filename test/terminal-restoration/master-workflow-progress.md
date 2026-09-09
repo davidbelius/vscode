@@ -2,6 +2,77 @@
 
 ## Current outermost loop — automatic harness improvement (2026-09-07)
 
+2026-09-09 05:08UTC: resumed after the requested historical-count answer;
+that answer-only turn made no goal progress. Source r2 is terminal RED at
+04:48:23 with exactly six intended resize-vector assertions,1197PASS/15pending.
+Independent raw-based fixbea1e03ff38b passed all source stages04:54:04,
+1203PASS/15pending plus storage/API suites. Evidence copied into the workspace.
+No new harness failure or repair activation; totals remain10attempts/2cycles
+for September9. Native packaged GUI gates have not yet run for this fix.
+
+No build or GUI controller is live. The old archive handle is missing;
+revalidated and compared its completed archive twice. Two inactive PR334344
+desktop controls are now recoverable archives, with exact directories removed
+only after checks. Disk3.7GiB; details in package-archive-recovery-20260908.md.
+Preparing independent Linux/Windows packages; no Stable/personal changes.
+
+2026-09-09 04:47UTC: source r1 stopped04:44:03 in the new fixture setup:
+TestInstantiationService.stub cannot assign the getter-only config property.
+1197 other checks PASS/15pending; six setup errors are one failed attempt,
+not six product failures or an established source RED. Original logs retained,
+controller/child gone. This is one failure in30minutes and no identified
+recurrence of a previously repaired mechanism: total10attempts/2formal cycles.
+
+Test commit55e1ceb6744 uses TestTerminalConfigurationService.setConfig instead,
+preserving exact resize assertions and unchanged raw production. A fresh r2
+source run is live after a passing1024MiB-heap memory plan (1.55GB current
+usage): controller2447344/start39280964, layerschild2447528/start39282463.
+Preflight and typechecking pass; do not infer the layout result from this note.
+
+2026-09-09 04:43UTC: isolated test branche8c47d5d35d adds six source cases
+covering the full terminal width sequence when the native list appears.
+No production changes: its only src diff from1512 is terminalTabbedView.test.ts.
+Diagnosis5d9231b6e19 records actual upstream Readline GUI success. Both branches
+are retained canonically and mirrored to Arch, not GitHub.
+
+Source RED gate is LIVE: `~/source-cursor-tab-list-red-20260909-r1`,
+controller2446184/start39253697; typecheck, layers and transpilation PASS,
+Electron regressionchild2446700/start39260673 running. No GUI matrix or other
+heavy build overlaps. Reused idle `~/src/vscode-contributed-profile-focus-current/src`:
+its production exactly matched1512; the sole prior difference was the f7 API
+test, hash52bc87ed, backed up to`~/cursor-source-reuse-20260909/` before replacing
+only that file and adding the new test from the pinned canonical archive.
+
+Initial planning lacked the512MiB margin. Scoped file-cache advice over the
+idle source/dependency donor, then the completed PR334344 build source,
+reduced account usage from8.53GB to6.27GB; the final1024MiB-heap plan passed
+with its unchanged1GiB native reserve and512MiB margin. No limit changes,
+global cache drops, process kills or failed build attempts were used.
+Actual preflight validated source and dependencies. No RED or fix is claimed
+until the live test run completes; all release/freestyle/handoff gates remain.
+
+2026-09-09 04:26UTC: repair0358 QUALIFIED in both real GUIs. Tooling commit
+e017ddb8778 preserves unit coverage, shortcut normalization and qualification
+receipts; mirrored to Arch, not GitHub. Local cleanup04:13:11 and Windows
+cleanup04:25:37 are terminal, controllers/children gone. No new actual harness
+failure occurred in either qualification; September9 stays9attempts/2cycles.
+
+The unchanged cursor regression on raw-production Windows with the privately
+built upstream Readline head is GREEN44→44 at04:23:38. Actual Bash processes
+2441258/2441322 mapped the fixed library; system Bash/Readline remain unchanged.
+Original physical PNG43ed94c7 was inspected and confirms the complete prompt
+and cursor after `$`. Full diagnosis/control evidence is copied to workspace.
+This establishes the known external Readline defect and its upstream repair;
+it is not another Terminal Sessions defect or a new accepted VS Code build.
+
+Next: extend the isolated cursor test branch with a source invariant against
+the unnecessary transient half-width allocation when revealing the terminal
+list, then consider the narrow independent VS Code-side fix. Test using the
+original system Readline in both enabled GUIs, not a dependency override.
+The existing26-fix integration's full33-case passes remain recorded, but all
+pending cursor/Stable/freestyle/exact personal handoff gates remain required.
+No GUI or heavy build is active; personal profiles/installations unchanged.
+
 2026-09-09 04:10UTC: resumed after the count-repeat answer; that answer-only
 turn made no workflow progress. Revalidated the failed Windows operator r1
 as terminal infrastructure_failure, controller/child gone since03:58:27.

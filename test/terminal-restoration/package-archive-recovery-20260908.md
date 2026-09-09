@@ -1,5 +1,25 @@
 # Recoverable inactive-package archival — September8, 2026
 
+## Completed PR334344 controls archived — September9,05:03–05:05UTC
+
+The two inactive Linux desktop controls under
+`/home/vscode-patch-agent/src/vscode-upstream-pr334344` are now retained as
+read-only archives in that same parent:
+
+| Removed unpacked directory | Archive bytes | Archive SHA256 |
+| --- | --- | --- |
+| `VSCode-linux-x64-control-6343813675` |395533903|`aa1f08eb936596221207899959f102291872303423abb15d9adfdf51d5cb9213`|
+| `VSCode-linux-x64-control-4e7455b077` |395619044|`f1a5da955c592140f50a8fc34c4302ebd1f66af5f9ef7893e51f31176ee7ba29`|
+
+Each archive is named after the directory with `.tar.zst` appended. Both full
+tar ACL/xattr comparisons passed twice; physical path, owner, no portable data,
+and executable-use checks passed before exact-target removal. Source/history,
+installed servers, profiles and completed negative-control evidence are intact.
+Free disk increased from1.1GiB to3.7GiB. Restore using the hash-checked,
+absent-target tar ACL/xattr extraction procedure below; never extract over a
+newer package. The first archive's old monitoring handle had expired, so its
+two comparisons were performed again before removal, not inferred from a log.
+
 ## Additional recovery location update — September9,02:57UTC
 
 The historical `VSCode-linux-x64-control-2e6e8d3254.tar.zst` (396399542 bytes)
