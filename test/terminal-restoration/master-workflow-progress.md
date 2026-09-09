@@ -2,6 +2,30 @@
 
 ## Current outermost loop — automatic harness improvement (2026-09-07)
 
+2026-09-09 12:16UTC checkpoint: TERRA-005 qualified the independent Stable
+acknowledgement fixture after Insiders-first qualification. Raw5628 completed
+12:11:42 with exactly three expected acknowledgement/identity REDs and no
+teardown leak; fixed260074367b8bc1adbe79d6ca9c65cc39a527f17f completed12:13:47
+with all six source stages passing (1190 broad+15upstream pending,10storage,
+5API/registry). Parent read both full API logs and the final source identity
+receipt. Controllers/children stopped; no new actual harness failure. Evidence
+is in `source-stable-profile-ack-cleanup-{red,fix}-20260909-r1` under evidence/.
+The distinct upstream disposal backport remains excluded from this profile fix.
+
+ArchSurface and the container now report roughly300GB free. Latest user disk
+policy replaces the absolute100GiB floor: below100GB (decimal), stop scoped
+workflow jobs, autonomously reclaim verified safe artifacts, then poll every
+60seconds if still below threshold and resume automatically once safe.
+AGENT/WORKFLOW and HARNESS hold the full safeguards and budget requirements.
+The compact ledger remains chronological without blank lines.
+
+Next: independent2600 Linux/Windows packages and both focused GUI gates, then
+remaining separate upstream-disposal qualification, combined Stable/source/full
+matrices, fresh Windows freestyle and exact personal handoff. Canonical2600
+archive is prepared; new Windows staging manifest preserves the84b cache and
+pins all nine changed present source files (the removed cursor regression is
+excluded by clean core inventory staging). No new package is accepted yet.
+
 2026-09-09 11:53UTC: independent Insiders fixture update d466f45ec69a9e7c3a168bf3d4037a6033e78413
 qualified in TERRA-004. Actual run11:49:06–11:50:21 (75.5s), all six stages PASS:
 type/layers/transpile,1200 broad Electron+15upstream pending,10storage and6API

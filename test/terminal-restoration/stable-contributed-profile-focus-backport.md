@@ -21,9 +21,31 @@ harness failure. No Terminal Sessions is used by this regression.
 
 The only production adaptation to the tested Insiders implementation retains
 Stable's `_terminalProcessDisposables[id]` assignment: its listener setup method
-returns the disposable instead of storing it internally. The custom-PTY test
-uses Stable's actual start/process-exit/renderer-close lifecycle to clean up.
-The unrelated upstream Pseudoterminal disposal refactor is not imported.
-All acknowledgement, authoritative identity, concurrency, editor/panel focus
-and creation-error assertions are retained. Stable source/focused packaged GUI
-acceptance is still pending; this branch is not a release or personal install.
+returns the disposable instead of storing it internally. The unrelated upstream
+Pseudoterminal disposal refactor is not imported. All acknowledgement,
+authoritative identity, concurrency, editor/panel focus and creation-error
+assertions are retained.
+
+September 9 fixture qualification: the earlier real process-exit teardown
+exposed an independent upstream disposal defect. Its original failure and
+separate regression/backport are preserved; it is not bundled into this fix.
+After proving the revised teardown RED then GREEN on Insiders, the same
+one-shot fixture events and post-assertion data-buffer cleanup were adapted
+to Stable, without changing the acknowledgement stimuli or assertions.
+
+The new raw-based test branch `test/stable-contributed-profile-ack-cleanup`
+is `5628fd117b9c75f772c8f3deb59d587d4216add8`; the independent fix is now
+`260074367b8bc1adbe79d6ca9c65cc39a527f17f`. Their test file is byte-identical
+(SHA256 `4aafda7ba294e95ab022e89143b78fcebfe7e92a0e5af60f5d1b4342a6943147`).
+TERRA-005 ran both sequentially and the parent reviewed the actual logs:
+
+- Raw control, 12:10:30–12:11:42 UTC: exactly three expected acknowledgement
+  failures; 1,187 broad Electron, 10 storage and the two API/registry controls
+  passed; 15 upstream pending. No teardown leak or additional failing stage.
+- Fixed control, 12:12:34–12:13:47 UTC: all six source stages passed, including
+  1,190 broad Electron, 10 storage and 5 API/registry checks; 15 upstream pending.
+  Final canonical source identity and scoped cleanup were verified.
+
+Evidence: `evidence/source-stable-profile-ack-cleanup-{red,fix}-20260909-r1/`.
+This qualifies the independent source gate only. Matching packaged GUI checks,
+combined Stable full matrices, freestyle and personal handoff remain required.

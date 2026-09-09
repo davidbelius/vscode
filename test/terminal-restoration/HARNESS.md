@@ -492,7 +492,9 @@ formal activations from isolated improvements and retries, retain failures,
 and label uncertain backfilled times. The parent reviews and synchronizes it
 with workspace/canonical/ArchSurface copies; see `WORKFLOW.md` for full rules.
 Use one fully chronological list across all categories, with separate rows
-and aligned monospace timestamp/ID/type prefixes, never Markdown tables.
+and aligned monospace type/timestamp/ID prefixes, never Markdown tables. Put
+`REPAIR`, `STAGE`, etc. first; use `MM-DD HH:MM` timestamps without seconds,
+with UTC/year stated once in the header and precise times in linked evidence.
 Omit empty lines from the compact ledger; use Markdown hard line breaks to
 preserve each entry as a separate rendered row.
 

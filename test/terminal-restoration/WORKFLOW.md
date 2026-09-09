@@ -87,6 +87,11 @@ requested by the user; spawning a worker does not change the parent model.
   prescribed cleanup and evidence collection. Do not duplicate its controller
   or routine polling. An already-running job may be handed over by its exact
   identity; never restart it merely to change agent ownership.
+- Do not end a worker turn with an assigned job still live unless another
+  agent has explicitly accepted ownership. Keep observing the same task through
+  quiet output or observation timeouts. For archive-based build caches, use the
+  prescribed canonical source-file validator, not synthetic Git HEAD metadata;
+  do not invent extra identity or resource gates from guessed schemas/paths.
 - On an unexpected failure, changed input, unclear result or resource guard,
   the worker preserves evidence and reports promptly to the parent. It must
   not edit source/harness/manifests, weaken assertions, improvise repairs or
@@ -678,10 +683,13 @@ Tests must validate behavior, not merely whether VS Code stayed open. Relevant i
   workspace ledger to canonical tooling documentation and ArchSurface.
 - Keep the ledger as one fully chronological list across all session types,
   not separate lists by category. Do not use Markdown tables. Use separate
-  rows with aligned monospace timestamp/session-ID/type prefixes and brief
+  rows with aligned monospace type/timestamp/session-ID prefixes and brief
   linked outcomes; insert backfilled entries in chronological position while
   preserving their IDs. Order by first recorded time/checkpoint, keeping the
   verified completion time in the same session's outcome.
+- Put the type (`REPAIR`, `STAGE`, `TERRA`, etc.) first. Display timestamps as
+  `MM-DD HH:MM`, without seconds; state UTC and the year once in the header.
+  Preserve approximate/checkpoint markers and full precision in linked evidence.
 - Do not put empty lines in the compact ledger. End each entry with a Markdown
   hard line break (backslash) so adjacent source rows stay separate when rendered.
 - Before describing terminal canvas output as absent, reopen the exact retained
