@@ -54,6 +54,12 @@ all33 pre-existing dispatcher cases. Automatic local qualification passed
 05:30:36. The Windows foreground harness failure/repair is retained separately;
 it does not weaken the cursor oracle or count as a product pass.
 
-Required next gates: full Insiders integration; Stable backport and its full enabled
+The27-fix Insiders integratione2db3a2bc771fab9264e42e8dac669369c65b6fb
+passed the full34 checks in both enabled GUI lanes: local07:02:06UTC and
+Windows RemoteSSH08:33:33UTC on September9, with smoke, frozen-input checks
+and cleanup. Receipts are under`evidence/cursor-tab-list-integration-full-local-20260909-r1`
+and`evidence/cursor-tab-list-integration-full-windows-20260909-r1`.
+
+Required next gates: independent Stable backport and its full enabled
 matrix; fresh Windows freestyle and exact personal handoff. Linux→Remote SSH
 remains user-disabled. No personal installation or launcher is changed.

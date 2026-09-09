@@ -5,8 +5,10 @@ matrix runs. The unchanged Windows cache copy below is now also running; it
 is not a Stable branch, a backport, or acceptance of a new Stable build.
 Do not implement either pending backport before both enabled Insiders full
 matrices pass. The local34-check integration gate passed07:02:06UTC; the
-Windows counterpart remains pending in
-`cursor-tab-list-integration-full-windows-20260909-r1`.
+Windows counterpart passed08:33:33UTC in
+`cursor-tab-list-integration-full-windows-20260909-r1`, with final cleanup and
+both original processes gone. Reverified08:42UTC. The Insiders gate now permits
+the two independent Stable backports; none of the later gates is waived.
 
 ## Source history to retain
 

@@ -113,7 +113,8 @@ defect triggered by VS Code's transient equal-split resize; the independent
 VS Code change removes that unnecessary resize. See
 `terminal-tab-list-transient-resize-fix.md` and its referenced upstream evidence.
 The27-fix Insiders combinatione2db3a2bc771 passed all34 local checks and both
-Windows focused checks; its full Windows matrix is still running. Neither
+Windows focused checks; full34 Windows passed September9,08:33:33UTC with
+final cleanup. Both original controller/dispatcher processes are gone. Neither
 pending fix has been backported to Stable yet. Those independent backports,
 matching Stable matrices, fresh Windows freestyle and exact personal installer/
 launcher tests must pass before handoff. No personal installation was replaced.

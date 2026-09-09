@@ -99,6 +99,12 @@ require the unchanged native cursor stage plus all33 prior dispatcher cases.
 Both enabled Insiders integration lanes must pass before either pending fix
 (contributed-profile focus or cursor resize) is backported to Stable.
 
+September9 08:42UTC verified update: runtimee2db passed all34 full checks in
+both enabled lanes (local07:02:06; Windows RemoteSSH08:33:33), including own
+smoke and final cleanup. The two independent Stable backports may now proceed.
+Their source/package/focused/full gates, fresh Windows freestyle and exact
+personal handoff remain mandatory; no personal installation is accepted yet.
+
 Historical September 6 Insiders independent branches:
 
 - `fix/terminal-editor-to-panel-independent`

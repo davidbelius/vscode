@@ -55,8 +55,13 @@ and child2499006 are gone. Evidence is in
 workspace early-close images match at SHA256c34a8b6099ac79e0a3799dc8840c1f0e4b1a4ad49fe672c7ff4d45b9e133a19e
 and show complete panel/editor prompts. Windows focused r1 passed07:06:25,
 229.4seconds with both native regressions, own smoke and cleanup. Original
-cursor/profile screenshots inspected; full34 Windows r1 is live. All new
-Stable and final freestyle/handoff gates remain.
+cursor/profile screenshots inspected. Full34 Windows r1 PASS08:33:33UTC,
+5148.6seconds, including its own smoke, frozen-input verification and cleanup;
+original controller2572931 and dispatcher2575868 are gone. Final receipts
+and selected artifacts are in
+`evidence/cursor-tab-list-integration-full-windows-20260909-r1`.
+Both enabled Insiders integration gates now pass on runtimee2db. Independent
+Stable backports, all new Stable gates and final freestyle/handoff remain.
 See`terminal-tab-list-transient-resize-fix.md`.
 See `cursor-tab-list-regression.md` and
 `cursor-tab-list-upstream-search-20260909.md` for original captures and hashes.

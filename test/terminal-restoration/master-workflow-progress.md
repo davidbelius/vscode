@@ -2,6 +2,28 @@
 
 ## Current outermost loop — automatic harness improvement (2026-09-07)
 
+2026-09-09 08:42UTC: the preceding user-question turn was answer-only, not
+implementation progress. Revalidated final Insiders Windows full r1 directly
+on ArchSurface: PASS08:33:33UTC,5148.6seconds, acceptance_passed=true; original
+controller2572931 and dispatcher2575868 are gone. All33 dispatcher cases and
+the unchanged native cursor gate passed, with its own smoke, frozen-input
+verification and cleanup. Local full34 also passed07:02:06. Selected final
+receipts/artifacts are in both workspace evidence directories. No new harness
+or product failure; September9 remains13 actual failed attempts/3 formal
+repair activations. Both enabled Insiders integration gates are complete for
+runtimee2db3a2bc771fab9264e42e8dac669369c65b6fb. Proceed to two separate
+raw-Stable-based backports, then combined Stable validation, fresh Windows
+freestyle and exact personal installation/activation/rollback. No personal
+installation or profile was changed, and the goal remains incomplete.
+
+Final Windows initial-saved-workspace early-close frame and its no-input5s
+frame have the same SHA256
+4d7534c84e54cf74890073d81a6a20255cdc4cd7cf00acba6ed416ad162cc17a.
+The original-resolution frame was inspected: rapid-close-c in the editor,
+two panel terminals and complete prompts. Exact topology/session assertions
+are separate evidence; cases without retained frames are not claimed image-
+inspected. Full profile/frozen harness remains on the test hosts.
+
 2026-09-09 08:29UTC: resumed with concrete prior-turn progress (scoped cache
 repair/fixture and retained actual GUI evidence), not a restarted matrix.
 Windows full r1 remains identity-checked LIVE2572931/2575868. Cursor plus31
