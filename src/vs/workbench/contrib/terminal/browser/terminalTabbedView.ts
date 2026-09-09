@@ -196,9 +196,10 @@ export class TerminalTabbedView extends Disposable {
 	private _refreshShowTabs() {
 		if (this._shouldShowTabs()) {
 			if (this._splitView.length === 1) {
-				this._addTabTree();
+				// Allocate the final width directly so live terminals never receive a
+				// temporary equal-split resize before the stored list width is applied.
+				this._addTabTree(this._getLastListWidth());
 				this._addSashListener();
-				this._splitView.resizeView(this._tabTreeIndex, this._getLastListWidth());
 				this.rerenderTabs();
 			}
 		} else {
@@ -300,7 +301,7 @@ export class TerminalTabbedView extends Disposable {
 		}
 	}
 
-	private _addTabTree() {
+	private _addTabTree(size: number | Sizing = Sizing.Distribute) {
 		this._splitView.addView({
 			element: this._tabContainer,
 			layout: width => this._tabList.layout(this._height || 0, width),
@@ -308,7 +309,7 @@ export class TerminalTabbedView extends Disposable {
 			maximumSize: TerminalTabsListSizes.MaximumWidth,
 			onDidChange: () => Disposable.None,
 			priority: LayoutPriority.Low
-		}, Sizing.Distribute, this._tabTreeIndex);
+		}, size, this._tabTreeIndex);
 		this.rerenderTabs();
 	}
 
