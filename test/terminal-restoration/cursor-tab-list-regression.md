@@ -96,7 +96,7 @@ Each asserts the complete delivered width sequence, not just the final list
 width: there must be one direct resize to the final allocation, with no
 temporary minimum-width or equal-split allocation. This is a VS Code layout
 invariant; it does not claim to fix Readline for arbitrary terminal resizes.
-The source regression is written but not yet executed or claimed RED.
+The source regression's actual RED result is recorded below.
 
 First source attempt `source-cursor-tab-list-red-20260909-r1` completed
 04:44:03 with1197 other checks passing/15 pending, but all six new cases
@@ -105,3 +105,13 @@ failed during setup: assigning to TerminalConfigurationService's getter-only
 six product failures. The fixture now uses the existing
 TestTerminalConfigurationService.setConfig API; product code and resize
 assertions are unchanged. A fresh run must establish the actual source RED.
+
+Fresh r2 at55e1ceb6744 completed04:48:23: all six cases fail only at the
+intended width-sequence assertion. The default-width case observes
+654→350→580; narrow observes654→350→654; saved240 observes654→350→460.
+Both sides agree, and the final list widths themselves are correct.1197
+other tests pass/15 pending, with no new setup/console/disposable failure.
+This qualifies the fixture repair and establishes the source RED separately
+from the pre-existing Windows GUI RED. Controller2447344 and child2447961
+are gone; original r1 remains failed. Independent fix implementation is on
+`fix/terminal-tab-list-transient-resize-current`; no fix pass is implied here.
