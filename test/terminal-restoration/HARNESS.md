@@ -372,6 +372,15 @@ Use `copy-windows-build-cache.ps1`; its real Windows fixture reproduces that
 failure and checks exact exclusions, success-code normalization and overlap
 rejection. Reapply the pinned source archive after copying a baseline cache.
 
+For exact Windows source staging, `stage-windows-core-archive.ps1` uses the
+pinned embedded Python and `windows-source-archive.py`, not native tar's OEM
+path decoding. It verifies the complete core inventory, including upstream
+Unicode fixtures, and preserves old core/output trees before extraction.
+The inventory crosses PowerShell5 as ASCII-escaped JSON; decode into a variable
+before piping the array to Sort-Object. The real Windows multi-file/Unicode
+fixture and traversal checks cover both boundaries. Keep failed staging trees
+and receipts; do not overwrite them on a retry. See repair0954 for evidence.
+
 Stage cleanup retains direct Popen-child ownership even if that executable
 sanitizes its environment, with bounded terminate/reap/escalation alongside
 the existing descendant-marker checks. Cancellation must produce a final

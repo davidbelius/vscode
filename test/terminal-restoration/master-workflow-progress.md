@@ -2,6 +2,51 @@
 
 ## Current outermost loop — automatic harness improvement (2026-09-07)
 
+September 9, after the 10:20 checkpoint: the user explicitly authorized one
+Terra-medium trial. Subagent `terra_pr333397_trial` now owns the existing exact
+PR333397 Windows source regression and its monitoring; the parent must not
+dispatch or monitor a duplicate task. See `model-routing-trial-20260909.md` for
+the strict execution-only scope and acceptance review. No full model-policy
+change, product edit or GUI test was implied. Parent is recording the qualified
+repair and preparing documentation while the subagent runs the bounded test.
+
+2026-09-09 10:20UTC checkpoint: repair0954 qualified. Windows smoke passed
+10:17:53 (141.4seconds, all4reloads/4normal closes/3reopens and cleanup);
+actual controller2695093/start41250993 and child are gone. Local smoke passed
+10:08:21 (70.5seconds). Both final original-resolution screenshots were
+inspected and selected evidence copied to workspace. Full corrected Windows
+source staging r2 passed10:09:55, verifying all10390core paths and28changed-file
+hashes for independent Stable84b. Previous failed source/baseline trees remain
+recoverable. Counts remain18 actual harness failures/5 formal activations today.
+
+The exact upstream PR333397 package task passed10:08:55, receipt pins481d87f.
+Its source regression is prepared but not yet launched. Stable84b Windows
+package/focused GUI, independent profile backport cleanup, any separately
+qualified upstream disposal backport, combined Stable full34both-lane matrices,
+fresh Windows freestyle and exact personal handoff all remain outstanding.
+No personal install changed. The proposed Astra/Terra delegation split has
+only been discussed with the user, not enabled; no subagent is running.
+
+2026-09-09 10:07UTC: repair0954 is active (18 actual failed attempts/5 formal
+activations today). Full Windows source staging failed09:53:49 at the complete
+core inventory gate:10390files on both sides, one garbled Unicode search-fixture
+path. This triggered the third-in30min rule with09:35/09:40. The expanded real
+Windows USTAR/Unicode fixture reproduced RED with the old extractor. A UTF-8
+reader corrected the filesystem path, but its first Windows qualification
+also exposed PowerShell5's wrapped JSON-array pipeline (one object vs2names),
+counted as another failed qualification. The parser is now corrected. Both the
+complete Windows staging fixture and2 Python archive tests passed10:05:52.
+
+The failed original/current core trees are being preserved under the candidate
+root's `failed-staging-20260909-r1` before a fresh r2 staging task. Its intended
+source remains independent Stable84b; no Windows candidate build has started.
+Fresh local repair smoke is starting; Windows smoke follows sequentially.
+The independent upstream PR333397 build is still Running10:05:52, packaging
+the desktop after successful bundling; no source regression has run yet.
+No new product issue or personal-profile change. Tooling checkpoint4ba5137fe2c
+contains repair0940 and the earlier Stable evidence; the UTF-8 repair changes
+are not committed there yet. All remaining product/freestyle/handoff gates apply.
+
 2026-09-09 09:53UTC: repair0940 qualified. Windows smoke passed09:51:01,
 387.1seconds, with all4reloads/4normal closes/3reopens and cleanup; the original
 controller2680009/child are gone. Its final original-resolution screenshot
