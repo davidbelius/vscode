@@ -2,6 +2,79 @@
 
 ## Current outermost loop — automatic harness improvement (2026-09-07)
 
+2026-09-09 03:51UTC: exact Readline parent1e751ba private build r3 PASS03:48:31,
+headb72c50e PASS03:49:14, loader/ELF identities verified. Parent reproduces8
+backspaces at1ms/50ms; head has0 in all24 controlled cases. Diagnosis4a38307ca0b
+records upstream research and actual dependency comparison. The earlier two
+build failures remain failures; isolated linking repair now qualified by both
+real builds and controlled Bash execution. No extra formal repair activation.
+
+Fresh raw-production Windows operator is LIVE:
+`~/native-cursor-readline-head-windows-20260909-r1`, controller2425305/
+start38944918, smokechild2425391/start38945862. Wait for its own smoke and
+operator readiness; then set terminal.integrated.env.linux.LD_LIBRARY_PATH
+to the private fixed Readline prefix through native Workspace Settings only,
+close Settings, run the unchanged cursor regression, inspect original physical
+capture and loaded child library, then finish/verify cleanup. This is a
+dependency diagnosis control, not a new VS Code fix or acceptance candidate.
+No other GUI or build active; disk1.5GiB. User profiles/system libraries intact.
+
+2026-09-09 03:47UTC: shell-only reduction now reproduces exactly eight
+backspaces with en_US.UTF-8, correctly bracketed OSC633 prompt markers and
+the43-column intermediate size, including50ms inter-resize delays. C-locale,
+unmarked prompts and nonwrapping width controls do not reproduce. Arch Bash
+5.3.15 dynamically loads system Readline8.3.003. New diagnosis commit85c5ed6b1bd
+records the source path, probes and matching upstream Readline report/fix.
+Testing exact upstream Readlineb72c50e and parent1e751ba privately before
+considering any VS Code-side mitigation. No system/profile changes.
+
+One actual control-build qualification failure03:45:54: upstream shared
+Readline was built without a declared termcap dependency and could not load
+into Arch Bash (undefinedUP). Compiler/install completed, but original overall
+exit127 retained. The first attempted repair misspelled configure's option
+as--with-shared-termcap; r2 correctly fails the new ELF check rather than
+qualifying a library without the dependency. Use the actual documented
+--with-shared-termcap-library and fatal unknown-option checking. This remains
+an unqualified isolated repair; both original failures are retained. Fresh
+private control builds must qualify; no old result relabeled. September9
+total8actual harness failures,1formal trigger-driven activation; two new failures in30min,
+not a recurrence of the previously repaired foreground/memory mechanisms.
+
+2026-09-09 03:39UTC: resumed after the requested historical-count answer;
+that answer-only turn made no workflow progress. Revalidated no live GUI/build
+controller and pristine new diagnosis worktree at966d6805. Exact PR334344 base
+Windows completed RED03:25:22,44→36, with final cleanup03:26:13. All six raw,
+PR-head and PR-base local/Windows controls are complete; PR not adopted.
+
+Existing base/head remote ptyhost traces both contain resize85→43→75 followed
+by eight backspace bytes in Bash prompt redraw output. Passing local trace
+contains89→45→79, with no trailing backspaces. The prompt occupies44 columns.
+TerminalTabbedView._refreshShowTabs adds its list with Sizing.Distribute before
+resizing to the stored list width; TerminalResizeDebouncer immediately forwards
+all resizes for small buffers. Investigating transient prompt wrapping and
+shell redraw on the separate diagnosis branch before any production fix.
+Disk1.6GiB; no new actual harness failure. All Stable/freestyle/handoff gates
+remain open; personal installations unchanged.
+
+2026-09-09 03:22UTC: Windows base build completed03:19:09, task Ready/result0
+and packaging PID13868 gone. Shared configurer verified4e7455b0774/1.137.0,
+configured03:20:19, unchanged production payloads recorded in
+`evidence/pr334344-base-windows-build-evidence-20260909-r1/package-qualified.json`.
+Do not configure it again; inspect the receipt. Both source-ready and explicit
+removed-head-test receipts are retained alongside build-ready/log evidence.
+
+Final PR control is now the sole active GUI owner:
+`~/native-cursor-tab-list-pr334344-base-windows-20260909-r1`, controller2409547/
+start38764112, smokechild2409646/start38765023. Connected remote-ready and
+initial smoke reloads are advancing. No Arch or Windows build remains live.
+Wait for its operator state, run the frozen unchanged cursor regression once,
+inspect the physical final PNG, finish and verify cleanup. Then the upstream
+head/base comparison gate can be documented and a new diagnosis branch opened.
+No new harness failure since02:54:44; six failed attempts today, one formal
+repair activation, background-console isolated repair qualified. Disk1.6GiB
+before launch. Personal profile/build and all pending Stable/freestyle gates
+remain unchanged.
+
 2026-09-09 03:08UTC: PR334344 exact head **does not fix the cursor regression**.
 Head Windows r2 native regression RED03:03:29,44→36, unchanged fitting prompt
 and scale. Original physical PNGec15c756bc1149d299f785e28bcc1ef2

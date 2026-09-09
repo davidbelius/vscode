@@ -2,7 +2,8 @@
 
 Branch: `test/terminal-cursor-tab-list-resize-current`, directly based on raw
 Insiders `1512d0c4bf14ee644cf3e8617930beae20999e00`. No production fix or
-diagnosis logging is included. Cause is not yet established.
+diagnosis logging is included. The later shell-only diagnosis and upstream
+Readline fix controls are in `cursor-tab-list-diagnosis-20260909.md`.
 
 ## Observed GUI failure
 
@@ -70,8 +71,15 @@ First upstream research is in `cursor-tab-list-upstream-search-20260909.md`.
 PR334344 is a credible remote-resize candidate, with a different reported
 trigger. Its exact head now passes locally and reproduces the same44→36 RED
 on Windows (03:03:29UTC, original physical image inspected), so it does not
-resolve this regression. Exact base controls are still running; see the search
-note for package identities, capture hashes and retained failed harness attempt.
-No separate
-diagnosis/fix branch yet. Repeat research after diagnosis. Linux → Remote SSH
-remains user-disabled.
+resolve this regression. Exact base controls are complete: local PASS44→44,
+Windows RED44→36. See the search note for package identities, capture hashes
+and retained failed harness attempts. The PR is not adopted as our fix.
+
+Separate diagnosis branch `diagnose/terminal-cursor-tab-list-resize-current`
+starts at current integration966d68056426fd743750419c9b876f13e4422486.
+Existing remote PTY traces show a transient43-column width and eight actual
+backspace bytes; the passing local trace reaches only45 columns. A UTF-8
+shell-only reduction now matches a known Readline prompt-wrap bug, and exact
+upstream dependency head/base controls give GREEN/RED respectively. Its GUI
+control is pending; no independent VS Code fix branch exists. Diagnosis-stage
+research is recorded separately. Linux → Remote SSH remains user-disabled.

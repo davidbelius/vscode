@@ -30,8 +30,10 @@ September9 reduction: `test/terminal-cursor-tab-list-resize-current` now contain
 an unchanged native GUI regression that fails on raw Windows→RemoteSSH44→36
 and passes locally44→44, without Terminal Sessions, tmux, a test extension,
 typing or restoration. Exact PR334344 head6343813675e also fails on Windows
-and passes locally; its base4e7455b0774 passes locally and its Windows control
-is still pending. No own cursor diagnosis/fix or new Stable backport yet.
+and passes locally; its base4e7455b0774 also passes locally and fails on Windows.
+The candidate-PR check is complete: PR334344 does not fix this regression.
+Separate cursor diagnosis branch now starts at966; no own cursor fix or new
+Stable backport yet.
 See `cursor-tab-list-regression.md` and
 `cursor-tab-list-upstream-search-20260909.md` for original captures and hashes.
 The33-case integration passes do not cover or resolve this new regression;

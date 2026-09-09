@@ -1,5 +1,11 @@
 # Cursor/tab-list resize: regression-stage upstream research
 
+Later diagnosis and the second research gate are recorded in
+`cursor-tab-list-diagnosis-20260909.md`: a shell-only UTF-8 reduction identifies
+the Readline invisible-prompt-run bug; exact upstream dependency head/base
+controls now give GREEN/RED. The symptom-only comparisons below are preserved
+as the earlier research stage, not a competing current root-cause claim.
+
 Search date: September9,2026, after the isolated native Windows GUI regression
 was RED (column44→36) and the identical local control passed (44→44).
 No Terminal Sessions, tmux, test-extension activation, typing or reload is
@@ -50,8 +56,8 @@ shows the cursor inside `workspace`, SHA256
 3598b478ae029a39db18171cc89cc6bd3fb3ab8b8a6c8b4fbd5d2187ce339a73.
 Evidence: `evidence/native-cursor-tab-list-pr334344-windows-20260909-r2`.
 The exact PR head therefore does **not** satisfy our regression. This does not
-negate its proposed fix for the separate maximized-panel report. Exact base
-Windows control remains pending. The earlier r1 foreground failure was harness-only,
+negate its proposed fix for the separate maximized-panel report. The earlier
+r1 foreground failure was harness-only,
 never a cursor-test result; see `harness-background-console-20260909.md`.
 
 Base local GUI **PASS03:07:20UTC**, exact4e7455b0774/package1.137.0 and the same
@@ -64,6 +70,28 @@ Base local r1 stopped at the disk preflight before any GUI; it is not a control
 result. Both exact source archives and separate server/package identities are
 retained. Head and base dependencies/build/extension sources are identical;
 base staging removes the head-added test file instead of leaving it behind.
+
+Base Windows → RemoteSSH **RED03:25:22UTC**, exact4e7455b0774/1.137.0 and
+matching separately installed server. Own4-cycle GUI smoke passed first.
+Unchanged regression again gives44→36, same scale, fitting unchanged prompt.
+Original physical captureafbe735315bb4024bb6779aaaf87f788 inspected: cursor
+inside `workspace`. SHA256
+3598b478ae029a39db18171cc89cc6bd3fb3ab8b8a6c8b4fbd5d2187ce339a73.
+These pixels match the head result; this is a separate native capture receipt,
+PID27504/creation134333978507016969 at03:25:21, not reuse of its image.
+Evidence: `evidence/native-cursor-tab-list-pr334344-base-windows-20260909-r1`.
+Finish03:26:06 and final cleanup03:26:13 succeeded; controller2409547 and
+operator2412031 gone. The complete comparison is:
+
+| Exact source | Local | Windows→RemoteSSH |
+| --- | --- | --- |
+| Raw1.138 production controlf7de0d02 | PASS44→44 | RED44→36 |
+| PR base4e7455b0774 (1.137.0) | PASS44→44 | RED44→36 |
+| PR head6343813675e (1.137.0) | PASS44→44 | RED44→36 |
+
+The regression-stage candidate-PR check is complete. Do not adopt this PR as
+the cursor fix. Proceed to the dedicated diagnosis branch, establish the cause,
+then repeat upstream research before implementing our own independent fix.
 
 ## Secondary resize candidate: PR334532 / issue329946
 
@@ -109,4 +137,6 @@ overlay and unchanged scale, so those symptoms alone cannot identify its cause.
 Do not collect more generic cursor, IME or font reports without causal relevance.
 
 The second required research gate remains after diagnosis. No own production
-fix has been implemented, and the candidate PRs above are not yet accepted.
+fix has been implemented. PR334344 is rejected for this regression on tested
+head/base evidence; PR334532 remains a secondary, untested candidate whose
+relevance must be decided from the actual diagnosis.
