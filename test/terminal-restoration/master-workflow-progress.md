@@ -2,6 +2,13 @@
 
 ## Current outermost loop — automatic harness improvement (2026-09-07)
 
+2026-09-09 14:02UTC: goal resumed with the user-approved connectivity wait
+loop. Actual timer `vscode-windows-connectivity.timer` is active/waiting on
+ArchSurface; its first probe is due14:23:51UTC and it has no results yet.
+Parent now owns the timed wait/result review, not a product test controller.
+H-031/I-017 and remaining product gates are still pending. The earlier BLOCKED
+checkpoint below is historical, superseded by this explicit monitoring phase.
+
 2026-09-09 13:48UTC: workflow BLOCKED on external Windows access after the
 same outage persisted across three consecutive goal turns. Latest exact-host
 SSH probe exited255 with `No route to host`; Arch's neighbor entry is FAILED.
