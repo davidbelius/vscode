@@ -21,6 +21,9 @@ try {
     $helper=Join-Path $PSScriptRoot 'start-windows-build-task.ps1'
     & $helper -TaskName 'VSCodeRestoration-Fixture' -Script $scriptPath -Parameters @{Value=$value; Enabled=$true} -Log $logPath | Out-Null
     if($global:buildTaskFixture.identity -ne [Security.Principal.WindowsIdentity]::GetCurrent().Name) {throw 'Wrong task identity'}
+    if($global:buildTaskFixture.arguments -notmatch '(?i)(?:^|\s)-WindowStyle\s+Hidden(?:\s|$)') {
+        throw 'Background build/copy task must not create a visible elevated console on the GUI desktop'
+    }
     $encoded=($global:buildTaskFixture.arguments -split ' ')[-1]
     & "$env:WINDIR\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -ExecutionPolicy Bypass -EncodedCommand $encoded
     if($LASTEXITCODE -ne 0 -or (Get-Content -LiteralPath $logPath -Raw).Trim() -ne ($value+'|True')) {throw 'Named arguments/switch/Unicode were not preserved'}

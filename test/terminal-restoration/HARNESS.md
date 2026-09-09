@@ -45,6 +45,16 @@ not a fictitious stopped build. Its plain-string JSON avoids PowerShell
 provider-metadata expansion. Run `test-query-windows-build-task.ps1` on Windows
 when changing this observation boundary.
 
+Background build/copy tasks use `start-windows-build-task.ps1` with an explicit
+hidden console. A visible elevated PowerShell console can take foreground
+ownership from the normal-privilege GUI worker and prevent both input and
+scoped GUI cleanup. Preserve the failed attempt; do not replay input blindly.
+Use `inspect-windows-input-desktop.py` in a one-shot interactive pythonw task
+for input-free ownership diagnosis. See `harness-background-console-20260909.md`
+for the regression, real qualification status and retained evidence.
+Recheck free disk space after copying/installing packages and before starting
+a GUI run; an older pre-install sample does not satisfy the evidence-space gate.
+
 In the canonical Git repo these files live directly in
 `test/terminal-restoration`; from that directory omit the `scripts/` prefix
 in the examples. The workspace/staged copy retains its `scripts/` directory.

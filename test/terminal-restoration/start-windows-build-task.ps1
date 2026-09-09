@@ -38,7 +38,7 @@ $code = $code.Replace('__PAYLOAD__', $payload)
 $encoded = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($code))
 if ($encoded.Length -gt 7000) { throw 'Task parameters are too large; use a checksummed input manifest.' }
 $action = New-ScheduledTaskAction -Execute "$env:WINDIR\System32\WindowsPowerShell\v1.0\powershell.exe" `
-    -Argument "-NoProfile -ExecutionPolicy Bypass -EncodedCommand $encoded"
+    -Argument "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -EncodedCommand $encoded"
 $settings = New-ScheduledTaskSettingsSet -ExecutionTimeLimit (New-TimeSpan -Hours 2) `
     -MultipleInstances IgnoreNew -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
 Register-ScheduledTask -TaskName $TaskName -Action $action -Principal $principal -Settings $settings | Out-Null

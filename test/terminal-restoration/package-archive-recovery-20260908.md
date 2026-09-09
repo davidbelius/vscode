@@ -1,5 +1,16 @@
 # Recoverable inactive-package archival — September8, 2026
 
+## Additional recovery location update — September9,02:57UTC
+
+The historical `VSCode-linux-x64-control-2e6e8d3254.tar.zst` (396399542 bytes)
+and `VSCode-linux-x64-control-4e2d5516a9.tar.zst` (396262227 bytes) also moved
+from `~/src/vscode-hidden-client-integration-work` to the same Windows archive
+directory below. Destination SHA256 values match the table in their historical
+section (`cfb7e4c...` and `17a53011...`); full hashes were verified after completed
+transfer. Copies are read-only. Ownership/physical-path/no-reader checks passed
+before removing the two exact Arch archive files, recovering about756MiB.
+Both remain recoverable; no active package, source, profile or evidence changed.
+
 ## Additional recovery location update — September9,02:43UTC
 
 Two more historical archives moved to the same Windows directory below:

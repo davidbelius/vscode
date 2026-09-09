@@ -2,6 +2,35 @@
 
 ## Current outermost loop — automatic harness improvement (2026-09-07)
 
+2026-09-09 03:00UTC: exact PR-head Windows build PASS02:44:29, package
+configured02:45:17 with explicit1.137.0/634 identity and unchanged JS hashes.
+Base Arch desktop PASS02:47:00 and server PASS02:53:19, both exact4e7455b0774;
+retained base desktop control and separately installed base server qualified.
+Source inputs for PR head/base differ only in remotePty.ts and the head-added
+remotePty.test.ts; dependencies/build/extensions match. Base Windows source
+staged and head-only test moved recoverably outside source, receipt retained.
+Windows base task `VSCodeRestoration-Build-pr334344-base-20260909-r1` is live,
+started02:58:46 with Resume/RebuildCoreOnly and the unchanged checked builder.
+
+Two additional actual harness failures: Windows head operator r1 input failure
+02:46:50 (same-attempt cleanup failure02:47:14), and base local r1 disk preflight
+02:54:44. Six actual failures today, one trigger-driven repair activation.
+Details/qualification in `harness-background-console-20260909.md`. The foreground
+owner was the elevated copy task, not a locked desktop; new background tasks
+hide their console. Wrapper fixture expected RED then real Windows GREEN;
+100 runtime+11 input checks pass. Original copy finished02:54:19 and exact
+leftover desktop was cleaned through native GUI helpers, preserving r1 failure.
+Two more historical archives offloaded recoverably, leaving1.7GiB after server
+installation; recheck disk after all future install/copy operations.
+
+Fresh head Windows r2 controller2400091/start38625058 is the sole live GUI
+owner, child2400169/start38625928 in its own smoke. Input-free desktop snapshot
+r2 shows VS Code foreground and no console while the hidden base build is live.
+Finish smoke, run the unchanged frozen cursor regression, inspect original
+capture and clean up. Base local needs a fresh r2 after its preflight failure;
+base Windows needs completed/configured build before its same regression.
+No PR acceptance, new diagnosis/fix, Stable progression or personal handoff yet.
+
 2026-09-09 02:43UTC: resumed after the requested historical-count repeat
 (that narrow answer was no progress toward the goal). Verified original
 Windows task `VSCodeRestoration-Build-pr334344-20260909-r1` still Running,
