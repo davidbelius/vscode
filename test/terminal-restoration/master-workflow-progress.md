@@ -2,6 +2,22 @@
 
 ## Current outermost loop — automatic harness improvement (2026-09-07)
 
+2026-09-09 13:46UTC: comprehensive I-017 is open alongside H-031. The broader
+audit added upfront pins for private helper dependencies and bounded typed
+hashtable arguments, removing another reason for nested inline maintenance
+commands. Canonical tooling commit b3d67c4bcac is mirrored to Arch; no GitHub
+push. TERRA-012 passed118 boundary tests per environment; TERRA-013 passed the
+updated8 dispatch +106 runtime tests in Docker and Arch, completed13:41:47UTC.
+Parent reviewed original logs/exits. Real Windows fixture/GUI qualification
+is still pending, so neither repair/improvement is closed or counters reset.
+Windows SSH still reports no route to10.73.42.138 at13:40 and13:46UTC. Arch is
+reachable with285GB free. No build/test controller remains live, no package
+configuration was attempted during this outage, and no new product defect
+was found. Preserve the existing failed-attempt count; these polls are not
+additional operational retries. Next: real pinned dispatch controls and scoped
+Windows smoke, then independent2600 Windows GUI, separate upstream-disposal
+GUI qualification, combined Stable gates and fresh Windows freestyle/handoff.
+
 2026-09-09 13:22UTC: user approved a separate comprehensive IMPROVE trigger:
 two repair cycles in one subsystem, or three cycles since the last qualified
 comprehensive improvement. REPAIR's existing three-in30/recurrence trigger is
