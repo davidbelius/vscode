@@ -106,3 +106,19 @@ cache. Canonical archive SHA256ccd853beac31d3238aff5be81c4a010378c998f1c1eb846f5
 its two changed core hashes are pinned in the new Windows-source manifest.
 Cache preparation uses the qualified S4U background wrapper; this actual
 build still needs its own completion and package/GUI gates.
+
+Integratione2db source gate passed06:11:37UTC,1265Electron/15pending,
+11storage/6API plus typecheck/layers/transpile. Linux desktop passed06:16:20,
+workbench SHA256566d6d795ff95014118b905a4815c72fb7d8fbbf85f7163abf45dd54e78e0d27.
+Matching server passed06:21:38 and was installed into the new scoped root
+`~/.vscode-server-oss-terminal-tab-list-integration/.vscode-server-oss/bin/e2db3a2bc771fab9264e42e8dac669369c65b6fb`.
+CLI/commit and entry hashes verified; this does not replace real GUI gates.
+Original966 desktop/server packaging controls are now recoverable read-only
+archives, documented in package-archive-recovery-20260908.md, not active outputs.
+No installed966 server or old Windows control was removed.
+
+Windows copy completed06:13:33 and source validation06:16:16, both Ready/0.
+Build task`VSCodeRestoration-Build-e2db3a-20260909-r1` started06:18:39 and is
+running under S4U. Do not mistake the archive tree's synthetic Git warnings
+for a terminal build failure; observe the actual task/result and output receipt.
+New local focused cursor/contributed-profile GUI gates are starting06:24UTC.

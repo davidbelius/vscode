@@ -1,5 +1,21 @@
 # Recoverable inactive-package archival — September8, 2026
 
+## Inactive966 desktop output archived — September9,06:24UTC
+
+Removed only `VSCode-linux-x64-control-966d680564` beneath
+`/home/vscode-patch-agent/src/vscode-restored-terminal-relaunch-test`. The same
+physical path/owner/no-portable-data and executable-use checks passed, followed
+by single-worker compression and two full tar ACL/xattr comparisons. Product
+identity966d68056426fd743750419c9b876f13e4422486 was verified before archiving.
+
+Read-only recovery archive in that parent:
+`VSCode-linux-x64-control-966d680564.tar.zst`,395616367bytes,
+SHA256`5ab1af6b38f28d56404d6912c7ac378e53ba2581db763bcc4f06dce48b86f486`.
+The historical966 GUI manifest requires restoring this archive before reuse;
+no existing evidence is relabeled. Currente2db/bea1/raw clients, Windows966
+control, installed servers, source and all profiles remain untouched.
+Restore only to an absent original directory after hash/space checks.
+
 ## Inactive966 server packaging output archived — September9,06:18UTC
 
 Removed only `vscode-reh-linux-x64-control-966d680564` beneath
