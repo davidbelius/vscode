@@ -578,6 +578,12 @@ Tests must validate behavior, not merely whether VS Code stayed open. Relevant i
 
 - Before describing terminal canvas output as absent, reopen the exact retained
   PNG at original resolution and record its hash and original-pixel region.
+  When using the JavaScript tool wrapper, forward the original-resolution hint
+  to the image output as well: `image(result.image_url, 'original')` after
+  `view_image({path, detail: 'original'})`. Passing only the URL lets the image
+  output downscale the frame even though the file was loaded at original size.
+  Resolve a preliminary visual discrepancy against that original image before
+  declaring a product or harness failure; retain any corrected interpretation.
   Use `scripts/screenshot_region.py` to check that region for foreground pixels;
   never infer absent canvas text from `document.body.innerText`. Foreground
   pixels are not OCR, proof of correct content, or a product pass. Preserve

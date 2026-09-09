@@ -136,6 +136,15 @@ the region, contrast threshold, foreground bounds/count and region hash;
 the optional `--output NEW_JSON` never overwrites existing evidence. This
 read-only check performs no OCR and deliberately returns `product_assertion:
 null`: foreground pixels do not prove correct text or product acceptance.
+With the JavaScript tool wrapper, preserve the native-resolution output hint
+explicitly: `image(result.image_url, 'original')` after loading with
+`view_image({path, detail: 'original'})`. Forwarding only the URL permits another
+downscale in the output layer. On September9 a preliminary suspicion of two
+rows in the three-terminal early-close frame was resolved by this explicit
+forwarding: all three original rows are present. No test assertion or harness
+attempt failed, and no missing-terminal defect was established. Keep such
+preliminary uncertainty separate from confirmed failures; recheck original
+frames before classification rather than adjusting the product or its oracle.
 `document.body.innerText` omits terminal canvas text and cannot prove blankness.
 Both the earlier r2 and23:07/23:19 descriptions on September8 misread full
 prompts. Merely reopening at default resolution did not prevent recurrence.

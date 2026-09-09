@@ -2,6 +2,31 @@
 
 ## Current outermost loop — automatic harness improvement (2026-09-07)
 
+2026-09-09 07:31UTC: the same full Windows controller2572931/dispatcher2575868
+remain live. Cursor and9 dispatcher cases pass through both0s and4s reopen/
+close variants; settled control is running. Partial receipts/case artifacts
+and cursor captures are copied to workspace. No test or harness attempt has
+failed. Original frame inspections confirm the named reattached panel
+(SHAe5717ef5e1b21417ab2e0d77c54990a979d700b5ebec25230594d945e56ac1c0),
+selected new profile(SHA6036a8d6ab175eadc61a550a05c007634fcd297e1feff5714a19c3f673e9c65f),
+and restored editor a with no panel duplicate
+(SHA4350f0840d074369e6598c274b21643385fe9cda8fc7a8e3f094b88554676c82).
+
+A preliminary suspicion of only two rows in the0s close frame was resolved
+before classifying a failure: the exact2734x1728 PNG contains all three rows.
+The view_image load requested original pixels, but its image output initially
+omitted the original-resolution hint and was downscaled. Explicitly forwarding
+`image(result.image_url, 'original')` exposed all three rows unambiguously;
+the earlier profile/editor frames were also re-inspected that way. Frame SHA
+a5ffde9e8dab7b36cf410f46bcf5621c9b605cfee57699486e3be6fd03ca3004;
+original tab-list region1910,1175,215,135 has retained read-only receipt and
+region SHA8394074fd32b457570446821ccd55b14f09b1a033b5df13577399ed203fd8cb0.
+The region helper is not OCR or a pass assertion. Exact-name/client assertions
+agree with the original screenshot. No missing-terminal defect or failed test
+attempt was established; no product assertion or running harness was changed.
+AGENT.md/HARNESS.md now explicitly retain the output-hint step. Keep this
+resolved preliminary uncertainty distinct from a confirmed failed attempt.
+
 2026-09-09 07:18UTC: full Windows r1 remains LIVE, controller2572931/
 start40124284 and dispatcher2575868/start40141969. Own smoke, unchanged native
 cursor gate and first3 dispatcher cases pass: packaged server, contributed
