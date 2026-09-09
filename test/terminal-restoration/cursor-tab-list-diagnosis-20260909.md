@@ -71,7 +71,7 @@ terminal widening, and re-read VS CodePR334532's complete claims/limitations.
 problem: Widening a previously wrapped prompt with multiple invisible runs moves the cursor left by the last run's byte length.
 similarity: Our shell-only UTF-8 reduction emits eight backspaces, exactly the length of its final invisible marker.
 difference: The report uses a colored Readline prompt and tmux sizing, while ours uses Bash OSC633 markers and direct PTY ioctls.
-verdict: same bug (matching boundary conditions and exact suffix-length displacement; upstream-fix shell control passes, GUI control pending).
+verdict: same bug (matching boundary conditions and exact suffix-length displacement; upstream-fix shell and Windows GUI controls pass).
 
 The [maintainer's reply](https://www.mail-archive.com/bug-bash@gnu.org/msg36226.html)
 points to the May report and an existing development fix. The
@@ -85,8 +85,9 @@ Other changes in that upstream commit are retained for an exact-head control;
 do not present the entire commit as an isolated one-line experiment.
 
 The official source is `https://https.git.savannah.gnu.org/git/readline.git`.
-Exact head/base private builds and the same shell probe are next. No global
-library replacement, shell change, system package install or profile mutation.
+Exact head/base private builds and the same shell probe are recorded below.
+No global library replacement, shell change, system package install or personal
+profile mutation was used.
 
 Update03:50UTC: both private builds now pass, with the documented
 `--with-shared-termcap-library` option and an ELF dependency check. Failed
@@ -109,6 +110,36 @@ Windows GUI control will select the private library only in its test workspace
 through native Settings, then repeat the unchanged GUI regression. No system
 library or test-harness assertion is replaced to turn the old result green.
 
+## Actual Windows GUI dependency control —04:23UTC
+
+Fresh native operator `native-cursor-readline-head-windows-20260909-r2`
+passed its own four-cycle Windows mouse/keyboard smoke. After the shortcut
+repair qualified in both enabled GUIs, the native Workspace Settings UI was
+used to select the private fixed Readline prefix through
+`terminal.integrated.env.linux.LD_LIBRARY_PATH`. The scope was visibly
+Workspace, not User or Remote. No terminal existed before the experiment;
+the default profile remained ordinary Bash. JSON edits were typed in the
+visible editor, saved with native Ctrl+S, then both settings editors closed.
+
+The unchanged cursor testSHAe0518419495ad056d94094fdfa67070f64e8de15931c691c2e2bc57ace31460b
+passed at04:23:38: cursor44→44, prompt fits, display scale unchanged. The
+existing system-library Windows control was44→36. Both new Bash processes,
+2441258 and2441322, had this exact workspace as cwd and mapped
+`readline-cursor-head-20260909/prefix/lib/libreadline.so.8.3`; their actual
+`/proc/PID/maps` lines are retained. The loaded file has the already qualified
+head hash295fda4aa85a724eca51ed4d4692f385989d4992ba3e91eaf064318440954eb8.
+System Bash and Readline hashes are unchanged from the baseline above.
+
+The original physical Windows screenshot from receipt
+d373ebe52b044717b1df2fbfad536227 was reopened at original resolution:
+the complete prompt ends in `$` followed by the cursor, not a cursor inside
+the directory name. PNGSHA43ed94c716f20c6616971e3695ff865aded9d3ae4024b8f2eed44a19f3b1face.
+Evidence is `evidence/native-cursor-readline-head-windows-20260909-r2/`,
+including exact input receipts, observations and native screenshot metadata.
+Scoped cleanup completed04:25:37; controller2435246/start39079634 and
+operator2437576/start39093747 are gone. This is a dependency-control pass,
+not a new accepted VS Code candidate or final freestyle pass.
+
 [VS Code PR334532](https://github.com/microsoft/vscode/pull/334532) reduces
 redundant dimensions and increases large-buffer horizontal debounce. It
 explicitly does not claim to fix all wrapped/marked prompt cases. Our known
@@ -117,10 +148,24 @@ between ioctls outside VS Code. Do not adopt this PR as a Readline fix or treat
 its untested GUI effect as passing. PR334344's exact GUI head/base comparison
 is already complete and negative; see the regression-stage search document.
 
+Additional post-control searches on September9 used the exact terms
+`site:github.com/microsoft/vscode "terminal" "tabs" "Sizing.Distribute"`
+and `site:github.com/microsoft/vscode "terminal tabs" "cursor" "resize"`.
+No credible issue/PR claiming the transient terminal-list allocation fix was
+found; unrelated search hits were not added to the issue inventory. Re-read
+PR334532 at head211fad5: its changes still concern unchanged dimensions and
+large-buffer debounce, not this distinct-width/small-buffer path.
+
 ## Next decision
 
-Verify the actual upstream Readline fix before considering a VS Code-side
-change. Avoid conflating the shell defect with the unnecessary intermediate
-layout that triggers it. Any eventual VS Code change still needs a separate
-independent Insiders fix, both GUI lanes, full integration gates and Stable
-backport gates. No release, new personal setup or goal completion is established.
+The existing upstream Readline fix has now passed the actual Windows GUI
+regression. The remaining VS Code-side improvement is narrowly scoped:
+revealing the terminal list should allocate its stored/default final width
+directly, without briefly shrinking the live terminal to half the panel and
+growing it again. Add a source regression for that invariant on the existing
+isolated test branch before any independent production change. This avoids
+the demonstrated trigger without requiring a private library in the user's
+setup; it is not a general fix for Readline under arbitrary user resizes.
+Any VS Code change still needs an independent Insiders fix, both GUI lanes
+with the original system library, full integration gates and Stable backport
+gates. No release, new personal setup or goal completion is established.
