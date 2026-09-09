@@ -3,6 +3,7 @@
 import importlib.util
 import base64
 import gzip
+import io
 import re
 import json
 import os
@@ -974,6 +975,50 @@ class HarnessTests(unittest.TestCase):
             # Validation remains the caller's existing 1024..8192 guard;
             # default selection must never silently clamp a requested value.
             self.assertEqual(builder.heap_for_task('source-checks', explicit), explicit)
+
+    def test_build_memory_plan_replays_the_two_retained_refusals(self):
+        for current in (6683725824, 5757902848):
+            facts = builder.memory_budget(current, 10 * 1024**3, 4096)
+            self.assertFalse(facts['fits_now'])
+            self.assertEqual(facts['heap_mb'], 4096)
+            self.assertEqual(facts['native_reserve_mb'], 1024)
+
+    def test_plan_is_read_only_and_does_not_claim_source_or_build_validation(self):
+        output = io.StringIO()
+        args = ['run-vscode-build.py', str(self.root / 'candidate.json'),
+                '--source', str(self.root / 'unbuilt-source'), '--task', 'vscode-linux-x64',
+                '--heap-mb', '3072', '--plan']
+        with patch.object(sys, 'argv', args), patch.object(sys, 'stdout', output), \
+                patch.object(builder, 'load_config', return_value=self.config), \
+                patch.object(Path, 'read_text', side_effect=['5757902848', str(10 * 1024**3)]), \
+                patch.object(builder, 'acquire_lock') as lock, \
+                patch.object(builder, 'validate_source_inputs') as validate, \
+                patch.object(builder, 'mark_started') as started:
+            self.assertEqual(builder.main(), 0)
+        facts = json.loads(output.getvalue())
+        self.assertTrue(facts['fits_with_planning_margin'])
+        self.assertFalse(facts['build_started'])
+        self.assertFalse(facts['source_validated'])
+        self.assertFalse(facts['acceptance_passed'])
+        lock.assert_not_called()
+        validate.assert_not_called()
+        started.assert_not_called()
+
+    def test_smaller_explicit_heap_retains_guard_and_planning_margin(self):
+        facts = builder.memory_budget(5757902848, 10 * 1024**3, 3072)
+        self.assertTrue(facts['fits_with_planning_margin'])
+        self.assertEqual(facts['required_bytes'], 4096 * 1024**2)
+        tight = builder.memory_budget(6 * 1024**3, 10 * 1024**3, 3072)
+        self.assertTrue(tight['fits_now'])
+        self.assertFalse(tight['fits_with_planning_margin'])
+
+    def test_build_memory_plan_rejects_invalid_values_without_clamping(self):
+        for current, maximum, heap in ((-1, 10 * 1024**3, 3072), (0, 0, 3072),
+                                       (0, 12 * 1024**3, 3072), (0, 10 * 1024**3, 512),
+                                       (0, 10 * 1024**3, 16384)):
+            with self.subTest(values=(current, maximum, heap)):
+                with self.assertRaises(harness.InfrastructureError):
+                    builder.memory_budget(current, maximum, heap)
 
     def test_private_build_environment_pins_insiders_publish_counter(self):
         self.config['release'] = 'insider'

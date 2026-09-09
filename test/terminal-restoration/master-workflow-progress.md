@@ -2,6 +2,21 @@
 
 ## Current outermost loop — automatic harness improvement (2026-09-07)
 
+2026-09-09 02:16UTC: automatic repair triggered02:10:30 by the third actual
+harness failure in30minutes (01:54:40 observer,02:02:07 memory,02:10:30 memory).
+This is September9's first actual repair activation. See
+`harness-repair-cycle-20260909-0210.md`. The read-only budget planner and four
+new fixtures now pass;99 runtime checks PASS in Docker and on ArchSurface.
+The unchanged guard retains1GiB native reserve and the10GiB hard cap. Explicit
+3GiB heap passes its512MiB advisory planning margin; it is not silently clamped.
+
+Actual desktop qualification r3 is LIVE, controller2378800/start38370778,
+child2378880/start38371108, after successful preflight02:15:32. Do not claim
+the repair qualified until the real package completes and its identity is
+verified. Windows PR task remains the original live task, now compiling after
+fresh dependency installation. No new GUI or base-build task was launched
+during repair. PR/base head refs remain pristine; personal profiles untouched.
+
 2026-09-09 02:06UTC: exact PR634 server build PASS01:58:14; controller2371939
 and child are gone, package/source hashes verified. Installed separately under
 `.vscode-server-oss-upstream-pr334344`, CLI reports1.137.0/6343813675e.

@@ -205,6 +205,17 @@ install the PR's lockfiles, test its exact head and base, and record both result
 
 ## Build-output qualification
 
+Before scheduling a large build, use the same runner with `--plan`, an explicit
+task/source/manifest and proposed `--heap-mb`, omitting `--run-root`/`--detach`.
+It only reports the current memory budget: it does not validate source, acquire
+the build lock, release caches, start a process or pass a gate. Require its
+512MiB advisory planning margin before scheduling; the real preflight remains
+authoritative and can still refuse changed resource conditions. Requested heaps
+are never silently clamped. A smaller explicit heap retains the same1GiB native
+reserve and must pass a real build before being treated as qualified. Preserve
+failed preflights and do not repeatedly retry an unchanged rejected budget.
+See `harness-repair-cycle-20260909-0210.md`.
+
 For a new test-only sparse linked worktree in the canonical workspace repo,
 use `scripts/create_test_worktree.py REPOSITORY TARGET test/BRANCH FULL_BASE_SHA`.
 It refuses existing targets/branches, initializes and materializes the index,

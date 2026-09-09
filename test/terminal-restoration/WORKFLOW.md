@@ -545,6 +545,11 @@ Tests must validate behavior, not merely whether VS Code stayed open. Relevant i
 ## Build and validation gates
 
 - Use the Node toolchain configured on ArchSurface for the repository.
+- Before scheduling a package build, use the shared runner's read-only
+  `--plan` mode with the intended explicit heap. Allow its additional512MiB
+  planning margin; the real preflight and1GiB native reserve remain unchanged.
+  Do not retry a rejected unchanged budget from one borderline memory sample.
+  A smaller explicit heap must qualify through an actual successful build.
 - After switching between Insiders and Stable, run the dependency installation appropriate to the checked-out lockfiles before compiling.
 - At minimum, a candidate integration branch must pass:
   - VS Code compilation;

@@ -313,11 +313,24 @@ def heap_for_task(task, requested):
     return requested if requested is not None else (1024 if task == 'source-checks' else 6144)
 
 
+def memory_budget(current, maximum, heap_mb):
+    """Report the unchanged build guard and a separate advisory planning margin."""
+    if not 1024 <= heap_mb <= 8192:
+        raise InfrastructureError('Build heap must be between 1024 and 8192 MiB')
+    if current < 0 or not 0 < maximum <= 10 * 1024**3:
+        raise InfrastructureError('Expected nonnegative usage and a <=10 GiB memory limit')
+    required = (heap_mb + 1024) * 1024**2
+    return {'memory_current': current, 'memory_max': maximum, 'heap_mb': heap_mb,
+            'native_reserve_mb': 1024, 'required_bytes': required,
+            'planning_margin_mb': 512, 'fits_now': maximum - current >= required,
+            'fits_with_planning_margin': maximum - current >= required + 512 * 1024**2}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("manifest", type=Path)
     parser.add_argument("--source", type=Path, required=True)
-    parser.add_argument("--run-root", type=Path, required=True)
+    parser.add_argument("--run-root", type=Path)
     parser.add_argument("--task", choices=("vscode-linux-x64", "vscode-reh-linux-x64", "source-checks"), required=True)
     parser.add_argument('--electron', type=Path, help='Bare Electron for source-checks (must match source .npmrc target)')
     parser.add_argument('--electron-typings-from', type=Path,
@@ -325,8 +338,22 @@ def main():
     parser.add_argument("--heap-mb", type=int,
                         help="JavaScript heap MiB (default: 1024 for source checks, 6144 for packaging)")
     parser.add_argument("--detach", action="store_true", help="Start with verified preflight and persistent controller logs")
+    parser.add_argument('--plan', action='store_true', help='Read-only memory-budget observation; does not start or qualify a build')
     args = parser.parse_args()
     args.heap_mb = heap_for_task(args.task, args.heap_mb)
+    if args.plan:
+        if args.detach or args.run_root:
+            parser.error('--plan does not use --detach or --run-root')
+        config = load_config(args.manifest)
+        group = Path(f'/sys/fs/cgroup/user.slice/user-{os.getuid()}.slice')
+        facts = memory_budget(int((group / 'memory.current').read_text()),
+                              int((group / 'memory.max').read_text()), args.heap_mb)
+        print(json.dumps({'candidate': config['commit'], 'task': args.task,
+                          'source': str(args.source), 'source_validated': False,
+                          'build_started': False, 'acceptance_passed': False, **facts}, indent=2))
+        return 0
+    if not args.run_root:
+        parser.error('--run-root is required when starting a build')
     root, source = args.run_root.expanduser().resolve(), args.source.expanduser().resolve()
     if args.detach:
         try:
@@ -371,7 +398,9 @@ def main():
             cache.update(memory_before=current, memory_after=int((group / 'memory.current').read_text()))
             write_json(root / 'file-cache-release.json', cache)
             current = cache['memory_after']
-        if int(maximum) - current < (args.heap_mb + 1024) * 1024**2:
+        budget = memory_budget(current, int(maximum), args.heap_mb)
+        write_json(root / 'memory-budget.json', budget)
+        if not budget['fits_now']:
             raise InfrastructureError(f"Insufficient cgroup headroom for heap {args.heap_mb} MiB plus native allocations; current={current}")
         package_dependencies = validate_package_dependencies(config, source, args.task)
         if package_dependencies:
