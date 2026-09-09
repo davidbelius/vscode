@@ -2,6 +2,17 @@
 
 ## Current outermost loop — automatic harness improvement (2026-09-07)
 
+2026-09-09 00:49UTC: resumed after the historical-count repeat answer
+(answer-only/no workflow progress). Revalidated the SAME full Windows966
+controller2272167/start37519685 and child2274707/start37538277 against live
+kernel state;22/33 cases now PASS. All native mixed cases and both Terminal
+Sessions evolving restart cases passed. Exact GUI workflow is running.
+No new actual harness/product failure or September9 repair activation.
+Do not restart or overlap this GUI owner. After its final result/cleanup,
+reduce the retained native hint/cursor observation; source and GUI evidence
+must determine whether it is independent before Stable/backport acceptance.
+The required full LOCAL33 pass is unchanged; personal profiles untouched.
+
 2026-09-09 00:24:30 UTC: same966 Windows full33 reached13/33 explicit PASS.
 Missing-PTY recovery, ordinary buffer revival and overlapping revival claims
 passed; post-revival move is running. Both recorded handles remain live
