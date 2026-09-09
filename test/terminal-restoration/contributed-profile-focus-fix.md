@@ -107,8 +107,13 @@ row labels. The independent branch remains based directly on raw1512.
 
 ## Gates still open
 
-Resolve the hint/cursor observation; then independent Stable
-backport and corresponding matrices. The separate initial-hint/resize overlap
-remains unresolved, including its upstream PR gate. Fresh Windows freestyle
-and exact personal installer/launcher tests must pass before handoff. No personal
-installation or accepted build was replaced.
+September9 update: the separate cursor observation has completed its raw GUI,
+upstream PR head/base, diagnosis and independent fix gates. It is a Readline
+defect triggered by VS Code's transient equal-split resize; the independent
+VS Code change removes that unnecessary resize. See
+`terminal-tab-list-transient-resize-fix.md` and its referenced upstream evidence.
+The27-fix Insiders combinatione2db3a2bc771 passed all34 local checks and both
+Windows focused checks; its full Windows matrix is still running. Neither
+pending fix has been backported to Stable yet. Those independent backports,
+matching Stable matrices, fresh Windows freestyle and exact personal installer/
+launcher tests must pass before handoff. No personal installation was replaced.

@@ -2,6 +2,23 @@
 
 ## Current outermost loop — automatic harness improvement (2026-09-07)
 
+2026-09-09 07:18UTC: full Windows r1 remains LIVE, controller2572931/
+start40124284 and dispatcher2575868/start40141969. Own smoke, unchanged native
+cursor gate and first3 dispatcher cases pass: packaged server, contributed
+profile focus, and all3 hidden-client move/reload/normal-close/reopen cycles
+with exactly one client. Native title/process reattachment is running. No
+new product or harness failure;12 actual harness failed attempts/3 formal
+repair activations today remain unchanged (last failure06:38:46).
+
+Read-only next-Stable preparation is recorded in
+`stable-next-backport-preparation-20260909.md`: exact matching42.8.1 Electron,
+Stable typings and matching materialized dependency inputs; synthetic archive
+HEAD is not a branch to reset/clean. No new Stable branch or product change
+was made. Keep the current Windows owner running and inspect its later GUI
+artifacts. Only after its full34 pass may both pending independent Stable
+backports proceed, followed by their source/package/focused/full enabled
+gates, fresh Windows freestyle and exact personal activation/rollback tests.
+
 2026-09-09 07:08UTC: integratione2db focused Windows r1 PASS07:06:25,
 229.4seconds, its own4-cycle smoke, both cursor/profile cases and cleanup.
 Controller2568557/start40093452 and child2571735 are gone. Original physical
