@@ -30,6 +30,18 @@ designing a competing fix; no pass or root-cause claim yet. Its linked reports
 [#239310](https://github.com/microsoft/vscode/issues/239310) describe the same
 maximized-panel symptom; do not duplicate them as independent matches here.
 
+Head local GUI control PASS02:26:04UTC, using the unchanged regression SHA
+e0518419495ad056d94094fdfa67070f64e8de15931c691c2e2bc57ace31460b and exact
+source6343813675e/package1.137.0. Own4-cycle GUI smoke passed first. Cursor44→44,
+same scale, prompt fits; original screenshot8107770cb23a463090d389afb44f6a55
+shows the cursor after the full prompt, SHA256
+d96024dc925810c6afcaf2f298978eb43c7f427b78132bede0c4e7811c22fb73.
+Evidence: `evidence/native-cursor-tab-list-pr334344-local-20260909-r1`.
+This is only the local control, where raw1.138 also passed. The critical
+Windows head comparison and exact base controls remain pending; this does not
+establish that the PR fixes our bug. The separate build-memory/output harness
+repair is documented in `harness-repair-cycle-20260909-0210.md`.
+
 ## Secondary resize candidate: PR334532 / issue329946
 
 [PR334532](https://github.com/microsoft/vscode/pull/334532) is open/unmerged,

@@ -59,6 +59,8 @@ now ran in both enabled raw-production controls, each after its own GUI smoke:
   column44→44. Original final screenshotfbcbcc1ed9dd4f9db2a1944bb7f06c97
   shows the cursor after the complete prompt. Cleanup01:37:14,
   controller2361703/start38120197 and child2363769/start38127350 gone.
+  Original final PNG SHA256:
+  `f7fd0e64b85b3df3cacc879483a2cec213d2569f22cb7f34769231376973f215`.
 
 This separates the initial manual resize controls from the minimal automated
 RED. Operator exit success only records cleanup, not acceptance of the failed
