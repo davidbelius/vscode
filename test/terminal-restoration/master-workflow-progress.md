@@ -1,5 +1,10 @@
 # Active master-workflow checkpoint — 2026-09-06
 
+2026-09-13 20:15 UTC: parent accepted old-helper native local GUI RED44→44,
+original complete prompt/no-t frame and cleanup. TERRA068 now owns fresh local
+GREEN control with corrected helper ec5d6fa; Windows control follows sequentially.
+No Terminal Sessions/tmux involved in this reduction; no product source change.
+
 2026-09-13 20:05 UTC: old freestyle operator ended for changed-harness
 qualification; workspace DB and full run copied, no freestyle acceptance.
 No Terra run remains active. Parent next designs/runs fresh GUI Escape/Readline

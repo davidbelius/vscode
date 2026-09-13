@@ -37,8 +37,12 @@ the old frozen freestyle run.
   input, types a literal t and checks one-cell cursor advance. Original screenshots
   require parent inspection. It does not edit settings/storage or invoke private
   VS Code APIs. Run once in a fresh native operator; retain failures and cleanup.
-- TERRA067 local old-helper negative control is running. Corrected local and
-  Windows→SSH GUI controls remain pending; no GUI qualification claimed yet.
+- TERRA067 local old-helper negative control reached exactly the expected last
+  assertion RED after its own smoke; no tmux/Terminal Sessions. Parent inspected
+  original1440×900 imagef80db2fd: complete prompt, no t, cursor44→44 instead of45.
+  Both actor/controller dead20:13:06; originals collected. The observer's stale
+  quickMessage text does not imply the rename widget remained visible (it did
+  not). Corrected local TERRA068 now running; Windows→SSH remains pending.
 
 ## Accounting and acceptance boundary
 
@@ -47,6 +51,15 @@ negative controls are not additional unexpected failures. The third-in30min
 trigger has not fired. No comprehensive improvement counter is reset. If
 qualification uncovers a genuine unexpected failure, retain and classify it
 before applying the rolling/recurrence rules.
+
+TERRA067 also attempted a literal `RUN finish` action from ambiguous handoff
+shorthand; the protocol rejected it before queueing GUI input. A single valid
+full-path finish then cleaned up. Retain this orchestration failure separately
+from expected RED, with the first invalid invocation's timestamp in the runner
+evidence (do not fabricate a second-exact timestamp). Together with the original
+input failure this is at most two in30minutes, not a new formal trigger. Further
+handoffs supply every cleanup command in full. Its initial session-scope memory
+sample was corrected to the actual user-1002.slice limit; no GUI job restarted.
 
 The original freestyle ended without acceptance at20:05UTC; parent verified
 controller71812 and actor74825 dead20:06. Source/package product identities did
