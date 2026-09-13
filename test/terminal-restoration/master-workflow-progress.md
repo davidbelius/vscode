@@ -1,5 +1,11 @@
 # Active master-workflow checkpoint — 2026-09-06
 
+2026-09-13 19:11 UTC:064 confirms same4175505/4180403 alive, running
+terminal-sessions-panel-name-hard after the exact GUI/profile restart cases.
+No scenario failure or retry reported. Arch209.82GBfree, cgroup4.70/10.74GB,
+Windows35.96GBfree. Full Windows acceptance, fresh freestyle and exact personal
+handoff remain pending; no personal installation changed.
+
 2026-09-13 18:56 UTC:064 confirmed same4175505/4180403 identities alive,
 running native-hard-mixed-2 after evolving-layout restart cases. No scenario
 failure/retry reported. Arch209.86GBfree, cgroup5.25/10.74GB, Windows35.96GBfree.
