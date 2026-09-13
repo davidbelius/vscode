@@ -152,7 +152,9 @@ Whole-row colors use embedded HTML. Viewers that strip inline styles retain the 
 <tr data-recorded="09-13 16:38" style="background-color: #e6efff; color: #172033;"><td>TERRA</td><td>09-13 16:38</td><td>09-13 16:41</td><td>≈3</td><td>PASS: combined Stable matching server packaged63bb; parent verified identity and installed a fresh isolated server.</td><td>TERRA-054</td></tr>
 <tr data-recorded="09-13 16:43" style="background-color: #e6efff; color: #172033;"><td>TERRA</td><td>09-13 16:43</td><td>09-13 16:49</td><td>≈6</td><td>PASS: Windows cache copy Ready0, 263390 files and no failures; original evidence collection underway.</td><td>TERRA-055</td></tr>
 <tr data-recorded="09-13 16:50" style="background-color: #e6efff; color: #172033;"><td>TERRA</td><td>09-13 16:50</td><td>09-13 16:52</td><td>≈2</td><td>PASS: exact10400-file core staged; parent matched all44 changed hashes and archive identity.</td><td>TERRA-056</td></tr>
-<tr data-recorded="09-13 16:54" style="background-color: #e6efff; color: #172033;"><td>TERRA</td><td>09-13 16:54</td><td>—</td><td>—</td><td>Combined Stable Windows package from verified63bb source; pinned4096MiB builder.</td><td>TERRA-057</td></tr>
+<tr data-recorded="09-13 16:54" style="background-color: #e6efff; color: #172033;"><td>TERRA</td><td>09-13 16:54</td><td>09-13 17:10</td><td>≈16</td><td>Windows build Ready0; original payload verification/collection underway. Resource-cadence deviation retained in receipt.</td><td>TERRA-057</td></tr>
+<tr data-recorded="09-13 17:12" style="background-color: #e6efff; color: #172033;"><td>TERRA</td><td>09-13 17:12</td><td>09-13 17:12</td><td>&lt;1</td><td>PASS: Windows63bb compatibility qualified; parent verified unchanged executable/main/workbench/package hashes.</td><td>TERRA-058</td></tr>
+<tr data-recorded="09-13 17:14" style="background-color: #e6efff; color: #172033;"><td>TERRA</td><td>09-13 17:14</td><td>—</td><td>—</td><td>Combined Stable local focused GUI: native cursor, contributed profile and disposal, with smoke/cleanup.</td><td>TERRA-059</td></tr>
 </tbody>
 </table>
 

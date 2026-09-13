@@ -1,5 +1,28 @@
 # Active master-workflow checkpoint — 2026-09-06
 
+2026-09-13 17:14 UTC: parent accepted058 unchangedpayloads and configured
+Windows product9953d710594f7f288127059bf28236331ec3c47270d90b6b6d1899c3f8544b2f.
+Manifestnowhasbothactualenabledlanes andmatchingserver, SHA
+e6173c37adf9d64ea36bb31d647fd021bd86e2d18f4d865a5dac255940c953dd.
+TERRA059 owns localfocused3nativecases (cursor/profile/disposal) withownsmoke
+at `integration-disposal-stable-local-focused-20260913-r1`. Nootherjobs.
+Then localfull35, Windowsfocused3/full35, freshWindowsfreestyle andexacthandoff.
+
+2026-09-13 17:12 UTC: parent accepted057 exactWindows63bb/1.135 build:
+mainSHAe4cab90534fc7e845e96b24745d9b319efec9c806ed8e348ea224b3326410829,
+workbenchSHA9d26ce75de128e048664d998aaaa304760aa339bb684fd207ba451d4a6d1f5b5.
+Empty initial hashcollection preserved; corrected5-recordreadonlyremotehashes
+reviewed. TERRA058 nowowns singleconfigure request d8480666… and collection.
+No GUI run started yet. Windowslane should be added onlyafterqualification.
+
+2026-09-13 17:10 UTC: Windowsbuild Ready0 observed17:10:12, no retry.
+TERRA057 collectingoriginalbuild-ready/product/package/core/exehashes before
+parentacceptance. Windows36,254,212,096bytesfree; Arch213.5GB. Recordedresource
+samples stayed safe, but polling intervals exceeded60s and must be retained as
+an observation-cadence deviation, not retroactively described as compliant.
+Next qualifyconfiguredpackage via preparedconfigure request, addactualWindows
+lane to manifest, then focused3/full35 local and WindowsGUI sequentially.
+
 2026-09-13 16:54 UTC: parent accepted056 full10400corelog and source-ready
 44hashes. TERRA057 owns Windowsbuild task
 `VSCodeRestoration-Build-StableDisposalIntegration-20260913-r1` via buildrequest
