@@ -149,7 +149,8 @@ Whole-row colors use embedded HTML. Viewers that strip inline styles retain the 
 <tr data-recorded="09-13 16:21" style="background-color: #e6efff; color: #172033;"><td>TERRA</td><td>09-13 16:21</td><td>≤09-13 16:26</td><td>≤5</td><td>Staging passed; plan held on memory margin, no checks started. <a href="evidence/stable-disposal-integration-preparation-20260913-r1/RECEIPT.md">Receipt</a></td><td>TERRA-051</td></tr>
 <tr data-recorded="09-13 16:28" style="background-color: #e6efff; color: #172033;"><td>TERRA</td><td>09-13 16:28</td><td>09-13 16:31</td><td>≈3</td><td>PASS: combined Stable source checks; 1259+11+6 passing, 15 pending; parent reviewed original logs. <a href="evidence/source-stable-disposal-integration-20260913-r1/RECEIPT.md">Receipt</a></td><td>TERRA-052</td></tr>
 <tr data-recorded="09-13 16:32" style="background-color: #e6efff; color: #172033;"><td>TERRA</td><td>09-13 16:32</td><td>09-13 16:37</td><td>≈5</td><td>PASS: combined Stable Linux desktop packaged63bb; parent reviewed identity and original completion log.</td><td>TERRA-053</td></tr>
-<tr data-recorded="09-13 16:38" style="background-color: #e6efff; color: #172033;"><td>TERRA</td><td>09-13 16:38</td><td>—</td><td>—</td><td>Combined Stable matching server: 4096MiB plan and conditional package build after scoped cache advice.</td><td>TERRA-054</td></tr>
+<tr data-recorded="09-13 16:38" style="background-color: #e6efff; color: #172033;"><td>TERRA</td><td>09-13 16:38</td><td>09-13 16:41</td><td>≈3</td><td>PASS: combined Stable matching server packaged63bb; parent verified identity and installed a fresh isolated server.</td><td>TERRA-054</td></tr>
+<tr data-recorded="09-13 16:43" style="background-color: #e6efff; color: #172033;"><td>TERRA</td><td>09-13 16:43</td><td>—</td><td>—</td><td>Windows combined Stable cache copy from qualified c107; pinned helper and fresh isolated destination.</td><td>TERRA-055</td></tr>
 </tbody>
 </table>
 

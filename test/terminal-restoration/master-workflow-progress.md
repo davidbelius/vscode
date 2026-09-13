@@ -1,5 +1,15 @@
 # Active master-workflow checkpoint — 2026-09-06
 
+2026-09-13 16:44 UTC: combined server package PASS16:41:26. Parent installed
+fresh matching63bb at
+`/home/vscode-patch-agent/.vscode-server-oss-stable-disposal-integration/.vscode-server/bin/63bb58a8cd6ee2fe607d3b282a523fb296f7390d`;
+version1.135.0/63bb and server-main/ptyHostMain byte comparisons passed.
+Arch213.5GBfree afterward. TERRA055 owns Windowscachecopy task
+`VSCodeRestoration-Copy-StableDisposalIntegration-20260913-r1`; no Windowsbuild
+yet. Sourceprep/build pinned requests ready for subsequent assignments.
+Manifest now includes the actual installed server probe; Windowslane still
+pending package. No local/Windows combined GUI acceptance yet.
+
 2026-09-13 16:38 UTC TERRA054 owns matching server plan/package using
 `build-stable-disposal-integration-server-20260913-r1`; parent cache advice
 523638 files/0errors completed before assignment. No Windows task launched.

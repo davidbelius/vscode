@@ -17,6 +17,10 @@
     "vsix": "/home/vscode-patch-agent/contributed-profile-focus-0.0.1.vsix",
     "sha256": "cd64925f582d525edef5b36988487550753af03b16aeff92a545405bdfaeadba"
   },
+  "server_probe": {
+    "root": "/home/vscode-patch-agent/.vscode-server-oss-stable-disposal-integration/.vscode-server/bin/63bb58a8cd6ee2fe607d3b282a523fb296f7390d",
+    "transport_source_repository": "/home/vscode-patch-agent/src/vscode-stable-remote-layout-rewrite-build"
+  },
   "lanes": {
     "local": {
       "client": "/home/vscode-patch-agent/src/vscode-stable-disposal-integration-build/VSCode-linux-x64/code-oss",
