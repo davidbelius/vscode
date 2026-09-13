@@ -58,7 +58,11 @@ function activate(context) {
 			liveTerminal: vscode.window.terminals.includes(record.terminal),
 			subscriptions: Object.fromEntries(Object.entries(record.events).map(([name, event]) => [name, event.count()]))
 		}));
-		const document = await vscode.workspace.openTextDocument({ language: 'json', content: JSON.stringify(report, null, 2) });
+		const content = report.map(item => [item.name,
+			`opened=${item.opened} closeCalls=${item.closeCalls} terminalClosed=${item.terminalClosed} liveTerminal=${item.liveTerminal}`,
+			`subscriptions write=${item.subscriptions.write} close=${item.subscriptions.close} dimensions=${item.subscriptions.dimensions} name=${item.subscriptions.name}`
+		].join('\n')).join('\n\n');
+		const document = await vscode.workspace.openTextDocument({ language: 'plaintext', content: content || 'NO DISPOSAL TERMINALS CREATED' });
 		await vscode.window.showTextDocument(document, { preview: false });
 	}));
 	context.subscriptions.push(new vscode.Disposable(() => {

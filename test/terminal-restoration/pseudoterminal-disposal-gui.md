@@ -7,7 +7,7 @@ The independent source RED and exact-PR source GREEN remain separate evidence.
 
 The minimal fixture creates an extension-owned terminal through a visible
 Command Palette command. It counts public Pseudoterminal event subscriptions
-and displays them in an ordinary JSON editor through a second visible command.
+and displays them in a compact plain-text editor through a second visible command.
 The fixture deliberately does not clear VS Code-owned subscriptions in close():
 VS Code must dispose its own listeners when it closes the terminal. Fixture
 deactivation clears retained test state only after observations are finished.
@@ -31,3 +31,11 @@ Expected raw-Stable defect: closed terminal retains subscriptions; do not accept
 an absent/unactivated fixture, empty report, or destroyed extension host as GREEN.
 Qualify raw Insiders first, then unchanged raw Stable RED and the independent
 upstream Stable backport, in both enabled lanes. No GUI pass is claimed yet.
+
+The existing f7de0d02fd control packages retain raw1512d0c4 production sources;
+their only source differences are test files and documentation. They may be
+used for the raw-Insiders GUI control without a redundant package build. Record
+the actual package commit and the source diff rather than calling it1512 bytes.
+The fixture report uses three short lines per terminal so all observed fields
+fit in the visible editor. Its exact report validator rejects omitted/extra
+records, live terminals masquerading as closed, and retained subscriptions.
