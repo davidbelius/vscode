@@ -1,5 +1,14 @@
 # Active master-workflow checkpoint — 2026-09-06
 
+2026-09-13 11:44 UTC latest: TERRA-025 local full run stopped unresolved at
+11:40:04 in contributed-profile-focus, after disposal and packaged server PASS.
+Controller3730697 gone; Windows not launched. Parent original PNG review shows
+only original bash, no new profile terminal, and chat focused; menu JSON exists
+but popup absent from screenshot. Diagnose X11 activation/menu lifetime and
+CDP target geometry before classification. Read-only tracing added, not a fix.
+TERRA-026 qualifies helper checks; next fresh focused diagnostic, not fullretry.
+See `local-profile-menu-observation-20260913.md`. All integration gates remain open.
+
 2026-09-13 11:36 UTC live checkpoint: TERRA-025 fixture self-test PASS; local
 full integration controller3730697 launched once and is owned by Terra.
 Arch free259092631552 bytes at precheck. Continue observing this run; do not

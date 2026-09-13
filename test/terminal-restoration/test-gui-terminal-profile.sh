@@ -5,7 +5,7 @@ set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/gui-terminal-profile.sh"
 artifacts=$(mktemp -d)
 events="$artifacts/events"
-trap 'rm -f -- "$events" "$artifacts/profile-menu-1.txt" "$artifacts/profile-menu-1.json" "$artifacts/profile-created-2.json"; rmdir -- "$artifacts"' EXIT
+trap 'rm -f -- "$events" "$artifacts/profile-menu-1.txt" "$artifacts/profile-menu-1.json" "$artifacts/profile-menu-1-targets.json" "$artifacts/profile-created-2.json"; rmdir -- "$artifacts"' EXIT
 port=1
 before_command_count=1
 driver=mock_driver
@@ -24,6 +24,7 @@ mock_driver() {
         else echo '{"result":{"result":{"value":[{"label":"Persistent Session","x":30,"y":40}]}}}'; fi
       else return 1; fi ;;
     screenshot) : ;;
+    targets) echo '[]' ;;
     text) echo 'Persistent Session' ;;
     *) return 1 ;;
   esac

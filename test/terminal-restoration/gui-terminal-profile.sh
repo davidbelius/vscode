@@ -45,6 +45,7 @@ create_terminal_from_profile_gui() {
     [[ -z $coords ]] || break
     sleep .1
   done
+  "$driver" --port "$port" targets >"$artifacts/profile-menu-$before_command_count-targets.json"
   "$driver" --port "$port" screenshot "$artifacts/profile-menu-$before_command_count.png"
   printf '%s\n' "$observation" >"$artifacts/profile-menu-$before_command_count.json"
   "$driver" --port "$port" text >"$artifacts/profile-menu-$before_command_count.txt"

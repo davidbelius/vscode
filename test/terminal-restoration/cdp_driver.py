@@ -47,7 +47,7 @@ class WS:
 
 def main():
     p=argparse.ArgumentParser(); p.add_argument('--port',type=int,default=19351); p.add_argument('--passive',action='store_true'); p.add_argument('action'); p.add_argument('value',nargs='?'); a=p.parse_args()
-    if a.passive and a.action not in ('eval', 'text', 'screenshot'):
+    if a.passive and a.action not in ('eval', 'text', 'screenshot', 'targets'):
         p.error('passive observation supports only eval, text and screenshot')
     pages=json.load(urllib.request.urlopen(f'http://127.0.0.1:{a.port}/json/list', timeout=CDP_SOCKET_TIMEOUT_SECONDS))
     # Remote workspace navigation can temporarily leave both the superseded
@@ -56,19 +56,25 @@ def main():
     # first. Select the focused/visible workbench before evaluating assertions;
     # otherwise input reaches the real window while reads inspect stale DOM.
     candidates=[]
+    target_states=[]
     for order, page in enumerate(x for x in pages if x['type']=='page'):
         try:
             candidate=WS(page['webSocketDebuggerUrl'])
             state=candidate.call('Runtime.evaluate',{
-                'expression':'({focus:document.hasFocus(),visibility:document.visibilityState,body:(document.body?.innerText||"").length})',
+                'expression':'({focus:document.hasFocus(),visibility:document.visibilityState,body:(document.body?.innerText||"").length,title:document.title,screenX,screenY,width:innerWidth,height:innerHeight,dpr:devicePixelRatio,menus:document.querySelectorAll(".monaco-menu").length})',
                 'returnByValue':True,
             })['result']['result'].get('value') or {}
             score=(1000 if state.get('focus') else 0)+(100 if state.get('visibility')=='visible' else 0)+min(int(state.get('body') or 0),99999)/100000
             candidates.append((score,-order,candidate))
+            target_states.append({'id':page['id'],'url':page.get('url'),'state':state,'score':score})
         except Exception:
             continue
     if not candidates:
         raise RuntimeError('no usable page target exposed by VS Code')
+    if a.action == 'targets':
+        print(json.dumps(target_states, indent=2))
+        for _, _, candidate in candidates: candidate.s.close()
+        return
     _,_,w=max(candidates,key=lambda item:(item[0],item[1]))
     for _, _, other in candidates:
         if other is not w: other.s.close()

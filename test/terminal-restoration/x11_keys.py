@@ -2,6 +2,8 @@
 """Send real X11 keyboard input to a VS Code window on the test display."""
 
 import argparse
+import json
+import sys
 import time
 from Xlib import X, XK, Xatom, display, protocol
 from Xlib.ext import xtest
@@ -55,6 +57,24 @@ else:
 # Ask the window manager to activate the client. Calling set_input_focus on an
 # Electron top-level directly is rejected by Openbox with BadMatch and leaves
 # XTEST events going to whichever window happened to be active.
+def trace_pointer_stage(stage):
+    if args.action != 'click':
+        return
+    active = d.screen().root.get_full_property(d.intern_atom('_NET_ACTIVE_WINDOW'), Xatom.WINDOW)
+    windows = []
+    for candidate in descendants(d.screen().root):
+        try:
+            if candidate.get_attributes().map_state == X.IsViewable and window_name(candidate):
+                geometry = candidate.get_geometry()
+                windows.append({'id': candidate.id, 'title': window_name(candidate),
+                                'width': geometry.width, 'height': geometry.height})
+        except Exception:
+            continue
+    print(json.dumps({'x11PointerStage': stage, 'selected': window.id,
+                      'active': int(active.value[0]) if active and active.value else None,
+                      'requested': args.value, 'windows': windows}), file=sys.stderr)
+
+trace_pointer_stage('before-activation')
 d.screen().root.send_event(
     protocol.event.ClientMessage(
         window=window,
@@ -65,6 +85,7 @@ d.screen().root.send_event(
 )
 d.sync()
 time.sleep(.1)
+trace_pointer_stage('after-activation')
 
 
 def keycode(name):
