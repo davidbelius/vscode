@@ -49,3 +49,12 @@ TERRA-005 ran both sequentially and the parent reviewed the actual logs:
 Evidence: `evidence/source-stable-profile-ack-cleanup-{red,fix}-20260909-r1/`.
 This qualifies the independent source gate only. Matching packaged GUI checks,
 combined Stable full matrices, freestyle and personal handoff remain required.
+
+September13 11:16 UTC: matching independent Windows GUI gate now passes in
+`stable-profile-independent-focused-windows-20260913-r3` (case11:15:04 UTC).
+Parent verified matching2600743 client/server, no Terminal Sessions, exact
+regression-bash-1/2 selections and keyboard focus through real native dropdown
+actions, original screenshot and cleanup. Failed r1/r2 were retained as H-032
+occlusion infrastructure evidence, not discarded product failures. The earlier
+local independent GUI pass is retained separately. Combined Stable full matrices,
+upstream disposal GUI verification, freestyle and personal handoff remain open.

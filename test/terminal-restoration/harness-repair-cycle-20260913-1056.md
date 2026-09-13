@@ -1,7 +1,7 @@
 # H-032 — Windows native pointer occlusion
 
 Triggered September 13, 2026 at 10:56:03 UTC. Subsystem: GUI input/foreground
-and OS obstruction observation. Status: repair in progress, not qualified.
+and OS obstruction observation. Qualified by parent evidence review11:16 UTC.
 
 Three actual attempts failed within 30 minutes:
 
@@ -38,3 +38,19 @@ not a substitute for any VS Code GUI regression action. Both temporary tasks
 VSCodeH032WindowDiagnosis and VSCodeH032MinimizeObstruction were deleted after
 ending the diagnostic input worker. The repair still requires a fresh native
 Windows GUI smoke/focused run with real keyboard and mouse actions.
+
+TERRA-022 passed15 input controls and shell syntax, then fresh Windows r3
+preflight11:12:09, snapshot11:12:17, smoke11:14:18 and focused profile case
+11:15:04; run ended11:15:05. Controller3715685/start76150671 was absent at
+11:15:24. Parent inspected original preflight (matching2600743 client/server,
+Terminal Sessions not required), focused log, selection JSON and original PNG.
+The second created regression-bash-2 is selected with terminal input focused;
+all three expected rows remain. PNG SHA256
+b5faf431935f1b4b3bab3e1be5f8f4d737d09a53d9ee0b2f9b829c3fad81c90c.
+Evidence: `evidence/stable-profile-independent-focused-windows-20260913-r3/`.
+
+H-032 is qualified at this scope. The earlier failures remain counted. One
+post-repair focused attempt passed; this is not enough to claim a long-term
+failure-rate reduction. No new comprehensive IMPROVE trigger is due (one cycle
+since I-017). Resume pending disposal GUI qualification and combined Stable
+gates; neither this focused pass nor the repair completes the master workflow.

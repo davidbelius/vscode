@@ -1,5 +1,16 @@
 # Active master-workflow checkpoint — 2026-09-06
 
+2026-09-13 11:16 UTC latest: H-032 qualified after parent review. TERRA-022
+passed input15/syntax and Windows2600 preflight, smoke and native profile-focus
+case11:15:04; controller3715685 gone. No live test now. Matching client/server
+and native GUI selection/focus evidence verified; earlier failures preserved.
+New canonical test-only branch `test/pseudoterminal-disposal-gui` at5bfbfa714ec
+contains a public-API fixture and exact proposed GUI sequence, not yet run.
+Next implement/qualify that GUI check on raw Insiders, raw Stable RED and the
+independent upstream backport in both enabled lanes, then combined Stable
+source/build/full matrices, fresh Windows freestyle and personal handoff.
+LinuxRemote remains disabled. Arch free259168067584 bytes at last check.
+
 2026-09-13 11:11 UTC: exact Dropbox obstruction is verified minimized, not
 killed. Temporary diagnostic tasks removed. TERRA-022 owns H-032 qualification
 with fresh Windows r3 native smoke/focused test and15 input controls. Root on
