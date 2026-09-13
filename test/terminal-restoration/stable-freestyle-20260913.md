@@ -1,6 +1,7 @@
 # Combined Stable freestyle — September 13, 2026
 
-Status: IN PROGRESS, parent-owned Windows → ArchSurface native GUI exploration.
+Status: ENDED FOR HARNESS QUALIFICATION, not accepted. Parent-owned Windows →
+ArchSurface native GUI exploration.
 Not a freestyle pass or personal handoff. Linux → Remote SSH remains user-disabled.
 Run: `/home/vscode-patch-agent/stable-disposal-freestyle-windows-20260913-r1`.
 Runtime63bb58a8cd6ee2fe607d3b282a523fb296f7390d, matching server, TS0.22.2;
@@ -94,6 +95,14 @@ Do not update its frozen harness. Next: qualify the Escape/Readline explanation,
 repair command opening without sending spurious input into terminals, and use a
 fresh run for any changed-harness acceptance. No automatic three-in30min trigger
 has fired; classification/recurrence review still applies.
+
+20:05 checkpoint supersedes the live-window note: snapshot copied with the
+frozen Windows workspace-state helper, then operator finish c82d31d011944fa8a0b5696758e468b5.
+Actor exited; controller reported operator completion/acceptance_passed=false.
+Complete run copied to evidence/stable-disposal-freestyle-windows-20260913-r1/run-tree/.
+TERRA065 single run:5tests/one expected failure on spurious Escape. TERRA066:
+same5tests all pass and bash syntax passes after helper ec5d6fa4652dd28d72ecf26c011e7058545b6e9566043ad641bdd552273bb963.
+This does not substitute for fresh native GUI controls in both enabled lanes.
 
 Original PNGs were inspected at native2734×1728 resolution. Request receipts,
 logs and capture text remain in the live run and copied evidence directory

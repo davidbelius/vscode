@@ -1,5 +1,11 @@
 # Active master-workflow checkpoint — 2026-09-06
 
+2026-09-13 20:05 UTC: old freestyle operator ended for changed-harness
+qualification; workspace DB and full run copied, no freestyle acceptance.
+No Terra run remains active. Parent next designs/runs fresh GUI Escape/Readline
+control via Terra in both enabled lanes, then resumes fresh Windows freestyle.
+Product packages remain63bb/e2db; only command-palette harness changed.
+
 2026-09-13 20:04 UTC: idle bash omission explained by backend interaction gate:
 serialize request708/713/714 returns708/714 only. Input mismatch matches bare
 Escape from palette helper followed by Readline Meta-t/BEL. TERRA065 proves
