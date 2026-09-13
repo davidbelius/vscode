@@ -56,8 +56,19 @@ terminals have zero write/close/dimensions/name listeners. Disposal final PNG
 SHA25671e1d8a93cdaa4a5523fc447a27a1f5d9c28c4cfc0b04cf16a970fcc5d851fad;
 profile final PNG b1a5d0558a42c31b717ad6c49a07d38836e064e39e57a85b0cc961ce24ec480e.
 Originals are in `evidence/integration-disposal-stable-local-focused-20260913-r1`.
-TERRA060 now owns the full local35-check matrix. Focused passes do not replace
-either full acceptance lane.
+The full local35-check matrix passed17:57:19UTC in2207.4seconds: original
+34 dispatcher START/PASS pairs, separate cursor pass, own smoke and cleanup.
+Controllers4072348/4075926 are absent. Parent reviewed matching client/server/
+VSIX preflight identities and final hard/graceful TS and early-close frames;
+command-log scan found no failure markers. First/5s early-close PNG hashes
+dc2aee328077ab112f619da2461f4bf0e0eb6608adc96d972a6df8b127678cce /
+df7cc4ac955abe926647ccba729cc4d966b2ff0cbf7dcda4e65b3d3ef14dbf77
+differ, but both original1440×900 images show complete editor and panel prompts.
+The complete8177-file evidence tree is retained under
+`evidence/integration-disposal-stable-local-full-20260913-r1`.
+Cases without screenshots were not claimed manually image-inspected; their
+GUI/topology/session assertions passed separately. No product/harness scenario
+failure occurred in this run. Windows focused3 is now running under TERRA061.
 
-Pending: Windows focused integration checks, full35 matrices
-in local and Windows→SSH, fresh Windows freestyle, and only then personal handoff.
+Pending: Windows focused integration checks and full35 matrix, fresh Windows
+freestyle, and only then the exact personal-upgrade/launcher/rollback handoff.

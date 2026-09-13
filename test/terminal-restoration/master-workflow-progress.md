@@ -1,5 +1,22 @@
 # Active master-workflow checkpoint — 2026-09-06
 
+2026-09-13 18:01 UTC: parent accepted localfull35 PASS17:57:19,2207.4seconds;
+4072348/4075926absent. Original34START/34PASS +cursor, fullacceptance=true,
+63bb client/server, pinned0.22.2 and no command-log failuremarkers verified.
+Inspected originalhard/gracefulTS finalframes and early-close first/5s frames;
+both showcompleteprompts (hashesdc2aee…/df7cc4…, not identical). Complete8177file
+evidence at `evidence/integration-disposal-stable-local-full-20260913-r1`.
+TERRA061 nowowns Windowsfocused3, same manifest e6173c37…,
+run `integration-disposal-stable-windows-focused-20260913-r1`.
+Next Windowsfull35 thenfreshfreestyle, thenexactpersonalhandoff. NootherGUI/build.
+
+2026-09-13 17:44 UTC: TERRA060 still owns authoritative-live local full
+controller4072348/dispatcher4075926. Native mixed hard restarts1/2/3 and
+Terminal Sessions hard-evolving passed; graceful-evolving TS case nowrunning.
+No failure/retry reported. Arch212.70GBfree, cgroup6.79/10.74GB. Await actual
+terminal status and complete originals before accepting full35. Windowsfocused
+andfull remainnext; never overlap the twoGUI matrices.
+
 2026-09-13 17:22 UTC live checkpoint: full local controller4072348 and
 dispatcher4075926 are authoritative-live; smoke and separatecursor passed.
 TERRA060 retains ownership/monitoring. No other GUI/build running. Arch213.25GB

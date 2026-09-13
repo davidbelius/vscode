@@ -9,7 +9,10 @@ expanded35-check local and Windows→RemoteSSH matrices on September13. See
 Current Stable runtime `63bb58a8cd6ee2fe607d3b282a523fb296f7390d` combines the
 accepted independent backports. Its source gate, Linux client/server packages,
 Windows package/compatibility qualification and local focused3 GUI checks pass.
-Its full35 local matrix is running under TERRA060, not yet accepted. Windows
+Its full35 local matrix passed17:57:19UTC (2207.4seconds), including smoke,
+34 dispatcher cases, the separate cursor case and cleanup. Parent reviewed
+original logs/identities and final GUI frames; complete evidence is in
+`evidence/integration-disposal-stable-local-full-20260913-r1`. Windows
 focused/full35, a fresh Windows freestyle round and exact personal-upgrade,
 launcher and rollback checks remain mandatory. Linux→SSH remains user-disabled.
 See `stable-disposal-integration-20260913.md` and `master-workflow-progress.md`.
