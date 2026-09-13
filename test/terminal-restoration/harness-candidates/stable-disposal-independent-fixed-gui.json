@@ -16,6 +16,10 @@
     "vsix": "/home/vscode-patch-agent/pseudoterminal-disposal-0.0.1.vsix",
     "sha256": "317a96946966164488e87255238e93808f9d50832ab05f7010c6563ae2912f82"
   },
+  "server_probe": {
+    "root": "/home/vscode-patch-agent/.vscode-server-oss-stable-disposal-fixed/.vscode-server/bin/c107dba2e6cd7f1204941df141dd28bf0c0b81c7",
+    "transport_source_repository": "/home/vscode-patch-agent/src/vscode-stable-remote-layout-rewrite-build"
+  },
   "lanes": {
     "local": {
       "client": "/home/vscode-patch-agent/src/vscode-stable-disposal-fixed-build/VSCode-linux-x64/code-oss",
@@ -24,6 +28,17 @@
       "display": ":2",
       "xauthority": "/home/vscode-patch-agent/.Xauthority",
       "window_title": "Visual Studio Code"
+    },
+    "windows-remote": {
+      "host": "agentuser@10.73.42.138",
+      "key": "/home/vscode-patch-agent/.ssh/vscode-windows-current",
+      "python": "C:/Users/agentuser.DESKTOP-V977O7C/AppData/Local/vscode-terminal-restoration-insiders-test/tools/python-3.13.7-embed-amd64/python.exe",
+      "state_root": "C:/Users/agentuser.DESKTOP-V977O7C/AppData/Local/vscode-terminal-restoration-insiders-test",
+      "app": "C:/Users/agentuser.DESKTOP-V977O7C/AppData/Local/vscode-stable-disposal-fixed/VSCode-win32-x64/Code - OSS.exe",
+      "staging_root": "C:/Users/agentuser.DESKTOP-V977O7C/Downloads/restoration-harness-runs",
+      "server_install_root": "/home/vscode-patch-agent/.vscode-server-oss-stable-disposal-fixed",
+      "server_data_dir": "/home/vscode-patch-agent/.vscode-server-oss-stable-disposal-fixed/.vscode-server",
+      "remote_extensions": "/home/vscode-patch-agent/vscode-insiders-remote-probe21/extensions"
     }
   }
 }

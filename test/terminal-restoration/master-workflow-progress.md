@@ -1,5 +1,14 @@
 # Active master-workflow checkpoint — 2026-09-06
 
+2026-09-13 15:45 UTC: matching c107 serverbuild PASS15:42:53,393s; original
+payload/source receipts parent-reviewed. Newprivate target installed at
+`/home/vscode-patch-agent/.vscode-server-oss-stable-disposal-fixed/.vscode-server/bin/c107dba2e6cd7f1204941df141dd28bf0c0b81c7`.
+Version1.135/c107, installedserver-main/ptyHostMain cmpPASS, Arch227973181440B.
+FullfixedGUI manifest updated only after localrun/build finished; includes
+matchingprivate server and pendingWindowsapp. TERRA047 owns one task
+`VSCodeRestoration-Build-StableDisposalFixed-20260913-r1`; inspectactualstate.
+NoWindowsconfiguration/GUIyet. Pinned buildrequestbd0e6a9c…, query2ae4d19f….
+
 2026-09-13 15:35 UTC: Windows fixedsource preparation Ready/result0 at15:34:36,
 source-ready15:34:20,10389corefiles; parent reviewed c107/84bfa29 archive and
 changed-file hash. Original logs/receipts preserved. NoWindowsbuild yet.
