@@ -41,6 +41,10 @@ profiles, source history and rollback evidence. A new Windows archive for04a0ae
 is being generated in the workspace; build/extensions/remote/dependency inputs
 have no Git diff from77, so core-only rebuild eligibility can be revalidated.
 No new Windows source manifest, copy/prepare/build tasks or cleanup have run.
+Archive generation completed; SHA256
+42392fb497a64eeb38bfab55296b5a7edb99f15cbb300633e5c0f036149d6830
+for vscode-contributed-default-integration-windows.tar.gz. It has not yet been
+copied to Windows or used to stage a source tree there.
 
 Next exact product sequence: accept desktop/server originals; install matching
 new server with signing/CLI checks; use new candidate

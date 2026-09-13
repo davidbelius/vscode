@@ -196,8 +196,8 @@ Whole-row colors use embedded HTML. Viewers that strip inline styles retain the 
 
 ## Accounting and upkeep
 
-Latest ownership checkpoint22:35UTC: TERRA001–085 are terminal or explicitly
-handed off to completed successors. TERRA086 owns integration staging/planning;
+Latest ownership checkpoint22:47UTC: TERRA001–087 are terminal or explicitly
+handed off to completed successors. TERRA088 owns integration desktop/server packaging;
 freestyle r2 ended. No concurrent GUI/build run.
 
 Through H-033: **33 formal repair sessions** (Sep 7: 3, including adoption; Sep 8: 21; Sep 9: 7; Sep 13: 2), plus **one retrospective missed trigger**. Retries within an open cycle and IMPROVE rows are not additional repair activations. Failures remain in the linked records. H-031/I-017 qualified September13 at10:32UTC. H-032 qualified11:16UTC; H-033 reopens the maintenance-collection boundary and qualified22:32UTC. Two global repair cycles since I017, in different subsystems: no new IMPROVE trigger yet. Earlier handoffs, X11 correction attempts and historical counts remain in their chronological rows and detailed evidence; they are not additional formal sessions.
