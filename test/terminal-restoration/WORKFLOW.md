@@ -103,6 +103,14 @@ requested by the user; spawning a worker does not change the parent model.
   helpers. Do not add `cd $HOME`, heredocs, timing wrappers or unrequested tools.
   Preserve actual stdout/stderr and timestamps alongside summaries; a rewritten
   receipt is not a substitute for the original command output.
+- Include the collection phase in each pinned maintenance handoff, not only
+  its primary build/configuration action. Use `inspect-windows-test-package.ps1`
+  through the JSON dispatcher for original package receipts and hashes, with
+  the executable explicitly taken from the candidate manifest. Compatibility
+  product names need not match the executable filename. Supply exact flat Arch
+  helper paths; workers must not reconstruct workspace-relative `scripts/`
+  paths or invent supplemental nested PowerShell listings/loops. The collector
+  is read-only and must be Windows-fixture-qualified before use for acceptance.
 - The parent diagnoses and repairs, updates failure accounting, then assigns
   the affected checks again with fresh evidence. Delegation does not relax
   Insiders-first, branch independence, GUI-input, memory/disk, profile-safety,

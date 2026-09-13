@@ -2,9 +2,12 @@
 set -euo pipefail
 repo=/home/vscode-patch-agent/src/vscode-terminal-editor-fix
 cache=/home/vscode-patch-agent/src/vscode-restored-terminal-relaunch-test/src
-target=/home/vscode-patch-agent/src/vscode-contributed-default-fixed-build/src
-reference=/home/vscode-patch-agent/src/vscode-contributed-default-restoration-test/src
-commit=77f331e9d7afeb4fef04111d096603fbf490f3bd
+target=${1:-/home/vscode-patch-agent/src/vscode-contributed-default-fixed-build/src}
+reference=${2:-/home/vscode-patch-agent/src/vscode-contributed-default-restoration-test/src}
+commit=${3:-77f331e9d7afeb4fef04111d096603fbf490f3bd}
+[[ $target =~ ^/home/vscode-patch-agent/src/vscode-[a-z0-9-]+/src$ ]]
+[[ $reference =~ ^/home/vscode-patch-agent/src/vscode-[a-z0-9-]+/src$ ]]
+[[ $commit =~ ^[a-f0-9]{40}$ ]]
 test ! -e "$target"
 test ! -L "$target"
 test "$(git -C "$reference" rev-parse HEAD)" = "$commit"

@@ -33,3 +33,19 @@ Qualification requires actual Windows fixtures (including paths with spaces,
 wrong commit, missing executable and escaped package entry point), one read-only
 inspection of the just-built real package, and review of raw output. Preserve
 all originals; do not rebuild or reconfigure the accepted package.
+
+## Qualified September13,22:32UTC
+
+TERRA085's original Windows fixture stdout passes all stated controls; both
+dispatcher calls exit0 with empty stderr. The original real-package inspection
+at22:30:45UTC confirms77f331e/1.138.0, the exact spaced executable, all five
+payload hashes, and original build/configuration receipts. Parent read the
+original selected JSON fields and fixture output from
+`evidence/h033-package-inspection-20260913-r1`, not merely the worker summary.
+The full JSON is retained on disk; reviewers should select relevant fields
+instead of dumping the large compatibility product metadata into chat.
+No GUI, build or configuration was retried. No dispatcher implementation changed.
+The already-live TERRA084 completed and cleaned up normally. Product dispatch
+may resume. Count one reopened repair session (H033); H032 and H033 are two
+global cycles since I017, in different subsystems, so the IMPROVE threshold
+has not yet been reached.

@@ -117,3 +117,24 @@ Executable/workbench hashes above are unchanged, as are package.json
 e069a591cf5babb4b0d47e8112b6d77b70a61f44b68393a182b81019c3691569
 and out/main.js085d5a6c016c0d9cc8d98738d7766ec7509b6722e7c0006934a9dc5574f796ac.
 TERRA084 owns the fresh Windows focused GUI run; final acceptance remains pending.
+
+## Independent Windows GUI accepted — September13,22:31UTC
+
+Parent reviewed original-resolution before, Reload and full-close/reopen PNGs.
+All show exactly `retained-panel - workspace` and the printed marker. Full reopen
+also shows History restored and a new Bash prompt, as expected without tmux.
+This proves the regression's name/attachment-selection invariant, not survival
+of every ordinary Bash process after a full close.
+
+- before1824e741e98b85c5ab1e82483fcad2890411ed201bded9d7ad69df9cb2e8ed14
+- Reload b3fc59e25b7d444eb899e0048bda2b4278336767b8d97a5e452c8857dfe2d3eb
+- reopen f8de8d7807f80e13276330b067d38087af433974ef3565ed5e682162f688d1c0
+
+Original preflight verifies matching77f331e client/server, expected signing and
+`terminal_sessions_required:false`. Status22:28:04UTC passed; controller178466
+and child181075 dead with normal cleanup. Focused `acceptance_passed:false` means
+this is not a full integration run, not a failed scoped regression.
+Evidence: `evidence/contributed-default-independent-windows-green-20260913-r1`.
+Both independent enabled GUI lanes and source gates are now accepted. Further
+product dispatch awaits H033 maintenance-collection repair qualification, then
+the combined Insiders gates. Stable remains untouched for this new issue.
