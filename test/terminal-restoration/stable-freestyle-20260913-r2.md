@@ -60,3 +60,17 @@ Windows workspace snapshot is observation-reload-failure/workspaceStorage/
 e1c7209c5ff7673e8ec6888a8fa3ac97/state.vscdb. Client traces are under
 observation-reload-failure/windows-logs/20260913T223308/terminal.log.
 These are private diagnostic artifacts, not a sanitized public-issue bundle.
+
+September13,23:40UTC evidence review of the earlier output anomaly: original
+fc2e9 PNG at2734×1728 again shows the full tmux display-message command followed
+by a fresh prompt in the editor (pixels roughlyx735–2110,y145–245), without its
+expected result. The panel below retains its own previous identity result.
+Receipts show typing20:37:55, Enter20:37:58, Move into Editor20:38:05 and
+capture20:38:20. Thus the recorded move was seven seconds after Enter, not an
+immediate same-input action. Later printf+tmux at20:39:02/05 produced identity.
+No pre-move capture of the second command's result or exit status is retained;
+this evidence cannot distinguish tmux not emitting it from loss during a move.
+Keep this unresolved. In the next available isolated Windows GUI investigation,
+observe command result and exit status before moving, then inspect GUI and tmux
+history afterward; no new product-fix count or successful freestyle conclusion
+follows from the current evidence alone. The live local matrix was not touched.
