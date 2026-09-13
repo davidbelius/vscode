@@ -1,0 +1,15 @@
+{
+  "rootName": "vscode-contributed-default-independent",
+  "cacheRootName": "vscode-contributed-profile-focus-upstream",
+  "copyTask": "VSCodeRestoration-Prepare-77f331-20260913-r1",
+  "commit": "77f331e9d7afeb4fef04111d096603fbf490f3bd",
+  "cacheCommit": "f7de0d02fdfb66cf37722476a2cbfc97a4c4ff3a",
+  "archiveName": "vscode-contributed-default-independent-windows.tar.gz",
+  "archiveSha256": "9b8a858756ab6759b77e9c97673c94e3edf58baad2e127c28dfffd00558e6ae6",
+  "builderSha256": "5a7b61490a3559e46fe7742fc5e701084bc25adb6dd487e100081c625bb8e27d",
+  "changedFileSha256": {
+    "src/vs/workbench/api/test/common/extHostTerminalService.test.ts": "32946f41bdd246e2e44389449611f4b88f59fba34d388011e35649c5c5855a17",
+    "src/vs/workbench/contrib/terminal/browser/terminalProfileService.ts": "77a6192b45cd06caba8ed8e8eff8f2a4fbda1912f98dd7bad8d90680ebd1c6a0",
+    "src/vs/workbench/contrib/terminal/test/browser/terminalProfileService.integrationTest.ts": "f37a8f221ad5bea4fbbcfe1c4783386b27c15c0109b89e951c5011c1766c4a22"
+  }
+}
