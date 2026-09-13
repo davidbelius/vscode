@@ -169,15 +169,16 @@ Whole-row colors use embedded HTML. Viewers that strip inline styles retain the 
 <tr data-recorded="09-13 20:20" style="background-color: #e8f0fc; color: #172033;"><td>TERRA</td><td>09-13 20:20</td><td>09-13 20:24</td><td>≈4</td><td>Windows→SSH native literal-t control GREEN; one-cell advance, original reviewed, cleanup verified. <a href="harness-palette-readline-escape-20260913.md">Evidence</a>.</td><td>TERRA-069</td></tr>
 <tr data-recorded="09-13 20:31" style="background-color: #e7f3e8; color: #172033;"><td>STAGE</td><td>09-13 20:31</td><td>09-13 20:47</td><td>≈16</td><td>NOT ACCEPTED: contributed default panel replaced on Reload and full reopen; originals retained, cleanup verified. <a href="stable-freestyle-20260913-r2.md">Evidence</a>.</td><td>FREESTYLE-STABLE-20260913-R2</td></tr>
 <tr data-recorded="09-13 20:48" style="background-color: #e7f3e8; color: #172033;"><td>STAGE</td><td>09-13 20:48</td><td>—</td><td>—</td><td>Independent raw Insiders regression9edda8d: source attachment contract and one-panel public Bash-profile GUI reduction; no fix.</td><td>CONTRIBUTED-DEFAULT-REGRESSION</td></tr>
-<tr data-recorded="09-13 20:54" style="background-color: #e8f0fc; color: #172033;"><td>TERRA</td><td>09-13 20:54</td><td>—</td><td>—</td><td>Static harness checks then local GUI proposed RED on raw-production Insiders f7de, no Terminal Sessions.</td><td>TERRA-070</td></tr>
+<tr data-recorded="09-13 20:54" style="background-color: #e8f0fc; color: #172033;"><td>TERRA</td><td>09-13 20:54</td><td>09-13 20:57</td><td>≈3</td><td>107 units/syntax PASS; proposed local RED instead PASSED, retained-panel through reload/reopen. Originals reviewed; no local failure established.</td><td>TERRA-070</td></tr>
+<tr data-recorded="09-13 20:58" style="background-color: #e8f0fc; color: #172033;"><td>TERRA</td><td>09-13 20:58</td><td>—</td><td>—</td><td>Same minimal default Bash-profile reduction on raw-production Insiders Windows→SSH; no Terminal Sessions.</td><td>TERRA-071</td></tr>
 </tbody>
 </table>
 
 ## Accounting and upkeep
 
-Latest ownership checkpoint20:54UTC: TERRA001–069 are terminal or explicitly
-handed off to completed successors. TERRA070 owns prescribed static/local GUI
-checks; freestyle r2 ended. No concurrent GUI run.
+Latest ownership checkpoint21:00UTC: TERRA001–070 are terminal or explicitly
+handed off to completed successors. TERRA071 owns Windows GUI reduction;
+freestyle r2 ended. No concurrent GUI/build run.
 
 Through H-032: **32 formal repair sessions** (Sep 7: 3, including adoption; Sep 8: 21; Sep 9: 7; Sep 13: 1), plus **one retrospective missed trigger**. Retries within an open cycle and IMPROVE rows are not additional repair activations. Failures remain in the linked records. Terra sessions: TERRA-001 through TERRA-061 and TERRA-063 terminal; TERRA-062 handed its live Windows matrix to TERRA-064, which now owns monitoring and collection (TERRA-047 previously handed its live task to048). H-031/I-017 qualified September 13 at 10:32 UTC. H-032, the first cycle after that audited improvement, qualified at11:16 UTC. The later X11 correction qualified after two failed attempts without crossing the formal trigger; it is not an additional REPAIR or IMPROVE. Earlier repair and improvement counts are retained.
 

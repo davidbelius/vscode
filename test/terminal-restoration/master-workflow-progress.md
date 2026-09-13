@@ -1,5 +1,12 @@
 # Active master-workflow checkpoint — 2026-09-06
 
+2026-09-13 21:00 UTC: proposed minimal local GUI reduction PASSED on raw
+production Insiders f7de (no local RED); exact retained-panel label and original
+full-reopen marker/history/prompt reviewed.107 harness units and syntax passed.
+TERRA071 now owns Windows→SSH same reduction, controller125844; no concurrent
+GUI/build. Source test9edda8d staged in separate Arch worktree with validated
+dependency-cache links, not yet run. No fix or diagnosis branch exists yet.
+
 2026-09-13 20:54 UTC: freestyle r2 NOT ACCEPTED. After setting contributed
 Persistent Session default, rename/split/editor move, Reload replaced the panel
 with workspace#3; full close/reopen replaced it again with workspace#4. Original
