@@ -49,3 +49,14 @@ by the prior green inner matrices alone.
 
 Evidence root: evidence/stable-disposal-freestyle-windows-20260913-r2.
 Remote run: /home/vscode-patch-agent/stable-disposal-freestyle-windows-20260913-r2.
+
+Original screenshot SHA256s, parent inspected2734×1728:
+
+- Reload0aa4f6e:1eaa205c1e6d49e1d360dcc6f95209f085d16d7a3fc589582d80ac9a251a43a6.
+- Full reopen02680f24:572f0a2e591960cf6766eb6dbbd6e14d5975c1932b21c6aa8cec43f14b0c8e89.
+
+The complete copied run occupies45MiB at this checkpoint. Original pre-close
+Windows workspace snapshot is observation-reload-failure/workspaceStorage/
+e1c7209c5ff7673e8ec6888a8fa3ac97/state.vscdb. Client traces are under
+observation-reload-failure/windows-logs/20260913T223308/terminal.log.
+These are private diagnostic artifacts, not a sanitized public-issue bundle.
