@@ -1,5 +1,11 @@
 # Active master-workflow checkpoint — 2026-09-06
 
+2026-09-13 21:33 UTC: TERRA078 confirmed source-check controller151052,
+start79863374, live21:32:09; type/layers/transpile/main Electron batch passed,
+remaining explicit source batches underway. No overall source/package verdict
+yet. Windows source archive52MiB pinned9b8a8587 and manifest prepared, not
+installed/built. Archive77f331e remains independent raw Insiders.
+
 2026-09-13 21:30 UTC: staging passed.4096MiB plan initially refused warmed
 cache; scoped inactive file-cache release advised467378files/0errors (no files
 deleted). Fresh2048MiB plan fits, slice2.5GB/10.74GB. Harness source coverage
