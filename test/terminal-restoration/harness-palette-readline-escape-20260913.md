@@ -75,3 +75,11 @@ gate. That observation is not counted as a newly diagnosed product defect.
 
 See [freestyle evidence](stable-freestyle-20260913.md) and
 [chronological ledger](master-workflow-log.md).
+
+Windows qualification TERRA069 completed20:23:35UTC, cleanup verified20:23:45.
+Parent inspected original2734×1728 capture d5ebe982da5746728304dac213eeb126:
+literal t appears after the complete prompt; terminal label palette-input.
+Final JSON records focused textarea and330→337.5 with7.5px cell width, matchedtrue.
+Evidence: evidence/palette-escape-windows-green-20260913-r1/run-tree.
+Both enabled native GUI controls qualify the correction; fresh freestyle r2
+started20:31 on unchanged product packages. No formal repair counter reset.

@@ -1,5 +1,11 @@
 # Active master-workflow checkpoint — 2026-09-06
 
+2026-09-13 20:31 UTC: parent accepted TERRA069 Windows original screenshot:
+literal t retained, cursor330→337.5 at7.5px/cell, focused renamed shell;
+control exit0, controller/actor dead20:23:45. The isolated palette correction
+now qualifies in both enabled GUI lanes. Fresh Windows freestyle r2 launched,
+controller105367, same63bb/TS0.22.2 candidate; no personal handoff yet.
+
 2026-09-13 20:20 UTC: corrected local native GUI control GREEN44→45, parent
 inspected original literal t and cleanup. TERRA069 now owns Windows→SSH native
 control with same ec5dhelper/1f25control/e617manifest; no concurrent GUI.
