@@ -7,7 +7,7 @@ current runs.
 
 ## Pinned inputs
 
-September13 18:17UTC current checkpoint (supersedes the historical candidate
+September13 19:35UTC current checkpoint (supersedes the historical candidate
 paragraphs below): Insiders runtimee2db3a2bc771fab9264e42e8dac669369c65b6fb
 passed expanded35-check full matrices in both enabled lanes; see
 `insiders-expanded-matrix-acceptance-20260913.md`. Independent Stable profile,
@@ -18,9 +18,10 @@ The current combined Stable runtime is
 Its source gate and Linux desktop/server packages now pass; a fresh matching
 server with the pinned native-first0.22.2 extension is installed. Windows source,
 package and compatibility qualification passed. Both combined focused GUI lanes
-and full local35 passed with parent review of original evidence. Full Windows35
-is running under TERRA062; fresh Windows freestyle and exact personal handoff
-remain pending. Neither a focused pass nor a running matrix is full acceptance.
+and both full35 matrices passed with parent review of original evidence.
+See `stable-expanded-matrix-acceptance-20260913.md`. A fresh parent-driven
+Windows freestyle round is starting; exact personal handoff remains pending.
+Passing the inner matrices alone does not complete the master workflow.
 See `stable-disposal-integration-20260913.md` and `master-workflow-progress.md`.
 The historical personal installers below still do not install this candidate.
 

@@ -1,5 +1,11 @@
 # Active master-workflow checkpoint — 2026-09-06
 
+2026-09-13 19:35 UTC: parent owns fresh freestyle controller71812,
+`/home/vscode-patch-agent/stable-disposal-freestyle-windows-20260913-r1`.
+Same e617 manifest/63bb/TS0.22.2; own preflight started, smoke before operator
+input. Prelaunch Arch209.58GBfree/cgroup4.40of10.74GB, Windows35.95GBfree;
+budget2GiB per host plus10GiB margin (Arch100GBfloor) fits. No other matrix.
+
 2026-09-13 19:35 UTC: parent accepted full Windows35 PASS19:29:19,
 4501.1seconds, original34pairs+cursor, matchingclient/server/VSIX, cleanup,
 originalTS/profile/early-closeframes and checksum-complete5720file/1symlinkcopy.
