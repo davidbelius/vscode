@@ -160,17 +160,19 @@ Whole-row colors use embedded HTML. Viewers that strip inline styles retain the 
 <tr data-recorded="09-13 18:13" style="background-color: #e6efff; color: #172033;"><td>TERRA</td><td>09-13 18:13</td><td>09-13 18:42</td><td>≈29</td><td>HANDOFF: same full Windows matrix remains live; two premature worker finals, parent verified process and transferred to064 without test restart.</td><td>TERRA-062</td></tr>
 <tr data-recorded="09-13 18:23" style="background-color: #e6efff; color: #172033;"><td>TERRA</td><td>09-13 18:23</td><td>09-13 18:24</td><td>≈1</td><td>PASS:10 container-only package-verifier units,0skips; parent reviewed originals. Windows/full-payload qualification remains.</td><td>TERRA-063</td></tr>
 <tr data-recorded="09-13 18:42" style="background-color: #e6efff; color: #172033;"><td>TERRA</td><td>09-13 18:42</td><td>09-13 19:30</td><td>≈48</td><td>PASS: same full Windows35, cleanup and originals collected; parent verified cases, images and checksum-copy parity.</td><td>TERRA-064</td></tr>
-<tr data-recorded="09-13 19:35" style="background-color: #e7f3e8; color: #172033;"><td>STAGE</td><td>09-13 19:35</td><td>—</td><td>—</td><td>Parent Windows→SSH freestyle63bb: persistent a/b survive reload/close; input-loss and ordinary-bash disappearance observations under diagnosis, not accepted. <a href="stable-freestyle-20260913.md">Evidence</a>.</td><td>FREESTYLE-STABLE-20260913</td></tr>
+<tr data-recorded="09-13 19:35" style="background-color: #e7f3e8; color: #172033;"><td>STAGE</td><td>09-13 19:35</td><td>09-13 20:05</td><td>≈30</td><td>Not accepted: persistent a/b survive reload/close; idle bash follows interaction policy; palette Escape side effect requires qualification. Cleanup complete. <a href="stable-freestyle-20260913.md">Evidence</a>.</td><td>FREESTYLE-STABLE-20260913</td></tr>
+<tr data-recorded="09-13 19:51" style="background-color: #e7f3e8; color: #172033;"><td>STAGE</td><td>09-13 19:51</td><td>—</td><td>—</td><td>Isolated harness correction: pre-palette Escape leaves Readline Meta state; RED/GREEN units done, native GUI controls pending. Not a formal trigger or comprehensive IMPROVE.</td><td>PALETTE-ESCAPE-20260913</td></tr>
 <tr data-recorded="09-13 20:02" style="background-color: #e8f0fc; color: #172033;"><td>TERRA</td><td>09-13 20:02</td><td>09-13 20:02</td><td>&lt;1</td><td>Expected RED: sole new palette-Escape regression fails among five tests; original events show spurious Escape. <a href="evidence/palette-escape-red-20260913-r1/metadata.txt">Evidence</a>.</td><td>TERRA-065</td></tr>
 <tr data-recorded="09-13 20:03" style="background-color: #e8f0fc; color: #172033;"><td>TERRA</td><td>09-13 20:03</td><td>09-13 20:03</td><td>&lt;1</td><td>GREEN: five palette tests and shell syntax pass after removing unconditional Escape; live GUI qualification pending. <a href="evidence/palette-escape-green-20260913-r1/metadata.txt">Evidence</a>.</td><td>TERRA-066</td></tr>
+<tr data-recorded="09-13 20:09" style="background-color: #e8f0fc; color: #172033;"><td>TERRA</td><td>09-13 20:09</td><td>—</td><td>—</td><td>Local native GUI negative control with old palette helper; no Terminal Sessions or tmux dependency.</td><td>TERRA-067</td></tr>
 </tbody>
 </table>
 
 ## Accounting and upkeep
 
-Latest ownership checkpoint20:04UTC: TERRA001–066 are terminal or explicitly
-handed off;064 completed the full Windows run. Parent alone owns the live
-freestyle operator. The historical monitor-ownership sentence below is superseded.
+Latest ownership checkpoint20:09UTC: TERRA001–066 are terminal or explicitly
+handed off;064 completed the full Windows run.067 owns the local GUI control.
+The freestyle controller and actor are both dead; no concurrent GUI run.
 
 Through H-032: **32 formal repair sessions** (Sep 7: 3, including adoption; Sep 8: 21; Sep 9: 7; Sep 13: 1), plus **one retrospective missed trigger**. Retries within an open cycle and IMPROVE rows are not additional repair activations. Failures remain in the linked records. Terra sessions: TERRA-001 through TERRA-061 and TERRA-063 terminal; TERRA-062 handed its live Windows matrix to TERRA-064, which now owns monitoring and collection (TERRA-047 previously handed its live task to048). H-031/I-017 qualified September 13 at 10:32 UTC. H-032, the first cycle after that audited improvement, qualified at11:16 UTC. The later X11 correction qualified after two failed attempts without crossing the formal trigger; it is not an additional REPAIR or IMPROVE. Earlier repair and improvement counts are retained.
 
