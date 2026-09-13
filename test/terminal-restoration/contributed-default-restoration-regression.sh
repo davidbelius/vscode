@@ -59,10 +59,24 @@ run_contributed_default_restoration_regression() {
   fi
   rename_active_terminal retained-panel || return 2
   # Mark the ordinary shell as interacted with, avoiding the intentional
-  # no-input serialization policy. GUI focus is proved before typing.
-  observation=$("$driver" --port "$port" eval \
-    'document.activeElement?.classList.contains("xterm-helper-textarea") === true') || return 2
-  jq -e '.result.result.value == true' <<<"$observation" >/dev/null || return 2
+  # no-input serialization policy. Focus is setup, not the regression oracle:
+  # an unfixed contributed-profile focus issue must not prevent this independent
+  # restoration test from reaching its restart stimulus.
+  phase=default-profile-marker-focus
+  command 'Terminal: Focus Terminal' || return 2
+  deadline=$((SECONDS + 15))
+  while (( SECONDS < deadline )); do
+    observation=$("$driver" --port "$port" eval \
+      '({tag:document.activeElement?.tagName,label:document.activeElement?.getAttribute("aria-label"),focused:document.activeElement?.classList.contains("xterm-helper-textarea") === true})') || return 2
+    printf '%s\n' "$observation" >>"$artifacts/$phase.jsonl"
+    jq -e '.result.result.value | .focused and (.label | startswith("Terminal ") and contains(", retained-panel"))' <<<"$observation" >/dev/null && break
+    sleep .2
+  done
+  if ! jq -e '.result.result.value | .focused and (.label | startswith("Terminal ") and contains(", retained-panel"))' <<<"$observation" >/dev/null; then
+    "$driver" --port "$port" screenshot "$artifacts/$phase-failed.png" || return 2
+    printf 'HARNESS FAIL: renamed panel did not receive GUI focus before marker input\n' >&2
+    return 2
+  fi
   gui_type "printf 'contributed-default-marker\\n'" || return 2
   gui_shortcut enter || return 2
   expected=$(contributed_default_labels) || return 2
