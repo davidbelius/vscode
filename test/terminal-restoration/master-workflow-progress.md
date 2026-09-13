@@ -1,5 +1,15 @@
 # Active master-workflow checkpoint — 2026-09-06
 
+2026-09-13 16:54 UTC: parent accepted056 full10400corelog and source-ready
+44hashes. TERRA057 owns Windowsbuild task
+`VSCodeRestoration-Build-StableDisposalIntegration-20260913-r1` via buildrequest
+faaa449d28428b51a0bdacb157edbf9e9fe3d63b6c853e8979e35c24865998aa;
+query1d1cd6f2dbaabcfd5b20236f18542e1c2c6b829dab9f8a1c3b0ed6f0cc2b65ec.
+Expected freshbuild-ready63bb and actualpackage1.135/63bb. No otherbuild/matrix.
+Configure request prepared/staged, SHA
+d8480666fe3cb40af4f2c3c7ef5f0c567b8e2b0d898a695deab6c8a60e179fa7,
+but do not dispatch until parent reviewscompletedWindowsbuild originals.
+
 2026-09-13 16:50 UTC: parent accepted055 originalReady0/UTF16copylog.
 TERRA056 owns cleanWindows sourceprep task
 `VSCodeRestoration-Prepare-StableDisposalIntegration-20260913-r1`, pinned

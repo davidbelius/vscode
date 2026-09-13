@@ -151,7 +151,8 @@ Whole-row colors use embedded HTML. Viewers that strip inline styles retain the 
 <tr data-recorded="09-13 16:32" style="background-color: #e6efff; color: #172033;"><td>TERRA</td><td>09-13 16:32</td><td>09-13 16:37</td><td>≈5</td><td>PASS: combined Stable Linux desktop packaged63bb; parent reviewed identity and original completion log.</td><td>TERRA-053</td></tr>
 <tr data-recorded="09-13 16:38" style="background-color: #e6efff; color: #172033;"><td>TERRA</td><td>09-13 16:38</td><td>09-13 16:41</td><td>≈3</td><td>PASS: combined Stable matching server packaged63bb; parent verified identity and installed a fresh isolated server.</td><td>TERRA-054</td></tr>
 <tr data-recorded="09-13 16:43" style="background-color: #e6efff; color: #172033;"><td>TERRA</td><td>09-13 16:43</td><td>09-13 16:49</td><td>≈6</td><td>PASS: Windows cache copy Ready0, 263390 files and no failures; original evidence collection underway.</td><td>TERRA-055</td></tr>
-<tr data-recorded="09-13 16:50" style="background-color: #e6efff; color: #172033;"><td>TERRA</td><td>09-13 16:50</td><td>—</td><td>—</td><td>Clean Windows63bb source staging and full core inventory using pinned archive; no build yet.</td><td>TERRA-056</td></tr>
+<tr data-recorded="09-13 16:50" style="background-color: #e6efff; color: #172033;"><td>TERRA</td><td>09-13 16:50</td><td>09-13 16:52</td><td>≈2</td><td>PASS: exact10400-file core staged; parent matched all44 changed hashes and archive identity.</td><td>TERRA-056</td></tr>
+<tr data-recorded="09-13 16:54" style="background-color: #e6efff; color: #172033;"><td>TERRA</td><td>09-13 16:54</td><td>—</td><td>—</td><td>Combined Stable Windows package from verified63bb source; pinned4096MiB builder.</td><td>TERRA-057</td></tr>
 </tbody>
 </table>
 
