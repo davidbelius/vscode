@@ -1,5 +1,19 @@
 # Active master-workflow checkpoint — 2026-09-06
 
+2026-09-13 15:50 UTC: TERRA047 again ended its monitoring turn while tasklive.
+Parent accepted ownership, then explicitly handed the SAME Windows task to
+fresh Terra medium `/root/terra_fixed_windows_monitor` (TERRA048), which
+acknowledged ownership and polled15:50:56: Running/result267009,lastRun15:45:43.
+Nativeextensioncompilation active; no retry/restart. Oldworker must not poll.
+Use newrunner for further prescribed tasks. Currenttask remains
+`VSCodeRestoration-Build-StableDisposalFixed-20260913-r1`; parentacceptancepending.
+
+15:46UTC monitoring correction: TERRA047 sent a final response while its
+Windows task was still live. Parent immediately reactivated the same worker
+to observe the same task, explicitly prohibiting relaunch. This is a runner
+ownership lapse, not a failed/retried build or new product issue. Do not infer
+continued monitoring from a final message that merely claims ownership.
+
 2026-09-13 15:45 UTC: matching c107 serverbuild PASS15:42:53,393s; original
 payload/source receipts parent-reviewed. Newprivate target installed at
 `/home/vscode-patch-agent/.vscode-server-oss-stable-disposal-fixed/.vscode-server/bin/c107dba2e6cd7f1204941df141dd28bf0c0b81c7`.
