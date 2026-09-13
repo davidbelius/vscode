@@ -43,8 +43,21 @@ is unchanged; source staging must still validate all core files before reuse.
 The archive and pinned source manifest were copied to the Windows Downloads
 directory. Windows cache copy passed; clean staging verified10400 core files
 and all44 changed-file hashes. TERRA057 is building that exact source using the
-pinned shared builder. The existing Windows package is not yet accepted.
+pinned shared builder. Windows build completed Ready0 (observed17:10:12UTC),
+and compatibility qualification passed17:12:34UTC. Runtime hashes remained
+unchanged: main.js e4cab905… and workbench9d26ce75…; configured product9953d710….
 
-Pending: Windows package completion and compatibility qualification, focused
-integration checks, full35 matrices
+Combined local focused GUI passed17:17:26UTC, including its own preflight,
+smoke, separate cursor case, profile/disposal cases and cleanup. Native-only
+preflight explicitly omitted Terminal Sessions. Parent inspected original
+1440×900 cursor/profile/disposal screenshots and corresponding observations:
+cursor44→44; profile2 selected with terminal input focus; both closed custom
+terminals have zero write/close/dimensions/name listeners. Disposal final PNG
+SHA25671e1d8a93cdaa4a5523fc447a27a1f5d9c28c4cfc0b04cf16a970fcc5d851fad;
+profile final PNG b1a5d0558a42c31b717ad6c49a07d38836e064e39e57a85b0cc961ce24ec480e.
+Originals are in `evidence/integration-disposal-stable-local-focused-20260913-r1`.
+TERRA060 now owns the full local35-check matrix. Focused passes do not replace
+either full acceptance lane.
+
+Pending: Windows focused integration checks, full35 matrices
 in local and Windows→SSH, fresh Windows freestyle, and only then personal handoff.
