@@ -116,7 +116,7 @@ Whole-row colors use embedded HTML. Viewers that strip inline styles retain the 
 <tr data-recorded="09-13 10:56" style="background-color: #fde7e9; color: #172033;"><td>REPAIR</td><td>09-13 10:56</td><td>—</td><td>—</td><td>Third GUI/foreground failure within30min; qualify obstruction detection and verified recovery. <a href="harness-repair-cycle-20260913-1056.md">H-032</a></td><td>H-032</td></tr>
 <tr data-recorded="09-13 10:59" style="background-color: #e6efff; color: #172033;"><td>TERRA</td><td>09-13 10:59</td><td>09-13 10:59</td><td>&lt;1</td><td>15 input controls and shell syntax PASS. <a href="evidence/h032-window-inspection-units-20260913-r1.txt">Evidence</a></td><td>TERRA-021</td></tr>
 <tr data-recorded="09-13 11:11" style="background-color: #e6efff; color: #172033;"><td>TERRA</td><td>09-13 11:11</td><td>—</td><td>—</td><td>H-032 real Windows qualification: input controls, native smoke and focused profile test after verified obstruction minimization. <a href="harness-repair-cycle-20260913-1056.md">Evidence</a></td><td>TERRA-022</td></tr>
-<tr data-recorded="09-13 11:15" style="background-color: #e6f4ea; color: #172033;"><td>STAGE</td><td>09-13 11:15</td><td>09-13 11:17</td><td>≈2</td><td>Isolated raw-Insiders public-API disposal GUI fixture prepared, not yet executed; no production change. <a href="pseudoterminal-disposal-gui.md">Design</a></td><td>W-029</td></tr>
+<tr data-recorded="09-13 11:15" style="background-color: #e6f4ea; color: #172033;"><td>STAGE</td><td>09-13 11:15</td><td>09-13 11:15</td><td>checkpoint</td><td>Isolated raw-Insiders public-API disposal GUI fixture prepared, not yet executed; no production change. <a href="pseudoterminal-disposal-gui.md">Design</a></td><td>W-029</td></tr>
 </tbody>
 </table>
 
