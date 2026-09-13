@@ -1,0 +1,51 @@
+# Vibe coded terminal restoration integration — contributed defaults
+
+New canonical Insiders integration branch:
+`integration/terminal-restoration-contributed-default-current`, runtime
+04a0ae1bc5549fe9c97ec72cfa90024b67decedc. Merge parents are accepted prior
+integratione2db3a2bc771fab9264e42e8dac669369c65b6fb and independent fix
+77f331e9d7afeb4fef04111d096603fbf490f3bd. Independent source and both enabled
+packaged GUI checks are documented in contributed-default-package-qualification.md.
+The combined candidate itself has no accepted full matrix yet.
+
+September13,22:36UTC: TERRA086 staging passed with eight dependency inputs equal
+to the inactive Insiders cache. Fresh materialized source:
+/home/vscode-patch-agent/src/vscode-contributed-default-integration-build/src.
+Original stage and read-only plan receipts retained under
+evidence/contributed-default-integration-stage-20260913-r1.
+Cache warming raised user-slice memory to8.51GB, causing the planning-margin
+guard to refuse builds. No build ran under that budget.
+
+Parent then called the existing scoped release_candidate_file_cache function
+on this inactive source and declared inactive dependency donor. It advised467462
+owned regular files, zero errors, no deadline reached; no files deleted and no
+global cache drop. Subsequent measured memory2,279,972,864/10,737,418,240bytes
+and2048MiB package plan fit with its1024MiB reserve and512MiB planning margin.
+Filesystem available185,338,531,840bytes, above100GBfloor plus remaining budget.
+Next: source checks, packaged client/server and full enabled Insiders GUI gates;
+only then the independent Stable backport and combined gates. Windows freestyle
+and exact personal installer/launcher qualification remain required afterward.
+
+22:45UTC: TERRA087 source checks passed22:44:14UTC (controller194106), original
+type/layers/transpile logs and batches1265+11+6+15passing/15pending reviewed.
+TERRA088 owns sequential desktop then server package builds with2048MiB heap,
+fresh plans and12GiB additional disk budget plus10GiB margin. Desktop controller
+197573 launched22:46UTC; no new GUI run or server installation yet.
+
+Windows next-build preparation must check space before copying: last observed
+C: free about22GB. The previous conservative fresh-copy/build budget14GiB plus
+10GiB margin does not fit that observation. Do not start another Windows cache
+copy/build until safe reclamation or a verified smaller staging strategy fits.
+Preserve independent77 package/originals and accepted Stable packages, user
+profiles, source history and rollback evidence. A new Windows archive for04a0ae
+is being generated in the workspace; build/extensions/remote/dependency inputs
+have no Git diff from77, so core-only rebuild eligibility can be revalidated.
+No new Windows source manifest, copy/prepare/build tasks or cleanup have run.
+
+Next exact product sequence: accept desktop/server originals; install matching
+new server with signing/CLI checks; use new candidate
+harness-candidates/contributed-default-integration-gui.json (SHA256
+d7ab2007c2fbb159e5dfd5a045090050d8b810a8522be0fddd410ee4a8794859)
+for full local and Windows→SSH gates. Windows client in that manifest is not
+built yet. Linux→SSH remains skipped. Full suite now adds the contributed-default
+case to the previously accepted35-case suite; prior passes do not qualify04a0ae.
