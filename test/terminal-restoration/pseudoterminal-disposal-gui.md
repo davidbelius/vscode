@@ -39,3 +39,16 @@ the actual package commit and the source diff rather than calling it1512 bytes.
 The fixture report uses three short lines per terminal so all observed fields
 fit in the visible editor. Its exact report validator rejects omitted/extra
 records, live terminals masquerading as closed, and retained subscriptions.
+
+## Local Insiders result — September13 11:28 UTC
+
+`disposal-insiders-local-20260913-r1` passed the native GUI sequence at11:28:42;
+controller3722863 was absent at11:28:43. Parent inspected matching f7de product
+identity, pinned fixture identity (317a9694 VSIX,9ff3ff72 extension.js), report
+JSON and the original second-close PNG. Both records show opened1/closeCalls1,
+terminalClosed=true, liveTerminal=false and all four listener counts0.
+Original PNG SHA256 c1b551deda45e31f571bd42c33a9be34c78b6b35cf1c9107c84248410a707244.
+The fixture's open-positive controls also passed. No Terminal Sessions loaded.
+Evidence: `evidence/disposal-insiders-local-20260913-r1/`.
+Windows qualification remains in progress; raw Stable and independent backport
+GUI checks and full integration acceptance are not implied by this local pass.
