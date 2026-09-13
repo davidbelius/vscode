@@ -1,5 +1,12 @@
 # Active master-workflow checkpoint — 2026-09-06
 
+2026-09-13 17:20 UTC: parent accepted059 originalfocused3GUIresults and
+1440x900screenshots: cursor44→44, profile2selected/inputfocused, disposal2
+alllisteners0. NativepreflightTSrequired=false. TERRA060 owns fullLocal35
+`integration-disposal-stable-local-full-20260913-r1` on unchanged63bb manifest
+e6173c37…, includingTS0.22.2. Nootherbuild/GUI; nextWindowsfocused/full35 then
+freshWindowsfreestyle, followed byexactpersonalhandoff onlyifallpass.
+
 2026-09-13 17:14 UTC: parent accepted058 unchangedpayloads and configured
 Windows product9953d710594f7f288127059bf28236331ec3c47270d90b6b6d1899c3f8544b2f.
 Manifestnowhasbothactualenabledlanes andmatchingserver, SHA

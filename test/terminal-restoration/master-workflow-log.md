@@ -154,7 +154,8 @@ Whole-row colors use embedded HTML. Viewers that strip inline styles retain the 
 <tr data-recorded="09-13 16:50" style="background-color: #e6efff; color: #172033;"><td>TERRA</td><td>09-13 16:50</td><td>09-13 16:52</td><td>≈2</td><td>PASS: exact10400-file core staged; parent matched all44 changed hashes and archive identity.</td><td>TERRA-056</td></tr>
 <tr data-recorded="09-13 16:54" style="background-color: #e6efff; color: #172033;"><td>TERRA</td><td>09-13 16:54</td><td>09-13 17:10</td><td>≈16</td><td>Windows build Ready0; original payload verification/collection underway. Resource-cadence deviation retained in receipt.</td><td>TERRA-057</td></tr>
 <tr data-recorded="09-13 17:12" style="background-color: #e6efff; color: #172033;"><td>TERRA</td><td>09-13 17:12</td><td>09-13 17:12</td><td>&lt;1</td><td>PASS: Windows63bb compatibility qualified; parent verified unchanged executable/main/workbench/package hashes.</td><td>TERRA-058</td></tr>
-<tr data-recorded="09-13 17:14" style="background-color: #e6efff; color: #172033;"><td>TERRA</td><td>09-13 17:14</td><td>—</td><td>—</td><td>Combined Stable local focused GUI: native cursor, contributed profile and disposal, with smoke/cleanup.</td><td>TERRA-059</td></tr>
+<tr data-recorded="09-13 17:14" style="background-color: #e6efff; color: #172033;"><td>TERRA</td><td>09-13 17:14</td><td>09-13 17:17</td><td>≈3</td><td>PASS: local native cursor/profile/disposal; parent inspected original screenshots, observations and cleanup.</td><td>TERRA-059</td></tr>
+<tr data-recorded="09-13 17:20" style="background-color: #e6efff; color: #172033;"><td>TERRA</td><td>09-13 17:20</td><td>—</td><td>—</td><td>Combined Stable full local35-check GUI matrix, including Terminal Sessions integration and own smoke.</td><td>TERRA-060</td></tr>
 </tbody>
 </table>
 
