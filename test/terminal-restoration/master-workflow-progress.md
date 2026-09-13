@@ -1,5 +1,10 @@
 # Active master-workflow checkpoint — 2026-09-06
 
+2026-09-13 21:55 UTC:081 confirms Windows task
+VSCodeRestoration-Copy-ContributedDefault-20260913-r1 running21:54:35,
+lastTaskResult267009 (running), three pinned observations. Windows32.14GBfree;
+Arch194.59GBfree, slice5.81GB/10.74GB. Same copy task, no build/configure/GUI.
+
 2026-09-13 21:53 UTC:080 server output accepted and parent installedmatching77
 in new isolatedserverroot; CLI identity, unchangedruntimebundles and VSDAselftest
 passed.194.58GBfree.081 owns Windows copy/prepare tasks; no Windowsbuild/GUI yet.
