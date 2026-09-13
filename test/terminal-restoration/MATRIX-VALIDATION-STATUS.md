@@ -1,6 +1,21 @@
 # Terminal restoration matrix validation status
 
-## Latest candidate qualification — 2026-09-08
+## Current checkpoint — 2026-09-13
+
+Insiders runtime `e2db3a2bc771fab9264e42e8dac669369c65b6fb` passed the
+expanded35-check local and Windows→RemoteSSH matrices on September13. See
+`insiders-expanded-matrix-acceptance-20260913.md` for reviewed original evidence.
+
+Current Stable runtime `63bb58a8cd6ee2fe607d3b282a523fb296f7390d` combines the
+accepted independent backports. Its source gate, Linux client/server packages,
+Windows package/compatibility qualification and local focused3 GUI checks pass.
+Its full35 local matrix is running under TERRA060, not yet accepted. Windows
+focused/full35, a fresh Windows freestyle round and exact personal-upgrade,
+launcher and rollback checks remain mandatory. Linux→SSH remains user-disabled.
+See `stable-disposal-integration-20260913.md` and `master-workflow-progress.md`.
+Neither this checkpoint nor a build receipt authorizes a personal handoff.
+
+## Historical candidate qualification — 2026-09-08
 
 Stable50faeb0d141850041688e5fc8f8f97bc05938517 and Terminal Sessions0.22.2
 now pass both complete32-case GUI matrices, each with its own4-cycle GUI
