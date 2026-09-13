@@ -80,3 +80,29 @@ changed and no retry run occurred. Matching raw Windows/remote control and
 independent fixed GUI controls in both enabled lanes remain pending.
 Original closed-report PNG SHA256:
 9a06e5b8b1ed41f992646a7cc0ba1bee19fc9ed34bf952b6c882d45a62aaedce.
+
+## Raw Stable Windows Remote SSH GUI RED — September13,15:02 UTC
+
+`disposal-stable-windows-red-20260913-r1` used raw-production Stable
+2e3cb7a02770a66c47af9a9b1d67fbd4b6025461 for both client and private remote
+server, version1.135.0. Preflight, Windows snapshot and own GUI smoke passed.
+The native disposal assertion then failed; controller3967881/start77514300
+terminated15:02:31UTC, elapsed186.9s. The run remains acceptance_passed=false:
+it is the intended negative control, not a passing product.
+
+Parent inspected the original2736×1824 screenshot and closed-report JSON:
+opened=1, closeCalls=1, terminalClosed=true, liveTerminal=false, while all four
+write/close/dimensions/name subscriptions remain1. The visible text at the top
+of the editor (approximatelyx830–1760,y145–245) agrees with the JSON. The
+open positive control had closeCalls0/liveTerminaltrue and four subscriptions1.
+No Terminal Sessions extension is involved in this native fixture case.
+
+Original evidence: `evidence/disposal-stable-windows-red-20260913-r1/`.
+Closed PNG SHA256:1a2e96604ab06c43bba9ce8d50ff9fa69eb6dd59a6531b029e0b6f70b5bc198f.
+Client product SHA256:27efd89eb9a1cff0a1d75fe3a55a3a8dc3dfc70b7bf7c0f38ada515346007960.
+Preflight records matching server identity and signing self-test PASS.
+Worker confirmed controller exit and prescribed cleanup; no retry or assertion
+change occurred. This is the already-known upstream disposal defect, not a
+new defect or harness failure. Both raw Stable GUI controls are established.
+Independent c107 backport GUI GREEN in both lanes and combined Stable/full/
+freestyle/personal-handoff gates remain pending.

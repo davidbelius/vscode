@@ -1,5 +1,17 @@
 # Active master-workflow checkpoint — 2026-09-06
 
+2026-09-13 15:05 UTC latest: parent accepts raw Stable Windows GUI RED as
+the intended negative control, not product acceptance. Matching2e3cb7 client
+and server passed preflight/smoke; native closure leaves all4subscriptions1.
+Original closedPNG/report reviewed, SHA1a2e9660…; see
+`pseudoterminal-disposal-gui.md`. TERRA040/controller3967881 terminated15:02:31,
+artifacts collected, no retry. No job live at this checkpoint.
+Next independent c107dba2e6cd7f1204941df141dd28bf0c0b81c7 fixed package/GUI
+controls in both enabled lanes. Raw local and Windows controls now both RED.
+Then combine Stable, source/build/full35 both lanes, fresh Windows freestyle,
+personal handoff. Insiders expanded35 both lanes already accepted. No new
+product issue or formal harness repair during these Windows prep/build/GUI stages.
+
 2026-09-13 15:00 UTC: raw Windows Stable package qualified14:58:04, parent
 reviewed exact commit2e3cb7/version1.135.0 and unchanged payload hash receipt.
 TERRA040 owns focused Windows→SSH GUI control
