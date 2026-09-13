@@ -185,6 +185,7 @@ Whole-row colors use embedded HTML. Viewers that strip inline styles retain the 
 <tr data-recorded="09-13 22:01" style="background-color: #e8f0fc; color: #172033;"><td>TERRA</td><td>09-13 22:01</td><td>09-13 22:20</td><td>≈19</td><td>Independent Windows buildPASS22:17:54; terminal0, original77f331e receipt and executable/workbench hashes reviewed. Optional date warning retained.</td><td>TERRA-082</td></tr>
 <tr data-recorded="09-13 22:21" style="background-color: #e8f0fc; color: #172033;"><td>TERRA</td><td>09-13 22:21</td><td>09-13 22:23</td><td>≈2</td><td>ConfigurationPASS22:22:10; Insider1.138/77f331e, unchanged executable/workbench hashes; original receipt reviewed.</td><td>TERRA-083</td></tr>
 <tr data-recorded="09-13 22:23" style="background-color: #e8f0fc; color: #172033;"><td>TERRA</td><td>09-13 22:23</td><td>—</td><td>—</td><td>Independent Windows→SSH native contributed-default restoration GUI regression, Reload and full close/reopen.</td><td>TERRA-084</td></tr>
+<tr data-recorded="09-13 22:25" style="background-color: #fde9e7; color: #172033;"><td>REPAIR</td><td>09-13 22:25</td><td>—</td><td>—</td><td>Reopen H031: supplemental Windows collection bypassed pinned dispatch; typed read-only collector and Windows qualification required. <a href="harness-maintenance-collection-repair-20260913.md">Evidence</a>.</td><td>H-033</td></tr>
 </tbody>
 </table>
 
