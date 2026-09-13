@@ -1,5 +1,15 @@
 # Active master-workflow checkpoint — 2026-09-06
 
+2026-09-13 18:25 UTC: TERRA062 controller4175505/dispatcher4180403 live.
+Smoke/cursor and native disposal, server-process creation, profile-focus and
+hidden-tmux-client checks passed; native-title-process-reattach now running.
+The long quiet hidden-client phase completed without retry. Latest resource
+checkpoint: Arch210.03GBfree, cgroup4.60/10.74GB, Windows36.04GBfree.
+Parent completed a read-only independent-branch/runtime audit and prepared a
+standalone package-tree verifier; TERRA063 passed10 Linux fixture units with
+original evidence reviewed. That helper is not deployed or Windows-qualified;
+no active harness inputs or personal installation changed.
+
 2026-09-13 18:13 UTC: parent accepted Windowsfocused3 terminal PASS18:06:31.
 Original full-size screenshots show selected third profile with complete prompt,
 and both disposed terminals with all four subscriptions zero; original observations
