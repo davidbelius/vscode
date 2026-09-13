@@ -1,5 +1,10 @@
 # Active master-workflow checkpoint — 2026-09-06
 
+2026-09-13 21:53 UTC:080 server output accepted and parent installedmatching77
+in new isolatedserverroot; CLI identity, unchangedruntimebundles and VSDAselftest
+passed.194.58GBfree.081 owns Windows copy/prepare tasks; no Windowsbuild/GUI yet.
+Detailed installation hashes in contributed-default-package-qualification.md.
+
 2026-09-13 21:48 UTC:080 matching server controller163751/start79957716 live,
 server-copilot child167038/start79959253; resources/extensions passed. Parent
 prepared Windows archives/requests and empty isolated root, but no Windows task

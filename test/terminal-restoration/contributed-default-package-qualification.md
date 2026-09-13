@@ -49,3 +49,24 @@ product configuration; independent Windows GUI regression; combined Insiders
 full gates; independent Stable backport and combined full gates; new Windows
 freestyle; exact personal full-package handoff qualification. Linux→SSH remains
 user-disabled. No final release acceptance is claimed.
+
+## Server installed — September13,21:53UTC
+
+TERRA080 output passed21:48:58, controller163751 terminal and original output
+manifest/status reviewed. Parent installed into the previously nonexistent
+.vscode-server-oss-contributed-default-independent/.vscode-server-oss/bin/77f331e9d7afeb4fef04111d096603fbf490f3bd
+under /home/vscode-patch-agent. No old installation was overwritten.
+Used the existing install-insiders-matrix-server.sh with all explicit arguments,
+Node24.18 and the previously verified rawf7 server's compatibility metadata/VSDA.
+CLI reports1.138.0/77f331e/x64, qualityinsider, correct OSS data folder and
+code-server-insiders launcher. Both server-main and ptyHostMain compare exactly
+to the newly built output; signing self-test passed.
+
+- server-main: e8ab1898d41f4aba7d5205c93deac8d6ad0280e048d255426aeac6ab62f8d87d
+- ptyHostMain: f8276044038ac94977f86eea7201c5021da54c1470d5eba57e24651f0e323bf9
+- installed product:98f3e02e74b9acb0e833e6c515ba500dfd8850e5ab5ae1702101c7dd89c9c2f0
+- VSDA package:bdb9de84b68ca95527634c72e436f76f15ef5ea680151f43aaf4a8747cc667cc
+
+TERRA081 now owns the Windows copy then prepare tasks, not a Windows build.
+Arch available194,581,766,144bytes after installation. Server transport remains
+to be validated by the real Windows→SSH preflight/smoke and regression.

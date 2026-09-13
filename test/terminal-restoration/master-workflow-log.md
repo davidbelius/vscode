@@ -180,7 +180,8 @@ Whole-row colors use embedded HTML. Viewers that strip inline styles retain the 
 <tr data-recorded="09-13 21:29" style="background-color: #e8f0fc; color: #172033;"><td>TERRA</td><td>09-13 21:29</td><td>09-13 21:30</td><td>≈1</td><td>107 harness testsPASS;2048MiB plan fits after scoped inactive file-cache release. No package yet.</td><td>TERRA-077</td></tr>
 <tr data-recorded="09-13 21:30" style="background-color: #e8f0fc; color: #172033;"><td>TERRA</td><td>09-13 21:30</td><td>09-13 21:39</td><td>≈9</td><td>Independent77f331e source checksPASS1225/15pending; Linux packagePASS at2048MiB, original identities/results reviewed.</td><td>TERRA-078</td></tr>
 <tr data-recorded="09-13 21:40" style="background-color: #e8f0fc; color: #172033;"><td>TERRA</td><td>09-13 21:40</td><td>09-13 21:43</td><td>≈3</td><td>Packaged local GUI PASS: retained-panel and marker after Reload/fullreopen; original screenshots and cleanup reviewed, no Terminal Sessions.</td><td>TERRA-079</td></tr>
-<tr data-recorded="09-13 21:45" style="background-color: #e8f0fc; color: #172033;"><td>TERRA</td><td>09-13 21:45</td><td>—</td><td>—</td><td>Matching77f331e Linux server package,2048MiB plan and sequential build; no install until output verified.</td><td>TERRA-080</td></tr>
+<tr data-recorded="09-13 21:45" style="background-color: #e8f0fc; color: #172033;"><td>TERRA</td><td>09-13 21:45</td><td>09-13 21:50</td><td>≈5</td><td>Matching77f331e Linux server packagePASS21:48:58, output hashes and original status reviewed; no worker install.</td><td>TERRA-080</td></tr>
+<tr data-recorded="09-13 21:52" style="background-color: #e8f0fc; color: #172033;"><td>TERRA</td><td>09-13 21:52</td><td>—</td><td>—</td><td>Windows pinned cache copy then source preparation; no build until verified77f331e source-ready.</td><td>TERRA-081</td></tr>
 </tbody>
 </table>
 
