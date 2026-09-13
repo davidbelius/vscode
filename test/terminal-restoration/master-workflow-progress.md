@@ -1,5 +1,13 @@
 # Active master-workflow checkpoint — 2026-09-06
 
+2026-09-13 19:35 UTC: parent accepted full Windows35 PASS19:29:19,
+4501.1seconds, original34pairs+cursor, matchingclient/server/VSIX, cleanup,
+originalTS/profile/early-closeframes and checksum-complete5720file/1symlinkcopy.
+Both combined Stable enabled inner matrices pass. See
+`stable-expanded-matrix-acceptance-20260913.md` for monitoring/count/timing
+corrections and scope. Next fresh Windows freestyle, then exact personal
+full-package upgrade/launcher/rollback qualification. No personal update yet.
+
 2026-09-13 19:11 UTC:064 confirms same4175505/4180403 alive, running
 terminal-sessions-panel-name-hard after the exact GUI/profile restart cases.
 No scenario failure or retry reported. Arch209.82GBfree, cgroup4.70/10.74GB,

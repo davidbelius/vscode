@@ -159,7 +159,8 @@ Whole-row colors use embedded HTML. Viewers that strip inline styles retain the 
 <tr data-recorded="09-13 18:01" style="background-color: #e6efff; color: #172033;"><td>TERRA</td><td>09-13 18:01</td><td>09-13 18:06</td><td>≈5</td><td>PASS: Windows native cursor/profile/disposal; parent reviewed original GUI frames and observations; full evidence retained.</td><td>TERRA-061</td></tr>
 <tr data-recorded="09-13 18:13" style="background-color: #e6efff; color: #172033;"><td>TERRA</td><td>09-13 18:13</td><td>09-13 18:42</td><td>≈29</td><td>HANDOFF: same full Windows matrix remains live; two premature worker finals, parent verified process and transferred to064 without test restart.</td><td>TERRA-062</td></tr>
 <tr data-recorded="09-13 18:23" style="background-color: #e6efff; color: #172033;"><td>TERRA</td><td>09-13 18:23</td><td>09-13 18:24</td><td>≈1</td><td>PASS:10 container-only package-verifier units,0skips; parent reviewed originals. Windows/full-payload qualification remains.</td><td>TERRA-063</td></tr>
-<tr data-recorded="09-13 18:42" style="background-color: #e6efff; color: #172033;"><td>TERRA</td><td>09-13 18:42</td><td>—</td><td>—</td><td>Owns same live full Windows matrix4175505/4180403 from062; monitor through terminal cleanup and complete originals.</td><td>TERRA-064</td></tr>
+<tr data-recorded="09-13 18:42" style="background-color: #e6efff; color: #172033;"><td>TERRA</td><td>09-13 18:42</td><td>09-13 19:30</td><td>≈48</td><td>PASS: same full Windows35, cleanup and originals collected; parent verified cases, images and checksum-copy parity.</td><td>TERRA-064</td></tr>
+<tr data-recorded="09-13 19:35" style="background-color: #e7f3e8; color: #172033;"><td>STAGE</td><td>09-13 19:35</td><td>—</td><td>—</td><td>Fresh parent-driven Windows→SSH freestyle on full-matrix-qualified63bb, isolated profile; no personal installation changes.</td><td>FREESTYLE-STABLE-20260913</td></tr>
 </tbody>
 </table>
 
