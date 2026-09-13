@@ -52,3 +52,12 @@ The fixture's open-positive controls also passed. No Terminal Sessions loaded.
 Evidence: `evidence/disposal-insiders-local-20260913-r1/`.
 Windows qualification remains in progress; raw Stable and independent backport
 GUI checks and full integration acceptance are not implied by this local pass.
+
+Windows run `disposal-insiders-windows-20260913-r1` passed11:34:08;
+controller3726149 absent11:34:22. Parent reviewed matching f7de client/server,
+fixture identity, exact report and original PNG at full resolution. Both
+closed records again have no live terminal and zero retained listeners.
+PNG SHA2563081207651e3a0a9da522c00d70829e39df47615ad02c60b975702aa1d3d744b.
+Both enabled raw-production Insiders GUI controls now pass; no Terminal
+Sessions or corrective state injection. Next expanded35-check e2db integration
+matrices must pass before remaining Stable GUI/backport integration gates.
