@@ -90,7 +90,7 @@ The native disposal assertion then failed; controller3967881/start77514300
 terminated15:02:31UTC, elapsed186.9s. The run remains acceptance_passed=false:
 it is the intended negative control, not a passing product.
 
-Parent inspected the original2736×1824 screenshot and closed-report JSON:
+Parent inspected the original2734×1728 screenshot and closed-report JSON:
 opened=1, closeCalls=1, terminalClosed=true, liveTerminal=false, while all four
 write/close/dimensions/name subscriptions remain1. The visible text at the top
 of the editor (approximatelyx830–1760,y145–245) agrees with the JSON. The
