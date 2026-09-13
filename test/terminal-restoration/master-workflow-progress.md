@@ -1,5 +1,21 @@
 # Active master-workflow checkpoint — 2026-09-06
 
+2026-09-13 14:14 UTC latest: TERRA033 raw Stable disposal control Linux package
+PASS14:12:36,285.1s, exact2e3cb7/1.135.0; controller3923511/start77204946 exited.
+Parent reviewed build-output identity; original build/source/dependency/budget
+receipts in `evidence/build-stable-disposal-red-linux-20260913-r1/`.
+Fresh source `/home/vscode-patch-agent/src/vscode-stable-disposal-red-build/src`;
+donor untouched. Memory plan initially held, then passed after scoped cache
+advice (489469files/0errors). No actual failed build or retry occurred.
+
+TERRA034 now owns one minimal local GUI raw-control run
+`/home/vscode-patch-agent/disposal-stable-local-red-20260913-r1`, manifest
+`harness-candidates/stable-disposal-independent-red-gui.json`. Expected RED is
+closed fixture retaining listener subscriptions, not setup failure. Preserve
+positive-open and closed-report screenshots. No parallel build. Windows raw
+control, independent fixed GUI both lanes, combined Stable/full/freestyle and
+personal handoff remain pending. Inspect actual controller before resuming.
+
 2026-09-13 13:59 UTC latest: parent accepts expanded35-check Insiders matrices
 in both enabled lanes. Windows r1 PASS13:54:05, controller3823588 exited;
 Windows tasks and Code-OSS processes absent13:58:20. The retained19 remote tmux
