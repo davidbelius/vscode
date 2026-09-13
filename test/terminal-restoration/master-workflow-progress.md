@@ -1,5 +1,15 @@
 # Active master-workflow checkpoint — 2026-09-06
 
+2026-09-13 18:39 UTC: TERRA062 reported controller4175505/child4180403
+alive at native-buffer-revival-editor-title, but sent a premature final instead
+of retaining its monitoring turn. Parent immediately reactivated the same worker
+with explicit same-run/no-relaunch ownership. This is an orchestration lapse,
+not a failed product scenario or a test retry; require fresh live confirmation.
+Fresh observation18:39:38 confirms controller4175505/start78683636 and
+child4180403/start78700719 alive, buffer-revival passed and overlap-revival
+running; Arch209.93GBfree/cgroup4.86of10.74GB, Windows35.96GBfree.
+The full matrix is not accepted and no additional GUI session may start.
+
 2026-09-13 18:25 UTC: TERRA062 controller4175505/dispatcher4180403 live.
 Smoke/cursor and native disposal, server-process creation, profile-focus and
 hidden-tmux-client checks passed; native-title-process-reattach now running.
