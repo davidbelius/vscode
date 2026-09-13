@@ -42,6 +42,7 @@ sha256sum "$0" "$native" "$terminal_sessions" \
   "$script_dir/gui-palette-input.sh" "$script_dir/install-windows-vm-gui-input-task.ps1" \
   "$script_dir/gui-terminal-profile.sh" "$script_dir/native_tmux_namespace.py" \
   "$script_dir/contributed-profile-focus-regression.sh" \
+  "$script_dir/pseudoterminal-disposal-regression.sh" \
   "$script_dir/graceful-test-window-close.sh" \
   "$script_dir/layout-matches.sh" \
   "$script_dir/windows_matrix_processes.py" "$script_dir/windows-vm-stop-scoped.sh" \
@@ -71,6 +72,11 @@ run_case() {
 }
 
 common=(VSCODE_BINARY="$binary" VSCODE_LAUNCHER="$launcher")
+
+run_case native-pseudoterminal-disposal env "${common[@]}" \
+  VSCODE_TEST_MODE=pseudoterminal-disposal \
+  VSCODE_NATIVE_HANDOFF_BASE="$root/native-pseudoterminal-disposal-state" \
+  "$native" 19531
 
 if [[ -n $packaged_server ]]; then
   run_case packaged-server-create-process \

@@ -117,6 +117,8 @@ Whole-row colors use embedded HTML. Viewers that strip inline styles retain the 
 <tr data-recorded="09-13 10:59" style="background-color: #e6efff; color: #172033;"><td>TERRA</td><td>09-13 10:59</td><td>09-13 10:59</td><td>&lt;1</td><td>15 input controls and shell syntax PASS. <a href="evidence/h032-window-inspection-units-20260913-r1.txt">Evidence</a></td><td>TERRA-021</td></tr>
 <tr data-recorded="09-13 11:11" style="background-color: #e6efff; color: #172033;"><td>TERRA</td><td>09-13 11:11</td><td>09-13 11:15</td><td>≈4</td><td>PASS: 15 input controls, native Windows smoke and profile-focus case; controller exited, original evidence collected. <a href="harness-repair-cycle-20260913-1056.md">Evidence</a></td><td>TERRA-022</td></tr>
 <tr data-recorded="09-13 11:15" style="background-color: #e6f4ea; color: #172033;"><td>STAGE</td><td>09-13 11:15</td><td>09-13 11:15</td><td>checkpoint</td><td>Isolated raw-Insiders public-API disposal GUI fixture prepared, not yet executed; no production change. <a href="pseudoterminal-disposal-gui.md">Design</a></td><td>W-029</td></tr>
+<tr data-recorded="09-13 11:23" style="background-color: #e6efff; color: #172033;"><td>TERRA</td><td>09-13 11:23</td><td>09-13 11:24</td><td>≈1</td><td>PASS: runtime107, report4 positives/6 refusals, profile controls and syntax; fixture packaged. <a href="evidence/disposal-fixture-prequalification-20260913-r1.txt">Evidence</a></td><td>TERRA-023</td></tr>
+<tr data-recorded="09-13 11:25" style="background-color: #e6efff; color: #172033;"><td>TERRA</td><td>09-13 11:25</td><td>—</td><td>—</td><td>Raw-production Insiders disposal GUI qualification: local then Windows SSH, sequential; stop on any failure.</td><td>TERRA-024</td></tr>
 </tbody>
 </table>
 

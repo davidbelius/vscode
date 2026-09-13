@@ -1,5 +1,17 @@
 # Active master-workflow checkpoint — 2026-09-06
 
+2026-09-13 11:27 UTC latest: disposal GUI scenario now wired through native
+commands/trash button and compact visible reports. TERRA-023 passed runtime107,
+4 positive/6 negative report controls, profile controls and syntax, packaged
+fixture SHA317a96946966164488e87255238e93808f9d50832ab05f7010c6563ae2912f82.
+TERRA-024 owns local Insiders run `disposal-insiders-local-20260913-r1`,
+controller3722863, then Windows only after local PASS/cleanup. f7de0d02fd
+packages have raw1512 production code (only tests/docs differ). Manifest:
+`harness-candidates/pseudoterminal-disposal-insiders-gui.json`. No duplicate
+monitoring/retry. Fixture test-only branch321d0ae5cfa; public-API fixture
+self-test was added after dispatch and has not run yet. New full matrices now
+require the pinned disposal fixture; update future integration manifests.
+
 2026-09-13 11:16 UTC latest: H-032 qualified after parent review. TERRA-022
 passed input15/syntax and Windows2600 preflight, smoke and native profile-focus
 case11:15:04; controller3715685 gone. No live test now. Matching client/server

@@ -4,8 +4,8 @@
 # Sourced by the native harness: plain bash, real dropdown clicks, no TS/tmux.
 
 prepare_contributed_profile_fixture() {
-  local fixture=${VSCODE_CONTRIBUTED_PROFILE_FIXTURE:?Pinned minimal fixture required}
-  profile_fixture_id=vscode-regression-test.contributed-profile-focus
+  local fixture=${1:-${VSCODE_CONTRIBUTED_PROFILE_FIXTURE:?Pinned minimal fixture required}}
+  profile_fixture_id=${2:-vscode-regression-test.contributed-profile-focus}
   profile_fixture_cli=$launcher
   profile_fixture_extensions=$extensions
   if [[ -n $remote_authority ]]; then

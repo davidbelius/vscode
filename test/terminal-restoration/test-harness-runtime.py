@@ -44,6 +44,7 @@ class HarnessTests(unittest.TestCase):
             ('smoke', (), None, False), ('operator', (), None, False),
             ('operator', (), 'terminal-sessions', True),
             ('focused', ('native-contributed-profile-focus',), None, False),
+            ('focused', ('native-pseudoterminal-disposal',), None, False),
             ('focused', ('native-cursor-tab-list',), None, False),
             ('focused', ('packaged-server-create-process', 'native-hidden-tmux-client'), None, False),
             ('focused', ('native-hidden-tmux-client', 'terminal-sessions-hard-evolving'), None, True),
@@ -99,6 +100,15 @@ class HarnessTests(unittest.TestCase):
         self.assertEqual(env['VSCODE_CONTRIBUTED_PROFILE_FIXTURE'], '/tmp/profile.vsix')
         self.config['contributed_profile_fixture']['sha256'] = 'unpinned'
         with self.assertRaisesRegex(harness.InfrastructureError, 'contributed_profile_fixture'):
+            self.load()
+
+    def test_disposal_fixture_requires_pinned_identity_input(self):
+        self.config['disposal_fixture'] = {'vsix': '/tmp/disposal.vsix', 'sha256': 'a' * 64}
+        config = self.load()
+        env = harness.environment(config, 'local', self.root, self.root / 'run')
+        self.assertEqual(env['VSCODE_DISPOSAL_FIXTURE'], '/tmp/disposal.vsix')
+        self.config['disposal_fixture']['sha256'] = 'unpinned'
+        with self.assertRaisesRegex(harness.InfrastructureError, 'disposal_fixture'):
             self.load()
 
     def test_explicit_electron_typings_cache_prepares_missing_declarations_idempotently(self):
