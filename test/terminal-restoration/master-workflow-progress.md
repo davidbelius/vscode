@@ -1,5 +1,20 @@
 # Active master-workflow checkpoint — 2026-09-06
 
+2026-09-13 16:32 UTC: combined63bb source gate PASS16:31:09; parent reviewed
+exact-source receipt and all six stage exits. Electron1259passing/15pending,
+separate storage11passing and API6passing. TERRA053 owns desktop4096MiB plan
+and conditional package at `build-stable-disposal-integration-linux-20260913-r1`.
+Windows full canonical archive prepared locally: SHA256
+57ca52253e876ec55d9fb93b3e418c18abff6e08e2abaf9bed0918c686461e52;
+all44 changed core files attested against canonical git archive. New source
+manifest and pinned copy/prepare/build requests are prepared, not dispatched.
+
+2026-09-13 16:28 UTC: TERRA051 staging succeeded; its plan held on memory
+margin (not a failed build). Parent validated exact63bb source and advised
+489488 candidate/inactive-donor cache files, zero errors, no deletion.
+TERRA052 now owns a fresh1024MiB plan and, only if budget fits, source checks
+at `source-stable-disposal-integration-20260913-r1`. No package gate claimed.
+
 2026-09-13 16:22 UTC: TERRA051 owns combined63bb58a8 source staging at
 `/home/vscode-patch-agent/src/vscode-stable-disposal-integration-build/src`,
 then readonlysource-checks1024MiB plan. Noactualchecks/build yet. Parent verified
