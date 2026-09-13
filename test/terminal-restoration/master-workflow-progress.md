@@ -1,5 +1,11 @@
 # Active master-workflow checkpoint — 2026-09-06
 
+2026-09-13 22:02 UTC:081 copy/prepare accepted; parent read original source-ready
+77f331e/archive9b8a/three matching source hashes.082 launched Windows task
+VSCodeRestoration-Build-ContributedDefault-20260913-r1 once22:02:14UTC;
+qualified builder5a7b6149, no configure/GUI. C26.46GBfree, availableRAM9.3million
+KiB; remaining8GiBdiskbudget+10GiBmargin fits. Worker owns same task to completion.
+
 2026-09-13 21:58 UTC:081 Windows cache-copy task terminal Ready/result0,
 original log264392files, completed21:57:35UTC; pinned query21:57:50 confirms.
 Worker is proceeding to the single prescribed source-prepare task, not build.

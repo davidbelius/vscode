@@ -70,3 +70,13 @@ to the newly built output; signing self-test passed.
 TERRA081 now owns the Windows copy then prepare tasks, not a Windows build.
 Arch available194,581,766,144bytes after installation. Server transport remains
 to be validated by the real Windows→SSH preflight/smoke and regression.
+
+## Windows build started — September13,22:02UTC
+
+TERRA081 copy and prepare tasks both ended Ready/result0. Source-ready original
+receipt prepared21:59:13UTC verifies77f331e, rawf7 baseline, archive9b8a and all
+three source-file hashes from the manifest. Parent read that original receipt.
+TERRA082 owns VSCodeRestoration-Build-ContributedDefault-20260913-r1, launched
+once22:02:14UTC with qualified builder5a7b6149 and Resume/RebuildCoreOnly.
+WindowsC26.46GBfree and about9millionKiB available RAM before launch; remaining
+8GiB disk budget plus10GiB margin fits. No package configuration or GUI yet.
