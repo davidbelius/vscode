@@ -1,5 +1,10 @@
 # Active master-workflow checkpoint — 2026-09-06
 
+2026-09-13 18:56 UTC:064 confirmed same4175505/4180403 identities alive,
+running native-hard-mixed-2 after evolving-layout restart cases. No scenario
+failure/retry reported. Arch209.86GBfree, cgroup5.25/10.74GB, Windows35.96GBfree.
+Keep this full matrix running under064; no new GUI session, no personal update.
+
 2026-09-13 18:43 UTC: after062's second premature final, parent directly
 verified same controller4175505/start78683636 and child4180403/start78700719
 alive18:42:38 at native-post-revival-move. Ownership transferred to064
