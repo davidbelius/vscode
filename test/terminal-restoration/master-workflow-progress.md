@@ -1,5 +1,22 @@
 # Active master-workflow checkpoint — 2026-09-06
 
+2026-09-13 12:39 UTC latest: expanded Insiders local r2 PASS12:36:07;
+controller3745436 exited, no scoped processes remained. Parent independently
+counted34 exact dispatcher START/PASS pairs, plus cursor PASS, inspected
+e2db client/server and0.22.2 extension identities, the contributed-profile
+selection JSON/original PNG (SHAba419980cdd20e457fb2df048170932277323dceb033f073288652421214028e),
+disposal closed report screenshot, exact GUI and panel-profile restart logs.
+Evidence `evidence/integration-disposal-insiders-local-20260913-r2/`.
+The qualified X11 guard now passes the full local matrix; no additional
+product issue observed. This does not qualify Windows or final release.
+
+TERRA-031 owns Windows full r1 controller3823588/start76668691, launched
+12:38:28, preflightPASS12:38:33 and windows_snapshot active. Root
+`/home/vscode-patch-agent/integration-disposal-insiders-windows-20260913-r1`.
+Same e2db manifest/fixtures; budget5GB plus10GiB safety over100GB floor,
+Arch available256697344000 bytes. No concurrent build/matrix. Await complete
+35 checks and cleanup; no retries/edits by worker. Stable gates remain pending.
+
 2026-09-13 12:02 UTC latest: TERRA-029 qualified conditional X11 activation:
 2 focused mock controls, runtime107, menu/profile controls, and fresh local
 profile GUI PASS11:59:48; controller3742144 gone12:00:01. Parent reviewed
