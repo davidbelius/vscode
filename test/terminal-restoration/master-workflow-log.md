@@ -198,15 +198,18 @@ Whole-row colors use embedded HTML. Viewers that strip inline styles retain the 
 <tr data-recorded="09-13 23:10" style="background-color: #e8f0fc; color: #172033;"><td>TERRA</td><td>09-13 23:10</td><td>09-13 23:14</td><td>≈4</td><td>Readiness unit controls and focused local04a0ae GUI PASS23:13:31; parent reviewed original screenshots, names/marker retained on both restarts.</td><td>TERRA-092</td></tr>
 <tr data-recorded="09-13 23:20" style="background-color: #e8f0fc; color: #172033;"><td>TERRA</td><td>09-13 23:20</td><td>—</td><td>—</td><td>Fresh full local04a0ae integration using qualified initial-title readiness; controller224946, originals pending.</td><td>TERRA-093</td></tr>
 <tr data-recorded="09-13 23:22" style="background-color: #e8f0fc; color: #172033;"><td>TERRA</td><td>09-13 23:22</td><td>09-13 23:26</td><td>≈4</td><td>Inactive Windows cache moved, old app preserved; original receipt and copy preview show284MB delta. Dispatcher output capture omitted; disclosed, not reconstructed as original.</td><td>TERRA-094</td></tr>
-<tr data-recorded="09-13 23:28" style="background-color: #e8f0fc; color: #172033;"><td>TERRA</td><td>09-13 23:28</td><td>—</td><td>—</td><td>Incremental Windows copy and canonical04 core preparation;9GiB remaining staging/build plus10GiB margin fits22GB free.</td><td>TERRA-095</td></tr>
+<tr data-recorded="09-13 23:28" style="background-color: #e8f0fc; color: #172033;"><td>TERRA</td><td>09-13 23:28</td><td>09-13 23:29</td><td>≈1</td><td>CopyReady0; prepare dispatched. Worker twice ended with task live; same task handed to096, no restart or acceptance inferred.</td><td>TERRA-095</td></tr>
+<tr data-recorded="09-13 23:29" style="background-color: #e8f0fc; color: #172033;"><td>TERRA</td><td>09-13 23:29</td><td>09-13 23:31</td><td>≈2</td><td>Same prepare taskReady0 verified23:30:11; original logs/receipt collected, parent matched04 archive and45 core hashes.</td><td>TERRA-096</td></tr>
+<tr data-recorded="09-13 23:33" style="background-color: #e8f0fc; color: #172033;"><td>TERRA</td><td>09-13 23:33</td><td>—</td><td>—</td><td>Windows04 package build and pinned read-only package inspection; separate-machine build may overlap local GUI, never another GUI matrix.</td><td>TERRA-097</td></tr>
 </tbody>
 </table>
 
 ## Accounting and upkeep
 
-Latest ownership checkpoint23:20UTC: TERRA001–092 are terminal or explicitly
+Latest ownership checkpoint23:33UTC: TERRA001–092 are terminal or explicitly
 handed off to completed successors. TERRA093 owns the full local integration;
-freestyle r2 ended. No concurrent GUI/build run.
+TERRA094–096 are terminal. TERRA097 owns Windows packaging.
+Freestyle r2 ended. Only one GUI matrix and one build on separate machines.
 
 Through H-033: **33 formal repair sessions** (Sep 7: 3, including adoption; Sep 8: 21; Sep 9: 7; Sep 13: 2), plus **one retrospective missed trigger**. Retries within an open cycle and IMPROVE rows are not additional repair activations. Failures remain in the linked records. H-031/I-017 qualified September13 at10:32UTC. H-032 qualified11:16UTC; H-033 reopens the maintenance-collection boundary and qualified22:32UTC. Two global repair cycles since I017, in different subsystems: no new IMPROVE trigger yet. Earlier handoffs, X11 correction attempts and historical counts remain in their chronological rows and detailed evidence; they are not additional formal sessions.
 

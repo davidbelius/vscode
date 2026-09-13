@@ -1,0 +1,11 @@
+{
+  "script": "C:/Users/agentuser.DESKTOP-V977O7C/Downloads/inspect-windows-test-package.ps1",
+  "sha256": "5016316ff33f6e827e9c33d0ad226297f7fc9d1294ff7b88aa84886bae1e0915",
+  "dependencies": [],
+  "parameters": {
+    "RootName": "vscode-contributed-default-integration",
+    "ExpectedCommit": "04a0ae1bc5549fe9c97ec72cfa90024b67decedc",
+    "ExpectedVersion": "1.138.0",
+    "ExecutableName": "Code - OSS.exe"
+  }
+}

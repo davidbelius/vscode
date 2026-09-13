@@ -65,3 +65,13 @@ also visibly shows History restored and a fresh prompt, expected for plain Bash.
 Post-restart assertions are unchanged. TERRA093 now owns fresh full local run
 contributed-default-integration-local-full-20260913-r2, controller224946.
 No full new integration acceptance or Stable backport yet.
+
+23:32UTC: Windows core preparation originalReady0/source-ready reviewed.
+All45 changed core hashes match canonical04 archive; no build/extension/remote
+dependency change versus77. Windows free21,563,772,928bytes fits8GiB build plus
+10GiB margin. TERRA097 owns the single background Windows package build,
+VSCodeRestoration-Build-ContributedDefaultIntegration-20260913-r1.
+TERRA093 still owns the local GUI matrix. These use different machines and do
+not share GUI ports; no concurrent Windows GUI matrix or second build allowed.
+Next: review original Windows package inspector, configure using pinned request,
+then Windows GUI gates after local finishes. No Stable backport before both.
