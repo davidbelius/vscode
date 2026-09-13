@@ -1,5 +1,15 @@
 # Active master-workflow checkpoint — 2026-09-06
 
+2026-09-13 15:22 UTC: independent Stable desktop c107 package PASS15:20:51,
+controller3989284 exited,396.5s. Parent reviewed exact source/product output
+and memorypreflight3.05GB/10GB with4096heap. Worker omitted during-build memory
+samples after trying incorrect cgroup paths; parent supplied exact account
+slice path used by runner. Do not claim those missing samples exist. Hardcap
+unchanged, package/source validators passed. Future builds require correctpath.
+TERRA043 owns localfocusedGUI `disposal-stable-local-fixed-20260913-r1`.
+Expected2nativeclosures/fourlisteners0 each. NoWindowsjob/build concurrently.
+Windows fixed source/archive/requests staged but copytask NOT launched.
+
 2026-09-13 15:14 UTC: TERRA041 staging process exited; read-only memory plan
 held at8.49GB current (no build attempted). Parent independently validated all
 required source/core/lock paths against c107, then advised inactive scoped file
