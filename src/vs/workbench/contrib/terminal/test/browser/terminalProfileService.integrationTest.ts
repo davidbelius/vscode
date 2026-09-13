@@ -14,7 +14,7 @@ import { TestConfigurationService } from '../../../../../platform/configuration/
 import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
 import { IPickOptions, IQuickInputService, Omit, QuickPickInput } from '../../../../../platform/quickinput/common/quickInput.js';
 import { IRemoteAgentEnvironment } from '../../../../../platform/remote/common/remoteAgentEnvironment.js';
-import { IExtensionTerminalProfile, ITerminalBackend, ITerminalProfile } from '../../../../../platform/terminal/common/terminal.js';
+import { IExtensionTerminalProfile, ITerminalBackend, ITerminalProfile, TitleEventSource } from '../../../../../platform/terminal/common/terminal.js';
 import { IThemeService } from '../../../../../platform/theme/common/themeService.js';
 import { TestThemeService } from '../../../../../platform/theme/test/common/testThemeService.js';
 import { ITerminalInstanceService } from '../../browser/terminal.js';
@@ -212,6 +212,40 @@ suite('TerminalProfileService', () => {
 	});
 
 	suite('Contributed Profiles', () => {
+		test('should preserve an existing process instead of selecting the contributed default profile', async () => {
+			await configurationService.setUserConfiguration('terminal', {
+				integrated: {
+					...defaultTerminalConfig,
+					defaultProfile: {
+						linux: jsdebugProfile.title,
+						windows: jsdebugProfile.title,
+						osx: jsdebugProfile.title
+					}
+				}
+			});
+			await terminalProfileService.refreshAndAwaitAvailableProfiles();
+			const attachPersistentProcess = {
+				id: 42,
+				pid: 1234,
+				title: 'renamed-panel',
+				titleSource: TitleEventSource.Api,
+				cwd: '/workspace',
+				shellIntegrationNonce: 'existing-process'
+			};
+
+			deepStrictEqual({
+				newTerminal: await terminalProfileService.getContributedDefaultProfile({}),
+				existingProcess: await terminalProfileService.getContributedDefaultProfile({ attachPersistentProcess }),
+				revivedProcess: await terminalProfileService.getContributedDefaultProfile({
+					attachPersistentProcess: { ...attachPersistentProcess, findRevivedId: true }
+				})
+			}, {
+				newTerminal: jsdebugProfile,
+				existingProcess: undefined,
+				revivedProcess: undefined
+			});
+		});
+
 		test('should filter out contributed profiles set to null (Linux)', async () => {
 			remoteAgentService.setEnvironment(OperatingSystem.Linux);
 			await configurationService.setUserConfiguration('terminal', {
