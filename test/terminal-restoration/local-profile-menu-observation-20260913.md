@@ -49,3 +49,21 @@ already active. Terra029 is qualifying the mock/runtime controls and then one
 fresh focused GUI attempt. No production changes or weakened assertions are
 included. The two actual failed GUI attempts remain counted at11:40:04 and
 11:49:28; a third within30minutes triggers the formal repair audit.
+
+Qualification completed11:59:48 UTC; controller3742144 was absent12:00:01.
+Both mock controls, runtime107 and menu/profile controls passed. The fresh
+focused local GUI passed two consecutive profile creations with exact counts,
+new labels, selected rows and keyboard focus. Parent reviewed original
+`contributed-profile-created-2.png` SHA256
+`99a7e87bc3ea0c13f962e26ae0f2844064c26d0836edd2b86f1d23e18f61de27`
+and its selection JSON under
+`evidence/profile-menu-local-focus-candidate-20260913-r1/`.
+
+This supports redundant activation as the input mechanism and qualifies the
+guard for full-matrix rerun; it is not a completed integration pass or proof
+that every popup interaction is robust. Test branch
+`test/harness-x11-active-focus-20260913` retains011ff9186ca; diagnosis branch
+retainsce3b65b4d65; candidate fix branch
+`fix/harness-x11-active-focus-20260913` retainsa97ac93928e. No VS Code fix added.
+Two failed attempts did not cross the three-in30 trigger; this is an isolated
+harness correction, not an extra formal REPAIR or comprehensive IMPROVE.
