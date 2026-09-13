@@ -75,14 +75,17 @@ def trace_pointer_stage(stage):
                       'requested': args.value, 'windows': windows}), file=sys.stderr)
 
 trace_pointer_stage('before-activation')
-d.screen().root.send_event(
-    protocol.event.ClientMessage(
-        window=window,
-        client_type=d.intern_atom('_NET_ACTIVE_WINDOW'),
-        data=(32, [1, X.CurrentTime, 0, 0, 0]),
-    ),
-    event_mask=X.SubstructureRedirectMask | X.SubstructureNotifyMask,
-)
+active = d.screen().root.get_full_property(d.intern_atom('_NET_ACTIVE_WINDOW'), Xatom.WINDOW)
+if not active or not active.value or int(active.value[0]) != window.id:
+    # Preserve transient menus when their owning window is already active.
+    d.screen().root.send_event(
+        protocol.event.ClientMessage(
+            window=window,
+            client_type=d.intern_atom('_NET_ACTIVE_WINDOW'),
+            data=(32, [1, X.CurrentTime, 0, 0, 0]),
+        ),
+        event_mask=X.SubstructureRedirectMask | X.SubstructureNotifyMask,
+    )
 d.sync()
 time.sleep(.1)
 trace_pointer_stage('after-activation')
