@@ -2,8 +2,9 @@
 
 September 13, 2026. Preparation only: Stable runtime
 `63bb58a8cd6ee2fe607d3b282a523fb296f7390d` has passed source validation,
-packaging, both focused GUI lanes and the full local35 matrix. Full Windows35
-is running; fresh Windows freestyle and exact upgrade/rollback remain gates.
+packaging, both focused GUI lanes and both full35 matrices. The fresh Windows
+freestyle round ended for palette-harness qualification without acceptance;
+fresh freestyle and exact upgrade/rollback remain gates.
 Do not run the historical thirteen-fix installer to install this candidate.
 
 ## Installation boundaries
