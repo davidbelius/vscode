@@ -109,3 +109,11 @@ inspection resolves the filename. This was not a package build retry or failure.
 TERRA083 now runs only the pinned metadata/signing configuration, which validates
 the actual product/package revision before writing and checks production payloads
 are unchanged. Windows GUI qualification remains outstanding.
+
+22:23UTC: parent reviewed TERRA083 original configure stdout/exit0. Actual
+package is Insider1.138.0/77f331e, configured product SHA
+31b6ba4a0d0ca1ea26a32e48c9380c9da8fb1e067a510caf9c660575f875ad1e.
+Executable/workbench hashes above are unchanged, as are package.json
+e069a591cf5babb4b0d47e8112b6d77b70a61f44b68393a182b81019c3691569
+and out/main.js085d5a6c016c0d9cc8d98738d7766ec7509b6722e7c0006934a9dc5574f796ac.
+TERRA084 owns the fresh Windows focused GUI run; final acceptance remains pending.

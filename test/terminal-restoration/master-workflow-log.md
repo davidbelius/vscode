@@ -183,14 +183,15 @@ Whole-row colors use embedded HTML. Viewers that strip inline styles retain the 
 <tr data-recorded="09-13 21:45" style="background-color: #e8f0fc; color: #172033;"><td>TERRA</td><td>09-13 21:45</td><td>09-13 21:50</td><td>≈5</td><td>Matching77f331e Linux server packagePASS21:48:58, output hashes and original status reviewed; no worker install.</td><td>TERRA-080</td></tr>
 <tr data-recorded="09-13 21:52" style="background-color: #e8f0fc; color: #172033;"><td>TERRA</td><td>09-13 21:52</td><td>09-13 22:01</td><td>≈9</td><td>Windows copy/preparePASS; original source-ready77f331e/archive/three source hashes reviewed, both tasks terminal0.</td><td>TERRA-081</td></tr>
 <tr data-recorded="09-13 22:01" style="background-color: #e8f0fc; color: #172033;"><td>TERRA</td><td>09-13 22:01</td><td>09-13 22:20</td><td>≈19</td><td>Independent Windows buildPASS22:17:54; terminal0, original77f331e receipt and executable/workbench hashes reviewed. Optional date warning retained.</td><td>TERRA-082</td></tr>
-<tr data-recorded="09-13 22:21" style="background-color: #e8f0fc; color: #172033;"><td>TERRA</td><td>09-13 22:21</td><td>—</td><td>—</td><td>Pinned configuration of independent Windows package for RemoteSSH; production-payload preservation required.</td><td>TERRA-083</td></tr>
+<tr data-recorded="09-13 22:21" style="background-color: #e8f0fc; color: #172033;"><td>TERRA</td><td>09-13 22:21</td><td>09-13 22:23</td><td>≈2</td><td>ConfigurationPASS22:22:10; Insider1.138/77f331e, unchanged executable/workbench hashes; original receipt reviewed.</td><td>TERRA-083</td></tr>
+<tr data-recorded="09-13 22:23" style="background-color: #e8f0fc; color: #172033;"><td>TERRA</td><td>09-13 22:23</td><td>—</td><td>—</td><td>Independent Windows→SSH native contributed-default restoration GUI regression, Reload and full close/reopen.</td><td>TERRA-084</td></tr>
 </tbody>
 </table>
 
 ## Accounting and upkeep
 
-Latest ownership checkpoint22:02UTC: TERRA001–081 are terminal or explicitly
-handed off to completed successors. TERRA082 owns Windows packaging;
+Latest ownership checkpoint22:23UTC: TERRA001–083 are terminal or explicitly
+handed off to completed successors. TERRA084 owns the Windows focused GUI run;
 freestyle r2 ended. No concurrent GUI/build run.
 
 Through H-032: **32 formal repair sessions** (Sep 7: 3, including adoption; Sep 8: 21; Sep 9: 7; Sep 13: 1), plus **one retrospective missed trigger**. Retries within an open cycle and IMPROVE rows are not additional repair activations. Failures remain in the linked records. Terra sessions: TERRA-001 through TERRA-061 and TERRA-063 terminal; TERRA-062 handed its live Windows matrix to TERRA-064, which now owns monitoring and collection (TERRA-047 previously handed its live task to048). H-031/I-017 qualified September 13 at 10:32 UTC. H-032, the first cycle after that audited improvement, qualified at11:16 UTC. The later X11 correction qualified after two failed attempts without crossing the formal trigger; it is not an additional REPAIR or IMPROVE. Earlier repair and improvement counts are retained.
