@@ -1,0 +1,10 @@
+{
+  "script": "C:/Users/agentuser.DESKTOP-V977O7C/Downloads/inspect-windows-build-cache.ps1",
+  "sha256": "f8253e406080e71a301cc507bcfca3c2fc35484dc30eda7f81239f9ffdfd848c",
+  "dependencies": [],
+  "parameters": {
+    "Source": "C:/Users/agentuser.DESKTOP-V977O7C/AppData/Local/vscode-contributed-default-independent/src",
+    "Destination": "C:/Users/agentuser.DESKTOP-V977O7C/AppData/Local/vscode-contributed-default-integration/src",
+    "DiagnosticLog": "C:/Users/agentuser.DESKTOP-V977O7C/AppData/Local/vscode-contributed-default-integration/cache-delta-r1.log"
+  }
+}

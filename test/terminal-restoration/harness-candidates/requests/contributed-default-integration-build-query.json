@@ -1,0 +1,10 @@
+{
+  "script": "C:/Users/agentuser.DESKTOP-V977O7C/Downloads/query-windows-build-task.ps1",
+  "sha256": "42469690845517ff1cf415fcdb1916b1d3c4563e337ec2ce75764c48ba375570",
+  "dependencies": [],
+  "parameters": {
+    "TaskName": "VSCodeRestoration-Build-ContributedDefaultIntegration-20260913-r1",
+    "Log": "C:/Users/agentuser.DESKTOP-V977O7C/AppData/Local/vscode-contributed-default-integration/build-task.log",
+    "TailLines": 15
+  }
+}

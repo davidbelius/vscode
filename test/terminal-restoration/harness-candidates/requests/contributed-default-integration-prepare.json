@@ -1,0 +1,42 @@
+{
+  "script": "C:/Users/agentuser.DESKTOP-V977O7C/Downloads/start-windows-build-task.ps1",
+  "sha256": "47345f78aead2c2e4150502f1fb5ac499dd48692196bbd43a445e99ea08dd8b1",
+  "dependencies": [
+    {
+      "path": "C:/Users/agentuser.DESKTOP-V977O7C/Downloads/prepare-cached-windows-source.ps1",
+      "sha256": "a0d85d0e11723594af67efd775003ae6712163fa44e968f995a5f3db025d995b"
+    },
+    {
+      "path": "C:/Users/agentuser.DESKTOP-V977O7C/Downloads/stage-windows-core-archive.ps1",
+      "sha256": "9e4a7f8dd1c4c93a7cf4791959057535f82971fea37b4c6f28932278487d4eaf"
+    },
+    {
+      "path": "C:/Users/agentuser.DESKTOP-V977O7C/Downloads/windows-source-archive.py",
+      "sha256": "cb39f6383448a8a3ed12515138c9fc9502e217307ef4fff29555356be5ab9c06"
+    },
+    {
+      "path": "C:/Users/agentuser.DESKTOP-V977O7C/Downloads/build-hidden-client-current-windows.ps1",
+      "sha256": "5a7b61490a3559e46fe7742fc5e701084bc25adb6dd487e100081c625bb8e27d"
+    },
+    {
+      "path": "C:/Users/agentuser.DESKTOP-V977O7C/Downloads/copy-windows-build-cache.ps1",
+      "sha256": "49cb99c55325bca962f9c64cd0e837c98a7cdc39f7b9c9ecc590c24a7186cf86"
+    },
+    {
+      "path": "C:/Users/agentuser.DESKTOP-V977O7C/Downloads/contributed-default-integration-windows-source.json",
+      "sha256": "b7aea0d32d330abfaf5ac877901920b7337f4da3d0d39d0aa1131a0194d842c3"
+    },
+    {
+      "path": "C:/Users/agentuser.DESKTOP-V977O7C/Downloads/vscode-contributed-default-integration-windows.tar.gz",
+      "sha256": "42392fb497a64eeb38bfab55296b5a7edb99f15cbb300633e5c0f036149d6830"
+    }
+  ],
+  "parameters": {
+    "TaskName": "VSCodeRestoration-Prepare-ContributedDefaultIntegration-20260913-r1",
+    "Script": "C:/Users/agentuser.DESKTOP-V977O7C/Downloads/prepare-cached-windows-source.ps1",
+    "Log": "C:/Users/agentuser.DESKTOP-V977O7C/AppData/Local/vscode-contributed-default-integration/prepare-task.log",
+    "Parameters": {
+      "Manifest": "C:/Users/agentuser.DESKTOP-V977O7C/Downloads/contributed-default-integration-windows-source.json"
+    }
+  }
+}

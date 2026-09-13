@@ -53,3 +53,15 @@ d7ab2007c2fbb159e5dfd5a045090050d8b810a8522be0fddd410ee4a8794859)
 for full local and Windows→SSH gates. Windows client in that manifest is not
 built yet. Linux→SSH remains skipped. Full suite now adds the contributed-default
 case to the previously accepted35-case suite; prior passes do not qualify04a0ae.
+
+23:20UTC checkpoint: desktop/server packages passed22:51:02/22:54:58;
+matching04a0ae server installed with signing, CLI and payload comparison checks.
+First full local run failed initial fixture readiness before renaming or restart,
+not a product verdict. A bounded initial-title observer qualified through the
+deliberate unit RED, positive/negative unit controls and focused local GUI PASS
+23:13:31. Parent reviewed original created/reload/full-reopen PNGs: initial
+regression-bash-1, then retained-panel and marker across both restarts. Reopen
+also visibly shows History restored and a fresh prompt, expected for plain Bash.
+Post-restart assertions are unchanged. TERRA093 now owns fresh full local run
+contributed-default-integration-local-full-20260913-r2, controller224946.
+No full new integration acceptance or Stable backport yet.

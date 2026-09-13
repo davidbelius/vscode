@@ -10,6 +10,33 @@ contributed_default_labels() {
     jq -ce '.result.result.value'
 }
 
+wait_for_contributed_default_fixture() {
+  local observation='[]' deadline=$((SECONDS + ${1:-30})) pending_captured=false
+  while :; do
+    observation=$(contributed_default_labels) || return 2
+    printf '%s\n' "$observation" >>"$artifacts/default-profile-created-labels.jsonl"
+    printf '%s\n' "$observation" >"$artifacts/default-profile-created-labels.json"
+    if jq -e 'length == 1 and .[0].kind == "single" and
+      (.[0].label | test("^regression-bash-1(?: - workspace)?$"))' <<<"$observation" >/dev/null; then
+      "$driver" --port "$port" screenshot "$artifacts/default-profile-created.png" || return 2
+      return 0
+    fi
+    # Only an absent/empty initial title is pending. Never wait away a wrong
+    # nonempty profile name, extra terminal, or malformed observation.
+    if ! jq -e 'length == 0 or (length == 1 and .[0].kind == "single" and .[0].label == "")' \
+      <<<"$observation" >/dev/null || (( SECONDS >= deadline )); then
+      "$driver" --port "$port" screenshot "$artifacts/default-profile-created-failed.png" || return 2
+      printf 'HARNESS FAIL: contributed default did not create the intended plain-bash fixture: %s\n' "$observation" >&2
+      return 2
+    fi
+    if [[ $pending_captured == false ]]; then
+      "$driver" --port "$port" screenshot "$artifacts/default-profile-created-pending.png" || return 2
+      pending_captured=true
+    fi
+    sleep .2
+  done
+}
+
 assert_contributed_default_restoration() {
   local expected=$1 actual deadline=$((SECONDS + 30))
   # Readiness only: do not create/focus a replacement or retry the restart.
@@ -50,13 +77,7 @@ run_contributed_default_restoration_regression() {
   phase=default-profile-created
   command 'View: Toggle Terminal' || return 2
   wait_for_rendered_panel_instance || return 1
-  observation=$(contributed_default_labels) || return 2
-  printf '%s\n' "$observation" >"$artifacts/default-profile-created-labels.json"
-  if ! jq -e 'length == 1 and .[0].kind == "single" and
-    (.[0].label | test("^regression-bash-1(?: - workspace)?$"))' <<<"$observation" >/dev/null; then
-    printf 'HARNESS FAIL: contributed default did not create the intended plain-bash fixture: %s\n' "$observation" >&2
-    return 2
-  fi
+  wait_for_contributed_default_fixture || return 2
   rename_active_terminal retained-panel || return 2
   # Mark the ordinary shell as interacted with, avoiding the intentional
   # no-input serialization policy. Focus is setup, not the regression oracle:

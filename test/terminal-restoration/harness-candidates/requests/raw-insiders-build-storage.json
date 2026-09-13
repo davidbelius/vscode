@@ -1,0 +1,9 @@
+{
+  "script": "C:/Users/agentuser.DESKTOP-V977O7C/Downloads/inspect-windows-build-storage.ps1",
+  "sha256": "9ea611a8713e1457f641763a5bbe0542790271e3ef40f54c304bcdab6efe8af3",
+  "dependencies": [],
+  "parameters": {
+    "RootName": "vscode-contributed-profile-focus-upstream",
+    "ExpectedCommit": "f7de0d02fdfb66cf37722476a2cbfc97a4c4ff3a"
+  }
+}

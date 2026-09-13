@@ -1,0 +1,10 @@
+{
+  "script": "C:/Users/agentuser.DESKTOP-V977O7C/Downloads/move-windows-build-cache.ps1",
+  "sha256": "e31e4000b5d3e72d309595b1384028c3f6da495b48ede511a3ff6e0b00b212d4",
+  "dependencies": [],
+  "parameters": {
+    "SourceRootName": "vscode-contributed-profile-focus-upstream",
+    "DestinationRootName": "vscode-contributed-default-integration",
+    "ExpectedCommit": "f7de0d02fdfb66cf37722476a2cbfc97a4c4ff3a"
+  }
+}
