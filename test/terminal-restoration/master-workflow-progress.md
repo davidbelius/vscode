@@ -1,5 +1,19 @@
 # Active master-workflow checkpoint — 2026-09-06
 
+2026-09-13 13:59 UTC latest: parent accepts expanded35-check Insiders matrices
+in both enabled lanes. Windows r1 PASS13:54:05, controller3823588 exited;
+Windows tasks and Code-OSS processes absent13:58:20. The retained19 remote tmux
+clients map one-to-one to19 expected sessions under the persistent test PTY
+host, not duplicate attachments. No new product issue. See
+`insiders-expanded-matrix-acceptance-20260913.md` for exact identity, case,
+original GUI evidence and cleanup review. TERRA031 complete; no job live.
+
+Next: independent Stable disposal raw/fixed GUI package controls, then combined
+Stable source/build/full35 matrices, fresh Windows freestyle and permanent
+personal handoff. Existing preparation is in `stable-disposal-package-preparation-20260913.md`.
+Do not start from missing-dependency disposal source dirs; reuse only validated
+inactive caches with complete source materialization. Resource floors remain.
+
 2026-09-13 12:39 UTC latest: expanded Insiders local r2 PASS12:36:07;
 controller3745436 exited, no scoped processes remained. Parent independently
 counted34 exact dispatcher START/PASS pairs, plus cursor PASS, inspected

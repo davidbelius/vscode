@@ -125,7 +125,7 @@ Whole-row colors use embedded HTML. Viewers that strip inline styles retain the 
 <tr data-recorded="09-13 11:51" style="background-color: #e6efff; color: #172033;"><td>TERRA</td><td>09-13 11:51</td><td>09-13 11:52</td><td>≈1</td><td>Expected active-window RED; inactive control passed. <a href="evidence/x11-active-focus-red-20260913-r1.txt">Evidence</a></td><td>TERRA-028</td></tr>
 <tr data-recorded="09-13 11:56" style="background-color: #e6efff; color: #172033;"><td>TERRA</td><td>09-13 11:56</td><td>09-13 12:00</td><td>≈4</td><td>PASS: X11 controls, runtime107, fresh focused local GUI and cleanup; parent reviewed evidence. <a href="local-profile-menu-observation-20260913.md">Diagnosis</a></td><td>TERRA-029</td></tr>
 <tr data-recorded="09-13 12:01" style="background-color: #e6efff; color: #172033;"><td>TERRA</td><td>09-13 12:01</td><td>09-13 12:36</td><td>35</td><td>PASS: full35-check Insiders local r2 and cleanup; parent reviewed exact cases, identities and GUI evidence. <a href="evidence/integration-disposal-insiders-local-20260913-r2/">Evidence</a></td><td>TERRA-030</td></tr>
-<tr data-recorded="09-13 12:38" style="background-color: #e6efff; color: #172033;"><td>TERRA</td><td>09-13 12:38</td><td>—</td><td>—</td><td>Expanded35-check Insiders Windows RemoteSSH matrix; local gate accepted.</td><td>TERRA-031</td></tr>
+<tr data-recorded="09-13 12:38" style="background-color: #e6efff; color: #172033;"><td>TERRA</td><td>09-13 12:38</td><td>09-13 13:54</td><td>≈76</td><td>PASS: all35 Windows RemoteSSH checks; cleanup reviewed, expected remote PTY retention documented. <a href="insiders-expanded-matrix-acceptance-20260913.md">Acceptance</a></td><td>TERRA-031</td></tr>
 </tbody>
 </table>
 
