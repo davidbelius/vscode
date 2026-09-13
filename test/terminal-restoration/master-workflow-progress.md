@@ -1,5 +1,20 @@
 # Active master-workflow checkpoint — 2026-09-06
 
+2026-09-13 12:02 UTC latest: TERRA-029 qualified conditional X11 activation:
+2 focused mock controls, runtime107, menu/profile controls, and fresh local
+profile GUI PASS11:59:48; controller3742144 gone12:00:01. Parent reviewed
+original final screenshot and exact selection/focus JSON. Diagnosis/test/fix
+branches are retained; no product fix added. See
+`local-profile-menu-observation-20260913.md`. Two failed attempts retained;
+no third-failure trigger or new formal repair cycle occurred.
+
+TERRA-030 owns full35-check Insiders local r2, controller3745436 launched
+12:01:03, root `/home/vscode-patch-agent/integration-disposal-insiders-local-20260913-r2`.
+Candidate remains e2db; helper9844f857 is frozen. Disk258675937280 bytes,
+3GB evidence budget plus10GiB over100GBfloor. No concurrent matrix/build.
+Review local terminal evidence before dispatching Windows full; all remaining
+Stable and freestyle/personal handoff gates below remain open.
+
 2026-09-13 11:44 UTC latest: TERRA-025 local full run stopped unresolved at
 11:40:04 in contributed-profile-focus, after disposal and packaged server PASS.
 Controller3730697 gone; Windows not launched. Parent original PNG review shows

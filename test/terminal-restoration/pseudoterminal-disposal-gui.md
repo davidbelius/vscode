@@ -12,7 +12,7 @@ The fixture deliberately does not clear VS Code-owned subscriptions in close():
 VS Code must dispose its own listeners when it closes the terminal. Fixture
 deactivation clears retained test state only after observations are finished.
 
-## Prescribed native GUI sequence (not yet executed)
+## Prescribed native GUI sequence
 
 1. Install only the pinned fixture in an isolated local/remote extension host.
 2. Via Command Palette, select Regression: Create Disposal Terminal.
@@ -30,7 +30,8 @@ only. Preserve both report editors, original screenshots and extension identity.
 Expected raw-Stable defect: closed terminal retains subscriptions; do not accept
 an absent/unactivated fixture, empty report, or destroyed extension host as GREEN.
 Qualify raw Insiders first, then unchanged raw Stable RED and the independent
-upstream Stable backport, in both enabled lanes. No GUI pass is claimed yet.
+upstream Stable backport, in both enabled lanes. Verified Insiders GUI results
+are recorded below; Stable GUI qualification remains pending.
 
 The existing f7de0d02fd control packages retain raw1512d0c4 production sources;
 their only source differences are test files and documentation. They may be
@@ -50,8 +51,8 @@ terminalClosed=true, liveTerminal=false and all four listener counts0.
 Original PNG SHA256 c1b551deda45e31f571bd42c33a9be34c78b6b35cf1c9107c84248410a707244.
 The fixture's open-positive controls also passed. No Terminal Sessions loaded.
 Evidence: `evidence/disposal-insiders-local-20260913-r1/`.
-Windows qualification remains in progress; raw Stable and independent backport
-GUI checks and full integration acceptance are not implied by this local pass.
+Raw Stable and independent backport GUI checks and full integration acceptance
+are not implied by this local pass.
 
 Windows run `disposal-insiders-windows-20260913-r1` passed11:34:08;
 controller3726149 absent11:34:22. Parent reviewed matching f7de client/server,
