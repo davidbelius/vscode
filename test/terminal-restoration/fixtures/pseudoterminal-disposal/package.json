@@ -1,0 +1,15 @@
+{
+	"name": "pseudoterminal-disposal",
+	"displayName": "Pseudoterminal Disposal Regression Fixture",
+	"publisher": "vscode-regression-test",
+	"version": "0.0.1",
+	"engines": { "vscode": "^1.100.0" },
+	"main": "./extension.js",
+	"extensionKind": ["workspace"],
+	"contributes": {
+		"commands": [
+			{ "command": "disposalRegression.create", "title": "Regression: Create Disposal Terminal" },
+			{ "command": "disposalRegression.report", "title": "Regression: Show Disposal Report" }
+		]
+	}
+}
