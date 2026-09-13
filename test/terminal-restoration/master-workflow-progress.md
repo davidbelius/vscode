@@ -1,5 +1,21 @@
 # Active master-workflow checkpoint — 2026-09-06
 
+2026-09-13 15:35 UTC: Windows fixedsource preparation Ready/result0 at15:34:36,
+source-ready15:34:20,10389corefiles; parent reviewed c107/84bfa29 archive and
+changed-file hash. Original logs/receipts preserved. NoWindowsbuild yet.
+TERRA046 owns matchingLinuxserver plan/build
+`/home/vscode-patch-agent/build-stable-disposal-fixed-server-20260913-r1`,
+sourcefixed/src,taskvscode-reh-linux-x64,4096heap. Only passingplanallowsbuild.
+Correct account memory sampling required every60s. Inspectactualcontroller.
+Next installverifiedprivatec107server, Windowscorebuild/config/GUI; remaining
+combinedStable/full35both/freestyle/personalhandoff unchanged.
+
+2026-09-13 15:33 UTC: fixed Windows cache copy Ready/result0 observed15:31:54;
+parent reviewed original263390files/zero-failure transcript (ended15:31:26).
+TERRA045 now owns `VSCodeRestoration-Prepare-StableDisposalFixed-20260913-r1`
+with pinned archive84bfa29e… and c107 source. NoWindows/serverbuild yet.
+Require actualterminal+source-ready/staged-core/original logs before build.
+
 2026-09-13 15:27 UTC: TERRA044 Windowscopy confirmed Running; log at
 `C:/Users/agentuser.DESKTOP-V977O7C/AppData/Local/vscode-stable-disposal-fixed/cache-copy.log`.
 Precheck59.0GB Windows free,229.7GB Arch free. Parent cache advice completed:
