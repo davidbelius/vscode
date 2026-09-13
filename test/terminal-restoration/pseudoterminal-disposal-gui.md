@@ -120,3 +120,25 @@ PNG SHA256:71e1d8a93cdaa4a5523fc447a27a1f5d9c28c4cfc0b04cf16a970fcc5d851fad.
 Evidence: `evidence/disposal-stable-local-fixed-20260913-r1/`.
 No Terminal Sessions, retry or assertion change. The fixed Windows RemoteSSH
 gate remains pending; local success does not substitute for it.
+
+## Independent Stable Windows Remote SSH GUI GREEN — September13,16:10 UTC
+
+Matching client/server c107dba2e6cd7f1204941df141dd28bf0c0b81c7, Stable1.135.0,
+passed preflight, Windows snapshot, own smoke and both native disposal cycles
+in `disposal-stable-windows-fixed-20260913-r1`. Controller4029013/start77919301
+terminated16:10:26UTC after211.3s. Focused status passed; acceptance_passed=false
+is intentional because the dispatcher reserves that flag for full matrices.
+This is focused acceptance, not full-release acceptance.
+
+Parent inspected the2734×1728 second-closed original PNG and JSON: both probes
+have closeCalls1/terminalClosedtrue/liveTerminalfalse and all four subscriptions0.
+Visible report region approximatelyx830–1760,y145–400 agrees with JSON.
+PNG SHA256:4f879f488c39a7da6b0f56d1feb7f4be008dffd9dfd0aac0f5eeee6d5cbdf072.
+Evidence: `evidence/disposal-stable-windows-fixed-20260913-r1/`.
+Preflight client product77e1a8f1… and server21378cc9… confirm matching c107;
+signing self-test passed. Worker verified controller absence and collected
+original logs and GUI evidence without retries or assertion changes.
+
+Both independent Stable fixed GUI lanes now pass against their raw RED controls.
+No new product issue was observed. This completes this backport's focused gate;
+the combined Stable source/build/full35 matrices and fresh freestyle remain.

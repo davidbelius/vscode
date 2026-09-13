@@ -1,5 +1,22 @@
 # Active master-workflow checkpoint — 2026-09-06
 
+2026-09-13 16:16 UTC latest: independent Stable fixedWindowsGUI PASS16:10:26,
+parent verified original2734×1728 PNG4f879f48…/JSON: bothclosures/all4listeners0.
+Matchingc107client/server; healthy preflight/smoke; focusednotfullacceptance.
+TERRA050 complete, controller4029013 absent; noassignedjoblive.
+
+Created canonical branch `stable/integration-terminal-restoration-disposal-current`
+in `/home/dev/vscode-stable-disposal-integration-work`, runtime
+63bb58a8cd6ee2fe607d3b282a523fb296f7390d. Base50fa plus independentprofile2600,
+resizea223 andupstreamdisposal6ea(runtimec107). Resolved onlyimportunions and
+sharedcreationcallback to exacttestedInsidersform; independentbranchesunchanged.
+See `stable-disposal-integration-20260913.md`.
+NEXT: stage exactcombinedsource using qualifiedinactiveStablecache, runsource
+compile/layers/regressions, builddesktop/server/Windows, full35local+Windows,
+freshWindowsfreestyle, thenpersonalhandoff. No combinedStablevalidation yet.
+Prescribedrunner `/root/terra_fixed_windows_monitor` Terra medium; oldworker
+retiredfrommonitoring. Archlast227GBfree,Windows47GB; remeasureandbudgetcopies.
+
 2026-09-13 16:07 UTC: fixed Windows packagequalification PASS16:05:26,
 parent reviewed c107/1.135/workbencha58a05f1… unchanged/product77e1a8f1….
 TERRA050 `/root/terra_fixed_windows_monitor` owns one focusedWindowsGUIrun
