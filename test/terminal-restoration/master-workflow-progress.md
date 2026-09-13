@@ -1,5 +1,18 @@
 # Active master-workflow checkpoint — 2026-09-06
 
+2026-09-13 14:38 UTC latest: TERRA035 raw Stable server package PASS14:23:08,
+207.2s; controller3935616 exited. Parent installed matching2e3cb7 server in
+`/home/vscode-patch-agent/.vscode-server-oss-stable-disposal-red/.vscode-server/bin/2e3cb7a02770a66c47af9a9b1d67fbd4b6025461`,
+verified version and byte-identical server-main/ptyHostMain. Existing server untouched.
+TERRA036 Windows cache copy terminal Ready/result0 observed14:33:32; original
+transcript reports263390files/7.757GiB and completion14:32:58. No build yet.
+TERRA037 owns pinned source-preparation task
+`VSCodeRestoration-Prepare-StableDisposalRed-20260913-r1` (inspect actual state).
+Archive6d10e427043bdf3a4b814bbda0fbc7a4e0bf7e0f3144804188e6d02505072c15
+is canonical raw Stable regression2e3cb7, not integrated fixes. No personal update.
+Next Windows core build/qualification/raw GUI RED, independent fixed GUI both
+lanes, combined Stable/full matrices, fresh Windows freestyle and personal handoff.
+
 2026-09-13 14:19 UTC latest: raw Stable local disposal GUI RED established,
 healthy smoke then closed-report failure14:16:08/run14:16:09, controller3930249
 exited. Parent originalPNG/report shows terminal closed but all4listeners1;
