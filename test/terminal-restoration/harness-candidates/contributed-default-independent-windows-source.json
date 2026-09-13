@@ -1,7 +1,7 @@
 {
   "rootName": "vscode-contributed-default-independent",
   "cacheRootName": "vscode-contributed-profile-focus-upstream",
-  "copyTask": "VSCodeRestoration-Prepare-77f331-20260913-r1",
+  "copyTask": "VSCodeRestoration-Copy-ContributedDefault-20260913-r1",
   "commit": "77f331e9d7afeb4fef04111d096603fbf490f3bd",
   "cacheCommit": "f7de0d02fdfb66cf37722476a2cbfc97a4c4ff3a",
   "archiveName": "vscode-contributed-default-independent-windows.tar.gz",

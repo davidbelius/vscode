@@ -1,0 +1,23 @@
+{
+  "script": "C:/Users/agentuser.DESKTOP-V977O7C/Downloads/start-windows-build-task.ps1",
+  "sha256": "47345f78aead2c2e4150502f1fb5ac499dd48692196bbd43a445e99ea08dd8b1",
+  "dependencies": [
+    {
+      "path": "C:/Users/agentuser.DESKTOP-V977O7C/AppData/Local/vscode-contributed-default-independent/build-windows-client.ps1",
+      "sha256": "5a7b61490a3559e46fe7742fc5e701084bc25adb6dd487e100081c625bb8e27d"
+    }
+  ],
+  "parameters": {
+    "TaskName": "VSCodeRestoration-Build-ContributedDefault-20260913-r1",
+    "Script": "C:/Users/agentuser.DESKTOP-V977O7C/AppData/Local/vscode-contributed-default-independent/build-windows-client.ps1",
+    "Log": "C:/Users/agentuser.DESKTOP-V977O7C/AppData/Local/vscode-contributed-default-independent/build-task.log",
+    "Parameters": {
+      "SourceCommit": "77f331e9d7afeb4fef04111d096603fbf490f3bd",
+      "RootName": "vscode-contributed-default-independent",
+      "ArchiveName": "vscode-contributed-default-independent-windows.tar.gz",
+      "Quality": "insider",
+      "Resume": true,
+      "RebuildCoreOnly": true
+    }
+  }
+}
