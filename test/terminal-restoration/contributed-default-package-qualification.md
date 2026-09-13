@@ -80,3 +80,12 @@ TERRA082 owns VSCodeRestoration-Build-ContributedDefault-20260913-r1, launched
 once22:02:14UTC with qualified builder5a7b6149 and Resume/RebuildCoreOnly.
 WindowsC26.46GBfree and about9millionKiB available RAM before launch; remaining
 8GiB disk budget plus10GiB margin fits. No package configuration or GUI yet.
+
+22:12UTC source review: the running bundle's missing-HEAD warning is consistent
+with `build/lib/date.ts:getGitCommitDate`, called by the bundle entry point.
+It runs `git log -1 --format=%cI HEAD` and catches failure, returning the current
+ISO timestamp. The staged archive has `git init` but no synthetic commit.
+Package revision is independently supplied through `BUILD_SOURCEVERSION=77f331e`
+(the full forty-character commit above); `getVersion.ts` uses that value.
+Do not restart this live build for the optional date lookup. Final task exit,
+original build receipt and packaged revision still require verification.
