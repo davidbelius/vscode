@@ -68,7 +68,15 @@ The complete8177-file evidence tree is retained under
 `evidence/integration-disposal-stable-local-full-20260913-r1`.
 Cases without screenshots were not claimed manually image-inspected; their
 GUI/topology/session assertions passed separately. No product/harness scenario
-failure occurred in this run. Windows focused3 is now running under TERRA061.
+failure occurred in this run. Windows focused3 passed18:06:31UTC under TERRA061.
+Parent reviewed the original full-resolution profile/disposal screenshots and
+observations: third profile selected and focused, complete shell prompt, both
+disposed terminals closed once with all four listeners zero; cursor44→44.
+Preflight confirms63bb desktop/server and Terminal Sessions not required.
+Complete1070-file originals are retained at
+`evidence/integration-disposal-stable-windows-focused-20260913-r1`.
+TERRA062 now owns full Windows35, controller4175505, fresh run
+`integration-disposal-stable-windows-full-20260913-r1`; no retries.
 
-Pending: Windows focused integration checks and full35 matrix, fresh Windows
+Pending: Windows full35 matrix, fresh Windows
 freestyle, and only then the exact personal-upgrade/launcher/rollback handoff.

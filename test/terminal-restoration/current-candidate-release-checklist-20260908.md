@@ -7,7 +7,7 @@ current runs.
 
 ## Pinned inputs
 
-September13 16:54UTC current checkpoint (supersedes the historical candidate
+September13 18:17UTC current checkpoint (supersedes the historical candidate
 paragraphs below): Insiders runtimee2db3a2bc771fab9264e42e8dac669369c65b6fb
 passed expanded35-check full matrices in both enabled lanes; see
 `insiders-expanded-matrix-acceptance-20260913.md`. Independent Stable profile,
@@ -16,9 +16,11 @@ The current combined Stable runtime is
 `63bb58a8cd6ee2fe607d3b282a523fb296f7390d`, branch
 `stable/integration-terminal-restoration-disposal-current`.
 Its source gate and Linux desktop/server packages now pass; a fresh matching
-server with the pinned native-first0.22.2 extension is installed. Windows source
-staging passed and its package build is running. Combined Stable focused/full
-GUI gates, fresh Windows freestyle and exact personal handoff remain pending.
+server with the pinned native-first0.22.2 extension is installed. Windows source,
+package and compatibility qualification passed. Both combined focused GUI lanes
+and full local35 passed with parent review of original evidence. Full Windows35
+is running under TERRA062; fresh Windows freestyle and exact personal handoff
+remain pending. Neither a focused pass nor a running matrix is full acceptance.
 See `stable-disposal-integration-20260913.md` and `master-workflow-progress.md`.
 The historical personal installers below still do not install this candidate.
 
