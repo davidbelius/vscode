@@ -1,5 +1,14 @@
 # Active master-workflow checkpoint — 2026-09-06
 
+2026-09-13 18:43 UTC: after062's second premature final, parent directly
+verified same controller4175505/start78683636 and child4180403/start78700719
+alive18:42:38 at native-post-revival-move. Ownership transferred to064
+(`terra_handoff_manifest_tests`), explicitly accepted, and062 told not to poll.
+064 revalidated same identities18:43:08 at native-drag-location-race;
+Arch209.91GBfree/cgroup5.41of10.74GB, Windows35.96GBfree. No GUI restart,
+test retry, product failure or fresh matrix occurred. Preserve these two
+monitoring-turn lapses separately from scenario/harness failure accounting.
+
 2026-09-13 18:39 UTC: TERRA062 reported controller4175505/child4180403
 alive at native-buffer-revival-editor-title, but sent a premature final instead
 of retaining its monitoring turn. Parent immediately reactivated the same worker
