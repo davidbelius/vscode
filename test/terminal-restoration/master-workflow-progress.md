@@ -1,5 +1,14 @@
 # Active master-workflow checkpoint — 2026-09-06
 
+2026-09-13 19:58 UTC: same parent-owned freestyle operator live. Persistent
+editor a and panel b - panel survive native Reload and full close/reopen with
+exact tmux identities/one client each. Two observations now need diagnosis:
+initial `t` missing from one shell command despite VS Code logging its send,
+and ordinary bash panel terminal absent after full close/reopen despite enabled
+persistence. Original screenshots, operator receipts and Windows logs retained;
+see stable-freestyle-20260913.md. No freestyle/handoff acceptance, no new fix,
+no proven harness repair. Do not count either as a diagnosed product defect yet.
+
 2026-09-13 19:35 UTC: parent owns fresh freestyle controller71812,
 `/home/vscode-patch-agent/stable-disposal-freestyle-windows-20260913-r1`.
 Same e617 manifest/63bb/TS0.22.2; own preflight started, smoke before operator

@@ -79,6 +79,15 @@ mock_driver() {
         self.assertEqual([e for e in events if e.startswith('click:')], ['click:30,40'])
         self.assertNotIn('key:enter', events)
 
+    def test_opening_palette_does_not_send_escape_into_focused_shell(self):
+        result, events = self.run_case('exact', 'Terminal: Rename...')
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        # A bare Escape enters Readline's Meta prefix. After the palette closes,
+        # the next typed character can become an editing command (ESC-t) rather
+        # than terminal input. Open the palette without touching shell input.
+        self.assertNotIn('key:escape', events)
+        self.assertEqual(events[0], 'key:ctrl+shift+p')
+
     def test_missing_prefix_duplicate_and_transport_never_activate(self):
         for case in ('prefix', 'duplicate', 'transport', 'malformed'):
             with self.subTest(case=case):
