@@ -1,5 +1,19 @@
 # Active master-workflow checkpoint — 2026-09-06
 
+2026-09-13 15:00 UTC: raw Windows Stable package qualified14:58:04, parent
+reviewed exact commit2e3cb7/version1.135.0 and unchanged payload hash receipt.
+TERRA040 owns focused Windows→SSH GUI control
+`/home/vscode-patch-agent/disposal-stable-windows-red-20260913-r1` with matching
+private raw server and minimal317a fixture. ExpectedRED is four subscriptions
+retained AFTER successful native closure, not setup/smoke failure. No TS in case.
+Inspect live controller; do not restart from quiet logs. No other build/matrix.
+Fixedc107 GUI controls, combined Stable/full gates/freestyle/handoff remain.
+
+2026-09-13 14:55 UTC: Windows raw-control build task reached Ready/result0
+at14:55:10; package task finished14:54:56. TERRA038 collecting original logs,
+build-ready and actual product identities before parent acceptance. The known
+archive Git HEAD stderr did not fail the build. No GUI/configuration yet.
+
 2026-09-13 14:41 UTC latest: TERRA037 source preparation terminal0 at14:38:27,
 source-ready14:38:23. Parent reviewed exact2e3cb7/archive/eight changed-file
 hashes and10389corefile receipt. Core backup is recoverable under new root.
