@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "release": "insider",
+  "commit": "e2db3a2bc771fab9264e42e8dac669369c65b6fb",
+  "source_repository": "/home/vscode-patch-agent/src/vscode-terminal-editor-fix",
+  "required_commits": [
+    "1512d0c4bf14ee644cf3e8617930beae20999e00",
+    "f884968bbeeffc1c7bc850ff14c5b2d1a0393ce7",
+    "8241f4027d6d00e2f5b7886b8276c24d9fe9160d",
+    "966d68056426fd743750419c9b876f13e4422486",
+    "bea1e03ff38b1e09c1869432e83aac9bdc0a88b2"
+  ],
+  "node": "/home/vscode-patch-agent/.local/toolchains/node-v24.18.0-linux-x64/bin/node",
+  "extension_vsix": "/home/vscode-patch-agent/terminal-sessions-native-first-0.22.2.vsix",
+  "extension_sha256": "9e3cdfe008350a9b8c3e00243016a3fa7382a2cfb815ba01aeb5a576e0883b0c",
+  "contributed_profile_fixture": {
+    "vsix": "/home/vscode-patch-agent/contributed-profile-focus-0.0.1.vsix",
+    "sha256": "cd64925f582d525edef5b36988487550753af03b16aeff92a545405bdfaeadba"
+  },
+  "server_probe": {
+    "root": "/home/vscode-patch-agent/.vscode-server-oss-terminal-tab-list-integration/.vscode-server-oss/bin/e2db3a2bc771fab9264e42e8dac669369c65b6fb",
+    "transport_source_repository": "/home/vscode-patch-agent/src/vscode-restored-terminal-relaunch-test/src"
+  },
+  "lanes": {
+    "local": {
+      "client": "/home/vscode-patch-agent/src/vscode-restored-terminal-relaunch-test/VSCode-linux-x64/code-oss",
+      "launcher": "/home/vscode-patch-agent/src/vscode-restored-terminal-relaunch-test/VSCode-linux-x64/bin/code-oss",
+      "x11_python": "/home/vscode-patch-agent/vscode-stress-tools/bin/python",
+      "display": ":2",
+      "xauthority": "/home/vscode-patch-agent/.Xauthority",
+      "window_title": "Visual Studio Code"
+    },
+    "windows-remote": {
+      "host": "agentuser@10.73.42.138",
+      "key": "/home/vscode-patch-agent/.ssh/vscode-windows-current",
+      "python": "C:/Users/agentuser.DESKTOP-V977O7C/AppData/Local/vscode-terminal-restoration-insiders-test/tools/python-3.13.7-embed-amd64/python.exe",
+      "state_root": "C:/Users/agentuser.DESKTOP-V977O7C/AppData/Local/vscode-terminal-restoration-insiders-test",
+      "app": "C:/Users/agentuser.DESKTOP-V977O7C/AppData/Local/vscode-terminal-tab-list-integration/VSCode-win32-x64/Code - OSS.exe",
+      "staging_root": "C:/Users/agentuser.DESKTOP-V977O7C/Downloads/restoration-harness-runs",
+      "server_install_root": "/home/vscode-patch-agent/.vscode-server-oss-terminal-tab-list-integration",
+      "server_data_dir": "/home/vscode-patch-agent/.vscode-server-oss-terminal-tab-list-integration/.vscode-server-oss",
+      "remote_extensions": "/home/vscode-patch-agent/vscode-insiders-remote-probe21/extensions"
+    }
+  },
+  "disposal_fixture": {
+    "vsix": "/home/vscode-patch-agent/pseudoterminal-disposal-0.0.1.vsix",
+    "sha256": "317a96946966164488e87255238e93808f9d50832ab05f7010c6563ae2912f82"
+  }
+}

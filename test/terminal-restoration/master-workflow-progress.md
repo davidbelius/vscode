@@ -1,5 +1,25 @@
 # Active master-workflow checkpoint — 2026-09-06
 
+2026-09-13 11:35 UTC latest: parent accepted both raw-production Insiders GUI
+disposal results, matching f7de client/server, fixture317a and original closed
+report screenshots. TERRA-025 now owns fixture self-test then full35-check
+e2db integration local and Windows sequentially. Fresh roots:
+`integration-disposal-insiders-local-20260913-r1` and
+`integration-disposal-insiders-windows-20260913-r1`. Resource budget10GB plus
+floor100GB and10GiB margin; monitor60s. No other heavy work or GUI controller.
+Stop/report unexpectedfailure; no retries or edits by worker. Remaining Stable
+raw/fixed disposal GUI, combined Stable source/build/full matrices, fresh
+Windows freestyle and exact personal handoff remain required.
+
+2026-09-13 11:32 UTC gate clarification: after disposal raw-production Insiders
+GUI passes both enabled lanes, rerun complete Insiders e2db integration with
+the new disposal case (35 checks including cursor), local then Windows.
+Prepared manifest `insiders-integration-with-disposal-gui.json` adds only the
+pinned fixture to the existing e2db candidate. This gate precedes remaining
+Stable GUI/backport integration work; previous34-case passes are historical.
+TERRA-024 Windows controller3726149 was verified live11:31:54, prerequisite
+smoke advancing. Local passed; worker retains ownership until terminal.
+
 2026-09-13 11:27 UTC latest: disposal GUI scenario now wired through native
 commands/trash button and compact visible reports. TERRA-023 passed runtime107,
 4 positive/6 negative report controls, profile controls and syntax, packaged
