@@ -1,6 +1,6 @@
 # Vibe-coded integration of apparent VS Code terminal-restoration fixes
 
-Candidate only; no full Stable acceptance or personal handoff yet.
+Both enabled full Stable matrices passed; freestyle/personal handoff still pending.
 
 Canonical branch `stable/integration-terminal-restoration-disposal-current`
 starts from previously matrix-tested Stable50faeb0d141850041688e5fc8f8f97bc05938517.
@@ -78,5 +78,8 @@ Complete1070-file originals are retained at
 TERRA062 now owns full Windows35, controller4175505, fresh run
 `integration-disposal-stable-windows-full-20260913-r1`; no retries.
 
-Pending: Windows full35 matrix, fresh Windows
-freestyle, and only then the exact personal-upgrade/launcher/rollback handoff.
+Windows full35 passed19:29:19UTC in4501.1seconds. Parent reviewed original
+case pairs, cursor, identities, final screenshots and checksum-complete evidence;
+see `stable-expanded-matrix-acceptance-20260913.md`, including monitoring lapses
+and corrected collection counts/times. Pending: fresh Windows freestyle, and
+only then the exact personal-upgrade/launcher/rollback handoff.
