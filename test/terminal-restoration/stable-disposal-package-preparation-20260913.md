@@ -76,3 +76,22 @@ the inactive new source and explicitly validated donor dependency caches:
 no global cache dropped, and no memory limit raised. TERRA033 reassesses the
 same4096MiB plan after this material state change; only a passing plan may
 lead to build-stable-disposal-red-linux-20260913-r1. No staging retry.
+
+## September13 Windows preparation —14:41 UTC
+
+Raw Linux desktop and matching server packages passed at14:12:36 and14:23:08.
+The local GUI control reproduced the expected four-listener retention after
+native closure. The parent installed the raw2e3 server in its own private
+`.vscode-server-oss-stable-disposal-red` root and compared server-main and
+ptyHostMain bytes to the source package. No active/personal server was replaced.
+
+Windows cache copy task finished14:32:58, Ready/result0 observed14:33:32.
+Source preparation then finished14:38:23, Ready/result0 observed14:38:27.
+Its canonical archive SHA is6d10e427043bdf3a4b814bbda0fbc7a4e0bf7e0f3144804188e6d02505072c15;
+10389 core files were validated, with the prior core recoverably retained in
+the new root's `core-backups/260074367b8bc1adbe79d6ca9c65cc39a527f17f`.
+Parent reviewed both receipt files under
+`evidence/stable-disposal-red-prepare-20260913-r1/` and rechecked the empty
+canonical diff for build, extension, remote, root manifest/lock/metadata inputs.
+This permits the existing core-only rebuild path; it does not imply GUI success.
+TERRA038 owns the separately pinned Windows core build, with no concurrent matrix.

@@ -1,5 +1,14 @@
 # Active master-workflow checkpoint — 2026-09-06
 
+2026-09-13 14:41 UTC latest: TERRA037 source preparation terminal0 at14:38:27,
+source-ready14:38:23. Parent reviewed exact2e3cb7/archive/eight changed-file
+hashes and10389corefile receipt. Core backup is recoverable under new root.
+TERRA038 owns one Windows core-build task
+`VSCodeRestoration-Build-StableDisposalRed-20260913-r1`; inspect real state.
+Builder Resume/RebuildCoreOnly authorized after canonical comparison confirms
+unchanged build/extensions/dependencies/root metadata. No GUI/package acceptance
+yet. Preserve original task/transcript outputs, not only synthetic Git identity.
+
 2026-09-13 14:38 UTC latest: TERRA035 raw Stable server package PASS14:23:08,
 207.2s; controller3935616 exited. Parent installed matching2e3cb7 server in
 `/home/vscode-patch-agent/.vscode-server-oss-stable-disposal-red/.vscode-server/bin/2e3cb7a02770a66c47af9a9b1d67fbd4b6025461`,
