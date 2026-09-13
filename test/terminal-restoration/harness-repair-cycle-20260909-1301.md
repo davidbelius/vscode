@@ -2,9 +2,16 @@
 
 Subsystems: maintenance transport/dispatch; prescribed-runner handoff.
 
-Status: OPEN. No product GUI run is active. The independent Stable2600 builds
-and local profile-focus GUI evidence remain valid; Windows configuration and
-its focused run have not executed.
+Status: QUALIFIED September 13, 10:32 UTC. TERRA-014's six real Windows
+dispatch controls passed; TERRA-015's one-time configuration and Windows GUI
+smoke passed, completing the missing counterpart to the retained local smoke.
+Parent reviewed preflight, actual logs/status and original final PNG
+0a1deff9f039f8ba8e5de6524c449ce524cf82284e35cc723355abb77e939c15.
+Windows verified four reloads, four native closes, three reopens and cleanup.
+Evidence: `evidence/h031-i017-windows-smoke-20260913-r1/` and
+`evidence/h031-i017-windows-dispatch-20260913-r1/`. No new unexpected failure.
+The independent Stable2600 focused product check is the next pending gate;
+these harness passes do not accept that product gate.
 
 Two delegated setup/observation failures exposed callers still constructing
 nested shell/Python/PowerShell source despite the earlier quoting repairs:

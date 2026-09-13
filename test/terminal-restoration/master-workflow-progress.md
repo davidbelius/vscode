@@ -1,6 +1,31 @@
 # Active master-workflow checkpoint — 2026-09-06
 
+2026-09-13 10:33 UTC latest: H-031 and comprehensive I-017 qualified after
+parent read of original Windows dispatch, GUI smoke, cleanup and screenshot
+evidence. No unexpected operational failure in these recovery runs. TERRA-016
+now owns independent Stable2600 Windows native profile-focus regression,
+controller3697752, root `stable-profile-independent-focused-windows-20260913-r1`
+on Arch. Do not duplicate its monitoring. Arch free259GB; LinuxRemote remains
+user-disabled. Remaining upstream-disposal GUI qualification, combined Stable
+gates, fresh Windows freestyle and exact personal handoff remain required.
+
+2026-09-13 10:21 UTC: Windows recovery verified, host DESKTOP-V977O7C,
+interactive Explorer session 1, no running scoped build tasks or Code/Node
+processes. ArchSurface has 259,359,281,152 bytes available; Windows C: has
+69,890,273,280 bytes. Resume H-031/I-017 real transport qualification under
+TERRA-014 before GUI smoke/configuration and outstanding product gates.
+Six retained literal/dependency controls are assigned, with original request
+pins. No gate is waived or historical counter reset. Firmware now boots
+Windows first; the accidentally omitted original PXE entry has been restored.
+
 ## Current outermost loop — automatic harness improvement (2026-09-07)
+
+2026-09-13 10:27 UTC: TERRA-014's six actual Windows boundary checks passed
+with three expected refusals and no unexpected failure. TERRA-015 configured
+the retained Stable2600 package at 10:25:09 UTC; Windows GUI smoke controller
+3693449 is live on Arch, root `h031-i017-windows-smoke-20260913-r1`.
+The assigned Terra worker owns monitoring/cleanup. Do not duplicate or restart
+this controller on quiet output. H-031/I-017 and product gates remain pending.
 
 2026-09-09 14:02UTC: goal resumed with the user-approved connectivity wait
 loop. Actual timer `vscode-windows-connectivity.timer` is active/waiting on

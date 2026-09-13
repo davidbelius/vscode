@@ -1,6 +1,26 @@
 # Comprehensive harness improvement I-017 — September 9, 13:26 UTC
 
-Status: OPEN; no qualification or counter reset claimed.
+Status: QUALIFIED September 13, 10:32 UTC. Retained Docker/Arch boundary and
+local GUI evidence plus TERRA-014's actual Windows literal/dependency/refusal
+controls and TERRA-015's Windows GUI smoke complete the audited scope.
+Parent reviewed raw output, configured payload identities, matching server,
+four-reload/four-close/three-reopen log, terminal controller status and original
+final PNG (SHA256 0a1deff9f039f8ba8e5de6524c449ce524cf82284e35cc723355abb77e939c15).
+Evidence: `evidence/h031-i017-windows-smoke-20260913-r1/`.
+Reset the comprehensive improvement counter and audited staging/dispatch/
+handoff subsystem counters at qualification, preserving all historical failures
+and independent rolling REPAIR accounting. Operational post-change sample is
+one configuration and one Windows smoke without unexpected failures; no claim
+of a statistically established failure-rate improvement is made.
+
+September 13 recovery: TERRA-014 ran all six real Windows dispatch controls
+once, completing at 10:22 UTC. Three literal/nested/dependency success controls
+returned 0; the wrong-helper, missing-dependency and wrong-dependency controls
+each returned 2 with the intended guard message. Parent reviewed the original
+combined output. No unexpected failure; evidence is in
+`evidence/h031-i017-windows-dispatch-20260913-r1/dispatch-receipts.txt`.
+TERRA-015 now owns one-time retained Stable2600 configuration and a fresh
+Windows GUI smoke. Qualification and counter reset still await that evidence.
 
 September 9 qualification checkpoints:
 
