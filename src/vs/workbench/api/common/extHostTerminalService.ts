@@ -96,6 +96,8 @@ export class ExtHostTerminal extends Disposable {
 	shellIntegration: vscode.TerminalShellIntegration | undefined;
 
 	public isOpen: boolean = false;
+	/** Main-thread creation acknowledgement, including the authoritative terminal instance id. */
+	public creationPromise: Promise<number> | undefined;
 
 	readonly value: vscode.Terminal;
 
@@ -174,7 +176,7 @@ export class ExtHostTerminal extends Disposable {
 	public async create(
 		options: vscode.TerminalOptions,
 		internalOptions?: ITerminalInternalOptions,
-	): Promise<void> {
+	): Promise<number> {
 		if (typeof this._id !== 'string') {
 			throw new Error('Terminal has already been created');
 		}
@@ -199,6 +201,11 @@ export class ExtHostTerminal extends Disposable {
 			shellIntegrationNonce: options.shellIntegrationNonce ?? undefined,
 			titleTemplate: options.titleTemplate ?? undefined,
 		});
+		// The open notification precedes the creation RPC acknowledgement.
+		if (typeof this._id === 'string') {
+			throw new Error('Terminal creation failed');
+		}
+		return this._id;
 	}
 
 
@@ -519,9 +526,11 @@ export abstract class BaseExtHostTerminalService extends Disposable implements I
 	public createExtensionTerminal(options: vscode.ExtensionTerminalOptions, internalOptions?: ITerminalInternalOptions): vscode.Terminal {
 		const terminal = new ExtHostTerminal(this._proxy, generateUuid(), options, options.name);
 		const p = new ExtHostPseudoterminal(options.pty);
-		terminal.createExtensionTerminal(options.location, internalOptions, this._serializeParentTerminal(options, internalOptions).resolvedExtHostIdentifier, asTerminalIcon(options.iconPath), asTerminalColor(options.color), options.shellIntegrationNonce, options.titleTemplate).then(id => {
-			const disposable = this._setupExtHostProcessListeners(id, p);
-			this._terminalProcessDisposables[id] = disposable;
+		terminal.creationPromise = terminal.createExtensionTerminal(options.location, internalOptions, this._serializeParentTerminal(options, internalOptions).resolvedExtHostIdentifier, asTerminalIcon(options.iconPath), asTerminalColor(options.color), options.shellIntegrationNonce, options.titleTemplate).then(id => {
+			if (this.getTerminalById(id)) {
+				this._terminalProcessDisposables[id] = this._setupExtHostProcessListeners(id, p);
+			}
+			return id;
 		});
 		this._terminals.push(terminal);
 		return terminal.value;
@@ -855,7 +864,7 @@ export abstract class BaseExtHostTerminalService extends Disposable implements I
 		return result;
 	}
 
-	public async $createContributedProfileTerminal(id: string, options: ICreateContributedTerminalProfileOptions): Promise<void> {
+	public async $createContributedProfileTerminal(id: string, options: ICreateContributedTerminalProfileOptions): Promise<number | undefined> {
 		const token = new CancellationTokenSource().token;
 		const profileProviderData = this._profileProviders.get(id);
 		if (!profileProviderData) {
@@ -888,11 +897,16 @@ export abstract class BaseExtHostTerminalService extends Disposable implements I
 			? { ...profile.options, titleTemplate: options.titleTemplate }
 			: profile.options;
 
-		if (hasKey(profileOptions, { pty: true })) {
-			this.createExtensionTerminal(profileOptions, options);
-			return;
+		const terminal = hasKey(profileOptions, { pty: true })
+			? this.createExtensionTerminal(profileOptions, options)
+			: this.createTerminalFromOptions(profileOptions, options);
+		const extHostTerminal = this._terminals.find(candidate => candidate.value === terminal);
+		if (!extHostTerminal?.creationPromise) {
+			throw new Error('Terminal creation was not started');
 		}
-		this.createTerminalFromOptions(profileOptions, options);
+		// The public createTerminal API stays synchronous, but the profile caller
+		// must await its own instance before selecting it, including over Remote SSH.
+		return extHostTerminal.creationPromise;
 	}
 
 	public registerLinkProvider(provider: vscode.TerminalLinkProvider): vscode.Disposable {
@@ -1308,7 +1322,7 @@ export class WorkerExtHostTerminalService extends BaseExtHostTerminalService {
 		}
 		const terminal = new ExtHostTerminal(this._proxy, generateUuid(), options, options.name);
 		this._terminals.push(terminal);
-		terminal.create(options, this._serializeParentTerminal(options, internalOptions));
+		terminal.creationPromise = terminal.create(options, this._serializeParentTerminal(options, internalOptions));
 		return terminal.value;
 	}
 }

@@ -266,11 +266,12 @@ export class AgentHostTerminalService extends Disposable implements IAgentHostTe
 					return;
 				}
 
-				await this.createTerminal(connection, {
+				const terminal = await this.createTerminal(connection, {
 					name: localize('agentHostTerminal.profileName', "Agent Host ({0})", displayName),
 					cwd: options.cwd ? (typeof options.cwd === 'string' ? URI.file(options.cwd) : options.cwd) : this._defaultCwd,
 					location: options.location,
 				});
+				return terminal.instanceId;
 			},
 		};
 
