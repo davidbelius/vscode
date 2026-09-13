@@ -1,5 +1,21 @@
 # Active master-workflow checkpoint — 2026-09-06
 
+2026-09-13 16:50 UTC: parent accepted055 originalReady0/UTF16copylog.
+TERRA056 owns cleanWindows sourceprep task
+`VSCodeRestoration-Prepare-StableDisposalIntegration-20260913-r1`, pinned
+prepare request SHA996e1edc093a94b31d1f8bb40361793346294425abca2ac5dfd347a3f90f29ae;
+querySHA2c2ef20ed4d7d66a128cc8e353e35c5dc8b6d8f89b598c1364a4f0661c3f5817.
+No Windowsbuild yet. Next reviewcoreinventory/source-ready, dispatchWindowsbuild
+faaa449d28428b51a0bdacb157edbf9e9fe3d63b6c853e8979e35c24865998aa
+withfreshresources. MatchingLinuxdesktop/server alreadyaccepted, GUI pending.
+
+2026-09-13 16:49 UTC: Windowscachecopy Ready0 observed16:48:45,
+263390files/7.757g/0failures. TERRA055 collecting originals; next056 sourceprep
+request ready. Windows38,433,406,976bytesfree, Arch213.5GB. Fresh remote TS
+installation codehashc778f1c1… matches pinnedVSIX. Installer setup/verification
+and pre-invocation-pin deviation documented in
+`evidence/stable-disposal-integration-server-install-20260913.md`.
+
 2026-09-13 16:44 UTC: combined server package PASS16:41:26. Parent installed
 fresh matching63bb at
 `/home/vscode-patch-agent/.vscode-server-oss-stable-disposal-integration/.vscode-server/bin/63bb58a8cd6ee2fe607d3b282a523fb296f7390d`;

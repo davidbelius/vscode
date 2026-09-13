@@ -150,7 +150,8 @@ Whole-row colors use embedded HTML. Viewers that strip inline styles retain the 
 <tr data-recorded="09-13 16:28" style="background-color: #e6efff; color: #172033;"><td>TERRA</td><td>09-13 16:28</td><td>09-13 16:31</td><td>≈3</td><td>PASS: combined Stable source checks; 1259+11+6 passing, 15 pending; parent reviewed original logs. <a href="evidence/source-stable-disposal-integration-20260913-r1/RECEIPT.md">Receipt</a></td><td>TERRA-052</td></tr>
 <tr data-recorded="09-13 16:32" style="background-color: #e6efff; color: #172033;"><td>TERRA</td><td>09-13 16:32</td><td>09-13 16:37</td><td>≈5</td><td>PASS: combined Stable Linux desktop packaged63bb; parent reviewed identity and original completion log.</td><td>TERRA-053</td></tr>
 <tr data-recorded="09-13 16:38" style="background-color: #e6efff; color: #172033;"><td>TERRA</td><td>09-13 16:38</td><td>09-13 16:41</td><td>≈3</td><td>PASS: combined Stable matching server packaged63bb; parent verified identity and installed a fresh isolated server.</td><td>TERRA-054</td></tr>
-<tr data-recorded="09-13 16:43" style="background-color: #e6efff; color: #172033;"><td>TERRA</td><td>09-13 16:43</td><td>—</td><td>—</td><td>Windows combined Stable cache copy from qualified c107; pinned helper and fresh isolated destination.</td><td>TERRA-055</td></tr>
+<tr data-recorded="09-13 16:43" style="background-color: #e6efff; color: #172033;"><td>TERRA</td><td>09-13 16:43</td><td>09-13 16:49</td><td>≈6</td><td>PASS: Windows cache copy Ready0, 263390 files and no failures; original evidence collection underway.</td><td>TERRA-055</td></tr>
+<tr data-recorded="09-13 16:50" style="background-color: #e6efff; color: #172033;"><td>TERRA</td><td>09-13 16:50</td><td>—</td><td>—</td><td>Clean Windows63bb source staging and full core inventory using pinned archive; no build yet.</td><td>TERRA-056</td></tr>
 </tbody>
 </table>
 
