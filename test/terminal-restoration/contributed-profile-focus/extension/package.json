@@ -1,0 +1,23 @@
+{
+	"name": "contributed-profile-focus",
+	"displayName": "Contributed Profile Focus Regression",
+	"description": "Minimal test-only profiles for an apparent VS Code terminal-selection bug.",
+	"publisher": "vscode-regression-test",
+	"version": "0.0.1",
+	"engines": { "vscode": "^1.100.0" },
+	"license": "MIT",
+	"main": "./extension.js",
+	"extensionKind": ["workspace"],
+	"activationEvents": [
+		"onTerminalProfile:contributedProfileFocus.bash",
+		"onTerminalProfile:contributedProfileFocus.tmux"
+	],
+	"contributes": {
+		"terminal": {
+			"profiles": [
+				{ "id": "contributedProfileFocus.bash", "title": "Regression Bash Profile", "icon": "terminal-bash" },
+				{ "id": "contributedProfileFocus.tmux", "title": "Regression Tmux Profile", "icon": "terminal-bash" }
+			]
+		}
+	}
+}
