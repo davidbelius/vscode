@@ -1,5 +1,11 @@
 # Active master-workflow checkpoint — 2026-09-06
 
+2026-09-13 21:44 UTC:079 packaged local focused PASS21:42:58, cleanup verified.
+Parent reviewed original Reload/fullreopen screenshots (79e37c69/70dbbc67),
+retained-panel+marker intact, matching77f331e/noTS preflight. This is a focused
+local control, not full integration acceptance. Next matching server package,
+Windows staging/build and Windows→SSH focused regression. No GUI job live.
+
 2026-09-13 21:40 UTC:078 complete. Independent77f331e source checks passed:
 1197+10+3+15 Electron passes,15pending; type/layers/transpilePASS. Linux package
 PASS, workbench SHA b7d8a06270bf3108fbad28b3beb4cca3e09d1d16895ddbf071865f17c04ccf6a.

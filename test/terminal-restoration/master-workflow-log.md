@@ -179,14 +179,15 @@ Whole-row colors use embedded HTML. Viewers that strip inline styles retain the 
 <tr data-recorded="09-13 21:28" style="background-color: #e8f0fc; color: #172033;"><td>TERRA</td><td>09-13 21:28</td><td>09-13 21:29</td><td>≈1</td><td>Expected coverage RED:107tests/1failure; complete source runner omitted profile-service integration file.</td><td>TERRA-076</td></tr>
 <tr data-recorded="09-13 21:29" style="background-color: #e8f0fc; color: #172033;"><td>TERRA</td><td>09-13 21:29</td><td>09-13 21:30</td><td>≈1</td><td>107 harness testsPASS;2048MiB plan fits after scoped inactive file-cache release. No package yet.</td><td>TERRA-077</td></tr>
 <tr data-recorded="09-13 21:30" style="background-color: #e8f0fc; color: #172033;"><td>TERRA</td><td>09-13 21:30</td><td>09-13 21:39</td><td>≈9</td><td>Independent77f331e source checksPASS1225/15pending; Linux packagePASS at2048MiB, original identities/results reviewed.</td><td>TERRA-078</td></tr>
-<tr data-recorded="09-13 21:40" style="background-color: #e8f0fc; color: #172033;"><td>TERRA</td><td>09-13 21:40</td><td>—</td><td>—</td><td>Independent packaged local GUI contributed-default restoration: Reload and fullclose/reopen, no Terminal Sessions.</td><td>TERRA-079</td></tr>
+<tr data-recorded="09-13 21:40" style="background-color: #e8f0fc; color: #172033;"><td>TERRA</td><td>09-13 21:40</td><td>09-13 21:43</td><td>≈3</td><td>Packaged local GUI PASS: retained-panel and marker after Reload/fullreopen; original screenshots and cleanup reviewed, no Terminal Sessions.</td><td>TERRA-079</td></tr>
+<tr data-recorded="09-13 21:45" style="background-color: #e8f0fc; color: #172033;"><td>TERRA</td><td>09-13 21:45</td><td>—</td><td>—</td><td>Matching77f331e Linux server package,2048MiB plan and sequential build; no install until output verified.</td><td>TERRA-080</td></tr>
 </tbody>
 </table>
 
 ## Accounting and upkeep
 
-Latest ownership checkpoint21:40UTC: TERRA001–078 are terminal or explicitly
-handed off to completed successors. TERRA079 owns local packaged GUI;
+Latest ownership checkpoint21:45UTC: TERRA001–079 are terminal or explicitly
+handed off to completed successors. TERRA080 owns matching server packaging;
 freestyle r2 ended. No concurrent GUI/build run.
 
 Through H-032: **32 formal repair sessions** (Sep 7: 3, including adoption; Sep 8: 21; Sep 9: 7; Sep 13: 1), plus **one retrospective missed trigger**. Retries within an open cycle and IMPROVE rows are not additional repair activations. Failures remain in the linked records. Terra sessions: TERRA-001 through TERRA-061 and TERRA-063 terminal; TERRA-062 handed its live Windows matrix to TERRA-064, which now owns monitoring and collection (TERRA-047 previously handed its live task to048). H-031/I-017 qualified September 13 at 10:32 UTC. H-032, the first cycle after that audited improvement, qualified at11:16 UTC. The later X11 correction qualified after two failed attempts without crossing the formal trigger; it is not an additional REPAIR or IMPROVE. Earlier repair and improvement counts are retained.
