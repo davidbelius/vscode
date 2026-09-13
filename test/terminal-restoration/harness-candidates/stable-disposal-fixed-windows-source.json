@@ -1,0 +1,13 @@
+{
+  "rootName": "vscode-stable-disposal-fixed",
+  "cacheRootName": "vscode-stable-disposal-red",
+  "copyTask": "VSCodeRestoration-Copy-StableDisposalFixed-20260913-r1",
+  "commit": "c107dba2e6cd7f1204941df141dd28bf0c0b81c7",
+  "cacheCommit": "2e3cb7a02770a66c47af9a9b1d67fbd4b6025461",
+  "archiveName": "vscode-stable-disposal-fixed-windows.tar.gz",
+  "archiveSha256": "84bfa29e8bd5af84a7570b4c8ed9bd9f9b294d8daff66b967a6753e23020a2ae",
+  "builderSha256": "5a7b61490a3559e46fe7742fc5e701084bc25adb6dd487e100081c625bb8e27d",
+  "changedFileSha256": {
+    "src/vs/workbench/api/common/extHostTerminalService.ts": "b15ddbb8bcc1d4352784a86457935f0e500d5da78af72eead27eb4f9e1df0e52"
+  }
+}

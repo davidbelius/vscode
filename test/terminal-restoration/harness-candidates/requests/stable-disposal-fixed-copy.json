@@ -1,0 +1,16 @@
+{
+  "script": "C:/Users/agentuser.DESKTOP-V977O7C/Downloads/start-windows-build-task.ps1",
+  "sha256": "47345f78aead2c2e4150502f1fb5ac499dd48692196bbd43a445e99ea08dd8b1",
+  "dependencies": [
+    {"path":"C:/Users/agentuser.DESKTOP-V977O7C/Downloads/copy-windows-build-cache.ps1","sha256":"49cb99c55325bca962f9c64cd0e837c98a7cdc39f7b9c9ecc590c24a7186cf86"}
+  ],
+  "parameters": {
+    "TaskName": "VSCodeRestoration-Copy-StableDisposalFixed-20260913-r1",
+    "Script": "C:/Users/agentuser.DESKTOP-V977O7C/Downloads/copy-windows-build-cache.ps1",
+    "Log": "C:/Users/agentuser.DESKTOP-V977O7C/AppData/Local/vscode-stable-disposal-fixed/cache-copy.log",
+    "Parameters": {
+      "Source": "C:/Users/agentuser.DESKTOP-V977O7C/AppData/Local/vscode-stable-disposal-red/src",
+      "Destination": "C:/Users/agentuser.DESKTOP-V977O7C/AppData/Local/vscode-stable-disposal-fixed/src"
+    }
+  }
+}

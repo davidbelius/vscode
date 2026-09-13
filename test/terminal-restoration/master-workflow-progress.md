@@ -1,5 +1,26 @@
 # Active master-workflow checkpoint — 2026-09-06
 
+2026-09-13 15:14 UTC: TERRA041 staging process exited; read-only memory plan
+held at8.49GB current (no build attempted). Parent independently validated all
+required source/core/lock paths against c107, then advised inactive scoped file
+pages:480345files,0errors,45s deadline reached. No deletion or limit increase.
+TERRA042 owns fresh plan; only if its4096MiB budget fits with planning margin
+may it launch `build-stable-disposal-fixed-linux-20260913-r1`. Inspect actual
+controller on resume. Windows fixed archive+source manifest now in Downloads;
+freshfixedroot created after59GBfree/no donorbuild/client check, but copy task
+notstarted. Pinned copy+prepare requests also staged on ArchSurface.
+
+2026-09-13 15:10 UTC: TERRA041 owns independent c107 source staging at
+`/home/vscode-patch-agent/src/vscode-stable-disposal-fixed-build/src`, then
+read-only4096MiB desktop build plan. At15:09:22 originalstagePID3978924
+and rsync were live; Arch232515702784bytes available. Do not duplicate staging.
+No actual build authorized yet. Full raw2e3 cache supplies unchanged dependencies;
+canonical full c107 archive supplies clean core, no integrated fixes.
+Prepared Windows fixed source archive SHA84bfa29e8bd5af84a7570b4c8ed9bd9f9b294d8daff66b967a6753e23020a2ae
+and pinned copy/prepare requests in workspace; not launched. Before copying,
+recheck Windows budget and create only fresh scopedfixedroot. Next fixedGUI
+bothlanes, combinedStable/full35both, freshWinfreestyle and personalhandoff.
+
 2026-09-13 15:05 UTC latest: parent accepts raw Stable Windows GUI RED as
 the intended negative control, not product acceptance. Matching2e3cb7 client
 and server passed preflight/smoke; native closure leaves all4subscriptions1.
