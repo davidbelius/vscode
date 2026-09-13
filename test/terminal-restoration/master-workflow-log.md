@@ -158,6 +158,7 @@ Whole-row colors use embedded HTML. Viewers that strip inline styles retain the 
 <tr data-recorded="09-13 17:20" style="background-color: #e6efff; color: #172033;"><td>TERRA</td><td>09-13 17:20</td><td>09-13 17:57</td><td>≈37</td><td>PASS: full local35, own smoke and cleanup; parent reviewed original case logs, identities and final GUI frames.</td><td>TERRA-060</td></tr>
 <tr data-recorded="09-13 18:01" style="background-color: #e6efff; color: #172033;"><td>TERRA</td><td>09-13 18:01</td><td>09-13 18:06</td><td>≈5</td><td>PASS: Windows native cursor/profile/disposal; parent reviewed original GUI frames and observations; full evidence retained.</td><td>TERRA-061</td></tr>
 <tr data-recorded="09-13 18:13" style="background-color: #e6efff; color: #172033;"><td>TERRA</td><td>09-13 18:13</td><td>—</td><td>—</td><td>Combined Stable full35 Windows→SSH GUI matrix, unchanged63bb candidate.</td><td>TERRA-062</td></tr>
+<tr data-recorded="09-13 18:23" style="background-color: #e6efff; color: #172033;"><td>TERRA</td><td>09-13 18:23</td><td>09-13 18:24</td><td>≈1</td><td>PASS:10 container-only package-verifier units,0skips; parent reviewed originals. Windows/full-payload qualification remains.</td><td>TERRA-063</td></tr>
 </tbody>
 </table>
 

@@ -47,3 +47,23 @@ commands. Only then publish user instructions and verified artifact/backup paths
 
 No installer or personal profile was changed by this design note. The current
 35-case matrix uses its frozen harness; handoff work must not alter those inputs.
+
+## Verification helper under qualification
+
+`scripts/package-tree-manifest.py` inventories a complete staged directory or
+verifies it against a separately hash-pinned JSON manifest. It covers file
+bytes, sizes, unexpected/missing entries, empty directories, internal symlink
+targets and Unix permission bits. External/dangling symlinks and special files
+are rejected. Verification must run on the target platform; a Linux manifest
+does not attest Windows permissions. The directory must be quiescent during
+inventory/verification: per-file change checks are not a filesystem snapshot
+or protection against a concurrent malicious writer.
+
+It does not extract archives, install packages or prove product provenance or
+GUI acceptance. Those remain separate gates. TERRA063 passed ten small
+Linux unit checks at18:24UTC,0skips, including missing/changed main-process
+payloads and an incorrect manifest pin. Parent inspected original stderr
+(unittest results) and exit0; stdout was empty, correcting the worker's initial
+stream-label summary. Evidence: `evidence/package-tree-manifest-unit-20260913-r1`.
+Actual Windows execution and full-package comparisons
+remain required before using this helper in personal-installation instructions.
