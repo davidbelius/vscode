@@ -24,6 +24,21 @@ method without the obsolete disposable-array assignment. This callback matches
 the already-tested Insiders e2db integration; it is not a new independent fix.
 No regression assertions were removed. `git diff --check` passed after resolution.
 
-Pending: exact combined source compilation/layer/regression checks, Linuxdesktop
+Source gate passed September13 16:31:09UTC: exact canonical source validation,
+typecheck, layer check, transpilation, 1259 Electron regressions passing with
+15 pending, 11 storage regressions, and 6 terminal API regressions. Parent
+reviewed original stage exits and logs in
+`evidence/source-stable-disposal-integration-20260913-r1/`. This is not GUI
+acceptance. Linux desktop packaging is now running under TERRA053.
+
+The Windows archive is a full canonical export of63bb, SHA256
+`57ca52253e876ec55d9fb93b3e418c18abff6e08e2abaf9bed0918c686461e52`.
+All44 core files changed from the qualified c107 cache were attested against
+canonical Git-archive bytes. Build/extensions/remote/root dependency metadata
+is unchanged; source staging must still validate all core files before reuse.
+The archive and pinned source manifest were copied to the Windows Downloads
+directory; no Windows source-copy or build task has yet been dispatched.
+
+Pending: Linuxdesktop
 and matchingserver/Windows packages, focused integration checks, full35 matrices
 in local and Windows→SSH, fresh Windows freestyle, and only then personal handoff.
