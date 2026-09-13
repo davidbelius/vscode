@@ -1,5 +1,12 @@
 # Active master-workflow checkpoint — 2026-09-06
 
+2026-09-13 21:05 UTC: TERRA071 stopped before restart in poorly logged focus
+setup; no product verdict. Preserved originals, cleanup verified. TERRA072 now
+runs fresh Windows r2 with explicit GUI Focus Terminal and logged focused-label
+proof before marker; no restoration assertion changed. Independent test branch
+2b10113967e, helper97e28f55; no product fix. Detail in contributed-default-
+restoration-regression.md. One new setup failure, no three-in30 trigger.
+
 2026-09-13 21:00 UTC: proposed minimal local GUI reduction PASSED on raw
 production Insiders f7de (no local RED); exact retained-panel label and original
 full-reopen marker/history/prompt reviewed.107 harness units and syntax passed.
