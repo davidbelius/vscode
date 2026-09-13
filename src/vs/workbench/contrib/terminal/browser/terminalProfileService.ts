@@ -284,8 +284,8 @@ export class TerminalProfileService extends Disposable implements ITerminalProfi
 
 	async getContributedDefaultProfile(shellLaunchConfig: IShellLaunchConfig): Promise<IExtensionTerminalProfile | undefined> {
 		// prevents recursion with the MainThreadTerminalService call to create terminal
-		// and defers to the provided launch config when an executable is provided
-		if (shellLaunchConfig && !shellLaunchConfig.extHostTerminalId && !hasKey(shellLaunchConfig, { executable: true })) {
+		// and defers to the provided launch config when an executable or existing process is provided
+		if (shellLaunchConfig && !shellLaunchConfig.extHostTerminalId && !shellLaunchConfig.attachPersistentProcess && !hasKey(shellLaunchConfig, { executable: true })) {
 			// Programmatic override takes priority over configuration
 			if (this._defaultProfileOverride) {
 				const overridden = this.contributedProfiles.find(
