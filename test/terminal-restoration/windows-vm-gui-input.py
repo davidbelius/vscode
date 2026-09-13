@@ -202,6 +202,17 @@ def click(value: str, hwnd):
         raise ctypes.WinError()
     x = client_x + origin.x
     y = client_y + origin.y
+    # Foreground ownership does not imply an unobstructed point: an unrelated
+    # topmost window can cover our target while VS Code still has keyboard focus.
+    # Refuse before sending even a mouse move, not merely after the click.
+    hit = ctypes.windll.user32.WindowFromPoint(wintypes.POINT(x, y))
+    root = ctypes.windll.user32.GetAncestor(hit, 2) if hit else 0
+    if root != hwnd:
+        title = ctypes.create_unicode_buffer(512)
+        if root:
+            ctypes.windll.user32.GetWindowTextW(root, title, len(title))
+        raise RuntimeError(f'Mouse target is occluded: expected window {hwnd}, '
+                           f'found {root} ({title.value!r}) at {x},{y}; no input sent')
     send_mouse(x, y, 0x0001)
     time.sleep(0.05)
     send_mouse(x, y, 0x0002)

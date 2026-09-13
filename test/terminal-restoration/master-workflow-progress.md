@@ -1,5 +1,34 @@
 # Active master-workflow checkpoint — 2026-09-06
 
+2026-09-13 10:53 UTC latest: OS capture proved topmost Dropbox welcome window
+occluding the test pointer target while VS Code DOM still reported focus.
+Dismissed that welcome only. A subsequent capture hit the deliberate foreground
+guard (second actual attempt10:48:18); diagnostic operator is terminal/cleaned.
+Pointer helper now checks target root before input. TERRA-018 established2 REDs;
+TERRA-019 passed14 input+106 runtime+profile controls. TERRA-020 owns fresh r2
+focused Windows gate, controller3708265, root
+`stable-profile-independent-focused-windows-20260913-r2` on Arch. Do not duplicate
+monitoring or retry. Guard SHAde8201c635d32167ce5598281e52bbe4f5a06d621ad23f92608815cc3b72f4da.
+Two actual recent failures retained; a third inside30min triggers formal repair.
+See `harness-pointer-occlusion-20260913.md`. Product/integration gates remain open.
+
+2026-09-13 10:41 UTC latest: TERRA-016 ended infrastructure_failure at
+10:37:53 after its smoke passed. Case native-contributed-profile-focus could
+not observe `Regression Bash Profile` after the native dropdown click.
+Minimal fixture install/uninstall succeeded; original menu JSON is empty and
+the retained original screenshot shows a normal bash terminal without an
+observable menu. No profile terminal was created; this is not product RED.
+Controller3697752 was confirmed gone at10:38:16. No job remains assigned/live.
+Evidence: `evidence/stable-profile-independent-focused-windows-20260913-r1/`.
+Parent inspected original profile-menu-1.png and source gui-terminal-profile.sh.
+Next: diagnose native click/coordinate/foreground/menu-observation boundary
+with OS capture and input receipt before changing code or retrying acceptance.
+The current wrapper discards successful click receipts; CDP image alone cannot
+prove whether an OS-native popup existed. Neither DPI nor a product cause is
+established. This is one unexpected operational attempt after I-017; evaluate
+recurrence against earlier input repairs once its mechanism is determined.
+Do not silently retry, waive the gate or label this a new VS Code issue.
+
 2026-09-13 10:33 UTC latest: H-031 and comprehensive I-017 qualified after
 parent read of original Windows dispatch, GUI smoke, cleanup and screenshot
 evidence. No unexpected operational failure in these recovery runs. TERRA-016

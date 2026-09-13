@@ -8,7 +8,8 @@ from pathlib import Path
 import io
 import sys
 import unittest
-from unittest.mock import patch
+from unittest.mock import patch, Mock
+from types import SimpleNamespace
 
 spec = importlib.util.spec_from_file_location("windows_input", Path(__file__).with_name("windows-vm-gui-input.py"))
 module = importlib.util.module_from_spec(spec)
@@ -17,6 +18,39 @@ with patch.dict(os.environ, {"LOCALAPPDATA": "/unused-test-location"}):
 
 
 class ReplacementTests(unittest.TestCase):
+    def test_occluding_window_refuses_click_before_any_mouse_input(self):
+        user = Mock()
+        user.ClientToScreen.return_value = True
+        user.WindowFromPoint.return_value = 99
+        user.GetAncestor.return_value = 99
+        with patch.object(module.ctypes, 'windll', SimpleNamespace(user32=user), create=True), \
+                patch.object(module, 'send_mouse', side_effect=AssertionError('mouse input reached foreign window')) as send:
+            with self.assertRaisesRegex(RuntimeError, 'occluded'):
+                module.click('20,30', 42)
+            send.assert_not_called()
+
+    def test_missing_window_at_target_refuses_click_before_any_mouse_input(self):
+        user = Mock()
+        user.ClientToScreen.return_value = True
+        user.WindowFromPoint.return_value = 0
+        with patch.object(module.ctypes, 'windll', SimpleNamespace(user32=user), create=True), \
+                patch.object(module, 'send_mouse', side_effect=AssertionError('mouse input reached unknown window')) as send:
+            with self.assertRaisesRegex(RuntimeError, 'occluded'):
+                module.click('20,30', 42)
+            send.assert_not_called()
+
+    def test_child_of_target_window_allows_click(self):
+        user = Mock()
+        user.ClientToScreen.return_value = True
+        user.WindowFromPoint.return_value = 43
+        user.GetAncestor.return_value = 42
+        user.GetSystemMetrics.return_value = 100
+        user.GetDpiForWindow.return_value = 96
+        with patch.object(module.ctypes, 'windll', SimpleNamespace(user32=user), create=True), \
+                patch.object(module, 'send_mouse') as send, patch.object(module.time, 'sleep'):
+            module.click('20,30', 42)
+            self.assertEqual([c.args for c in send.call_args_list], [(20,30,1), (20,30,2), (20,30,4)])
+
     def test_os_capture_never_focuses_or_sends_input_and_always_records_result(self):
         for error in (None, RuntimeError('not foreground')):
             with self.subTest(error=error), patch.object(module, 'REQUEST') as request, \
