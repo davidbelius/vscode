@@ -1,0 +1,23 @@
+{
+  "script": "C:/Users/agentuser.DESKTOP-V977O7C/Downloads/start-windows-build-task.ps1",
+  "sha256": "47345f78aead2c2e4150502f1fb5ac499dd48692196bbd43a445e99ea08dd8b1",
+  "dependencies": [
+    {
+      "path": "C:/Users/agentuser.DESKTOP-V977O7C/AppData/Local/vscode-stable-disposal-fixed/build-windows-client.ps1",
+      "sha256": "5a7b61490a3559e46fe7742fc5e701084bc25adb6dd487e100081c625bb8e27d"
+    }
+  ],
+  "parameters": {
+    "TaskName": "VSCodeRestoration-Build-StableDisposalFixed-20260913-r1",
+    "Script": "C:/Users/agentuser.DESKTOP-V977O7C/AppData/Local/vscode-stable-disposal-fixed/build-windows-client.ps1",
+    "Log": "C:/Users/agentuser.DESKTOP-V977O7C/AppData/Local/vscode-stable-disposal-fixed/build-task.log",
+    "Parameters": {
+      "SourceCommit": "c107dba2e6cd7f1204941df141dd28bf0c0b81c7",
+      "RootName": "vscode-stable-disposal-fixed",
+      "ArchiveName": "vscode-stable-disposal-fixed-windows.tar.gz",
+      "Quality": "stable",
+      "Resume": true,
+      "RebuildCoreOnly": true
+    }
+  }
+}

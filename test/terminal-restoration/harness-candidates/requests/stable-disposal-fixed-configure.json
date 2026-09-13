@@ -1,0 +1,13 @@
+{
+  "script": "C:/Users/agentuser.DESKTOP-V977O7C/Downloads/configure-stable-windows-remote-package.ps1",
+  "sha256": "9eafb5449826b51759bbb51e636478ef7829a67fc743de2ab634d0ca89bfcc08",
+  "dependencies": [],
+  "parameters": {
+    "RootName": "vscode-stable-disposal-fixed",
+    "ExpectedCommit": "c107dba2e6cd7f1204941df141dd28bf0c0b81c7",
+    "Quality": "stable",
+    "ExpectedVersion": "1.135.0",
+    "OfficialProductJson": "C:/Users/agentuser.DESKTOP-V977O7C/AppData/Local/vscode-terminal-restoration-insiders-test/official-stable-1.135.0/08d4889f9e/resources/app/product.json",
+    "OfficialProductSha256": "8af467127c9b9898a07b8fcf30782443a39204ca60542dd43f478056372d5887"
+  }
+}
