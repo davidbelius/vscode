@@ -1,5 +1,32 @@
 # Active master-workflow checkpoint — 2026-09-06
 
+2026-09-13 23:49 UTC: current combined Insiders runtime is04a0ae1bc5549fe9c97ec72cfa90024b67decedc
+(28 logical fixes), including independently validated77f331e contributed-default
+restoration guard. Both independent GUI lanes and source checks passed. Combined
+source checks1297PASS/15pending, Linux desktop/server packages and matching
+server installation passed. First full local attempt failed initial-title fixture
+readiness, before restart; corrected observer qualified with unitRED/GREEN,
+negative controls and focused local GUI. TERRA093 owns fresh full local run
+contributed-default-integration-local-full-20260913-r2, controller224946;
+latest23:44:38 reached terminal-sessions-graceful-evolving without a failure.
+
+Windows integration package built23:46:04, configured23:48:07; original receipts,
+commit and unchanged non-product bundle hashes reviewed. TERRA097/098 terminal.
+The inactive raw source cache was relocated without deletion; incremental copy
+was284MB. Windows package is ready for focused/full GUI gates AFTER local cleanup,
+not personal use. No new Stable backport yet. Full gate details and hashes in
+contributed-default-integration-qualification.md. The earlier freestyle tmux
+output anomaly remains explicitly unresolved in stable-freestyle-20260913-r2.md.
+
+Maintenance collection omissions and premature worker endings were preserved,
+not counted as product results. Same task monitoring recovered without restart;
+T097 ultimately used a live30-second polling loop and original evidence capture.
+Canonical tooling head6bf0f71e642 plus subsequent documented anomaly update;
+no GitHub push or personal installation change. Remaining sequence: Windows
+Insiders gates, independent Stable backport and full enabled gates, resolution
+of any anomaly, fresh Windows freestyle, exact personal installer/rollback GUI
+qualification. Goal active; Linux→RemoteSSH remains user-disabled.
+
 2026-09-13 22:02 UTC:081 copy/prepare accepted; parent read original source-ready
 77f331e/archive9b8a/three matching source hashes.082 launched Windows task
 VSCodeRestoration-Build-ContributedDefault-20260913-r1 once22:02:14UTC;

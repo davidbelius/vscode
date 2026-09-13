@@ -75,3 +75,19 @@ TERRA093 still owns the local GUI matrix. These use different machines and do
 not share GUI ports; no concurrent Windows GUI matrix or second build allowed.
 Next: review original Windows package inspector, configure using pinned request,
 then Windows GUI gates after local finishes. No Stable backport before both.
+
+Windows package completed23:46:04.871UTC; original taskReady0 observed23:46:29.
+Inspector23:46:58 confirms04a0ae/version1.138.0/Code - OSS.exe. Original evidence:
+contributed-default-integration-windows-build-20260913-r1. Known archive-cache
+HEAD-date warning remained nonfatal; sourcecommit is independently pinned.
+Package mainSHA90431394ec31cf46d7015fbd10a65731f01b42cc7dd0f289557108c2b193c5d1,
+workbenchSHA6ec4e9670ca4f65292a24c8cb125fe4dad40ec5d4f84ad2b7d2d0e626654d119.
+TERRA098 owns configuration and post-configuration original inspection;
+production bundle hashes must remain identical. Full local matrix still live.
+
+Configuration passed23:48:07.245UTC. Parent compared both original inspections:
+executable/main/workbench/package.json identities unchanged, configured product
+SHA73953b350c81033a307139b0fd1663ce1f0d886525f3181f0e6190cbbf09d502,
+qualityinsider and serverDataFolderName.vscode-server-oss. Inspector and helper
+stderr empty. Original evidence: contributed-default-integration-windows-configure-20260913-r1.
+Windows package is ready for GUI gates, not accepted for personal use.
