@@ -138,7 +138,7 @@ fi
 if [[ -n $remote_ssh_extensions ]]; then
   cp -a "$remote_ssh_extensions"/. "$extensions"/
 fi
-if [[ ${VSCODE_TEST_MODE:-} == contributed-profile-focus ]]; then
+if [[ ${VSCODE_TEST_MODE:-} == contributed-profile-focus || ${VSCODE_TEST_MODE:-} == contributed-default-restoration ]]; then
   source "$(dirname "${BASH_SOURCE[0]}")/contributed-profile-focus-regression.sh"
   prepare_contributed_profile_fixture
 fi
@@ -178,7 +178,7 @@ if [[ $minimal_terminal_profile == true ]]; then
     "$profile/User/settings.json" >"$tmp_settings"
   mv "$tmp_settings" "$profile/User/settings.json"
 fi
-if [[ ${VSCODE_TEST_MODE:-} == operator || ${VSCODE_TEST_MODE:-} == contributed-profile-focus || ${VSCODE_TEST_MODE:-} == pseudoterminal-disposal || ${VSCODE_TEST_MODE:-} == restored-panel-to-editor || ${VSCODE_TEST_MODE:-} == restored-terminal-relaunch || ${VSCODE_TEST_MODE:-} == restored-editor-relaunch || ${VSCODE_TEST_MODE:-} == missing-pty-editor-title ]]; then
+if [[ ${VSCODE_TEST_MODE:-} == operator || ${VSCODE_TEST_MODE:-} == contributed-default-restoration || ${VSCODE_TEST_MODE:-} == contributed-profile-focus || ${VSCODE_TEST_MODE:-} == pseudoterminal-disposal || ${VSCODE_TEST_MODE:-} == restored-panel-to-editor || ${VSCODE_TEST_MODE:-} == restored-terminal-relaunch || ${VSCODE_TEST_MODE:-} == restored-editor-relaunch || ${VSCODE_TEST_MODE:-} == missing-pty-editor-title ]]; then
   tmp_settings="$profile/User/settings.json.tmp"
   jq '."terminal.integrated.profiles.linux"["Matrix ordinary bash"] = {"path":"/bin/bash"}
       | ."terminal.integrated.defaultProfile.linux" = "Matrix ordinary bash"' \
@@ -215,6 +215,12 @@ jq '{
   "terminal.integrated.profiles.linux": .["terminal.integrated.profiles.linux"],
   "terminal.integrated.defaultProfile.linux": .["terminal.integrated.defaultProfile.linux"]
 }' "$profile/User/settings.json" >"$workspace/.vscode/settings.json"
+if [[ ${VSCODE_TEST_MODE:-} == contributed-default-restoration ]]; then
+  # The GUI default-profile picker updates user scope. Do not shadow that
+  # user action with this harness's usual workspace fixture override.
+  jq 'del(."terminal.integrated.defaultProfile.linux")' "$workspace/.vscode/settings.json" >"$workspace/.vscode/settings.json.tmp"
+  mv "$workspace/.vscode/settings.json.tmp" "$workspace/.vscode/settings.json"
+fi
 printf '[]\n' >"$profile/User/keybindings.json"
 
 # An externally hosted GUI has its own local user-data directory. Stage this
@@ -735,6 +741,12 @@ if [[ ${VSCODE_RAPID_CLOSE_INITIAL_WORKSPACE_FILE:-0} == 1 ]]; then
   workspace=$initial_workspace_file
 fi
 launch
+
+if [[ ${VSCODE_TEST_MODE:-} == contributed-default-restoration ]]; then
+  source "$(dirname "${BASH_SOURCE[0]}")/contributed-default-restoration-regression.sh"
+  run_contributed_default_restoration_regression
+  exit 0
+fi
 
 if [[ ${VSCODE_TEST_MODE:-} == pseudoterminal-disposal ]]; then
   run_pseudoterminal_disposal_regression

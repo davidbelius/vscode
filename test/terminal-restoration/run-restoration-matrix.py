@@ -233,7 +233,7 @@ def main():
         config = load_config(args.manifest)
         if args.mode == 'full' and 'server_probe' not in config:
             raise InfrastructureError('Full mode requires server_probe so the packaged server gate cannot be silently skipped')
-        if (args.mode == 'full' or 'native-contributed-profile-focus' in args.case) and 'contributed_profile_fixture' not in config:
+        if (args.mode == 'full' or any(case in args.case for case in ('native-contributed-profile-focus', 'native-contributed-default-restoration'))) and 'contributed_profile_fixture' not in config:
             raise InfrastructureError('Contributed-profile focus coverage requires its pinned minimal fixture')
         if (args.mode == 'full' or 'native-pseudoterminal-disposal' in args.case) and 'disposal_fixture' not in config:
             raise InfrastructureError('Disposal coverage requires its pinned minimal fixture')
