@@ -1,5 +1,10 @@
 # Active master-workflow checkpoint — 2026-09-06
 
+2026-09-13 11:36 UTC live checkpoint: TERRA-025 fixture self-test PASS; local
+full integration controller3730697 launched once and is owned by Terra.
+Arch free259092631552 bytes at precheck. Continue observing this run; do not
+restart merely on quiet logs. Windows full follows only after local PASS.
+
 2026-09-13 11:35 UTC latest: parent accepted both raw-production Insiders GUI
 disposal results, matching f7de client/server, fixture317a and original closed
 report screenshots. TERRA-025 now owns fixture self-test then full35-check
