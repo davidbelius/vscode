@@ -62,3 +62,21 @@ PNG SHA2563081207651e3a0a9da522c00d70829e39df47615ad02c60b975702aa1d3d744b.
 Both enabled raw-production Insiders GUI controls now pass; no Terminal
 Sessions or corrective state injection. Next expanded35-check e2db integration
 matrices must pass before remaining Stable GUI/backport integration gates.
+
+## Raw Stable local GUI RED — September13,14:16 UTC
+
+After both expanded Insiders matrices passed, built raw-production control
+2e3cb7a02770a66c47af9a9b1d67fbd4b6025461 (Stable1.135.0) in a fresh directory.
+`disposal-stable-local-red-20260913-r1` passed preflight and its GUI smoke,
+then failed the intended closed-report assertion at14:16:08; run terminal
+14:16:09, controller3930249 exited. Parent inspected original PNG and JSON:
+opened1/closeCalls1/terminalClosed=true/liveTerminal=false, but write, close,
+dimensions and name subscriptions all remain1. The open-positive control
+also had all four subscriptions1. This is the known upstream disposal bug,
+not a fixture/setup failure or another new product issue.
+
+Evidence: `evidence/disposal-stable-local-red-20260913-r1/`. No assertion was
+changed and no retry run occurred. Matching raw Windows/remote control and
+independent fixed GUI controls in both enabled lanes remain pending.
+Original closed-report PNG SHA256:
+9a06e5b8b1ed41f992646a7cc0ba1bee19fc9ed34bf952b6c882d45a62aaedce.

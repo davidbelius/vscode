@@ -1,5 +1,20 @@
 # Active master-workflow checkpoint — 2026-09-06
 
+2026-09-13 14:19 UTC latest: raw Stable local disposal GUI RED established,
+healthy smoke then closed-report failure14:16:08/run14:16:09, controller3930249
+exited. Parent originalPNG/report shows terminal closed but all4listeners1;
+positive-open control all1. See `pseudoterminal-disposal-gui.md`. Expected
+known upstream product defect, not new harness failure or another new issue.
+
+TERRA035 now owns matching raw Stable server plan/build on same2e3cb7 source,
+taskvscode-reh-linux-x64,4096MiB heap, root
+`/home/vscode-patch-agent/build-stable-disposal-red-server-20260913-r1`.
+Parent first advised inactive scopedfilecache513221files/0errors; no deletions.
+Worker must pass read-only plan before launching, then own through terminal.
+No parallel GUI/Windowsbuild. Next rawWindows client preparation+matching
+server setup/GUIRED, independent c107fixedGUI bothlanes, combinedStable gates,
+freshWindowsfreestyle and personalhandoff remain. Check actual handle on resume.
+
 2026-09-13 14:14 UTC latest: TERRA033 raw Stable disposal control Linux package
 PASS14:12:36,285.1s, exact2e3cb7/1.135.0; controller3923511/start77204946 exited.
 Parent reviewed build-output identity; original build/source/dependency/budget
