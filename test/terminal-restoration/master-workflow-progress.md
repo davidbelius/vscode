@@ -1,5 +1,9 @@
 # Active master-workflow checkpoint — 2026-09-06
 
+2026-09-13 20:20 UTC: corrected local native GUI control GREEN44→45, parent
+inspected original literal t and cleanup. TERRA069 now owns Windows→SSH native
+control with same ec5dhelper/1f25control/e617manifest; no concurrent GUI.
+
 2026-09-13 20:15 UTC: parent accepted old-helper native local GUI RED44→44,
 original complete prompt/no-t frame and cleanup. TERRA068 now owns fresh local
 GREEN control with corrected helper ec5d6fa; Windows control follows sequentially.

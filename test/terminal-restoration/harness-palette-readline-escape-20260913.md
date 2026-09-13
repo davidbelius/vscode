@@ -42,7 +42,9 @@ the old frozen freestyle run.
   original1440×900 imagef80db2fd: complete prompt, no t, cursor44→44 instead of45.
   Both actor/controller dead20:13:06; originals collected. The observer's stale
   quickMessage text does not imply the rename widget remained visible (it did
-  not). Corrected local TERRA068 now running; Windows→SSH remains pending.
+  not). Corrected local TERRA068 passed20:17:57, original literal-t image and
+  cursor44→45 inspected by parent; cleanup confirmed20:18:21. TERRA069 now owns
+  the same corrected control on Windows→SSH. No corrected Windows pass yet.
 
 ## Accounting and acceptance boundary
 

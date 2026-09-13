@@ -165,14 +165,15 @@ Whole-row colors use embedded HTML. Viewers that strip inline styles retain the 
 <tr data-recorded="09-13 20:02" style="background-color: #e8f0fc; color: #172033;"><td>TERRA</td><td>09-13 20:02</td><td>09-13 20:02</td><td>&lt;1</td><td>Expected RED: sole new palette-Escape regression fails among five tests; original events show spurious Escape. <a href="evidence/palette-escape-red-20260913-r1/metadata.txt">Evidence</a>.</td><td>TERRA-065</td></tr>
 <tr data-recorded="09-13 20:03" style="background-color: #e8f0fc; color: #172033;"><td>TERRA</td><td>09-13 20:03</td><td>09-13 20:03</td><td>&lt;1</td><td>GREEN: five palette tests and shell syntax pass after removing unconditional Escape; live GUI qualification pending. <a href="evidence/palette-escape-green-20260913-r1/metadata.txt">Evidence</a>.</td><td>TERRA-066</td></tr>
 <tr data-recorded="09-13 20:09" style="background-color: #e8f0fc; color: #172033;"><td>TERRA</td><td>09-13 20:09</td><td>09-13 20:13</td><td>≈4</td><td>Expected native local RED,44→44 instead of45; parent inspected original no-t image, cleanup done. One rejected shorthand cleanup command retained; no GUI replay.</td><td>TERRA-067</td></tr>
-<tr data-recorded="09-13 20:15" style="background-color: #e8f0fc; color: #172033;"><td>TERRA</td><td>09-13 20:15</td><td>—</td><td>—</td><td>Corrected-helper local GUI control, same native literal-t oracle in fresh profile; no product change.</td><td>TERRA-068</td></tr>
+<tr data-recorded="09-13 20:15" style="background-color: #e8f0fc; color: #172033;"><td>TERRA</td><td>09-13 20:15</td><td>09-13 20:18</td><td>≈3</td><td>GREEN local native control44→45, original literal-t screenshot inspected; same oracle, own smoke, cleanup confirmed.</td><td>TERRA-068</td></tr>
+<tr data-recorded="09-13 20:20" style="background-color: #e8f0fc; color: #172033;"><td>TERRA</td><td>09-13 20:20</td><td>—</td><td>—</td><td>Corrected-helper Windows→SSH native GUI control, same literal-t oracle and frozen inputs.</td><td>TERRA-069</td></tr>
 </tbody>
 </table>
 
 ## Accounting and upkeep
 
-Latest ownership checkpoint20:15UTC: TERRA001–067 are terminal or explicitly
-handed off;064 completed the full Windows run.068 owns the local GUI control.
+Latest ownership checkpoint20:20UTC: TERRA001–068 are terminal or explicitly
+handed off;064 completed the full Windows run.069 owns the Windows GUI control.
 The freestyle controller and actor are both dead; no concurrent GUI run.
 
 Through H-032: **32 formal repair sessions** (Sep 7: 3, including adoption; Sep 8: 21; Sep 9: 7; Sep 13: 1), plus **one retrospective missed trigger**. Retries within an open cycle and IMPROVE rows are not additional repair activations. Failures remain in the linked records. Terra sessions: TERRA-001 through TERRA-061 and TERRA-063 terminal; TERRA-062 handed its live Windows matrix to TERRA-064, which now owns monitoring and collection (TERRA-047 previously handed its live task to048). H-031/I-017 qualified September 13 at 10:32 UTC. H-032, the first cycle after that audited improvement, qualified at11:16 UTC. The later X11 correction qualified after two failed attempts without crossing the formal trigger; it is not an additional REPAIR or IMPROVE. Earlier repair and improvement counts are retained.
