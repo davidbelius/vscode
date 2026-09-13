@@ -1,5 +1,15 @@
 # Active master-workflow checkpoint — 2026-09-06
 
+2026-09-13 20:54 UTC: freestyle r2 NOT ACCEPTED. After setting contributed
+Persistent Session default, rename/split/editor move, Reload replaced the panel
+with workspace#3; full close/reopen replaced it again with workspace#4. Original
+screenshots, DB and logs preserved in stable-freestyle-20260913-r2.md/evidence.
+Controller105367/actor107891 dead verified20:47. Isolated raw Insiders test
+branch test/contributed-default-terminal-restoration-current,9edda8d06c5,
+contains source test + proposed one-panel public Bash-profile GUI reduction.
+TERRA070 owns static checks then local GUI RED on production-unmodified f7de
+(test-only descendant of1512). Windows follows, no fix/diagnosis branch yet.
+
 2026-09-13 20:31 UTC: parent accepted TERRA069 Windows original screenshot:
 literal t retained, cursor330→337.5 at7.5px/cell, focused renamed shell;
 control exit0, controller/actor dead20:23:45. The isolated palette correction
