@@ -1,0 +1,51 @@
+# Independent contributed-default fix: package qualification
+
+Vibe coded bug fix for an apparent VS Code bug; runtime77f331e9d7afeb4fef04111d096603fbf490f3bd.
+This is an independent raw Insiders candidate, not an accepted integration or
+personal release. Diagnosis and two upstream searches are retained separately.
+
+## Completed through September13,21:48UTC
+
+- Source RED: TERRA073,0passing/1failing.
+- Source GREEN: TERRA074,15passing profile-service integration tests.
+- Full independent source checks: TERRA078, type/layers/transpile passed;
+  Electron batches1197/10/3/15passing,15pending in the first batch.
+- Linux desktop package: TERRA078,2048MiB heap, passed21:38:14UTC.
+  Workbench SHA256 b7d8a06270bf3108fbad28b3beb4cca3e09d1d16895ddbf071865f17c04ccf6a.
+- Local packaged GUI: TERRA079, focused case passed21:42:58UTC and cleanup
+  completed. Parent reviewed original-resolution Reload and full-reopen PNGs;
+  retained-panel and contributed-default-marker remain visible. Raw local
+  control also passed, so this does not establish a local GUI RED.
+  Reload PNG79e37c69924f8ccdafc0009fc63b3aaed6edb24f423427dd1fd3af7b1289fdf7;
+  full-reopen PNG70dbbc67a6a7cb71d48b08d8fba982c5a58c80a417115e1f2ef6c6b1ca82aee2.
+
+## In progress / next
+
+TERRA080 owns Linux server package controller163751/start79957716; at21:48:07
+server-copilot child167038/start79959253 alive. Resource and extension stages
+passed; output/install not accepted yet. Parent has started no other build.
+
+Windows preparation only: canonical archive52MiB and source manifest are in
+Windows Downloads. Archive9b8a858756ab6759b77e9c97673c94e3edf58baad2e127c28dfffd00558e6ae6;
+manifest17b79935ab750b4571adac3bbfb0df84a01bce8c7fa688519221b8e31041bbf2.
+Rawf7 cache build-ready identity was checked. Read-only robocopy /L using the
+same root-output exclusions reported7,565,144,017bytes/264392files,0failed;
+exit1 means planned copies, not a failed copy. WindowsC free35.6GB. Budget
+14GiB for staging/build plus10GiB safety margin fits that observed capacity;
+recheck before actual copy/build and monitor throughout.
+
+Empty dedicated root created21:48UTC:
+C:/Users/agentuser.DESKTOP-V977O7C/AppData/Local/vscode-contributed-default-independent.
+No Windows copy/build task has been launched and no user profile touched.
+Pinned copy/prepare/build and query requests are in harness-candidates/requests/
+contributed-default-*.json. They reference the tested shared helpers; invoke
+through invoke-windows-helper.py with the explicit GUI candidate manifest.
+Build/cache tooling, extensions, remote and dependency inputs match rawf7 by
+canonical Git diff, qualifying the existing RebuildCoreOnly route once source
+staging verifies. This is not permission to skip packaged GUI checks.
+
+Remaining: matching server output/install; Windows copy/prepare/build and
+product configuration; independent Windows GUI regression; combined Insiders
+full gates; independent Stable backport and combined full gates; new Windows
+freestyle; exact personal full-package handoff qualification. Linux→SSH remains
+user-disabled. No final release acceptance is claimed.
