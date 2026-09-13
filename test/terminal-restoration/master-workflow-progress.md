@@ -1,5 +1,10 @@
 # Active master-workflow checkpoint — 2026-09-06
 
+2026-09-13 17:22 UTC live checkpoint: full local controller4072348 and
+dispatcher4075926 are authoritative-live; smoke and separatecursor passed.
+TERRA060 retains ownership/monitoring. No other GUI/build running. Arch213.25GB
+free, cgroup7.57/10.74GB. Do not restart due to a parent turn boundary.
+
 2026-09-13 17:20 UTC: parent accepted059 originalfocused3GUIresults and
 1440x900screenshots: cursor44→44, profile2selected/inputfocused, disposal2
 alllisteners0. NativepreflightTSrequired=false. TERRA060 owns fullLocal35
