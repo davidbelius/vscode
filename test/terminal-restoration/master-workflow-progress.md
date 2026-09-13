@@ -1,5 +1,13 @@
 # Active master-workflow checkpoint — 2026-09-06
 
+2026-09-13 18:13 UTC: parent accepted Windowsfocused3 terminal PASS18:06:31.
+Original full-size screenshots show selected third profile with complete prompt,
+and both disposed terminals with all four subscriptions zero; original observations
+confirm focus, cursor44→44 and native-only preflight. Full1070-file evidence retained.
+TERRA062 assigned full Windows35 on unchanged63bb manifest e6173c37…,
+run `integration-disposal-stable-windows-full-20260913-r1`. Fresh freestyle and
+exact personal upgrade/rollback remain pending; no personal profile changes.
+
 2026-09-13 18:01 UTC: parent accepted localfull35 PASS17:57:19,2207.4seconds;
 4072348/4075926absent. Original34START/34PASS +cursor, fullacceptance=true,
 63bb client/server, pinned0.22.2 and no command-log failuremarkers verified.

@@ -1,0 +1,49 @@
+# Pending full-package handoff design
+
+September 13, 2026. Preparation only: Stable runtime
+`63bb58a8cd6ee2fe607d3b282a523fb296f7390d` has passed source validation,
+packaging, both focused GUI lanes and the full local35 matrix. Full Windows35
+is running; fresh Windows freestyle and exact upgrade/rollback remain gates.
+Do not run the historical thirteen-fix installer to install this candidate.
+
+## Installation boundaries
+
+- Export the complete qualified Windows application and matching Linux server,
+  with a manifest of relative file paths, sizes and SHA-256 hashes. The manifest
+  must attest the tested executable, main-process, workbench and server bundles,
+  native signing compatibility inputs and the native-first0.22.2 VSIX.
+- Separate staging from activation. Staging may run with the existing window
+  open. Verify an extracted fresh staging directory before switching anything.
+  Activation must refuse a live target, retain the previous installation and
+  receipt, and leave profile/settings/storage untouched on failure.
+- Keep the permanent Windows command `code-win11-archsurface-terminal-fix.cmd`
+  and existing profile paths. Select the installed application from verified
+  installation metadata; do not copy extensions from the main profile on launch.
+  Preserve explicit launcher arguments. Do not force a new folder when the user
+  expects their existing workspace to reopen.
+- Keep remote installation separate and explicit: a dedicated server root,
+  matching commit, branded CLI alias and signing module. Preserve unrelated
+  servers and all running tmux sessions. Configure only the intended SSH host
+  entry, not all hosts or the user's identities.
+- Settings may contain JSON comments/trailing commas. Do not assume that
+  PowerShell ConvertFrom-Json safely round-trips all VS Code settings files.
+  Any settings update needs a qualified JSONC-preserving approach and backup,
+  or an explicit GUI change, before personal deployment.
+- Rollback must restore the prior complete application and installation
+  metadata without rewinding current workspace storage or killing tmux shells.
+  Its server/extension compatibility must also be exercised, not assumed.
+
+## Exact handoff qualification after freestyle
+
+Use a dedicated persistent profile on the accessible Windows account, preserving
+the same paths/command behavior as the personal installation. Retain unrelated
+settings (including comments), workspace/global storage and SSH configuration
+as before/after evidence. Test staging while a window remains open, refusal to
+activate over a live target, successful activation after native GUI close,
+and the permanent launcher itself. In the GUI create and rename persistent
+panel/editor terminals, reload, close/reopen and inspect original tmux identity,
+counts, names and layout. Exercise rollback and re-upgrade using those same
+commands. Only then publish user instructions and verified artifact/backup paths.
+
+No installer or personal profile was changed by this design note. The current
+35-case matrix uses its frozen harness; handoff work must not alter those inputs.
