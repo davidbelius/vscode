@@ -1,5 +1,16 @@
 # Active master-workflow checkpoint — 2026-09-06
 
+2026-09-13 16:22 UTC: TERRA051 owns combined63bb58a8 source staging at
+`/home/vscode-patch-agent/src/vscode-stable-disposal-integration-build/src`,
+then readonlysource-checks1024MiB plan. Noactualchecks/build yet. Parent verified
+unchanged c107→63bb build/extensions/remote/rootlock metadata, bareElectron42.8.1
+at `/home/vscode-patch-agent/src/vscode-stable-remote-layout-rewrite-build/.build/electron/code-oss`,
+and fixedcache Electron declaration382aaaf4… matching pinned checksum.
+Manifest `harness-candidates/stable-disposal-integration.json` currentlylocalonly,
+withprofile/disposalfixtures and requiredindependentancestors; addmatching
+server/Windowslane aftertheirpackagesexist. Do not infer staging success from
+processabsence; preserve actualexit/output. Remaining combinedgates unchanged.
+
 2026-09-13 16:16 UTC latest: independent Stable fixedWindowsGUI PASS16:10:26,
 parent verified original2734×1728 PNG4f879f48…/JSON: bothclosures/all4listeners0.
 Matchingc107client/server; healthy preflight/smoke; focusednotfullacceptance.

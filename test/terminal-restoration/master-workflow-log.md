@@ -146,6 +146,7 @@ Whole-row colors use embedded HTML. Viewers that strip inline styles retain the 
 <tr data-recorded="09-13 16:05" style="background-color: #e6efff; color: #172033;"><td>TERRA</td><td>09-13 16:05</td><td>09-13 16:05</td><td>&lt;1</td><td>PASS: independent Windows backport metadata qualified; parent reviewed unchanged core/executable hashes.</td><td>TERRA-049</td></tr>
 <tr data-recorded="09-13 16:07" style="background-color: #e6efff; color: #172033;"><td>TERRA</td><td>09-13 16:07</td><td>09-13 16:10</td><td>≈4</td><td>PASS: both native disposal cycles release listeners; parent verified original GUI reports and matching client/server.</td><td>TERRA-050</td></tr>
 <tr data-recorded="09-13 16:16" style="background-color: #e7f3e8; color: #172033;"><td>STAGE</td><td>09-13 16:16</td><td>09-13 16:16</td><td>checkpoint</td><td>Created combined Stable63bb58a8 after independent gates; validation pending. <a href="stable-disposal-integration-20260913.md">Candidate</a></td><td>STABLE-INTEGRATION-20260913</td></tr>
+<tr data-recorded="09-13 16:21" style="background-color: #e6efff; color: #172033;"><td>TERRA</td><td>09-13 16:21</td><td>—</td><td>—</td><td>Combined Stable63bb58a8 source staging and read-only1024MiB source-check plan.</td><td>TERRA-051</td></tr>
 </tbody>
 </table>
 
