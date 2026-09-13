@@ -51,3 +51,28 @@ dispatcher and source materialization validator; do not overwrite an active
 package or the personal profile. Each raw/fixed GUI lane must pair its client
 with the exact matching remote server. Full Stable integration and freestyle
 remain separate gates after these independent controls.
+
+## September13 staging checkpoint —14:07 UTC
+
+Both expanded Insiders matrices now pass. The fresh raw-control source is
+`/home/vscode-patch-agent/src/vscode-stable-disposal-red-build/src`, staged
+from the inactive9.7GB profile cache with donor core/Git/output excluded,
+then the complete canonical2e3cb7 archive extracted. Donor and target remain
+separate; no source/package backup was deleted. Top-level root/build/remote
+node_modules are physical directories, not borrowed symlinks.
+
+TERRA032's14:04:50 read-only4096MiB heap plan rejected memory headroom:
+current8509505536/max10737418240, required5368709120 plus512MiB planning
+margin. No actual build started; this is a successful resource hold, not a
+failed compilation or harness attempt. Disk246020395008bytes remained safe.
+The receipt lacked the staging command's final output, so the parent did not
+infer completion from package.json existence: at14:06:06 no staging/copy
+process remained, and the ordinary exact source validator then passed all
+core/root/build inputs for2e3cb7.
+
+Parent invoked the existing scoped release_candidate_file_cache function on
+the inactive new source and explicitly validated donor dependency caches:
+489469files advised,0errors,deadline_reached=false. No files were deleted,
+no global cache dropped, and no memory limit raised. TERRA033 reassesses the
+same4096MiB plan after this material state change; only a passing plan may
+lead to build-stable-disposal-red-linux-20260913-r1. No staging retry.
