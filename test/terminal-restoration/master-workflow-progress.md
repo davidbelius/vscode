@@ -1,5 +1,9 @@
 # Active master-workflow checkpoint — 2026-09-06
 
+2026-09-13 21:58 UTC:081 Windows cache-copy task terminal Ready/result0,
+original log264392files, completed21:57:35UTC; pinned query21:57:50 confirms.
+Worker is proceeding to the single prescribed source-prepare task, not build.
+
 2026-09-13 21:55 UTC:081 confirms Windows task
 VSCodeRestoration-Copy-ContributedDefault-20260913-r1 running21:54:35,
 lastTaskResult267009 (running), three pinned observations. Windows32.14GBfree;
