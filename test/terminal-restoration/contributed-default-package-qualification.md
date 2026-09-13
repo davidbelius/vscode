@@ -89,3 +89,23 @@ Package revision is independently supplied through `BUILD_SOURCEVERSION=77f331e`
 (the full forty-character commit above); `getVersion.ts` uses that value.
 Do not restart this live build for the optional date lookup. Final task exit,
 original build receipt and packaged revision still require verification.
+
+## Windows build complete — September13,22:21UTC review
+
+TERRA082 original final query22:19:50UTC is Ready/result0; original build-ready
+records source77f331e9d7afeb4fef04111d096603fbf490f3bd and completion22:17:54UTC.
+The final gulp log completed packaging and the version-matched Copilot ripgrep
+shim. Parent reviewed those original outputs in workspace evidence
+`contributed-default-windows-build-20260913-r1`.
+
+- Code - OSS.exe:235001856bytes,
+  a857502ba09bc530b27c830ec0ea2e66e8de761a801e3be3f0584a846f8a23e6.
+- workbench.desktop.main.js:38765844bytes,
+  4a85c41b7f66dad630646bd677d254f66108b6c9c9f3ccf90a9a2dc259e3eca0.
+
+The worker initially inspected the wrong Code.exe filename; those failed
+observation outputs remain preserved, and the subsequent original Code - OSS.exe
+inspection resolves the filename. This was not a package build retry or failure.
+TERRA083 now runs only the pinned metadata/signing configuration, which validates
+the actual product/package revision before writing and checks production payloads
+are unchanged. Windows GUI qualification remains outstanding.

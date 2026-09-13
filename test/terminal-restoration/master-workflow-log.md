@@ -182,7 +182,8 @@ Whole-row colors use embedded HTML. Viewers that strip inline styles retain the 
 <tr data-recorded="09-13 21:40" style="background-color: #e8f0fc; color: #172033;"><td>TERRA</td><td>09-13 21:40</td><td>09-13 21:43</td><td>≈3</td><td>Packaged local GUI PASS: retained-panel and marker after Reload/fullreopen; original screenshots and cleanup reviewed, no Terminal Sessions.</td><td>TERRA-079</td></tr>
 <tr data-recorded="09-13 21:45" style="background-color: #e8f0fc; color: #172033;"><td>TERRA</td><td>09-13 21:45</td><td>09-13 21:50</td><td>≈5</td><td>Matching77f331e Linux server packagePASS21:48:58, output hashes and original status reviewed; no worker install.</td><td>TERRA-080</td></tr>
 <tr data-recorded="09-13 21:52" style="background-color: #e8f0fc; color: #172033;"><td>TERRA</td><td>09-13 21:52</td><td>09-13 22:01</td><td>≈9</td><td>Windows copy/preparePASS; original source-ready77f331e/archive/three source hashes reviewed, both tasks terminal0.</td><td>TERRA-081</td></tr>
-<tr data-recorded="09-13 22:01" style="background-color: #e8f0fc; color: #172033;"><td>TERRA</td><td>09-13 22:01</td><td>—</td><td>—</td><td>Independent Windows package build using pinned prepared source and qualified core-only builder.</td><td>TERRA-082</td></tr>
+<tr data-recorded="09-13 22:01" style="background-color: #e8f0fc; color: #172033;"><td>TERRA</td><td>09-13 22:01</td><td>09-13 22:20</td><td>≈19</td><td>Independent Windows buildPASS22:17:54; terminal0, original77f331e receipt and executable/workbench hashes reviewed. Optional date warning retained.</td><td>TERRA-082</td></tr>
+<tr data-recorded="09-13 22:21" style="background-color: #e8f0fc; color: #172033;"><td>TERRA</td><td>09-13 22:21</td><td>—</td><td>—</td><td>Pinned configuration of independent Windows package for RemoteSSH; production-payload preservation required.</td><td>TERRA-083</td></tr>
 </tbody>
 </table>
 
