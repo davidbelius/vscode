@@ -1,5 +1,13 @@
 # Active master-workflow checkpoint — 2026-09-06
 
+2026-09-13 21:30 UTC: staging passed.4096MiB plan initially refused warmed
+cache; scoped inactive file-cache release advised467378files/0errors (no files
+deleted). Fresh2048MiB plan fits, slice2.5GB/10.74GB. Harness source coverage
+RED107/1 then GREEN107/0 adds previously excluded integrationTest file.
+TERRA078 owns full source checks and conditional Linux package for77f331e;
+no concurrent GUI/Windows build.198.85GBfree, remainingbudget17GiB+10GiBmargin.
+Matching server/Windows package and both focused GUI gates remain pending.
+
 2026-09-13 21:25 UTC: independent source fix77f331e passes transpile and all15
 profile integration tests (TERRA074), original stdout reviewed. TERRA075 stages
 materialized isolated package source and4096MiB read-only plan; no packaging
