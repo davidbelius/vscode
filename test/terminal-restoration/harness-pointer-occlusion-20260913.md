@@ -1,5 +1,13 @@
 # Windows pointer occlusion diagnosis — September 13, 2026
 
+11:11 UTC correction/update: the earlier dismissal below was not verified.
+TERRA-020 hit the actual Dropbox occlusion guard at10:56:03, triggering H-032
+with the two earlier failures. The welcome was later verified minimized by a
+scoped external window-management setup operation; Dropbox remains running.
+TERRA-022 owns fresh native GUI qualification. See
+[formal repair](harness-repair-cycle-20260913-1056.md). Historical claims below
+describe their original checkpoint, not present qualification.
+
 Scope: GUI pointer targeting and evidence. Not a VS Code product defect or a
 new comprehensive IMPROVE qualification.
 

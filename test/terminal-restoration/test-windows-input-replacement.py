@@ -18,6 +18,17 @@ with patch.dict(os.environ, {"LOCALAPPDATA": "/unused-test-location"}):
 
 
 class ReplacementTests(unittest.TestCase):
+    def test_window_inspection_never_focuses_or_sends_input(self):
+        with patch.object(module, 'REQUEST') as request, patch.object(module, 'RESULT') as result, \
+                patch.object(module, 'inspect_window', return_value={'hwnd': 42}) as inspect, \
+                patch.object(module, 'focus_window') as focus, patch.object(module, 'send_mouse') as mouse:
+            request.read_text.return_value = json.dumps({'id': 'inspect', 'action': 'inspect_window', 'value': 'Exact Title'})
+            module.execute_request()
+            self.assertEqual(json.loads(result.write_text.call_args.args[0]),
+                             {'id': 'inspect', 'ok': True, 'geometry': {'hwnd': 42}})
+            inspect.assert_called_once_with('Exact Title')
+            focus.assert_not_called(); mouse.assert_not_called()
+
     def test_occluding_window_refuses_click_before_any_mouse_input(self):
         user = Mock()
         user.ClientToScreen.return_value = True

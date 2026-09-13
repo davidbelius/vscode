@@ -29,7 +29,7 @@ for _ in $(seq 1 100); do
       printf 'Windows GUI input failed: %s\n' "$result" >&2
       exit 1
     }
-    if [[ $action == capture_os ]]; then printf '%s\n' "$result"; fi
+    if [[ $action == capture_os || $action == inspect_window ]]; then printf '%s\n' "$result"; fi
     exit 0
   fi
   sleep .05

@@ -1,5 +1,19 @@
 # Active master-workflow checkpoint — 2026-09-06
 
+2026-09-13 11:11 UTC: exact Dropbox obstruction is verified minimized, not
+killed. Temporary diagnostic tasks removed. TERRA-022 owns H-032 qualification
+with fresh Windows r3 native smoke/focused test and15 input controls. Root on
+Arch: `stable-profile-independent-focused-windows-20260913-r3`. No duplicate
+monitoring or acceptance retry; repair remains open until parent evidence review.
+
+2026-09-13 11:06 UTC latest: H-032 formally triggered by the third actual
+failure at10:56:03 (Dropbox occlusion), after10:37:51 and10:48:18. TERRA-020
+is terminal; no product run is live. TERRA-021 passed15 input controls and
+shell syntax. Parent is diagnosing welcome-window dismissal using a dedicated
+native input task. Earlier dismissal claim below was not verified and is
+superseded: the welcome remained visible. Do not resume product tests before
+real GUI repair qualification. See `harness-repair-cycle-20260913-1056.md`.
+
 2026-09-13 10:53 UTC latest: OS capture proved topmost Dropbox welcome window
 occluding the test pointer target while VS Code DOM still reported focus.
 Dismissed that welcome only. A subsequent capture hit the deliberate foreground

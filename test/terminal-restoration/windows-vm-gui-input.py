@@ -328,10 +328,36 @@ def crash_desktop(value: str):
         kernel.CloseHandle(handle)
 
 
+def inspect_window(title):
+    """Observe one visible window without activation, pointer motion or input."""
+    matches = [(hwnd, text) for hwnd, text in visible_windows() if text == title]
+    if len(matches) != 1:
+        raise RuntimeError(f'Expected one visible window with exact title {title!r}, found {len(matches)}')
+    hwnd, caption = matches[0]
+    user = ctypes.windll.user32
+    owner = wintypes.DWORD()
+    user.GetWindowThreadProcessId(hwnd, ctypes.byref(owner))
+    origin, client, window = wintypes.POINT(), wintypes.RECT(), wintypes.RECT()
+    if not (user.ClientToScreen(hwnd, ctypes.byref(origin)) and
+            user.GetClientRect(hwnd, ctypes.byref(client)) and
+            user.GetWindowRect(hwnd, ctypes.byref(window))):
+        raise ctypes.WinError()
+    return {'hwnd': hwnd, 'title': caption, 'clientOrigin': [origin.x, origin.y],
+            'clientRect': [client.left, client.top, client.right, client.bottom],
+            'windowRect': [window.left, window.top, window.right, window.bottom],
+            'foreground': user.GetForegroundWindow(), 'pid': owner.value,
+            'minimized': bool(user.IsIconic(hwnd)),
+            'hung': bool(user.IsHungAppWindow(hwnd))}
+
+
 def execute_request() -> None:
     request = json.loads(REQUEST.read_text(encoding="utf-8-sig"))
     result = {"id": request["id"], "ok": False}
     try:
+        if request['action'] == 'inspect_window':
+            result['geometry'] = inspect_window(request['value'])
+            result['ok'] = True
+            return
         if request["action"] == "capture_os":
             from windows_window_capture import capture_request
             result["capture"] = capture_request(request["value"], ROOT)
