@@ -26,7 +26,9 @@ command() {
   observer=$(sed 's/^export //' "$(dirname "${BASH_SOURCE[0]}")/gui_menu_observation.mjs")
   while (( SECONDS < deadline && attempt < 3 )); do
     attempt=$((attempt + 1))
-    gui_shortcut escape || return 2
+    # Do not send Escape into a focused terminal: Readline keeps it as a Meta
+    # prefix and can consume the first character typed after this palette closes.
+    # The palette shortcut itself opens/switches Quick Input; verify it below.
     gui_shortcut ctrl+shift+p || return 2
     # Wait for the actual palette before replacing its query. A focus loss can
     # restart lookup, but a stable absent command does not reopen it 20 times.

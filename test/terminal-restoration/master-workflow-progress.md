@@ -1,5 +1,14 @@
 # Active master-workflow checkpoint — 2026-09-06
 
+2026-09-13 20:04 UTC: idle bash omission explained by backend interaction gate:
+serialize request708/713/714 returns708/714 only. Input mismatch matches bare
+Escape from palette helper followed by Readline Meta-t/BEL. TERRA065 proves
+new helper regression RED (one of five),066 proves GREEN after removing the
+unconditional Escape (five pass, bash syntax pass). Changed helper ec5d6fa...
+exists only workspace/canonical; frozen live operator remains unchanged.
+Next real GUI qualification in both enabled lanes, then fresh freestyle.
+No new product defect established and no personal installation changed.
+
 2026-09-13 19:58 UTC: same parent-owned freestyle operator live. Persistent
 editor a and panel b - panel survive native Reload and full close/reopen with
 exact tmux identities/one client each. Two observations now need diagnosis:
