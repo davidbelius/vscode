@@ -1,5 +1,26 @@
 # Active master-workflow checkpoint — 2026-09-06
 
+2026-09-13 21:25 UTC: independent source fix77f331e passes transpile and all15
+profile integration tests (TERRA074), original stdout reviewed. TERRA075 stages
+materialized isolated package source and4096MiB read-only plan; no packaging
+started yet. Budget25GiB plus10GiBmargin above100GBfloor;207GBfree before stage.
+Both packaged GUI lanes remain pending; local control is not a reproduced RED.
+
+2026-09-13 21:24 UTC: source regression RED accepted (transpilePASS,0pass/1fail).
+Diagnosis69bb43b traces panel attachment through contributed-default selection,
+unlike direct editor revival. Two upstream search gates found no matching
+claimed fix. Independent raw Insiders fix77f331e adds attachment exclusion;
+qualification pending. Test2bd3e233, diagnosis and fix branches all canonical.
+No Stable change, combined acceptance or personal handoff yet.
+
+2026-09-13 21:17 UTC: Windows minimal raw-production Insiders RED verified:
+retained-panel becomes regression-bash-1 after Reload, without Terminal
+Sessions. Parent inspected original before marker/name PNG and after PNG;
+matching f7de client/server and public Bash fixture in preflight. TERRA072
+terminal21:09:15, cleanup collected21:10:19. Local control remains PASS.
+TERRA073 owns isolated source regression; first upstream search in progress.
+No diagnosis/fix branch yet and no personal installation changed.
+
 2026-09-13 21:05 UTC: TERRA071 stopped before restart in poorly logged focus
 setup; no product verdict. Preserved originals, cleanup verified. TERRA072 now
 runs fresh Windows r2 with explicit GUI Focus Terminal and logged focused-label

@@ -171,14 +171,18 @@ Whole-row colors use embedded HTML. Viewers that strip inline styles retain the 
 <tr data-recorded="09-13 20:48" style="background-color: #e7f3e8; color: #172033;"><td>STAGE</td><td>09-13 20:48</td><td>—</td><td>—</td><td>Independent raw Insiders regression9edda8d: source attachment contract and one-panel public Bash-profile GUI reduction; no fix.</td><td>CONTRIBUTED-DEFAULT-REGRESSION</td></tr>
 <tr data-recorded="09-13 20:54" style="background-color: #e8f0fc; color: #172033;"><td>TERRA</td><td>09-13 20:54</td><td>09-13 20:57</td><td>≈3</td><td>107 units/syntax PASS; proposed local RED instead PASSED, retained-panel through reload/reopen. Originals reviewed; no local failure established.</td><td>TERRA-070</td></tr>
 <tr data-recorded="09-13 20:58" style="background-color: #e8f0fc; color: #172033;"><td>TERRA</td><td>09-13 20:58</td><td>09-13 21:03</td><td>≈5</td><td>Setup failure before restart after rename/focus precondition; no product verdict, cleanup/evidence retained. <a href="contributed-default-restoration-regression.md">Details</a>.</td><td>TERRA-071</td></tr>
-<tr data-recorded="09-13 21:05" style="background-color: #e8f0fc; color: #172033;"><td>TERRA</td><td>09-13 21:05</td><td>—</td><td>—</td><td>Fresh Windows reduction with explicit pre-marker focus and diagnostic evidence; restoration oracle unchanged.</td><td>TERRA-072</td></tr>
+<tr data-recorded="09-13 21:05" style="background-color: #e8f0fc; color: #172033;"><td>TERRA</td><td>09-13 21:05</td><td>09-13 21:10</td><td>≈5</td><td>Raw Windows RED: renamed panel replaced on Reload without Terminal Sessions; originals reviewed, cleanup collected.</td><td>TERRA-072</td></tr>
+<tr data-recorded="09-13 21:17" style="background-color: #e8f0fc; color: #172033;"><td>TERRA</td><td>09-13 21:17</td><td>09-13 21:19</td><td>≈2</td><td>Transpile PASS; isolated source RED0pass/1fail: both attachment variants select contributed default. Originals reviewed, cleanup verified.</td><td>TERRA-073</td></tr>
+<tr data-recorded="09-13 21:20" style="background-color: #e7f3e8; color: #172033;"><td>STAGE</td><td>09-13 21:20</td><td>09-13 21:24</td><td>≈4</td><td>Diagnosis69bb43b: panel attachment diverted to profile provider; two upstream searches found no matching claimed fix. Independent fix77f331e awaits qualification.</td><td>CONTRIBUTED-DEFAULT-DIAGNOSIS-FIX</td></tr>
+<tr data-recorded="09-13 21:22" style="background-color: #e8f0fc; color: #172033;"><td>TERRA</td><td>09-13 21:22</td><td>09-13 21:24</td><td>≈2</td><td>Independent fix77f331e source GREEN: transpile and all15 profile integration tests pass; cleanup and originals reviewed.</td><td>TERRA-074</td></tr>
+<tr data-recorded="09-13 21:25" style="background-color: #e8f0fc; color: #172033;"><td>TERRA</td><td>09-13 21:25</td><td>—</td><td>—</td><td>Stage materialized independent Insiders package source; read-only4096MiB build plan before packaging.</td><td>TERRA-075</td></tr>
 </tbody>
 </table>
 
 ## Accounting and upkeep
 
-Latest ownership checkpoint21:05UTC: TERRA001–071 are terminal or explicitly
-handed off to completed successors. TERRA072 owns Windows GUI reduction;
+Latest ownership checkpoint21:25UTC: TERRA001–074 are terminal or explicitly
+handed off to completed successors. TERRA075 owns staging and read-only plan;
 freestyle r2 ended. No concurrent GUI/build run.
 
 Through H-032: **32 formal repair sessions** (Sep 7: 3, including adoption; Sep 8: 21; Sep 9: 7; Sep 13: 1), plus **one retrospective missed trigger**. Retries within an open cycle and IMPROVE rows are not additional repair activations. Failures remain in the linked records. Terra sessions: TERRA-001 through TERRA-061 and TERRA-063 terminal; TERRA-062 handed its live Windows matrix to TERRA-064, which now owns monitoring and collection (TERRA-047 previously handed its live task to048). H-031/I-017 qualified September 13 at 10:32 UTC. H-032, the first cycle after that audited improvement, qualified at11:16 UTC. The later X11 correction qualified after two failed attempts without crossing the formal trigger; it is not an additional REPAIR or IMPROVE. Earlier repair and improvement counts are retained.
