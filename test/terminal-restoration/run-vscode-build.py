@@ -187,7 +187,9 @@ def source_check_commands(config, source, electron):
         ('electron-storage-regression', [str(electron), str(source / 'test/unit/electron/index.js'),
                                          '--run', 'src/vs/platform/storage/test/electron-main/storageMainService.test.ts']),
         ('electron-profile-regressions', [str(electron), str(source / 'test/unit/electron/index.js'),
-                                         '--run', 'src/vs/workbench/api/test/common/extHostTerminalService.test.ts'])
+                                         '--run', 'src/vs/workbench/api/test/common/extHostTerminalService.test.ts']),
+        ('electron-profile-service-regressions', [str(electron), str(source / 'test/unit/electron/index.js'),
+                                                 '--run', 'src/vs/workbench/contrib/terminal/test/browser/terminalProfileService.integrationTest.ts'])
     ]
 
 
