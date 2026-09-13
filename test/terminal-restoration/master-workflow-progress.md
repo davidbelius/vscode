@@ -1,5 +1,21 @@
 # Active master-workflow checkpoint — 2026-09-06
 
+2026-09-13 15:27 UTC: TERRA044 Windowscopy confirmed Running; log at
+`C:/Users/agentuser.DESKTOP-V977O7C/AppData/Local/vscode-stable-disposal-fixed/cache-copy.log`.
+Precheck59.0GB Windows free,229.7GB Arch free. Parent cache advice completed:
+513221files,0errors,deadline_reached=false. No serverbuildstarted. Worker owns
+copy through actual terminal/result0 and original transcript. Do not duplicate.
+
+2026-09-13 15:26 UTC: independent Stable local disposal GUI PASS15:24:36;
+parent reviewed both reports and originalPNG71e1d8a9 showing all4listeners0
+after bothnativeclosures. TERRA043/controller3999119 exited,130.4s.
+TERRA044 now owns Windows fixed-cache copy task
+`VSCodeRestoration-Copy-StableDisposalFixed-20260913-r1`; inspect actual task.
+Pinned requests/sourcearchive already staged; source preparation/build notstarted.
+Parent advising inactive fixed/rawcache pages for later matchingserverbuild,
+not launching a concurrent build. Pending fixedserver + Windowspackage/GUI,
+combinedStable/source/build/full35bothlanes, freshWindowsfreestyle/handoff.
+
 2026-09-13 15:22 UTC: independent Stable desktop c107 package PASS15:20:51,
 controller3989284 exited,396.5s. Parent reviewed exact source/product output
 and memorypreflight3.05GB/10GB with4096heap. Worker omitted during-build memory

@@ -106,3 +106,17 @@ change occurred. This is the already-known upstream disposal defect, not a
 new defect or harness failure. Both raw Stable GUI controls are established.
 Independent c107 backport GUI GREEN in both lanes and combined Stable/full/
 freestyle/personal-handoff gates remain pending.
+
+## Independent Stable local GUI GREEN — September13,15:24 UTC
+
+Packaged independent upstream backport c107dba2e6cd7f1204941df141dd28bf0c0b81c7,
+Stable1.135.0, passed the local focused GUI control at15:24:36UTC after its own
+preflight and smoke. Controller3999119/start77652392 exited, elapsed130.4s.
+Both native create/trash cycles report closeCalls1, terminalClosedtrue,
+liveTerminalfalse and write/close/dimensions/name subscriptions all0.
+Parent inspected both original JSON reports and the1440×900 second-closed PNG:
+the two reports are visibly correct aroundx418–930,y78–200.
+PNG SHA256:71e1d8a93cdaa4a5523fc447a27a1f5d9c28c4cfc0b04cf16a970fcc5d851fad.
+Evidence: `evidence/disposal-stable-local-fixed-20260913-r1/`.
+No Terminal Sessions, retry or assertion change. The fixed Windows RemoteSSH
+gate remains pending; local success does not substitute for it.
