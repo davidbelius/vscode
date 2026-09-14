@@ -138,7 +138,7 @@ def ssh_args(lane):
             "-o", "StrictHostKeyChecking=yes", "-o", "ConnectTimeout=10", lane["host"]]
 
 
-def powershell(lane, code, timeout=60):
+def powershell_arguments(lane, code):
     import base64
     import gzip
     wrapped = "$ErrorActionPreference='Stop'; $ProgressPreference='SilentlyContinue'; try {\n" + code + "\n} catch { [Console]::Error.WriteLine($_.Exception.Message); exit 1 }; exit 0"
@@ -148,7 +148,7 @@ def powershell(lane, code, timeout=60):
     args = [*ssh_args(lane), "powershell.exe", "-NoProfile", "-NonInteractive",
             "-ExecutionPolicy", "Bypass", "-OutputFormat", "Text", "-EncodedCommand"]
     if len(encoded) <= 6000:
-        return command([*args, encoded], timeout=timeout)
+        return [*args, encoded]
     # Windows OpenSSH's cmd.exe boundary has a smaller command-line limit than
     # CreateProcess. Compress larger payloads while retaining EncodedCommand's
     # established quoting/encoding boundary. Do not depend on redirected stdin:
@@ -163,7 +163,11 @@ def powershell(lane, code, timeout=60):
     if len(bootstrap) > 7200:
         raise InfrastructureError('PowerShell script exceeds the safe Windows command-line limit even '
                                   'when compressed; stage it as a scoped .ps1 file and invoke that path')
-    return command([*args, bootstrap], timeout=timeout)
+    return [*args, bootstrap]
+
+
+def powershell(lane, code, timeout=60):
+    return command(powershell_arguments(lane, code), timeout=timeout)
 
 
 def ps_quote(value):

@@ -7,6 +7,7 @@ import io
 import json
 from pathlib import Path
 import tempfile
+import subprocess
 import unittest
 from unittest.mock import patch
 
@@ -16,6 +17,31 @@ spec.loader.exec_module(helper)
 
 
 class DispatchTests(unittest.TestCase):
+    def test_transport_retains_raw_streams_on_success_failure_and_timeout(self):
+        stdout = b'original\r\n\xff'
+        stderr = b'diagnostic\r\n\xfe'
+        for outcome in (subprocess.CompletedProcess(['ssh'], 0, stdout, stderr),
+                        subprocess.CompletedProcess(['ssh'], 7, stdout, stderr),
+                        subprocess.TimeoutExpired(['ssh'], 1, output=stdout, stderr=stderr)):
+            out, err = io.TextIOWrapper(io.BytesIO()), io.TextIOWrapper(io.BytesIO())
+            with self.subTest(outcome=outcome), \
+                    patch.object(helper, 'powershell_arguments', return_value=['ssh', 'literal']), \
+                    patch.object(helper.subprocess, 'run') as run, \
+                    patch.object(helper.sys, 'stdout', out), patch.object(helper.sys, 'stderr', err):
+                if isinstance(outcome, Exception):
+                    run.side_effect = outcome
+                else:
+                    run.return_value = outcome
+                if isinstance(outcome, Exception) or outcome.returncode:
+                    with self.assertRaises(helper.InfrastructureError):
+                        helper.powershell({}, 'code', timeout=1)
+                else:
+                    self.assertEqual(helper.powershell({}, 'code', timeout=1), '')
+                run.assert_called_once_with(['ssh', 'literal'], timeout=1,
+                                            stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+                self.assertEqual(out.buffer.getvalue(), stdout)
+                self.assertEqual(err.buffer.getvalue(), stderr)
+
     def request(self):
         return {'script': "C:/Users/Agent O'Brien/Downloads/helper.ps1", 'sha256': 'a' * 64, 'dependencies': [],
                 'parameters': {'Path': "C:/literal/$HOME/O'Brien/a;$(throw)", 'Resume': True, 'Count': 2}}

@@ -5,8 +5,31 @@ import json
 from pathlib import Path, PureWindowsPath
 import re
 import sys
+import subprocess
 
-from harness_runtime import InfrastructureError, digest, load_config, powershell, ps_quote
+from harness_runtime import InfrastructureError, digest, load_config, powershell_arguments, ps_quote
+
+
+def forward(stream, data):
+    if data:
+        stream.buffer.write(data)
+        stream.buffer.flush()
+
+
+def powershell(lane, code, timeout=60):
+    """Retain original streams, including success diagnostics and partial timeouts."""
+    try:
+        result = subprocess.run(powershell_arguments(lane, code), timeout=timeout,
+                                stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    except subprocess.TimeoutExpired as error:
+        forward(sys.stdout, error.stdout)
+        forward(sys.stderr, error.stderr)
+        raise InfrastructureError('Observation timed out; remote task state is unknown; no automatic retry') from error
+    forward(sys.stdout, result.stdout)
+    forward(sys.stderr, result.stderr)
+    if result.returncode:
+        raise InfrastructureError(f'Windows helper transport exited with code {result.returncode}; no automatic retry')
+    return ''
 
 
 def checked_path(path):

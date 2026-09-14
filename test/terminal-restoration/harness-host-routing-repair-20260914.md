@@ -19,6 +19,20 @@ wrapper returned no retained success report because the shared command helper
 returns stdout and discards stderr on success. T103 changed the unit reporter
 to stdout and reran both platforms; this is not a general dispatcher repair.
 
+## Implementation checkpoint, September14 00:23UTC
+
+Container routing has eight mocked refusal/capture checks passing (T104,
+original report reviewed). Windows maintenance dispatch now forwards original
+byte streams on success, nonzero exit and timeout. Shared GUI callers retain
+the existing text-returning interface through a factored argv builder.
+T105's nine dispatcher and107 existing runtime checks pass; parent reviewed
+both original reports and exit codes. T106 qualified real Arch and Windows
+stdout/stderr probes through the container routing boundary at00:25UTC.
+Parent reviewed raw stderr bytes, Windows stdout/stderr and invocation receipts
+in `evidence/h034-real-arch-stream-20260914-r1` and
+`evidence/h034-real-windows-stream-20260914-r1`. No product gate is waived.
+Monitoring qualification remains pending.
+
 ## Required repair and preventive follow-up
 
 - Provide a single explicit container-side invocation boundary for Arch-owned
