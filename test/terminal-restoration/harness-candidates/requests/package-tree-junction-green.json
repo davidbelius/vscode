@@ -1,0 +1,15 @@
+{
+  "script": "C:/Users/agentuser.DESKTOP-V977O7C/Downloads/test-package-tree-manifest-windows.ps1",
+  "sha256": "a33f8af4c2dc6a037901d796f6a9939a2f268b801fe64bc592bae8109c99957c",
+  "dependencies": [
+    {
+      "path": "C:/Users/agentuser.DESKTOP-V977O7C/Downloads/package-tree-manifest.py",
+      "sha256": "63915c7de5d7c12fab26a3d378c615120c3c6f73fde72c5dd6c115adecb3a24f"
+    },
+    {
+      "path": "C:/Users/agentuser.DESKTOP-V977O7C/Downloads/test-package-tree-manifest.py",
+      "sha256": "9c58ce19fca6e65c931e90a417b83fe2337c05be15f4f50011899dc00df8fd32"
+    }
+  ],
+  "parameters": {}
+}

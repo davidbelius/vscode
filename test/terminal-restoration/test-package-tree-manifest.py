@@ -116,4 +116,7 @@ class PackageManifestTests(unittest.TestCase):
 
 
 if __name__ == '__main__':
-    unittest.main(verbosity=2)
+    # The read-only Windows dispatcher returns stdout on success. Preserve the
+    # actual unit report there, rather than inferring counts from an exit code.
+    unittest.main(verbosity=2, testRunner=unittest.TextTestRunner(
+        stream=sys.stdout, verbosity=2))

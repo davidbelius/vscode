@@ -1,5 +1,15 @@
 # Active master-workflow checkpoint — 2026-09-06
 
+2026-09-14 00:05UTC: combined04 localfull passed23:55:30 (35 dispatcher cases
+plus separatecursor), Windows focusedpassed00:02:24; parent reviewed original
+results and decisive reload/reopen PNGs. Both controllers/children dead.
+Windows full is NOT started: H034 triggered on repeated wrong-host observation
+after correction, with related output-capture/ownership lapses retained.
+No new product defect inferred. Parent implementing repair; comprehensive I018
+queued as third formal cycle since I017. See harness-host-routing-repair-20260914.md.
+Package verifier junction guard separately qualifies in real Windows/Linux
+small fixtures, but full package/installer qualification still pending.
+
 2026-09-13 23:49 UTC: current combined Insiders runtime is04a0ae1bc5549fe9c97ec72cfa90024b67decedc
 (28 logical fixes), including independently validated77f331e contributed-default
 restoration guard. Both independent GUI lanes and source checks passed. Combined

@@ -68,3 +68,15 @@ payloads and an incorrect manifest pin. Parent inspected original stderr
 stream-label summary. Evidence: `evidence/package-tree-manifest-unit-20260913-r1`.
 Actual Windows execution and full-package comparisons
 remain required before using this helper in personal-installation instructions.
+
+September14,00:03UTC: small real Windows junction controls proved the old helper
+followed a root junction or an external child junction. Test-only commit
+bedb666ba8e preserves that RED with the old helper. The guard now rejects root
+reparse points and non-symlink child reparse points before traversal. Qualified
+helperSHA63915c7de5d7c12fab26a3d378c615120c3c6f73fde72c5dd6c115adecb3a24f;
+testSHA8baf57946ad084e2b1cd875ef53da1bfe2005c753e4ee2f7896aa6eea7de79c5.
+T103 original reports reviewed: Linux10pass/2Windows-onlyskip, Windows9pass/
+3Unix-onlyskip. Evidence package-tree-junction-green-output-20260914-r1.
+An earlier wrong-host invocation and missing success report are preserved,
+not treated as full test evidence. Full-package verification, permission/link
+coverage beyond these cases and actual installer/rollback remain unqualified.

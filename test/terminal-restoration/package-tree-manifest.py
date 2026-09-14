@@ -28,6 +28,9 @@ def file_hash(path):
 def inventory(root):
     if not root.is_absolute() or root.is_symlink() or not root.is_dir():
         raise ValueError('Package root must be an absolute physical directory')
+    reparse_flag = getattr(stat, 'FILE_ATTRIBUTE_REPARSE_POINT', 0)
+    if getattr(root.lstat(), 'st_file_attributes', 0) & reparse_flag:
+        raise ValueError('Package root must be a physical directory, not a reparse point')
     root = root.resolve(strict=True)
     entries = []
 
@@ -36,6 +39,11 @@ def inventory(root):
             relative = child.relative_to(root).as_posix()
             metadata = child.lstat()
             mode = metadata.st_mode
+            if (getattr(metadata, 'st_file_attributes', 0) & reparse_flag
+                    and not stat.S_ISLNK(mode)):
+                # Junctions are directories to stat, but may redirect outside
+                # the package. Do not traverse them or other opaque reparse tags.
+                raise ValueError(f'Unsupported package reparse point: {relative}')
             if stat.S_ISLNK(mode):
                 target = os.readlink(child)
                 if os.path.isabs(target):
