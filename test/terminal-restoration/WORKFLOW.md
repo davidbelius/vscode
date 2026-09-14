@@ -103,6 +103,14 @@ requested by the user; spawning a worker does not change the parent model.
   helpers. Do not add `cd $HOME`, heredocs, timing wrappers or unrequested tools.
   Preserve actual stdout/stderr and timestamps alongside summaries; a rewritten
   receipt is not a substitute for the original command output.
+- Route new container-originated maintenance handoffs through the pinned
+  `archsurface-maintenance.py` entry point; never ask workers to reconstruct
+  SSH or choose the execution host. Detached Windows maintenance jobs require
+  an actual `watch-windows-task.py` observer bound to the observed task name
+  and LastRunTime, with its process identity retained. The observer is read-only;
+  runners still own resource intervention and cgroup checks. GUI runs retain
+  their existing authoritative matrix controller. Unknown observation state
+  is neither job completion nor permission to launch another invocation.
 - Include the collection phase in each pinned maintenance handoff, not only
   its primary build/configuration action. Use `inspect-windows-test-package.ps1`
   through the JSON dispatcher for original package receipts and hashes, with

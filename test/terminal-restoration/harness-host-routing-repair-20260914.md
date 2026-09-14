@@ -31,7 +31,22 @@ stdout/stderr probes through the container routing boundary at00:25UTC.
 Parent reviewed raw stderr bytes, Windows stdout/stderr and invocation receipts
 in `evidence/h034-real-arch-stream-20260914-r1` and
 `evidence/h034-real-windows-stream-20260914-r1`. No product gate is waived.
-Monitoring qualification remains pending.
+T107 passed seven observer failure-injection checks. T108 exercised an actual
+45-second Windows fixture and its persistent Arch observer. Original receipts
+show Running at00:31:53 and00:32:23, then Ready/0 at00:32:53, all with unchanged
+LastRunTime `2026-09-14T00:31:49.0000000Z`. Resource observations remained above
+the disk floors (Arch178.9GB, Windows19.2GB), with no automatic job actions.
+Parent reviewed original routed stdout and exit0. Completed fixture task is
+retained pending scoped cleanup; no GUI/build task is live.
+
+Closed00:37UTC after T109's eight schema checks and scoped cleanup. Missing
+identity remains unknown rather than a proven replacement. Cleanup verified
+Ready/0 and exact LastRunTime, exported the task to
+`C:/Users/agentuser.DESKTOP-V977O7C/Downloads/task-owner-fixture-20260914-r1.task.xml`,
+then removed only that registration. Its log and observer evidence remain.
+I018 now covers synchronization, adoption by maintenance callers, handoff
+contracts and GUI smokes before product gates resume. A fixture pass alone
+does not prove that all future worker assignments use this owner.
 
 ## Required repair and preventive follow-up
 

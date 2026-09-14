@@ -47,6 +47,23 @@ Copy scripts with their modes when staging, and inspect the resolved entry
 point before invoking a long-running job. Do not create a second controller
 because an observation command failed.
 
+For new container-originated maintenance handoffs, use
+`scripts/archsurface-maintenance.py` with absolute pinned `--config`,
+`--request` and fresh `--evidence-dir` arguments. The driver selects SSH,
+checks the actual Arch hostname/user, verifies helpers and retains raw stdout
+and stderr. Do not ask a worker to choose between a container command and an
+Arch absolute path. The workspace sample configuration contains key *paths*,
+never key material. Supply imported dependencies explicitly in the request.
+
+For detached Windows build/copy work, assign a live
+`watch-windows-task.py --manifest ... --manifest-sha256 ... --task ...
+--last-run-time ... --evidence ...` process on Arch, using the exact observed
+LastRunTime. Its thirty-second observations survive transient query failures;
+its PID/start identity and raw samples are retained. It does not stop jobs:
+the assigned worker must act on resource alerts under the existing scoped
+intervention rules. Do not use an invocation timeout as proof of job exit.
+GUI matrices retain their existing controller, not this scheduled-task watcher.
+
 For standalone Linux preparation/installer actions, explicitly deploy the
 workspace helper and use `run-verified-helper.py --script ABSOLUTE_PATH
 --sha256 WORKSPACE_SHA --interpreter /usr/bin/bash -- ARGUMENTS`. Add each
