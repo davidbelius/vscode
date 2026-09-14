@@ -94,6 +94,26 @@ class PackageManifestTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'External package symlink'):
             package_manifest.inventory(self.root)
 
+    @unittest.skipUnless(os.name == 'nt', 'Windows directory junction contract')
+    def test_external_directory_junction_rejected(self):
+        outside = Path(self.temporary.name) / 'outside'
+        outside.mkdir()
+        (outside / 'external.txt').write_text('not a package file', encoding='utf-8')
+        subprocess.run([str(Path(os.environ['WINDIR']) / 'System32' / 'cmd.exe'),
+                        '/d', '/c', 'mklink', '/J', str(self.root / 'junction'),
+                        str(outside)], check=True, capture_output=True)
+        with self.assertRaisesRegex(ValueError, 'reparse|junction|physical'):
+            package_manifest.inventory(self.root)
+
+    @unittest.skipUnless(os.name == 'nt', 'Windows directory junction contract')
+    def test_junction_package_root_rejected(self):
+        junction = Path(self.temporary.name) / 'junction-root'
+        subprocess.run([str(Path(os.environ['WINDIR']) / 'System32' / 'cmd.exe'),
+                        '/d', '/c', 'mklink', '/J', str(junction), str(self.root)],
+                       check=True, capture_output=True)
+        with self.assertRaisesRegex(ValueError, 'reparse|junction|physical'):
+            package_manifest.inventory(junction)
+
 
 if __name__ == '__main__':
     unittest.main(verbosity=2)
