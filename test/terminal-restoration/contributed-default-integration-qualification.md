@@ -91,3 +91,18 @@ SHA73953b350c81033a307139b0fd1663ce1f0d886525f3181f0e6190cbbf09d502,
 qualityinsider and serverDataFolderName.vscode-server-oss. Inspector and helper
 stderr empty. Original evidence: contributed-default-integration-windows-configure-20260913-r1.
 Windows package is ready for GUI gates, not accepted for personal use.
+
+September14 00:42UTC checkpoint: T093 full local passed September13 23:55:30
+(35 dispatcher cases plus the separate cursor/list check); parent reviewed
+original results and key native/Terminal Sessions screenshots. T100 Windows
+focused contributed-default regression passed00:02:24, with renamed
+retained-panel surviving Reload Window and full close/reopen in original PNGs.
+Evidence directories are `contributed-default-integration-local-full-20260913-r2`
+and `contributed-default-integration-windows-focused-20260913-r1`.
+
+Full Windows remains pending after the H034 maintenance repair and due I018
+audit. The pure transport argv refactor preserves the GUI interface;107 runtime
+checks and9 dispatcher checks pass, as do real maintenance stream probes.
+T110 local GUI smoke passed00:39:26. T111 Windows smoke is currently live,
+controller329886/start81004027, before resumption of the full Windows gate.
+No Stable backport of this fix or final freestyle/personal acceptance yet.

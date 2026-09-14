@@ -55,5 +55,17 @@ original reports. These are maintenance checks, not product acceptance.
 Before I018 closes: synchronize these interfaces and documentation to the
 canonical tooling branch and Arch mirror; run fresh local and Windows GUI
 smokes using the unchanged04 integration candidate and current harness.
-Then resume its pending full Windows matrix. Stable, freestyle and personal
-handoff gates remain unfulfilled.
+T110 local smoke passed00:39:26UTC: four reloads, four normal closes and three
+reopens, with controller/child confirmed exited. Parent reviewed original
+status, smoke result and fourth screenshot. T111 Windows smoke is dispatched;
+it must pass before I018 closes. Then resume the pending full Windows matrix.
+Stable, freestyle and personal handoff gates remain unfulfilled.
+
+Qualified September14 00:44UTC: Windows smoke T111 passed00:43:09 with four
+reloads, four normal closes and three reopens, all through the existing GUI
+input path. Parent reviewed original status, final smoke result and original
+screenshot showing the connected SSH workbench. Both enabled smoke controllers
+and children have exited. Evidence: `evidence/harness-i018-windows-smoke-20260914-r1`.
+No product assertions changed. Resume the full Windows04 matrix with its own
+fresh preflight/smoke. Reset improvement counters for the audited maintenance
+routing, capture and ownership subsystems; do not treat this as product acceptance.

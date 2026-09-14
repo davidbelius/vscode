@@ -1,5 +1,12 @@
 # Active master-workflow checkpoint — 2026-09-06
 
+2026-09-14 00:42UTC: H034 qualified after host-routing/stream and task-owner
+fixtures, schema checks and scoped fixture cleanup. Canonical toolingb1e5a04acb9
+is mirrored to Arch (not GitHub). I018 audit is active: local GUI smoke passed
+00:39:26; Windows smoke T111 is live with controller329886/start81004027 and
+SSH execution70808. Latest Arch178.8GB/Windows19.2GB available. No full Windows
+matrix or new Stable backport yet. Productcandidate04 remains unchanged.
+
 2026-09-14 00:05UTC: combined04 localfull passed23:55:30 (35 dispatcher cases
 plus separatecursor), Windows focusedpassed00:02:24; parent reviewed original
 results and decisive reload/reopen PNGs. Both controllers/children dead.

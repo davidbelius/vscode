@@ -833,6 +833,58 @@ class HarnessTests(unittest.TestCase):
         (installed / "dist/main.js").write_text("correct()")
         harness.verify_installed_extension(installed.parent, expected)
 
+    def test_remote_provision_uses_frozen_vsix_then_verifies_installed_code(self):
+        data = self.root / 'remote-data'
+        target = data / 'bin' / self.config['commit']
+        (target / 'bin').mkdir(parents=True)
+        harness.write_json(target / 'product.json', {'serverApplicationName': 'server-cli'})
+        cli = target / 'bin/server-cli'
+        cli.write_text('#!/usr/bin/env bash\nexit 0\n')
+        cli.chmod(0o755)
+        frozen = self.root / 'frozen.vsix'
+        frozen.write_bytes(b'frozen-input')
+        self.config['lanes']['windows-remote']['server_data_dir'] = str(data)
+        expected = {'id': 'codex-local.terminal-sessions-native-first', 'version': '0.22.2', 'main': 'extension.js'}
+        with patch.object(harness, 'command', return_value='') as command, \
+                patch.object(harness, 'verify_installed_extension') as verify:
+            result = harness.provision_terminal_sessions(self.config, 'windows-remote', frozen, expected)
+        command.assert_called_once_with([str(cli), '--server-data-dir', str(data),
+                                         '--extensions-dir', str(data / 'extensions'),
+                                         '--install-extension', str(frozen), '--force'], timeout=120)
+        verify.assert_called_once_with(data / 'extensions', expected)
+        self.assertEqual(result['vsix_sha256'], harness.digest(frozen))
+
+    def test_local_provision_does_not_mutate_or_call_server_cli(self):
+        with patch.object(harness, 'command') as command:
+            self.assertIsNone(harness.provision_terminal_sessions(self.config, 'local', self.root / 'none', {}))
+        command.assert_not_called()
+
+    def test_terminal_sessions_operator_provisions_frozen_vsix_after_readonly_preflight(self):
+        self.load()
+        vsix = self.root / 'extension.vsix'
+        vsix.write_bytes(b'fixture')
+        self.config['extension_vsix'] = str(vsix)
+        run_root = self.root / 'operator-provision'
+        lock = Mock(); lock.fileno.return_value = 77
+        facts = {'extension': {'id': 'codex-local.terminal-sessions-native-first', 'version': '0.22.2'}}
+        generated_env = harness.environment(self.config, 'windows-remote', self.root, run_root,
+                                            require_terminal_sessions=True)
+        with patch.object(sys, 'argv', ['runner', 'manifest', '--lane', 'windows-remote', '--mode', 'operator',
+                                       '--operator-kind', 'terminal-sessions', '--run-root', str(run_root)]), \
+                patch.object(runner, 'load_config', return_value=self.config), \
+                patch.object(runner, 'acquire_lock', return_value=lock), \
+                patch.object(runner, 'preflight', return_value=facts), \
+                patch.object(runner, 'snapshot', return_value={}), patch.object(runner, 'verify_snapshot'), \
+                patch.object(runner, 'environment', return_value=generated_env), \
+                patch.object(runner, 'verify_windows'), \
+                patch.object(runner, 'windows_snapshot'), \
+                patch.object(runner, 'cleanup_windows'), \
+                patch.object(runner, 'provision_terminal_sessions', return_value={'id': facts['extension']['id']}) as provision, \
+                patch.object(runner, 'run_stage', return_value=0):
+            self.assertEqual(runner.main(), 0)
+        provision.assert_called_once_with(self.config, 'windows-remote', str(run_root / 'extension.vsix'), facts['extension'])
+        self.assertEqual(harness.read_json(run_root / 'terminal-sessions-provision.json')['id'], facts['extension']['id'])
+
     def test_missing_fix_ancestor_is_rejected_against_real_git_history(self):
         repo = self.root / "repo"
         repo.mkdir()

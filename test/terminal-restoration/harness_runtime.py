@@ -260,6 +260,26 @@ def verify_installed_extension(root, expected):
         raise InfrastructureError("Installed Terminal Sessions code differs from the pinned VSIX; install that VSIX first")
 
 
+def provision_terminal_sessions(config, lane_name, vsix, expected):
+    """Install the frozen VSIX into the matching Remote-SSH server, then verify it.
+
+    Full-mode preflight remains read-only. The extension test itself cannot be
+    the first component to provision a prerequisite that preflight requires.
+    """
+    if lane_name != 'windows-remote':
+        return None
+    lane = config['lanes'][lane_name]
+    data = Path(lane['server_data_dir'])
+    target = data / 'bin' / config['commit']
+    cli = server_cli(target)
+    extensions = data / 'extensions'
+    command([str(cli), '--server-data-dir', str(data), '--extensions-dir', str(extensions),
+             '--install-extension', str(vsix), '--force'], timeout=120)
+    verify_installed_extension(extensions, expected)
+    return {'cli': str(cli), 'extensions': str(extensions), 'vsix_sha256': digest(vsix),
+            'id': expected['id'], 'version': expected['version']}
+
+
 def validate_scripts(scripts):
     scripts = Path(scripts)
     for name in (*HOOKS.values(), "comprehensive-restoration-stress.sh", "native-tmux-bidirectional-restart.sh",
@@ -356,8 +376,6 @@ def preflight(config, lane_name, scripts, *, require_terminal_sessions=True):
         facts['server']['cli'] = str(cli)
         facts['server']['cli_sha256'] = digest(cli)
         facts['server']['signing'] = verify_server_signing(target)
-        if require_terminal_sessions:
-            verify_installed_extension(Path(lane["server_data_dir"]) / "extensions", extension)
         if not Path(lane["remote_extensions"]).is_dir():
             raise InfrastructureError("Remote-SSH extension fixture directory is missing")
         code = f"""$ErrorActionPreference='Stop'

@@ -14,7 +14,7 @@ import traceback
 import uuid
 
 from harness_runtime import (InfrastructureError, Journal, acquire_lock, command, environment,
-                             load_config, powershell, preflight, ps_quote, snapshot, ssh_args,
+                             load_config, powershell, preflight, provision_terminal_sessions, ps_quote, snapshot, ssh_args,
                              verify_snapshot, write_json)
 from windows_transport import remote_command
 from harness_lifecycle import (OWNER_ENV, RunInterrupted, controller_signals, detached,
@@ -260,6 +260,11 @@ def main():
             shutil.copy2(config["extension_vsix"], root / "extension.vsix")
             (root / "extension.vsix").chmod(0o444)
             config["extension_vsix"] = str(root / "extension.vsix")
+            if args.lane == 'windows-remote':
+                journal.record('terminal_sessions_provision', 'running')
+                provision = provision_terminal_sessions(config, args.lane, config['extension_vsix'], facts['extension'])
+                write_json(root / 'terminal-sessions-provision.json', provision)
+                journal.record('terminal_sessions_provision', 'passed')
         for fixture_key in ('contributed_profile_fixture', 'disposal_fixture'):
             if fixture_key not in config:
                 continue

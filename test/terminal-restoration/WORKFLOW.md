@@ -793,13 +793,33 @@ Tests must validate behavior, not merely whether VS Code stayed open. Relevant i
   (mins), Outcome / evidence, ID; insert backfilled entries in chronological position while
   preserving their IDs. Order by first recorded time/checkpoint, keeping the
   verified completion time in the same session's outcome.
-- Put the type (`REPAIR`, `STAGE`, `TERRA`, etc.) first and ID last. Display
+- Do not use `STAGE` as a catch-all for issue work. Use exactly one parent row
+  for every material issue phase: `REGRESSION` (minimal reproduction and red
+  result), `RESEARCH` (each upstream-search / claimed-PR gate separately),
+  `DIAGNOSIS` (root-cause result), `FIX` (independent implementation branch),
+  and `INTEGRATION` (combination/backport decision). Give every row the branch
+  and commit where known plus a link to its issue document/evidence. A
+  `TERRA` row records a delegated prescribed run, not any of those parent
+  phases; its outcome must name the phase/case it qualified. Use `BUILD`,
+  `MATRIX`, `FREESTYLE`, `PROVISION`, `RECOVERY`, or `CHECKPOINT` for their
+  literal work, never a vague phase label. `REPAIR`, `IMPROVE`, `RETRO`, and
+  `POLICY` retain their existing special meanings.
+- Add the phase row when its work begins and update its stop/outcome as soon
+  as it is known. Do not combine diagnosis, research, and a fix in one row,
+  even if their minute-level timestamps coincide. When historical evidence
+  lacks a separate time, backfill separate rows with `~` / `best-effort` and
+  state the shared source of timing; never invent precision.
+- Put the type (`REGRESSION`, `RESEARCH`, `DIAGNOSIS`, `FIX`, `INTEGRATION`,
+  `BUILD`, `MATRIX`, `FREESTYLE`, `PROVISION`, `REPAIR`, `IMPROVE`, `TERRA`,
+  etc.) first and ID last. Display
   Start and Stop as `MM-DD HH:MM`, without seconds; state UTC/year once.
   Give duration in minutes only when supported by both times; mark estimates,
   unknowns and checkpoint bounds explicitly. Preserve full precision in evidence.
 - Use an embedded HTML table in the Markdown file to color the entire row by
-  type: REPAIR red, IMPROVE amber, RETRO pink, TERRA blue, STAGE green, POLICY
-  purple. Keep readable contrasting text and labels as well as color. Retain
+  type: REPAIR red, IMPROVE amber, RETRO pink, TERRA/TEST blue, REGRESSION
+  rose, RESEARCH/DIAGNOSIS purple, FIX/INTEGRATION green, BUILD/MATRIX cyan,
+  FREESTYLE gold, PROVISION/RECOVERY teal, CHECKPOINT gray, POLICY purple.
+  Keep readable contrasting text and labels as well as color. Retain
   usable table structure if a viewer strips inline styles. Do not put empty
   rows between entries; retain blank lines around sections and the table.
 - Before describing terminal canvas output as absent, reopen the exact retained
