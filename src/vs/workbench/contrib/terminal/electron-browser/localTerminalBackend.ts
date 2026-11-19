@@ -11,7 +11,7 @@ import { IInstantiationService } from '../../../../platform/instantiation/common
 import { ILabelService } from '../../../../platform/label/common/label.js';
 import { Registry } from '../../../../platform/registry/common/platform.js';
 import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
-import { ILocalPtyService, IProcessPropertyMap, IPtyHostLatencyMeasurement, IPtyService, IShellLaunchConfig, ITerminalBackend, ITerminalBackendRegistry, ITerminalChildProcess, ITerminalEnvironment, ITerminalLogService, ITerminalProcessOptions, ITerminalsLayoutInfo, ITerminalsLayoutInfoById, ProcessPropertyType, TerminalExtensions, TerminalIpcChannels, TerminalSettingId, TitleEventSource } from '../../../../platform/terminal/common/terminal.js';
+import { ILocalPtyService, IProcessPropertyMap, IPtyHostLatencyMeasurement, IPtyService, ILocalPtyRestoreService, IShellLaunchConfig, ITerminalBackend, ITerminalBackendRegistry, ITerminalChildProcess, ITerminalEnvironment, ITerminalLogService, ITerminalProcessOptions, ITerminalsLayoutInfo, ITerminalsLayoutInfoById, ProcessPropertyType, TerminalExtensions, TerminalIpcChannels, TerminalSettingId, TitleEventSource } from '../../../../platform/terminal/common/terminal.js';
 import { IGetTerminalLayoutInfoArgs, IProcessDetails, ISetTerminalLayoutInfoArgs } from '../../../../platform/terminal/common/terminalProcess.js';
 import { IWorkspaceContextService } from '../../../../platform/workspace/common/workspace.js';
 import { IWorkbenchContribution } from '../../../common/contributions.js';
@@ -62,7 +62,7 @@ export class LocalTerminalBackend extends BaseTerminalBackend implements ITermin
 	private readonly _ptys: Map<number, LocalPty> = new Map();
 
 	private _directProxyClientEventually: DeferredPromise<MessagePortClient> | undefined;
-	private _directProxy: IPtyService | undefined;
+	private _directProxy: (IPtyService & ILocalPtyRestoreService) | undefined;
 	private readonly _directProxyDisposables = this._register(new MutableDisposable());
 
 	/**
@@ -121,7 +121,7 @@ export class LocalTerminalBackend extends BaseTerminalBackend implements ITermin
 		this._logService.debug('Starting pty host');
 		const directProxyClientEventually = new DeferredPromise<MessagePortClient>();
 		this._directProxyClientEventually = directProxyClientEventually;
-		const directProxy = ProxyChannel.toService<IPtyService>(getDelayedChannel(directProxyClientEventually.p.then(
+		const directProxy = ProxyChannel.toService<IPtyService & ILocalPtyRestoreService>(getDelayedChannel(directProxyClientEventually.p.then(
 			client => client.getChannel(TerminalIpcChannels.PtyHostWindow),
 			error => ({ call: () => Promise.reject(error), listen: () => Event.None })
 		)));
@@ -177,6 +177,11 @@ export class LocalTerminalBackend extends BaseTerminalBackend implements ITermin
 			if (!directProxyClientEventually.isSettled) { directProxyClientEventually.error(error); }
 		});
 		await directProxyClientEventually.p;
+	}
+
+	async completeLocalTerminalRestore(): Promise<void> {
+		await this._connectToDirectProxy();
+		await this._directProxy!.completeLocalTerminalRestore();
 	}
 
 	async requestDetachInstance(workspaceId: string, instanceId: number): Promise<IProcessDetails | undefined> {

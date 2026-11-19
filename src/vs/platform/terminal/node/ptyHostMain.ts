@@ -94,6 +94,7 @@ async function startPtyHost() {
 	// Register a channel for direct communication via Message Port
 	if (_isUtilityProcess) {
 		server.registerChannel(TerminalIpcChannels.PtyHostWindow, ptyServiceChannel);
+		server.registerChannel(TerminalIpcChannels.LocalPtyReload, ProxyChannel.fromService(localOwners.reloadControl, disposables));
 	}
 	markNodeCompileCacheReady(message => logService.info(message));
 

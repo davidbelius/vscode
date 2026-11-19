@@ -262,6 +262,93 @@ suite('PtyService', () => {
 			return { service, id, clock, shutdownAt };
 		}
 
+		test('owned reload preserves process identity and custom title across 79 seconds', async () => {
+			const { service, id, clock, shutdownAt } = await createRunningTerminal();
+			const registry = new LocalPtyOwnerRegistry(); registry.update(1, 1);
+			const owner = store.add(registry.bind({ windowId: 1, generation: 1, workspaceId: 'reload-workspace' }));
+			await service.attachToProcess(id, 1234, owner);
+			const original = Reflect.get(service, '_ptys').get(id);
+			const control = service.createLocalReloadControl(registry);
+			await control.prepare(owner.owner, 1);
+			await service.detachFromProcess(id, false);
+			for (let count = 0; count < 7; count++) { clock.tick(10000); await control.renew(owner.owner, 1); }
+			clock.tick(9000);
+			const live = Reflect.get(service, '_ptys').get(id);
+			deepStrictEqual({ shutdownAt, sameProcess: live === original, pid: live?.pid, title: live?.title }, { shutdownAt: [], sameProcess: true, pid: 1234, title: 'reload-custom-name' });
+			registry.update(1, 2); control.epoch(1, 2);
+			const successor = store.add(registry.bind({ windowId: 1, generation: 2, workspaceId: 'reload-workspace' }));
+			await service.attachToProcess(id, 1234, successor);
+			clock.tick(120000);
+			deepStrictEqual(shutdownAt, []);
+		});
+
+		test('finite reload expiry returns detached unclaimed process to ordinary 60 second cleanup', async () => {
+			const { service, id, clock, shutdownAt } = await createRunningTerminal();
+			const registry = new LocalPtyOwnerRegistry(); registry.update(1, 1);
+			const owner = store.add(registry.bind({ windowId: 1, generation: 1, workspaceId: 'reload-workspace' }));
+			await service.attachToProcess(id, 1234, owner);
+			const control = service.createLocalReloadControl(registry);
+			await control.prepare(owner.owner, 1); await service.detachFromProcess(id, false);
+			clock.tick(89999); deepStrictEqual(shutdownAt, []);
+			clock.tick(1); deepStrictEqual(shutdownAt, [90000]);
+			deepStrictEqual(await control.renew(owner.owner, 1), false);
+		});
+
+		test('canceling an attached preparation never creates an abandonment timer', async () => {
+			const { service, id, clock, shutdownAt } = await createRunningTerminal();
+			const registry = new LocalPtyOwnerRegistry(); registry.update(1, 1);
+			const owner = store.add(registry.bind({ windowId: 1, generation: 1, workspaceId: 'reload-workspace' }));
+			await service.attachToProcess(id, 1234, owner);
+			const control = service.createLocalReloadControl(registry);
+			await control.prepare(owner.owner, 1); await control.release(owner.owner, 1); await control.release(owner.owner, 1);
+			clock.tick(120000); deepStrictEqual(shutdownAt, []);
+		});
+
+		test('only main authorized exact successor can consume protection and completion cleans unclaimed process', async () => {
+			const { service, id, clock, shutdownAt } = await createRunningTerminal();
+			const registry = new LocalPtyOwnerRegistry(); registry.update(1, 1);
+			const owner = store.add(registry.bind({ windowId: 1, generation: 1, workspaceId: 'reload-workspace' }));
+			await service.attachToProcess(id, 1234, owner);
+			const control = service.createLocalReloadControl(registry);
+			await control.prepare(owner.owner, 1); await service.detachFromProcess(id, false);
+			registry.update(1, 2);
+			const successor = store.add(registry.bind({ windowId: 1, generation: 2, workspaceId: 'reload-workspace' }));
+			await rejects(service.attachToProcess(id, 1234, successor), /successor mismatch/);
+			control.epoch(1, 2);
+			control.complete(successor); control.complete(successor);
+			clock.tick(59999); deepStrictEqual(shutdownAt, []);
+			clock.tick(1); deepStrictEqual(shutdownAt, [60000]);
+		});
+
+		test('stale release renewal and completion cannot affect a newer reload transaction', async () => {
+			const { service, id, clock, shutdownAt } = await createRunningTerminal();
+			const registry = new LocalPtyOwnerRegistry(); registry.update(1, 1);
+			const owner = store.add(registry.bind({ windowId: 1, generation: 1, workspaceId: 'reload-workspace' }));
+			await service.attachToProcess(id, 1234, owner);
+			const control = service.createLocalReloadControl(registry);
+			await control.prepare(owner.owner, 1); await service.detachFromProcess(id, false);
+			await control.prepare(owner.owner, 2); await control.release(owner.owner, 1);
+			deepStrictEqual(await control.renew(owner.owner, 1), false);
+			clock.tick(20000); await control.renew(owner.owner, 2); clock.tick(20000);
+			deepStrictEqual(shutdownAt, []);
+			registry.update(1, 2); control.epoch(1, 2);
+			await rejects(Promise.resolve().then(() => control.complete(owner)), /Stale/);
+			const successor = store.add(registry.bind({ windowId: 1, generation: 2, workspaceId: 'reload-workspace' }));
+			await service.attachToProcess(id, 1234, successor);
+			clock.tick(120000); deepStrictEqual(shutdownAt, []);
+		});
+
+		test('explicit shutdown remains immediate during prepared reload', async () => {
+			const { service, id, clock, shutdownAt } = await createRunningTerminal();
+			const registry = new LocalPtyOwnerRegistry(); registry.update(1, 1);
+			const owner = store.add(registry.bind({ windowId: 1, generation: 1, workspaceId: 'reload-workspace' }));
+			await service.attachToProcess(id, 1234, owner);
+			const control = service.createLocalReloadControl(registry);
+			await control.prepare(owner.owner, 1); await service.detachFromProcess(id, false);
+			await service.shutdown(id, true); clock.tick(120000);
+			deepStrictEqual(shutdownAt, [0]);
+		});
+
 		test('actual local attach cancels grace atomically before next epoch notification', async () => {
 			const { service, id, clock, shutdownAt } = await createRunningTerminal();
 			const registry = new LocalPtyOwnerRegistry();

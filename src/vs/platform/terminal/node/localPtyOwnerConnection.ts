@@ -9,12 +9,12 @@ import { revive } from '../../../base/common/marshalling.js';
 import { Disposable, DisposableMap, toDisposable } from '../../../base/common/lifecycle.js';
 import { ClientConnectionEvent, IMessagePassingProtocol, IPCServer, IServerChannel, ProxyChannel } from '../../../base/parts/ipc/common/ipc.js';
 import { MessageEvent, MessagePortMain } from '../../../base/parts/sandbox/node/electronTypes.js';
-import { ILocalPtyOwner, TerminalIpcChannels } from '../common/terminal.js';
+import { ILocalPtyOwner, ILocalPtyReloadControl, TerminalIpcChannels } from '../common/terminal.js';
 import { LocalPtyOwnerBinding, LocalPtyOwnerRegistry, PtyService } from './ptyService.js';
 
 /** A local terminal endpoint with a main-issued immutable owner binding. */
 export class LocalPtyOwnerConnection extends Disposable {
-	constructor(port: MessagePortMain, private readonly binding: LocalPtyOwnerBinding, service: PtyService, handshakeTimeout = 10000) {
+	constructor(port: MessagePortMain, private readonly binding: LocalPtyOwnerBinding, service: PtyService, handshakeTimeout = 10000, completeRestore?: (binding: LocalPtyOwnerBinding) => void) {
 		super();
 		const onConnect = this._register(new Emitter<ClientConnectionEvent>());
 		const onDisconnect = this._register(new Emitter<void>());
@@ -47,6 +47,9 @@ export class LocalPtyOwnerConnection extends Disposable {
 				binding.assertCurrent();
 				const fixedArgs = (count: number) => Array.from({ length: count }, (_, index) => revive(args[index]));
 				switch (command) {
+					case 'completeLocalTerminalRestore':
+						if (!completeRestore) { throw new Error('Local reload control unavailable'); }
+						completeRestore(binding); return;
 					case 'createProcess': {
 						const id = await Reflect.apply(service.createProcess, service, [...fixedArgs(13), binding]) as number;
 						return id;
@@ -101,7 +104,11 @@ export class LocalPtyOwnerConnections extends Disposable {
 	private readonly registry = new LocalPtyOwnerRegistry();
 	private readonly connections = this._register(new DisposableMap<MessagePortMain, LocalPtyOwnerConnection>());
 
+	private reload: ReturnType<PtyService['createLocalReloadControl']> | undefined;
 	constructor(private readonly getService: () => PtyService) { super(); }
+	get reloadControl(): ILocalPtyReloadControl {
+		return this.reload ??= this.getService().createLocalReloadControl(this.registry);
+	}
 
 	handledClientConnection(event: MessageEvent): boolean {
 		const data = event.data;
@@ -110,6 +117,7 @@ export class LocalPtyOwnerConnections extends Disposable {
 			try {
 				if ('windowId' in data && 'generation' in data && typeof data.windowId === 'number' && typeof data.generation === 'number') {
 					this.registry.update(data.windowId, data.generation);
+					this.reload?.epoch(data.windowId, data.generation);
 					for (const [port, connection] of this.connections) {
 						if (connection.owner.windowId === data.windowId && connection.owner.generation < data.generation) {
 							this.connections.deleteAndDispose(port);
@@ -131,8 +139,12 @@ export class LocalPtyOwnerConnections extends Disposable {
 		try {
 			if (!('owner' in data) || !data.owner || typeof data.owner !== 'object') { throw new Error('Missing local pty owner'); }
 			binding = this.registry.bind(data.owner as ILocalPtyOwner);
-			this.connections.set(port, new LocalPtyOwnerConnection(port, binding, this.getService()));
-			port.once('close', () => this.connections.deleteAndDispose(port));
+			this.connections.set(port, new LocalPtyOwnerConnection(port, binding, this.getService(), 10000, current => this.reload?.complete(current)));
+			port.once('close', () => {
+				const owner = binding!.owner;
+				this.connections.deleteAndDispose(port);
+				if (![...this.connections.values()].some(connection => connection.owner.windowId === owner.windowId && connection.owner.generation === owner.generation && connection.owner.workspaceId === owner.workspaceId)) { this.reload?.disconnected(owner); }
+			});
 		} catch {
 			binding?.dispose();
 			port.close();
