@@ -21,7 +21,7 @@ suite('ElectronPtyHostStarter main-derived port payload', () => {
 	const sandbox = createSandbox();
 	teardown(() => sandbox.restore());
 
-	function createConnection(destroyed: boolean) {
+	function createConnection(destroyed: boolean, knownWindow = true, windowDestroyed = false, closesDuringConnect = false) {
 		let onConnection: (event: IpcMainEvent, nonce: string) => void;
 		sandbox.stub(validatedIpcMain, 'on').callsFake((channel, listener) => {
 			deepStrictEqual(channel, 'vscode:createPtyHostMessageChannel');
@@ -31,10 +31,10 @@ suite('ElectronPtyHostStarter main-derived port payload', () => {
 		sandbox.stub(validatedIpcMain, 'removeHandler');
 		const close = sandbox.spy();
 		const port = upcastPartial<MessagePortMain>({ close });
-		const connect = sandbox.stub().returns(port);
+		const connect = sandbox.stub().callsFake(() => { if (closesDuringConnect) { destroyed = true; } return port; });
 		const postMessage = sandbox.spy();
 		const event = upcastPartial<IpcMainEvent>({ sender: { id: 123, isDestroyed: () => destroyed, postMessage } });
-		sandbox.stub(BrowserWindow, 'fromWebContents').withArgs(event.sender).returns(upcastPartial<BrowserWindow>({ id: 77 }));
+		sandbox.stub(BrowserWindow, 'fromWebContents').withArgs(event.sender).returns(knownWindow ? upcastPartial<BrowserWindow>({ id: 77, isDestroyed: () => windowDestroyed }) : null);
 		const starter = store.add(new ElectronPtyHostStarter(
 			{ graceTime: 60000, shortGraceTime: 6000, scrollback: 100 },
 			upcastPartial<IConfigurationService>({}), upcastPartial<IEnvironmentMainService>({}),
@@ -59,5 +59,20 @@ suite('ElectronPtyHostStarter main-derived port payload', () => {
 	test('live sender receives exact nonce and port without closing it', () => {
 		const { close, postMessage, port } = createConnection(false);
 		deepStrictEqual({ closes: close.callCount, posts: postMessage.args }, { closes: 0, posts: [['vscode:createPtyHostMessageChannelResult', 'port-nonce', [port]]] });
+	});
+
+	test('unknown main window closes unbound port without metadata transfer', () => {
+		const { connect, close, postMessage } = createConnection(false, false);
+		deepStrictEqual({ payload: connect.firstCall.args[0], closes: close.callCount, posts: postMessage.callCount }, { payload: undefined, closes: 1, posts: 0 });
+	});
+
+	test('destroyed main window closes unbound port without metadata transfer', () => {
+		const { connect, close, postMessage } = createConnection(false, true, true);
+		deepStrictEqual({ payload: connect.firstCall.args[0], closes: close.callCount, posts: postMessage.callCount }, { payload: undefined, closes: 1, posts: 0 });
+	});
+
+	test('sender closing during connect closes port instead of transferring it', () => {
+		const { close, postMessage } = createConnection(false, true, false, true);
+		deepStrictEqual({ closes: close.callCount, posts: postMessage.callCount }, { closes: 1, posts: 0 });
 	});
 });

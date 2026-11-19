@@ -12,7 +12,7 @@ import { IReconnectConstants, TerminalSettingId } from '../common/terminal.js';
 import { IPtyHostConnection, IPtyHostStarter } from '../node/ptyHost.js';
 import { UtilityProcess } from '../../utilityProcess/electron-main/utilityProcess.js';
 import { Client as MessagePortClient } from '../../../base/parts/ipc/electron-main/ipc.mp.js';
-import { IpcMainEvent } from 'electron';
+import { BrowserWindow, IpcMainEvent } from 'electron';
 import { validatedIpcMain } from '../../../base/parts/ipc/electron-main/ipcMain.js';
 import { Disposable, DisposableStore, toDisposable } from '../../../base/common/lifecycle.js';
 import { Emitter } from '../../../base/common/event.js';
@@ -109,14 +109,16 @@ export class ElectronPtyHostStarter extends Disposable implements IPtyHostStarte
 	private _onWindowConnection(e: IpcMainEvent, nonce: string) {
 		this._onRequestConnection.fire();
 
-		const port = this.utilityProcess!.connect();
+		const window = e.sender.isDestroyed() ? undefined : BrowserWindow.fromWebContents(e.sender);
+		const payload = window && !window.isDestroyed() ? { kind: 'localPtyOwner', owner: { windowId: window.id } } : undefined;
+		const port = this.utilityProcess!.connect(payload);
 
 		// Check back if the requesting window meanwhile closed
 		// Since shared process is delayed on startup there is
 		// a chance that the window close before the shared process
 		// was ready for a connection.
 
-		if (e.sender.isDestroyed()) {
+		if (!payload || e.sender.isDestroyed() || window!.isDestroyed()) {
 			port.close();
 			return;
 		}
