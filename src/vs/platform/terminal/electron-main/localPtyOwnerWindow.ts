@@ -12,6 +12,7 @@ import { ILocalPtyOwner, ILocalPtyOwnerEpoch } from '../common/terminal.js';
 /** Main-document commit and committed-workspace gate for local terminal ports. */
 export class LocalPtyOwnerWindow extends Disposable {
 	private generation = 1;
+	private finishedGeneration: number | undefined;
 	private workspaceId: string | undefined;
 	private preparing: { generation: number; workspaceId: string | undefined; previous: string | undefined; ambiguous: boolean } | undefined;
 	private closed = false;
@@ -23,10 +24,16 @@ export class LocalPtyOwnerWindow extends Disposable {
 		this._register(window.onWillLoad(event => this.prepare(event)));
 		this._register(Event.fromNodeEventEmitter(contents, 'did-navigate')(() => {
 			this.generation++;
+			this.finishedGeneration = undefined;
 			this.workspaceId = undefined;
 			this.publishEpoch();
 		}));
-		this._register(Event.fromNodeEventEmitter(contents, 'did-finish-load')(() => this.finish()));
+		this._register(Event.fromNodeEventEmitter(contents, 'did-finish-load')(() => {
+			this.finishedGeneration = this.generation;
+			this.finish();
+		}));
+		// Electron can still report loading at did-finish-load; retry only that observed finish.
+		this._register(Event.fromNodeEventEmitter(contents, 'did-stop-loading')(() => this.finish()));
 		const failure = (_event: object, _code: number, _description: string, _url: string, isMainFrame: boolean) => {
 			if (!isMainFrame || contents.isLoadingMainFrame() || !this.preparing) { return; }
 			if (this.preparing.generation === this.generation && !this.preparing.ambiguous) {
@@ -56,6 +63,7 @@ export class LocalPtyOwnerWindow extends Disposable {
 	}
 
 	private prepare(event: ILoadEvent): void {
+		this.finishedGeneration = undefined;
 		const ambiguous = !!this.preparing;
 		this.preparing = { generation: this.generation, workspaceId: event.workspace?.id, previous: this.workspaceId, ambiguous };
 		this.workspaceId = undefined;
@@ -63,7 +71,7 @@ export class LocalPtyOwnerWindow extends Disposable {
 
 	private finish(): void {
 		const contents = this.window.win?.webContents;
-		if (this.closed || !contents || contents.isDestroyed() || contents.isLoadingMainFrame() || !this.window.config || this.preparing?.ambiguous) { return; }
+		if (this.closed || this.finishedGeneration !== this.generation || !contents || contents.isDestroyed() || contents.isLoadingMainFrame() || !this.window.config || this.preparing?.ambiguous) { return; }
 		if (this.preparing && (this.preparing.generation === this.generation || this.preparing.workspaceId !== this.window.openedWorkspace?.id)) { return; }
 		this.workspaceId = this.committedWorkspace();
 		this.preparing = undefined;
