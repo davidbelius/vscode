@@ -1109,6 +1109,10 @@ export interface ITerminalInstance extends IBaseTerminalInstance {
 
 	/** A promise that resolves when the terminal's pty/process have been created. */
 	readonly processReady: Promise<void>;
+	/** Settles after the initial process creation/attach attempt, including failure or disposal. */
+	readonly initialProcessCreationComplete: Promise<void>;
+	/** Retains initial replay completion when it occurred before a waiter subscribes. */
+	readonly initialProcessReplayComplete: Promise<void>;
 
 	/** Whether the terminal's process has child processes (ie. is dirty/busy). */
 	readonly hasChildProcesses: boolean;
