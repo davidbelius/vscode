@@ -1304,19 +1304,6 @@ export class CodeApplication extends Disposable {
 		services.set(IStorageMainService, new SyncDescriptor(StorageMainService));
 		services.set(IApplicationStorageMainService, new SyncDescriptor(ApplicationStorageMainService));
 
-		// Terminal
-		const ptyHostStarter = new ElectronPtyHostStarter({
-			graceTime: LocalReconnectConstants.GraceTime,
-			shortGraceTime: LocalReconnectConstants.ShortGraceTime,
-			scrollback: this.configurationService.getValue<number>(TerminalSettingId.PersistentSessionScrollback) ?? 100
-		}, this.configurationService, this.environmentMainService, this.lifecycleMainService, this.logService);
-		const ptyHostService = new PtyHostService(
-			ptyHostStarter,
-			this.configurationService,
-			this.logService,
-			this.loggerService
-		);
-		services.set(ILocalPtyService, ptyHostService);
 
 		// External terminal
 		if (isWindows) {
@@ -1382,7 +1369,24 @@ export class CodeApplication extends Disposable {
 			workspacesManagementMainService.initialize()
 		]);
 
-		return this.mainInstantiationService.createChild(services);
+		const instantiationService = this.mainInstantiationService.createChild(services);
+
+		// Terminal
+		const ptyHostStarter = instantiationService.createInstance(ElectronPtyHostStarter, {
+			graceTime: LocalReconnectConstants.GraceTime,
+			shortGraceTime: LocalReconnectConstants.ShortGraceTime,
+			scrollback: this.configurationService.getValue<number>(TerminalSettingId.PersistentSessionScrollback) ?? 100
+		});
+		const ptyHostService = new PtyHostService(
+			ptyHostStarter,
+			this.configurationService,
+			this.logService,
+			this.loggerService
+		);
+		services.set(ILocalPtyService, ptyHostService);
+
+
+		return instantiationService;
 	}
 
 	private initChannels(accessor: ServicesAccessor, mainProcessElectronServer: ElectronIPCServer, sharedProcessClient: Promise<MessagePortClient>): void {
