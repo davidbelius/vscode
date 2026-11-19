@@ -165,8 +165,8 @@ export class PtyService extends Disposable implements IPtyService {
 	readonly onProcessReplay = this._traceEvent('_onProcessReplay', this._onProcessReplay.event);
 	private readonly _onProcessReady = this._register(new Emitter<{ id: number; event: IProcessReadyEvent }>());
 	readonly onProcessReady = this._traceEvent('_onProcessReady', this._onProcessReady.event);
-	private readonly _onProcessExit = this._register(new Emitter<{ id: number; event: number | undefined }>());
-	readonly onProcessExit = this._traceEvent('_onProcessExit', this._onProcessExit.event);
+	private readonly _onProcessExit = this._register(new Emitter<{ id: number; event: number | undefined; localOwner?: ILocalPtyOwner }>());
+	readonly onProcessExit = this._traceEvent('_onProcessExit', Event.map(this._onProcessExit.event, ({ id, event }) => ({ id, event })));
 	private readonly _onProcessOrphanQuestion = this._register(new Emitter<{ id: number }>());
 	readonly onProcessOrphanQuestion = this._traceEvent('_onProcessOrphanQuestion', this._onProcessOrphanQuestion.event);
 	private readonly _onDidRequestDetach = this._register(new Emitter<{ requestId: number; workspaceId: string; instanceId: number }>());
@@ -233,6 +233,16 @@ export class PtyService extends Disposable implements IPtyService {
 	async refreshIgnoreProcessNames(names: string[]): Promise<void> {
 		ignoreProcessNames.length = 0;
 		ignoreProcessNames.push(...names);
+	}
+
+	/** Filter the captured owner after process-exit cleanup has removed live ownership. */
+	getLocalProcessExitEvent(binding: LocalPtyOwnerBinding): Event<{ id: number; event: number | undefined }> {
+		return Event.map(Event.filter(this._onProcessExit.event, event => {
+			try {
+				binding.assertCurrent();
+				return !!event.localOwner && this.sameLocalOwner(event.localOwner, binding.owner);
+			} catch { return false; }
+		}), ({ id, event }) => ({ id, event }));
 	}
 
 	assertLocalProcessAccess(binding: LocalPtyOwnerBinding, id: number): void {
@@ -469,11 +479,12 @@ export class PtyService extends Disposable implements IPtyService {
 			for (const contrib of this._contributions) {
 				contrib.handleProcessDispose(id);
 			}
+			const localOwner = this.localOwners.get(id)?.owner;
 			persistentProcess.dispose();
 			this._ptys.delete(id);
 			this.localOwners.delete(id);
 			this.clearLocalTransfer(id);
-			this._onProcessExit.fire({ id, event });
+			this._onProcessExit.fire({ id, event, localOwner });
 		});
 		persistentProcess.onProcessData(event => this._onProcessData.fire({ id, event }));
 		persistentProcess.onProcessReplay(event => this._onProcessReplay.fire({ id, event }));

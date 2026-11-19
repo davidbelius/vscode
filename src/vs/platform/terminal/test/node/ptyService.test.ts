@@ -275,6 +275,29 @@ suite('PtyService', () => {
 			deepStrictEqual(Reflect.get(service, 'localOwners').get(id).owner, source.owner);
 		});
 
+		test('actual exit snapshots only the current transfer target after live ownership removal', async () => {
+			const { service, id } = await createRunningTerminal();
+			const registry = new LocalPtyOwnerRegistry();
+			registry.update(1, 1); registry.update(2, 1);
+			const source = store.add(registry.bind({ windowId: 1, generation: 1, workspaceId: 'reload-workspace' }));
+			const target = store.add(registry.bind({ windowId: 2, generation: 1, workspaceId: 'reload-workspace' }));
+			await service.attachToProcess(id, 1234, source);
+			let requestId = 0;
+			subscriptionStore.add(service.onDidRequestDetach(event => requestId = event.requestId));
+			const request = service.requestDetachInstance('reload-workspace', 1, target);
+			await service.acceptDetachInstanceReply(requestId, id, source);
+			await request;
+			await service.attachToProcess(id, 1234, target);
+			const received: string[] = [];
+			subscriptionStore.add(service.getLocalProcessExitEvent(source)(() => received.push('source')));
+			subscriptionStore.add(service.getLocalProcessExitEvent(target)(event => {
+				received.push(`target:${event.id}:${event.event}`);
+				deepStrictEqual(Reflect.get(service, 'localOwners').has(id), false);
+			}));
+			await service.shutdown(id, true);
+			deepStrictEqual(received, [`target:${id}:0`]);
+		});
+
 		test('process exit clears its transfer and timer', async () => {
 			const { service, id } = await createRunningTerminal();
 			const registry = new LocalPtyOwnerRegistry();

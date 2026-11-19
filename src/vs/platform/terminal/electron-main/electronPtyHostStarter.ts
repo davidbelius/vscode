@@ -20,10 +20,13 @@ import { deepClone } from '../../../base/common/objects.js';
 import { isNumber } from '../../../base/common/types.js';
 import { IConfigurationService } from '../../configuration/common/configuration.js';
 import { Schemas } from '../../../base/common/network.js';
+import { IWindowsMainService } from '../../windows/electron-main/windows.js';
+import { LocalPtyOwnerWindow } from './localPtyOwnerWindow.js';
 
 export class ElectronPtyHostStarter extends Disposable implements IPtyHostStarter {
 
 	private utilityProcess: UtilityProcess | undefined = undefined;
+	private readonly ownerWindows = new Map<number, LocalPtyOwnerWindow>();
 
 	private readonly _onRequestConnection = this._register(new Emitter<void>());
 	readonly onRequestConnection = this._onRequestConnection.event;
@@ -35,13 +38,20 @@ export class ElectronPtyHostStarter extends Disposable implements IPtyHostStarte
 		@IConfigurationService private readonly _configurationService: IConfigurationService,
 		@IEnvironmentMainService private readonly _environmentMainService: IEnvironmentMainService,
 		@ILifecycleMainService private readonly _lifecycleMainService: ILifecycleMainService,
-		@ILogService private readonly _logService: ILogService
+		@ILogService private readonly _logService: ILogService,
+		@IWindowsMainService private readonly _windowsMainService: IWindowsMainService
 	) {
 		super();
 
 		this._register(this._lifecycleMainService.onWillShutdown(() => this._onWillShutdown.fire()));
 		// Listen for new windows to establish connection directly to pty host
-		validatedIpcMain.on('vscode:createPtyHostMessageChannel', (e, nonce) => this._onWindowConnection(e, nonce));
+		validatedIpcMain.on('vscode:createPtyHostMessageChannel', (e, nonce) => {
+			this._onWindowConnection(e, nonce).catch(error => this._logService.warn('Local pty connection failed', error));
+		});
+		this._register(toDisposable(() => {
+			for (const gate of this.ownerWindows.values()) { gate.dispose(); }
+			this.ownerWindows.clear();
+		}));
 		this._register(toDisposable(() => {
 			validatedIpcMain.removeHandler('vscode:createPtyHostMessageChannel');
 		}));
@@ -65,6 +75,7 @@ export class ElectronPtyHostStarter extends Disposable implements IPtyHostStarte
 			env: this._createPtyHostConfiguration()
 		});
 
+		for (const gate of this.ownerWindows.values()) { gate.publishEpoch(); }
 		const port = this.utilityProcess.connect();
 		const client = new MessagePortClient(port, 'ptyHost');
 
@@ -106,23 +117,32 @@ export class ElectronPtyHostStarter extends Disposable implements IPtyHostStarte
 		return config;
 	}
 
-	private _onWindowConnection(e: IpcMainEvent, nonce: string) {
+	private async _onWindowConnection(e: IpcMainEvent, nonce: string): Promise<void> {
 		this._onRequestConnection.fire();
-
 		const window = e.sender.isDestroyed() ? undefined : BrowserWindow.fromWebContents(e.sender);
-		const payload = window && !window.isDestroyed() ? { kind: 'localPtyOwner', owner: { windowId: window.id } } : undefined;
-		const port = this.utilityProcess!.connect(payload);
-
-		// Check back if the requesting window meanwhile closed
-		// Since shared process is delayed on startup there is
-		// a chance that the window close before the shared process
-		// was ready for a connection.
-
-		if (!payload || e.sender.isDestroyed() || window!.isDestroyed()) {
-			port.close();
+		const codeWindow = window && this._windowsMainService.getWindowById(window.id);
+		if (!window || window.isDestroyed() || !codeWindow || codeWindow.win !== window) {
+			if (!e.sender.isDestroyed()) { e.sender.postMessage('vscode:createPtyHostMessageChannelResult', { nonce, error: 'Local terminal window is unavailable', fatal: true }); }
 			return;
 		}
-
+		let gate = this.ownerWindows.get(window.id);
+		if (!gate) {
+			gate = new LocalPtyOwnerWindow(codeWindow, epoch => this.utilityProcess?.postMessage(epoch), () => this.ownerWindows.delete(window.id));
+			this.ownerWindows.set(window.id, gate);
+		}
+		const owner = await gate.acquire();
+		const utilityProcess = this.utilityProcess;
+		if (!owner || !utilityProcess || !gate.current(owner) || e.sender.isDestroyed() || window.isDestroyed()) {
+			if (!e.sender.isDestroyed()) { e.sender.postMessage('vscode:createPtyHostMessageChannelResult', { nonce, error: 'Local terminal owner is not ready', fatal: true }); }
+			return;
+		}
+		const port = utilityProcess.connect({ kind: 'localPtyOwner', owner });
+		if (utilityProcess !== this.utilityProcess || !gate.current(owner) || e.sender.isDestroyed() || window.isDestroyed()) {
+			port.close();
+			if (!e.sender.isDestroyed()) { e.sender.postMessage('vscode:createPtyHostMessageChannelResult', { nonce, error: 'Local terminal connection was superseded', fatal: true }); }
+			return;
+		}
+		// Keep the existing document-specific nonce filter in the preload acquisition path.
 		e.sender.postMessage('vscode:createPtyHostMessageChannelResult', nonce, [port]);
 	}
 }

@@ -22,6 +22,7 @@ import { PtyService } from './ptyService.js';
 import { isUtilityProcess } from '../../../base/parts/sandbox/node/electronTypes.js';
 import { timeout } from '../../../base/common/async.js';
 import { DisposableStore } from '../../../base/common/lifecycle.js';
+import { LocalPtyOwnerConnections } from './localPtyOwnerConnection.js';
 import { markNodeCompileCacheReady } from '../../../base/node/nodeCompileCache.js';
 
 startPtyHost();
@@ -49,16 +50,18 @@ async function startPtyHost() {
 		await timeout(startupDelay);
 	}
 
+	const disposables = new DisposableStore();
+	let ptyService: PtyService;
+	const localOwners = disposables.add(new LocalPtyOwnerConnections(() => ptyService));
+
 	// Setup RPC
 	const _isUtilityProcess = isUtilityProcess(process);
 	let server: ChildProcessServer<string> | UtilityProcessServer;
 	if (_isUtilityProcess) {
-		server = new UtilityProcessServer();
+		server = new UtilityProcessServer(localOwners);
 	} else {
 		server = new ChildProcessServer(TerminalIpcChannels.PtyHost);
 	}
-
-	const disposables = new DisposableStore();
 
 	// Services
 	const productService: IProductService = { _serviceBrand: undefined, ...product };
@@ -84,7 +87,7 @@ async function startPtyHost() {
 	server.registerChannel(TerminalIpcChannels.Heartbeat, ProxyChannel.fromService(heartbeatService, disposables));
 
 	// Init pty service
-	const ptyService = new PtyService(logService, productService, reconnectConstants, simulatedLatency);
+	ptyService = new PtyService(logService, productService, reconnectConstants, simulatedLatency);
 	const ptyServiceChannel = ProxyChannel.fromService(ptyService, disposables);
 	server.registerChannel(TerminalIpcChannels.PtyHost, ptyServiceChannel);
 
@@ -96,6 +99,7 @@ async function startPtyHost() {
 
 	// Clean up
 	process.once('exit', () => {
+		disposables.dispose();
 		logService.trace('Pty host exiting');
 		logService.dispose();
 		heartbeatService.dispose();
