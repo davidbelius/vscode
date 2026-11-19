@@ -1299,3 +1299,8 @@ export interface ITerminalLogService extends ILogService {
 	 */
 	readonly _logBrand: undefined;
 }
+
+/** Main-issued immutable identity for a local renderer connection. */
+export interface ILocalPtyOwner { readonly windowId: number; readonly generation: number; readonly workspaceId: string; }
+export interface ILocalPtyOwnerConnection { readonly kind: 'localPtyOwner'; readonly owner: ILocalPtyOwner; }
+export interface ILocalPtyOwnerEpoch { readonly kind: 'localPtyOwnerEpoch'; readonly windowId: number; readonly generation: number; }

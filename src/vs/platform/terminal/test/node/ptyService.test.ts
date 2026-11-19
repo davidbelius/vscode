@@ -15,7 +15,7 @@ import { NullLogService } from '../../../log/common/log.js';
 import { IProductService } from '../../../product/common/productService.js';
 import { IProcessReadyEvent, ITerminalProcessOptions } from '../../common/terminal.js';
 import { TerminalProcess } from '../../node/terminalProcess.js';
-import { PtyService, XtermSerializer } from '../../node/ptyService.js';
+import { LocalPtyOwnerRegistry, PtyService, XtermSerializer } from '../../node/ptyService.js';
 
 suite('XtermSerializer', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
@@ -71,6 +71,106 @@ suite('XtermSerializer', () => {
 
 suite('PtyService', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
+
+	suite('local owner binding', () => {
+		const sandbox = createSandbox();
+		teardown(() => sandbox.restore());
+		function fixture() {
+			const service = store.add(new PtyService(new NullLogService(), upcastPartial<IProductService>({}), { graceTime: 60000, shortGraceTime: 6000, scrollback: 100 }, 0));
+			const registry = new LocalPtyOwnerRegistry();
+			for (const id of [1, 2, 3]) { registry.update(id, 1); }
+			const source = store.add(registry.bind({ windowId: 1, generation: 1, workspaceId: 'workspace' }));
+			const target = store.add(registry.bind({ windowId: 2, generation: 1, workspaceId: 'workspace' }));
+			const other = store.add(registry.bind({ windowId: 3, generation: 1, workspaceId: 'workspace' }));
+			let attaches = 0;
+			const process = {
+				pid: 1234, workspaceId: 'workspace', workspaceName: 'Workspace',
+				attach: () => { attaches++; }, shutdown: () => { },
+				getCwd: async () => '/cwd', isOrphaned: async () => true,
+				processLaunchOptions: { options: { shellIntegration: { nonce: 'owner-test' } } }, shellLaunchConfig: {}
+			};
+			const ptys: Map<number, typeof process> = Reflect.get(service, '_ptys');
+			ptys.set(1, process);
+			const ids: number[] = [];
+			store.add(service.onDidRequestDetach(event => ids.push(event.requestId)));
+			return { service, registry, source, target, other, process, ids, attaches: () => attaches };
+		}
+
+		test('distinct requests reserve a process before asynchronous details lookup', async () => {
+			const { service, source, target, other, process, ids } = fixture();
+			await service.attachToProcess(1, 1234, source);
+			const request1 = service.requestDetachInstance('workspace', 7, target);
+			const request2 = service.requestDetachInstance('workspace', 7, other);
+			const finish: ((cwd: string) => void)[] = [];
+			process.getCwd = () => new Promise<string>(resolve => { finish.push(resolve); });
+			const first = service.acceptDetachInstanceReply(ids[0], 1, source);
+			const second = service.acceptDetachInstanceReply(ids[1], 1, source);
+			// Let both initial lookups run in the broken implementation, then release them.
+			const outcomes = second.then(() => 'accepted', () => 'rejected');
+			const reservedWhilePending = Reflect.get(service, 'localTransfers').size;
+			for (const resolve of finish) { resolve('/cwd'); }
+			await first;
+			const secondOutcome = await outcomes;
+			await request1;
+			Reflect.get(service, '_detachInstanceRequestStore').acceptReply(ids[1], undefined);
+			await request2;
+			service.assertLocalProcessAccess(source, 1);
+			deepStrictEqual({ reservedWhilePending, secondOutcome }, { reservedWhilePending: 1, secondOutcome: 'rejected' });
+		});
+
+		test('failed attachment releases its reservation and preserves source ownership', async () => {
+			const { service, source, target, process, ids } = fixture();
+			await service.attachToProcess(1, 1234, source);
+			const request = service.requestDetachInstance('workspace', 7, target);
+			await service.acceptDetachInstanceReply(ids[0], 1, source);
+			await request;
+			const transfer = Reflect.get(service, 'localTransfers').get(1);
+			const clear = sandbox.spy(globalThis, 'clearTimeout');
+			process.attach = () => { throw new Error('attach failed'); };
+			await rejects(service.attachToProcess(1, 1234, target), /attach failed/);
+			service.assertLocalProcessAccess(source, 1);
+			deepStrictEqual({ reserved: Reflect.get(service, 'localTransfers').size, timerCleared: clear.calledWith(transfer.timer) }, { reserved: 0, timerCleared: true });
+		});
+
+		test('local attachment commits synchronously with its timer side effects', async () => {
+			const { service, source, registry, attaches } = fixture();
+			const attaching = service.attachToProcess(1, 1234, source);
+			// The real PersistentTerminalProcess.attach has no asynchronous work. A later
+			// epoch notification must not reject an attachment whose timers already changed.
+			registry.update(1, 2);
+			await attaching;
+			deepStrictEqual(attaches(), 1);
+			deepStrictEqual(Reflect.get(service, 'localOwners').get(1).owner, source.owner);
+		});
+
+		test('stale or expired target cannot change attachment timers or ownership', async () => {
+			const { service, source, target, registry, ids, attaches } = fixture();
+			await service.attachToProcess(1, 1234, source);
+			const clock = sandbox.useFakeTimers();
+			const request = service.requestDetachInstance('workspace', 7, target);
+			await service.acceptDetachInstanceReply(ids[0], 1, source);
+			await request;
+			clock.tick(15000);
+			await rejects(service.attachToProcess(1, 1234, target), /Another local window/);
+			registry.update(2, 2);
+			await rejects(service.attachToProcess(1, 1234, target), /Stale local pty/);
+			service.assertLocalProcessAccess(source, 1);
+			deepStrictEqual(attaches(), 1);
+		});
+
+		test('successful transfer commits once and ordinary unbound attach remains available', async () => {
+			const { service, source, target, ids, attaches } = fixture();
+			await service.attachToProcess(1, 1234, source);
+			const request = service.requestDetachInstance('workspace', 7, target);
+			await service.acceptDetachInstanceReply(ids[0], 1, source);
+			await request;
+			await service.attachToProcess(1, 1234, target);
+			service.assertLocalProcessAccess(target, 1);
+			await rejects(service.attachToProcess(1, 1234, source), /Another local window/);
+			await service.attachToProcess(1, 1234);
+			deepStrictEqual(attaches(), 3);
+		});
+	});
 
 	test('attachToProcess only attaches when the expected pid matches', async () => {
 		const service = store.add(new PtyService(new NullLogService(), upcastPartial<IProductService>({}), { graceTime: 60000, shortGraceTime: 6000, scrollback: 100 }, 0));
@@ -148,7 +248,7 @@ suite('PtyService', () => {
 			try {
 			id = await service.createProcess(
 				{ executable: '/stub-shell', name: 'reload-custom-name' }, '/stub-cwd', 80, 30, '6', {}, {},
-				upcastPartial<ITerminalProcessOptions>({ shellIntegration: { enabled: false, nonce: 'reload-grace-test' } }),
+				upcastPartial<ITerminalProcessOptions>({ shellIntegration: { enabled: false, suggestEnabled: false, nonce: 'reload-grace-test' } }),
 				true, 'reload-workspace', 'Reload workspace'
 			);
 			} finally {
@@ -161,6 +261,37 @@ suite('PtyService', () => {
 			await service.detachFromProcess(id, false);
 			return { service, id, clock, shutdownAt };
 		}
+
+		test('actual local attach cancels grace atomically before next epoch notification', async () => {
+			const { service, id, clock, shutdownAt } = await createRunningTerminal();
+			const registry = new LocalPtyOwnerRegistry();
+			registry.update(1, 1);
+			const source = store.add(registry.bind({ windowId: 1, generation: 1, workspaceId: 'reload-workspace' }));
+			const attaching = service.attachToProcess(id, 1234, source);
+			registry.update(1, 2);
+			await attaching;
+			clock.tick(79000);
+			deepStrictEqual(shutdownAt, []);
+			deepStrictEqual(Reflect.get(service, 'localOwners').get(id).owner, source.owner);
+		});
+
+		test('process exit clears its transfer and timer', async () => {
+			const { service, id } = await createRunningTerminal();
+			const registry = new LocalPtyOwnerRegistry();
+			registry.update(1, 1); registry.update(2, 1);
+			const source = store.add(registry.bind({ windowId: 1, generation: 1, workspaceId: 'reload-workspace' }));
+			const target = store.add(registry.bind({ windowId: 2, generation: 1, workspaceId: 'reload-workspace' }));
+			await service.attachToProcess(id, 1234, source);
+			let requestId = 0;
+			subscriptionStore.add(service.onDidRequestDetach(event => { requestId = event.requestId; }));
+			const request = service.requestDetachInstance('reload-workspace', 1, target);
+			await service.acceptDetachInstanceReply(requestId, id, source);
+			await request;
+			const transfer = Reflect.get(service, 'localTransfers').get(id);
+			const clear = sandbox.spy(globalThis, 'clearTimeout');
+			await service.shutdown(id, true);
+			deepStrictEqual({ reserved: Reflect.get(service, 'localTransfers').size, owners: Reflect.get(service, 'localOwners').size, timerCleared: clear.calledWith(transfer.timer) }, { reserved: 0, owners: 0, timerCleared: true });
+		});
 
 		test('late owned reload reconnect at 79 seconds preserves the running terminal', async () => {
 			const { service, id, clock, shutdownAt } = await createRunningTerminal();
