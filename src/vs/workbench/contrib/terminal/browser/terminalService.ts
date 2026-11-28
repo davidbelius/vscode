@@ -645,7 +645,12 @@ export class TerminalService extends Disposable implements ITerminalService {
 				// queue in this case for when the connection is back up and running. Aborting the
 				// process is preferable in this case.
 				await Promise.race([
-					this._primaryBackend?.persistTerminalState(),
+					(async () => {
+						// Snapshot the attached topology before saving its buffers. Hidden
+						// restored groups may not have emitted a layout mutation.
+						await this._saveStateNow();
+						await this._primaryBackend?.persistTerminalState();
+					})(),
 					timeout(2000)
 				]);
 			}
@@ -722,6 +727,10 @@ export class TerminalService extends Disposable implements ITerminalService {
 
 	@debounce(500)
 	private _saveState(): void {
+		this._saveStateNow();
+	}
+
+	private async _saveStateNow(): Promise<void> {
 		// Avoid saving state when shutting down as that would override process state to be revived
 		if (this._isShuttingDown) {
 			return;
@@ -731,7 +740,7 @@ export class TerminalService extends Disposable implements ITerminalService {
 		}
 		const tabs = this._terminalGroupService.groups.map(g => g.getLayoutInfo(g === this._terminalGroupService.activeGroup));
 		const state: ITerminalsLayoutInfoById = { tabs, background: this._backgroundedTerminalInstances.map(bg => bg.instance).filter(i => i.shellLaunchConfig.forcePersist).map(i => i.persistentProcessId).filter((e): e is number => e !== undefined) };
-		this._primaryBackend?.setTerminalLayoutInfo(state);
+		await this._primaryBackend?.setTerminalLayoutInfo(state);
 	}
 
 	@debounce(500)
