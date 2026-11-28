@@ -1,0 +1,165 @@
+{
+  "label": "green",
+  "start": 1795873030.650895,
+  "capacityBefore": 19427864576,
+  "pins": [
+    {
+      "path": "/home/vscode-patch-agent/worktrees/local-editor-revival-order-fix/.build/electron/code-oss",
+      "resolved": "/home/vscode-patch-agent/worktrees/custom-name-unit-test/.build/electron/code-oss",
+      "sha256": "35603b02d251e3ac98661fab6b3a9544a6fe999a6b7e01cb08d9ee3b9bbbb5b5",
+      "links": 1
+    },
+    {
+      "path": "/home/vscode-patch-agent/toolchains/node-v24.22.1-linux-x64/bin/node",
+      "resolved": "/home/vscode-patch-agent/toolchains/node-v24.22.1-linux-x64/bin/node",
+      "sha256": "e32e2d16081cf644f88392934288086e7662529d0d43277c34f7aad2207cfafb",
+      "links": 1
+    },
+    {
+      "path": "/home/vscode-patch-agent/worktrees/active-member-late-attach-fix28/src/vs/workbench/contrib/terminal/browser/terminalService.ts",
+      "resolved": "/home/vscode-patch-agent/worktrees/active-member-late-attach-fix28/src/vs/workbench/contrib/terminal/browser/terminalService.ts",
+      "sha256": "f6b9bd977c10fa339a071e85b91f264a9c123ba8ff1fbb2c45345a7ebf067eb3",
+      "links": 1
+    },
+    {
+      "path": "/home/vscode-patch-agent/worktrees/active-member-late-attach-fix28/out/vs/workbench/contrib/terminal/browser/terminalService.js",
+      "resolved": "/home/vscode-patch-agent/worktrees/active-member-late-attach-fix28/out/vs/workbench/contrib/terminal/browser/terminalService.js",
+      "sha256": "b6ceb1deb6dbe10c1f8150eca3c98466a9d1286e6444e910386d6a2ba27c9d77",
+      "links": 1
+    },
+    {
+      "path": "/home/vscode-patch-agent/worktrees/active-member-late-attach-fix28/out/vs/workbench/contrib/terminal/browser/terminalService.js.map",
+      "resolved": "/home/vscode-patch-agent/worktrees/active-member-late-attach-fix28/out/vs/workbench/contrib/terminal/browser/terminalService.js.map",
+      "sha256": "b6b562143ddfbf4d7876da5e8b3495b87ec05cfb0691b8c3ccba21c5cbbc2f8d",
+      "links": 1
+    },
+    {
+      "path": "/home/vscode-patch-agent/worktrees/active-member-late-attach-fix28/src/vs/workbench/contrib/terminal/browser/terminalGroup.ts",
+      "resolved": "/home/vscode-patch-agent/worktrees/active-member-late-attach-fix28/src/vs/workbench/contrib/terminal/browser/terminalGroup.ts",
+      "sha256": "8354e602d159898e24340ebf12f1a5d20ee7ad516c39091084d20e752ef21273",
+      "links": 1
+    },
+    {
+      "path": "/home/vscode-patch-agent/worktrees/active-member-late-attach-fix28/out/vs/workbench/contrib/terminal/browser/terminalGroup.js",
+      "resolved": "/home/vscode-patch-agent/worktrees/active-member-late-attach-fix28/out/vs/workbench/contrib/terminal/browser/terminalGroup.js",
+      "sha256": "423ae0d81c9b188529d6d86a7013ab33d9fadf844c418d5026ac81bd28446eea",
+      "links": 1
+    },
+    {
+      "path": "/home/vscode-patch-agent/worktrees/active-member-late-attach-fix28/out/vs/workbench/contrib/terminal/browser/terminalGroup.js.map",
+      "resolved": "/home/vscode-patch-agent/worktrees/active-member-late-attach-fix28/out/vs/workbench/contrib/terminal/browser/terminalGroup.js.map",
+      "sha256": "feaca212264d4e10c0bc9954fa874a0045f1cee8c2196417bb10b3af70fa88d1",
+      "links": 1
+    },
+    {
+      "path": "/home/vscode-patch-agent/worktrees/active-member-late-attach-fix28/src/vs/workbench/contrib/terminal/browser/terminalGroupService.ts",
+      "resolved": "/home/vscode-patch-agent/worktrees/active-member-late-attach-fix28/src/vs/workbench/contrib/terminal/browser/terminalGroupService.ts",
+      "sha256": "6f91cc97a2ff3cd31b8ffe6417b05e9f01136c37a8b31453dcd581d6ac133561",
+      "links": 1
+    },
+    {
+      "path": "/home/vscode-patch-agent/worktrees/active-member-late-attach-fix28/out/vs/workbench/contrib/terminal/browser/terminalGroupService.js",
+      "resolved": "/home/vscode-patch-agent/worktrees/active-member-late-attach-fix28/out/vs/workbench/contrib/terminal/browser/terminalGroupService.js",
+      "sha256": "23b998060fbb0fdbabc2de145fe8767b9913cad209da367198c07a07097be000",
+      "links": 1
+    },
+    {
+      "path": "/home/vscode-patch-agent/worktrees/active-member-late-attach-fix28/out/vs/workbench/contrib/terminal/browser/terminalGroupService.js.map",
+      "resolved": "/home/vscode-patch-agent/worktrees/active-member-late-attach-fix28/out/vs/workbench/contrib/terminal/browser/terminalGroupService.js.map",
+      "sha256": "0a85b76da641a96fb2cbea45ce31bdf17af3fd4b71c356902d812c8c99219773",
+      "links": 1
+    },
+    {
+      "path": "/home/vscode-patch-agent/worktrees/active-member-late-attach-fix28/src/vs/workbench/contrib/terminal/test/browser/terminalService.test.ts",
+      "resolved": "/home/vscode-patch-agent/worktrees/active-member-late-attach-fix28/src/vs/workbench/contrib/terminal/test/browser/terminalService.test.ts",
+      "sha256": "755b58baa8daef565130f3ae7671c551cafa71376354a625483022aae68be63b",
+      "links": 1
+    },
+    {
+      "path": "/home/vscode-patch-agent/worktrees/active-member-late-attach-fix28/out/vs/workbench/contrib/terminal/test/browser/terminalService.test.js",
+      "resolved": "/home/vscode-patch-agent/worktrees/active-member-late-attach-fix28/out/vs/workbench/contrib/terminal/test/browser/terminalService.test.js",
+      "sha256": "12f14fa553509ee8af25a59bf3957deebe599015f89843cb57b85a0d6d54c9e9",
+      "links": 1
+    },
+    {
+      "path": "/home/vscode-patch-agent/worktrees/active-member-late-attach-fix28/out/vs/workbench/contrib/terminal/test/browser/terminalService.test.js.map",
+      "resolved": "/home/vscode-patch-agent/worktrees/active-member-late-attach-fix28/out/vs/workbench/contrib/terminal/test/browser/terminalService.test.js.map",
+      "sha256": "f4cb28024e13575e1118aabbb5872682999907060adbf08a9170ffbf6f2c5d56",
+      "links": 1
+    },
+    {
+      "path": "/home/vscode-patch-agent/worktrees/active-member-late-attach-fix28/src/vs/base/browser/ui/splitview/splitview.ts",
+      "resolved": "/home/vscode-patch-agent/worktrees/active-member-late-attach-fix28/src/vs/base/browser/ui/splitview/splitview.ts",
+      "sha256": "497693a3594bf4eefc85a78920b490c6a34036a3936399d9d7a158d4585f8db3",
+      "links": 1
+    },
+    {
+      "path": "/home/vscode-patch-agent/worktrees/active-member-late-attach-fix28/out/vs/base/browser/ui/splitview/splitview.js",
+      "resolved": "/home/vscode-patch-agent/worktrees/active-member-late-attach-fix28/out/vs/base/browser/ui/splitview/splitview.js",
+      "sha256": "382a731b90e2687b032ad6731429d1cfa4ec6498644f38b09032400efbffa06b",
+      "links": 1
+    },
+    {
+      "path": "/home/vscode-patch-agent/worktrees/active-member-late-attach-fix28/out/vs/base/browser/ui/splitview/splitview.js.map",
+      "resolved": "/home/vscode-patch-agent/worktrees/active-member-late-attach-fix28/out/vs/base/browser/ui/splitview/splitview.js.map",
+      "sha256": "a8c19e9f7dfd92fef63382bce337233e3476e0eeaece2cb4e7ab7cfeeadff242",
+      "links": 1
+    },
+    {
+      "path": "/home/vscode-patch-agent/worktrees/active-member-late-attach-fix28/test/unit/electron/index.js",
+      "resolved": "/home/vscode-patch-agent/worktrees/active-member-late-attach-fix28/test/unit/electron/index.js",
+      "sha256": "b76bef55c8a257756713cba01262846c6356671452d0494649a026a0663d9dc5",
+      "links": 1
+    },
+    {
+      "path": "/home/vscode-patch-agent/worktrees/active-member-late-attach-fix28/test/unit/electron/renderer.js",
+      "resolved": "/home/vscode-patch-agent/worktrees/active-member-late-attach-fix28/test/unit/electron/renderer.js",
+      "sha256": "16e11117a8b993dc9b93039eaad0023b5c3ed12cdd7bb42b34e364d6a67dbf76",
+      "links": 1
+    },
+    {
+      "path": "/home/vscode-patch-agent/worktrees/active-member-late-attach-fix28/src/vs/workbench/test/browser/workbenchTestServices.ts",
+      "resolved": "/home/vscode-patch-agent/worktrees/active-member-late-attach-fix28/src/vs/workbench/test/browser/workbenchTestServices.ts",
+      "sha256": "fafed08f95a5546b581a902a2b124e6d3e381afd1c077852825df81bae45cfd0",
+      "links": 1
+    },
+    {
+      "path": "/home/vscode-patch-agent/worktrees/active-member-late-attach-fix28/out/vs/workbench/test/browser/workbenchTestServices.js",
+      "resolved": "/home/vscode-patch-agent/worktrees/active-member-late-attach-fix28/out/vs/workbench/test/browser/workbenchTestServices.js",
+      "sha256": "90a3effc73b8ddbb95a821f4b11b3576f03248079a888df2cac92aa91317506b",
+      "links": 7
+    },
+    {
+      "path": "/home/vscode-patch-agent/worktrees/active-member-late-attach-fix28/src/vs/platform/instantiation/test/common/instantiationServiceMock.ts",
+      "resolved": "/home/vscode-patch-agent/worktrees/active-member-late-attach-fix28/src/vs/platform/instantiation/test/common/instantiationServiceMock.ts",
+      "sha256": "dc7b42552b0801dd31cb688dcdf29b6cf5a4b8a868fff5daae6532839551a244",
+      "links": 1
+    },
+    {
+      "path": "/home/vscode-patch-agent/worktrees/active-member-late-attach-fix28/out/vs/platform/instantiation/test/common/instantiationServiceMock.js",
+      "resolved": "/home/vscode-patch-agent/worktrees/active-member-late-attach-fix28/out/vs/platform/instantiation/test/common/instantiationServiceMock.js",
+      "sha256": "71dbaaa05662638eeff8f10b778bc45eb959eb549eb76046520f5f587dd4f1d1",
+      "links": 7
+    }
+  ],
+  "monotonicStart": 157451.259718368,
+  "compiler": "const fs=require('fs'),ts=require('./node_modules/typescript');for(const f of JSON.parse(process.argv[1])){const r=ts.transpileModule(fs.readFileSync('src/'+f,'utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ES2022,experimentalDecorators:true,sourceMap:true},fileName:f,reportDiagnostics:true});if(r.diagnostics.length)throw Error(JSON.stringify(r.diagnostics));const p='out/'+f.replace(/\\.ts$/,'.js');for(const [file,data] of [[p,r.outputText],[p+'.map',r.sourceMapText]]){if(fs.existsSync(file))fs.unlinkSync(file);fs.writeFileSync(file,data);}}",
+  "command": [
+    "/home/vscode-patch-agent/worktrees/local-editor-revival-order-fix/.build/electron/code-oss",
+    "test/unit/electron/index.js",
+    "--ozone-platform=headless",
+    "--run",
+    "src/vs/workbench/contrib/terminal/test/browser/terminalService.test.ts",
+    "--grep",
+    "Workbench - TerminalService",
+    "--reporter",
+    "spec"
+  ],
+  "head": "ce1fbcf2f0c6f6be042e842ad36a1160b5c4c92d\n",
+  "pid": 1508929,
+  "prioritySample": "    PID     TID  NI COMMAND\n1508929 1508929  19 /home/vscode-patch-agent/worktrees/local-editor-revival-order-fix/.build/electron/code-oss test/unit/electron/index.js --ozone-platform=headless --run src/vs/workbench/contrib/terminal/test/browser/terminalService.test.ts --grep Workbench - TerminalService --reporter spec\n",
+  "exitCode": 1,
+  "end": 1795873033.2321694,
+  "capacityAfter": 19427512320,
+  "log": "[1508959:1128/143710.803013:ERROR:ui/gl/angle_platform_impl.cc:47] Display.cpp:1119 (initialize): ANGLE Display::initialize error 12289: Could not open the default X display.\nERR: Display.cpp:1119 (initialize): ANGLE Display::initialize error 12289: Could not open the default X display.\n[1508959:1128/143710.803275:ERROR:ui/gl/egl_util.cc:92] EGL Driver message (Critical) eglInitialize: Could not open the default X display.\n[1508959:1128/143710.803326:ERROR:ui/gl/gl_display.cc:638] eglInitialize OpenGL failed with error EGL_NOT_INITIALIZED, trying next display type\n[1508959:1128/143710.803384:ERROR:ui/gl/angle_platform_impl.cc:47] Display.cpp:1119 (initialize): ANGLE Display::initialize error 12289: Could not open the default X display.\nERR: Display.cpp:1119 (initialize): ANGLE Display::initialize error 12289: Could not open the default X display.\n[1508959:1128/143710.803415:ERROR:ui/gl/egl_util.cc:92] EGL Driver message (Critical) eglInitialize: Could not open the default X display.\n[1508959:1128/143710.803439:ERROR:ui/gl/gl_display.cc:638] eglInitialize OpenGLES failed with error EGL_NOT_INITIALIZED\n[1508959:1128/143710.803464:ERROR:ui/gl/gl_display.cc:673] Initialization of all (2) EGL display types failed.\n[1508959:1128/143710.803501:ERROR:ui/ozone/common/gl_ozone_egl.cc:26] GLDisplayEGL::Initialize failed.\n[1508959:1128/143710.804440:ERROR:ui/gl/angle_platform_impl.cc:47] Display.cpp:1119 (initialize): ANGLE Display::initialize error 12289: Could not open the default X display.\nERR: Display.cpp:1119 (initialize): ANGLE Display::initialize error 12289: Could not open the default X display.\n[1508959:1128/143710.804494:ERROR:ui/gl/egl_util.cc:92] EGL Driver message (Critical) eglInitialize: Could not open the default X display.\n[1508959:1128/143710.804518:ERROR:ui/gl/gl_display.cc:638] eglInitialize OpenGL failed with error EGL_NOT_INITIALIZED, trying next display type\n[1508959:1128/143710.804546:ERROR:ui/gl/angle_platform_impl.cc:47] Display.cpp:1119 (initialize): ANGLE Display::initialize error 12289: Could not open the default X display.\nERR: Display.cpp:1119 (initialize): ANGLE Display::initialize error 12289: Could not open the default X display.\n[1508959:1128/143710.804570:ERROR:ui/gl/egl_util.cc:92] EGL Driver message (Critical) eglInitialize: Could not open the default X display.\n[1508959:1128/143710.804592:ERROR:ui/gl/gl_display.cc:638] eglInitialize OpenGLES failed with error EGL_NOT_INITIALIZED\n[1508959:1128/143710.804613:ERROR:ui/gl/gl_display.cc:673] Initialization of all (2) EGL display types failed.\n[1508959:1128/143710.804634:ERROR:ui/ozone/common/gl_ozone_egl.cc:26] GLDisplayEGL::Initialize failed.\n[1508959:1128/143710.805407:ERROR:components/viz/service/main/viz_main_impl.cc:190] Exiting GPU process due to errors during initialization\n[1508983:1128/143710.853033:ERROR:ui/gl/angle_platform_impl.cc:47] Display.cpp:1119 (initialize): ANGLE Display::initialize error 12289: Could not open the default X display.\nERR: Display.cpp:1119 (initialize): ANGLE Display::initialize error 12289: Could not open the default X display.\n[1508983:1128/143710.853139:ERROR:ui/gl/egl_util.cc:92] EGL Driver message (Critical) eglInitialize: Could not open the default X display.\n[1508983:1128/143710.853173:ERROR:ui/gl/gl_display.cc:638] eglInitialize OpenGL failed with error EGL_NOT_INITIALIZED, trying next display type\n[1508983:1128/143710.853234:ERROR:ui/gl/angle_platform_impl.cc:47] Display.cpp:1119 (initialize): ANGLE Display::initialize error 12289: Could not open the default X display.\nERR: Display.cpp:1119 (initialize): ANGLE Display::initialize error 12289: Could not open the default X display.\n[1508983:1128/143710.853273:ERROR:ui/gl/egl_util.cc:92] EGL Driver message (Critical) eglInitialize: Could not open the default X display.\n[1508983:1128/143710.853299:ERROR:ui/gl/gl_display.cc:638] eglInitialize OpenGLES failed with error EGL_NOT_INITIALIZED\n[1508983:1128/143710.853325:ERROR:ui/gl/gl_display.cc:673] Initialization of all (2) EGL display types failed.\n[1508983:1128/143710.853350:ERROR:ui/ozone/common/gl_ozone_egl.cc:26] GLDisplayEGL::Initialize failed.\n[1508983:1128/143710.854184:ERROR:ui/gl/angle_platform_impl.cc:47] Display.cpp:1119 (initialize): ANGLE Display::initialize error 12289: Could not open the default X display.\nERR: Display.cpp:1119 (initialize): ANGLE Display::initialize error 12289: Could not open the default X display.\n[1508983:1128/143710.854242:ERROR:ui/gl/egl_util.cc:92] EGL Driver message (Critical) eglInitialize: Could not open the default X display.\n[1508983:1128/143710.854270:ERROR:ui/gl/gl_display.cc:638] eglInitialize OpenGL failed with error EGL_NOT_INITIALIZED, trying next display type\n[1508983:1128/143710.854299:ERROR:ui/gl/angle_platform_impl.cc:47] Display.cpp:1119 (initialize): ANGLE Display::initialize error 12289: Could not open the default X display.\nERR: Display.cpp:1119 (initialize): ANGLE Display::initialize error 12289: Could not open the default X display.\n[1508983:1128/143710.854326:ERROR:ui/gl/egl_util.cc:92] EGL Driver message (Critical) eglInitialize: Could not open the default X display.\n[1508983:1128/143710.854349:ERROR:ui/gl/gl_display.cc:638] eglInitialize OpenGLES failed with error EGL_NOT_INITIALIZED\n[1508983:1128/143710.854372:ERROR:ui/gl/gl_display.cc:673] Initialization of all (2) EGL display types failed.\n[1508983:1128/143710.854401:ERROR:ui/ozone/common/gl_ozone_egl.cc:26] GLDisplayEGL::Initialize failed.\n[1508983:1128/143710.855137:ERROR:components/viz/service/main/viz_main_impl.cc:190] Exiting GPU process due to errors during initialization\n(node:1508981) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.\n(Use `exe --trace-deprecation ...` to show where the warning was created)\n(node:1508981) [DEP0025] DeprecationWarning: sys is deprecated. Use util instead.\n(node:1508981) ExperimentalWarning: WASI is an experimental feature and might change at any time\n\n\u001b[0m\u001b[0m\n\u001b[0m  Workbench - TerminalService\u001b[0m\n  \u001b[32m  \u2714\u001b[0m\u001b[90m baselineResearch28 restores saved middle active member after real split settlement\u001b[0m\n  \u001b[32m  \u2714\u001b[0m\u001b[90m activeMemberOrder28 keeps settled members local when inactive first tab finishes later\u001b[0m\n  \u001b[32m  \u2714\u001b[0m\u001b[90m activeMemberOrder28 preserves fallback for filtered saved member with duplicate attachment in another group\u001b[0m\n  \u001b[31m  1) lateAttach28 preserves actual SplitView DOM order with saved member 402\u001b[0m\n  \u001b[31m  2) lateAttach28 preserves actual SplitView DOM order with saved member 59\u001b[0m\n  \u001b[32m  \u2714\u001b[0m\u001b[90m lateAttach28 preserves actual SplitView DOM order with saved member 81\u001b[0m\n\u001b[0m    background terminals\u001b[0m\n    \u001b[32m  \u2714\u001b[0m\u001b[90m should remove disposed hidden terminals and their listeners\u001b[0m\n\u001b[0m    safeDisposeTerminal\u001b[0m\n    \u001b[32m  \u2714\u001b[0m\u001b[90m should not show prompt when confirmOnKill is never\u001b[0m\n    \u001b[32m  \u2714\u001b[0m\u001b[90m should not show prompt when any terminal editor is closed (handled by editor itself)\u001b[0m\n    \u001b[32m  \u2714\u001b[0m\u001b[90m should not show prompt when confirmOnKill is editor and panel terminal is closed\u001b[0m\n    \u001b[32m  \u2714\u001b[0m\u001b[90m should show prompt when confirmOnKill is panel and panel terminal is closed\u001b[0m\n    \u001b[32m  \u2714\u001b[0m\u001b[90m should show prompt when confirmOnKill is always and panel terminal is closed\u001b[0m\n\u001b[0m    persistent title and icon updates\u001b[0m\n    \u001b[32m  \u2714\u001b[0m\u001b[90m should not update pty host metadata for custom pty terminals\u001b[0m\n    \u001b[32m  \u2714\u001b[0m\u001b[90m should update pty host metadata for regular pty terminals\u001b[0m\n\n\n\u001b[92m \u001b[0m\u001b[32m 12 passing\u001b[0m\u001b[90m (111ms)\u001b[0m\n\u001b[31m  2 failing\u001b[0m\n\n\u001b[0m  1) Workbench - TerminalService\n       lateAttach28 preserves actual SplitView DOM order with saved member 402:\n\n      \u001b[31m\u001b[0m\n      \u001b[32m+ expected\u001b[0m \u001b[31m- actual\u001b[0m\n\n       [\n         59\n         402\n      \u001b[32m+  17\u001b[0m\n         81\n      \u001b[31m-  17\u001b[0m\n       ]\n      \u001b[0m\u001b[90m\n  AssertionError [ERR_ASSERTION]: {\"savedActive\":402,\"expected\":[59,402,17,81],\"actualMountedDom\":[59,402,81,17]}\n  + actual - expected\n  \n    [\n      59,\n      402,\n  +   81,\n      17,\n  -   81\n    ]\n  \n      at Context.<anonymous> (file:///home/vscode-patch-agent/worktrees/active-member-late-attach-fix28/out/vs/workbench/contrib/terminal/test/browser/terminalService.test.js:328:17)\n\u001b[0m\n\u001b[0m  2) Workbench - TerminalService\n       lateAttach28 preserves actual SplitView DOM order with saved member 59:\n\n      \u001b[31m\u001b[0m\n      \u001b[32m+ expected\u001b[0m \u001b[31m- actual\u001b[0m\n\n       [\n         59\n      \u001b[32m+  402\u001b[0m\n      \u001b[32m+  17\u001b[0m\n         81\n      \u001b[31m-  17\u001b[0m\n      \u001b[31m-  402\u001b[0m\n       ]\n      \u001b[0m\u001b[90m\n  AssertionError [ERR_ASSERTION]: {\"savedActive\":59,\"expected\":[59,402,17,81],\"actualMountedDom\":[59,81,17,402]}\n  + actual - expected\n  \n    [\n      59,\n  +   81,\n  +   17,\n      402,\n  -   17,\n  -   81\n    ]\n  \n      at Context.<anonymous> (file:///home/vscode-patch-agent/worktrees/active-member-late-attach-fix28/out/vs/workbench/contrib/terminal/test/browser/terminalService.test.js:328:17)\n\u001b[0m\n\n\n"
+}

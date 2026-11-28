@@ -1,0 +1,7 @@
+[Unit]
+Description=Daily restoration test cache cleanup
+[Timer]
+OnCalendar=daily
+Persistent=true
+[Install]
+WantedBy=timers.target

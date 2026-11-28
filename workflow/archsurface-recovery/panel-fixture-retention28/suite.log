@@ -1,0 +1,66 @@
+[1591763:1128/154143.266451:ERROR:ui/gl/angle_platform_impl.cc:47] Display.cpp:1119 (initialize): ANGLE Display::initialize error 12289: Could not open the default X display.
+ERR: Display.cpp:1119 (initialize): ANGLE Display::initialize error 12289: Could not open the default X display.
+[1591763:1128/154143.266681:ERROR:ui/gl/egl_util.cc:92] EGL Driver message (Critical) eglInitialize: Could not open the default X display.
+[1591763:1128/154143.266721:ERROR:ui/gl/gl_display.cc:638] eglInitialize OpenGL failed with error EGL_NOT_INITIALIZED, trying next display type
+[1591763:1128/154143.266782:ERROR:ui/gl/angle_platform_impl.cc:47] Display.cpp:1119 (initialize): ANGLE Display::initialize error 12289: Could not open the default X display.
+ERR: Display.cpp:1119 (initialize): ANGLE Display::initialize error 12289: Could not open the default X display.
+[1591763:1128/154143.266821:ERROR:ui/gl/egl_util.cc:92] EGL Driver message (Critical) eglInitialize: Could not open the default X display.
+[1591763:1128/154143.266853:ERROR:ui/gl/gl_display.cc:638] eglInitialize OpenGLES failed with error EGL_NOT_INITIALIZED
+[1591763:1128/154143.266878:ERROR:ui/gl/gl_display.cc:673] Initialization of all (2) EGL display types failed.
+[1591763:1128/154143.266905:ERROR:ui/ozone/common/gl_ozone_egl.cc:26] GLDisplayEGL::Initialize failed.
+[1591763:1128/154143.267915:ERROR:ui/gl/angle_platform_impl.cc:47] Display.cpp:1119 (initialize): ANGLE Display::initialize error 12289: Could not open the default X display.
+ERR: Display.cpp:1119 (initialize): ANGLE Display::initialize error 12289: Could not open the default X display.
+[1591763:1128/154143.267989:ERROR:ui/gl/egl_util.cc:92] EGL Driver message (Critical) eglInitialize: Could not open the default X display.
+[1591763:1128/154143.268018:ERROR:ui/gl/gl_display.cc:638] eglInitialize OpenGL failed with error EGL_NOT_INITIALIZED, trying next display type
+[1591763:1128/154143.268048:ERROR:ui/gl/angle_platform_impl.cc:47] Display.cpp:1119 (initialize): ANGLE Display::initialize error 12289: Could not open the default X display.
+ERR: Display.cpp:1119 (initialize): ANGLE Display::initialize error 12289: Could not open the default X display.
+[1591763:1128/154143.268074:ERROR:ui/gl/egl_util.cc:92] EGL Driver message (Critical) eglInitialize: Could not open the default X display.
+[1591763:1128/154143.268097:ERROR:ui/gl/gl_display.cc:638] eglInitialize OpenGLES failed with error EGL_NOT_INITIALIZED
+[1591763:1128/154143.268119:ERROR:ui/gl/gl_display.cc:673] Initialization of all (2) EGL display types failed.
+[1591763:1128/154143.268141:ERROR:ui/ozone/common/gl_ozone_egl.cc:26] GLDisplayEGL::Initialize failed.
+[1591763:1128/154143.268835:ERROR:components/viz/service/main/viz_main_impl.cc:190] Exiting GPU process due to errors during initialization
+[1591795:1128/154143.312653:ERROR:ui/gl/angle_platform_impl.cc:47] Display.cpp:1119 (initialize): ANGLE Display::initialize error 12289: Could not open the default X display.
+ERR: Display.cpp:1119 (initialize): ANGLE Display::initialize error 12289: Could not open the default X display.
+[1591795:1128/154143.312753:ERROR:ui/gl/egl_util.cc:92] EGL Driver message (Critical) eglInitialize: Could not open the default X display.
+[1591795:1128/154143.312786:ERROR:ui/gl/gl_display.cc:638] eglInitialize OpenGL failed with error EGL_NOT_INITIALIZED, trying next display type
+[1591795:1128/154143.312838:ERROR:ui/gl/angle_platform_impl.cc:47] Display.cpp:1119 (initialize): ANGLE Display::initialize error 12289: Could not open the default X display.
+ERR: Display.cpp:1119 (initialize): ANGLE Display::initialize error 12289: Could not open the default X display.
+[1591795:1128/154143.312875:ERROR:ui/gl/egl_util.cc:92] EGL Driver message (Critical) eglInitialize: Could not open the default X display.
+[1591795:1128/154143.312901:ERROR:ui/gl/gl_display.cc:638] eglInitialize OpenGLES failed with error EGL_NOT_INITIALIZED
+[1591795:1128/154143.312927:ERROR:ui/gl/gl_display.cc:673] Initialization of all (2) EGL display types failed.
+[1591795:1128/154143.312955:ERROR:ui/ozone/common/gl_ozone_egl.cc:26] GLDisplayEGL::Initialize failed.
+[1591795:1128/154143.313863:ERROR:ui/gl/angle_platform_impl.cc:47] Display.cpp:1119 (initialize): ANGLE Display::initialize error 12289: Could not open the default X display.
+ERR: Display.cpp:1119 (initialize): ANGLE Display::initialize error 12289: Could not open the default X display.
+[1591795:1128/154143.313922:ERROR:ui/gl/egl_util.cc:92] EGL Driver message (Critical) eglInitialize: Could not open the default X display.
+[1591795:1128/154143.313948:ERROR:ui/gl/gl_display.cc:638] eglInitialize OpenGL failed with error EGL_NOT_INITIALIZED, trying next display type
+[1591795:1128/154143.313976:ERROR:ui/gl/angle_platform_impl.cc:47] Display.cpp:1119 (initialize): ANGLE Display::initialize error 12289: Could not open the default X display.
+ERR: Display.cpp:1119 (initialize): ANGLE Display::initialize error 12289: Could not open the default X display.
+[1591795:1128/154143.314002:ERROR:ui/gl/egl_util.cc:92] EGL Driver message (Critical) eglInitialize: Could not open the default X display.
+[1591795:1128/154143.314024:ERROR:ui/gl/gl_display.cc:638] eglInitialize OpenGLES failed with error EGL_NOT_INITIALIZED
+[1591795:1128/154143.314046:ERROR:ui/gl/gl_display.cc:673] Initialization of all (2) EGL display types failed.
+[1591795:1128/154143.314068:ERROR:ui/ozone/common/gl_ozone_egl.cc:26] GLDisplayEGL::Initialize failed.
+[1591795:1128/154143.314807:ERROR:components/viz/service/main/viz_main_impl.cc:190] Exiting GPU process due to errors during initialization
+(node:1591782) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `exe --trace-deprecation ...` to show where the warning was created)
+(node:1591782) [DEP0025] DeprecationWarning: sys is deprecated. Use util instead.
+(node:1591782) ExperimentalWarning: WASI is an experimental feature and might change at any time
+
+[0m[0m
+[0m  Workbench - TerminalService[0m
+  [32m  ✔[0m[90m restored editor resize cannot replace saved remote layout before reconnect completes[0m
+  [32m  ✔[0m[90m panelMeasuredIntegration28 preserves actual pane identity selection and unequal measured geometry {"orientation":0,"availableWidth":1200,"availableHeight":1000,"method":"actual live SplitView.getViewSize matched by mounted pane marker ID","measured":[{"id":59,"size":100},{"id":402,"size":200},{"id":17,"size":300},{"id":81,"size":400}],"total":1000,"normalized":[0.1,0.2,0.3,0.4],"expected":[0.1,0.2,0.3,0.4],"roundingTolerance":0.003}[0m
+[0m    background terminals[0m
+    [32m  ✔[0m[90m should remove disposed hidden terminals and their listeners[0m
+[0m    safeDisposeTerminal[0m
+    [32m  ✔[0m[90m should not show prompt when confirmOnKill is never[0m
+    [32m  ✔[0m[90m should not show prompt when any terminal editor is closed (handled by editor itself)[0m
+    [32m  ✔[0m[90m should not show prompt when confirmOnKill is editor and panel terminal is closed[0m
+    [32m  ✔[0m[90m should show prompt when confirmOnKill is panel and panel terminal is closed[0m
+    [32m  ✔[0m[90m should show prompt when confirmOnKill is always and panel terminal is closed[0m
+[0m    persistent title and icon updates[0m
+    [32m  ✔[0m[90m should not update pty host metadata for custom pty terminals[0m
+    [32m  ✔[0m[90m should update pty host metadata for regular pty terminals[0m
+
+
+[92m [0m[32m 10 passing[0m[90m (58ms)[0m
+

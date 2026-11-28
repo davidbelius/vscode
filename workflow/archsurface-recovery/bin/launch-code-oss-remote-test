@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+exec /home/vscode-patch-agent/src/VSCode-linux-x64/bin/code-oss \
+  --enable-proposed-api=ms-vscode-remote.remote-ssh \
+  --enable-proposed-api=ms-vscode.remote-explorer \
+  --enable-proposed-api=ms-vscode-remote.remote-ssh-edit \
+  "$@"

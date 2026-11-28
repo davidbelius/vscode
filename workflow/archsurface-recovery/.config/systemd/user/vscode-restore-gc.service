@@ -1,0 +1,6 @@
+[Unit]
+Description=Collect inactive VS Code restoration test caches
+[Service]
+Type=oneshot
+Nice=19
+ExecStart=/usr/bin/python3 -B %h/.local/lib/vscode-restore-tabs/archsurface_gc.py

@@ -1,0 +1,165 @@
+{
+  "label": "focused",
+  "start": 1795876004.4970522,
+  "capacityBefore": 16063258624,
+  "pins": [
+    {
+      "path": "/home/vscode-patch-agent/worktrees/local-editor-revival-order-fix/.build/electron/code-oss",
+      "resolved": "/home/vscode-patch-agent/worktrees/custom-name-unit-test/.build/electron/code-oss",
+      "sha256": "35603b02d251e3ac98661fab6b3a9544a6fe999a6b7e01cb08d9ee3b9bbbb5b5",
+      "links": 1
+    },
+    {
+      "path": "/home/vscode-patch-agent/toolchains/node-v24.22.1-linux-x64/bin/node",
+      "resolved": "/home/vscode-patch-agent/toolchains/node-v24.22.1-linux-x64/bin/node",
+      "sha256": "e32e2d16081cf644f88392934288086e7662529d0d43277c34f7aad2207cfafb",
+      "links": 1
+    },
+    {
+      "path": "/home/vscode-patch-agent/worktrees/panel-measured-integration28/src/vs/workbench/contrib/terminal/browser/terminalService.ts",
+      "resolved": "/home/vscode-patch-agent/worktrees/panel-measured-integration28/src/vs/workbench/contrib/terminal/browser/terminalService.ts",
+      "sha256": "bda7175816e07321f5a42499580712af877f65f60d15bd6cb63238cf0dcdbaed",
+      "links": 1
+    },
+    {
+      "path": "/home/vscode-patch-agent/worktrees/panel-measured-integration28/out/vs/workbench/contrib/terminal/browser/terminalService.js",
+      "resolved": "/home/vscode-patch-agent/worktrees/panel-measured-integration28/out/vs/workbench/contrib/terminal/browser/terminalService.js",
+      "sha256": "b950f3fed0224e5dda865a58081b0093d7e1325d97563a5d4e6250023935aa13",
+      "links": 1
+    },
+    {
+      "path": "/home/vscode-patch-agent/worktrees/panel-measured-integration28/out/vs/workbench/contrib/terminal/browser/terminalService.js.map",
+      "resolved": "/home/vscode-patch-agent/worktrees/panel-measured-integration28/out/vs/workbench/contrib/terminal/browser/terminalService.js.map",
+      "sha256": "b332a91d95013d839eacbe7740007af2ca6afaade4c2413afd7ec4a68ab6f499",
+      "links": 1
+    },
+    {
+      "path": "/home/vscode-patch-agent/worktrees/panel-measured-integration28/src/vs/workbench/contrib/terminal/browser/terminalGroup.ts",
+      "resolved": "/home/vscode-patch-agent/worktrees/panel-measured-integration28/src/vs/workbench/contrib/terminal/browser/terminalGroup.ts",
+      "sha256": "9e20c6fd31d1e254a1931f511ebea92d6446d7213b9c3a35baeb66e68800ea0b",
+      "links": 1
+    },
+    {
+      "path": "/home/vscode-patch-agent/worktrees/panel-measured-integration28/out/vs/workbench/contrib/terminal/browser/terminalGroup.js",
+      "resolved": "/home/vscode-patch-agent/worktrees/panel-measured-integration28/out/vs/workbench/contrib/terminal/browser/terminalGroup.js",
+      "sha256": "86e6b10ae1c79c66fddb204c460726f38221edb8a092291d711d200b67a2ebea",
+      "links": 1
+    },
+    {
+      "path": "/home/vscode-patch-agent/worktrees/panel-measured-integration28/out/vs/workbench/contrib/terminal/browser/terminalGroup.js.map",
+      "resolved": "/home/vscode-patch-agent/worktrees/panel-measured-integration28/out/vs/workbench/contrib/terminal/browser/terminalGroup.js.map",
+      "sha256": "ccaf1e1cf166d55be19afc880bf81ba4b07c142b11416bb8207fef3d18a206f2",
+      "links": 1
+    },
+    {
+      "path": "/home/vscode-patch-agent/worktrees/panel-measured-integration28/src/vs/workbench/contrib/terminal/browser/terminalGroupService.ts",
+      "resolved": "/home/vscode-patch-agent/worktrees/panel-measured-integration28/src/vs/workbench/contrib/terminal/browser/terminalGroupService.ts",
+      "sha256": "6f91cc97a2ff3cd31b8ffe6417b05e9f01136c37a8b31453dcd581d6ac133561",
+      "links": 1
+    },
+    {
+      "path": "/home/vscode-patch-agent/worktrees/panel-measured-integration28/out/vs/workbench/contrib/terminal/browser/terminalGroupService.js",
+      "resolved": "/home/vscode-patch-agent/worktrees/panel-measured-integration28/out/vs/workbench/contrib/terminal/browser/terminalGroupService.js",
+      "sha256": "23b998060fbb0fdbabc2de145fe8767b9913cad209da367198c07a07097be000",
+      "links": 1
+    },
+    {
+      "path": "/home/vscode-patch-agent/worktrees/panel-measured-integration28/out/vs/workbench/contrib/terminal/browser/terminalGroupService.js.map",
+      "resolved": "/home/vscode-patch-agent/worktrees/panel-measured-integration28/out/vs/workbench/contrib/terminal/browser/terminalGroupService.js.map",
+      "sha256": "0a85b76da641a96fb2cbea45ce31bdf17af3fd4b71c356902d812c8c99219773",
+      "links": 1
+    },
+    {
+      "path": "/home/vscode-patch-agent/worktrees/panel-measured-integration28/src/vs/workbench/contrib/terminal/test/browser/terminalService.test.ts",
+      "resolved": "/home/vscode-patch-agent/worktrees/panel-measured-integration28/src/vs/workbench/contrib/terminal/test/browser/terminalService.test.ts",
+      "sha256": "aa2e3c0d7e26a0579e496f370c991690bd406d00b3a9bacd97731e88d6b2c041",
+      "links": 1
+    },
+    {
+      "path": "/home/vscode-patch-agent/worktrees/panel-measured-integration28/out/vs/workbench/contrib/terminal/test/browser/terminalService.test.js",
+      "resolved": "/home/vscode-patch-agent/worktrees/panel-measured-integration28/out/vs/workbench/contrib/terminal/test/browser/terminalService.test.js",
+      "sha256": "61c05e994415746d4bc4eeabdbeec1533a2155779a2f70f25be4a1c6f65606dc",
+      "links": 1
+    },
+    {
+      "path": "/home/vscode-patch-agent/worktrees/panel-measured-integration28/out/vs/workbench/contrib/terminal/test/browser/terminalService.test.js.map",
+      "resolved": "/home/vscode-patch-agent/worktrees/panel-measured-integration28/out/vs/workbench/contrib/terminal/test/browser/terminalService.test.js.map",
+      "sha256": "f42daaeaaf85ef4114b9f81c1b471fc9694dc91bad58cf8b347b6d0903a9dfed",
+      "links": 1
+    },
+    {
+      "path": "/home/vscode-patch-agent/worktrees/panel-measured-integration28/src/vs/base/browser/ui/splitview/splitview.ts",
+      "resolved": "/home/vscode-patch-agent/worktrees/panel-measured-integration28/src/vs/base/browser/ui/splitview/splitview.ts",
+      "sha256": "497693a3594bf4eefc85a78920b490c6a34036a3936399d9d7a158d4585f8db3",
+      "links": 1
+    },
+    {
+      "path": "/home/vscode-patch-agent/worktrees/panel-measured-integration28/out/vs/base/browser/ui/splitview/splitview.js",
+      "resolved": "/home/vscode-patch-agent/worktrees/panel-measured-integration28/out/vs/base/browser/ui/splitview/splitview.js",
+      "sha256": "382a731b90e2687b032ad6731429d1cfa4ec6498644f38b09032400efbffa06b",
+      "links": 1
+    },
+    {
+      "path": "/home/vscode-patch-agent/worktrees/panel-measured-integration28/out/vs/base/browser/ui/splitview/splitview.js.map",
+      "resolved": "/home/vscode-patch-agent/worktrees/panel-measured-integration28/out/vs/base/browser/ui/splitview/splitview.js.map",
+      "sha256": "a8c19e9f7dfd92fef63382bce337233e3476e0eeaece2cb4e7ab7cfeeadff242",
+      "links": 1
+    },
+    {
+      "path": "/home/vscode-patch-agent/worktrees/panel-measured-integration28/test/unit/electron/index.js",
+      "resolved": "/home/vscode-patch-agent/worktrees/panel-measured-integration28/test/unit/electron/index.js",
+      "sha256": "b76bef55c8a257756713cba01262846c6356671452d0494649a026a0663d9dc5",
+      "links": 1
+    },
+    {
+      "path": "/home/vscode-patch-agent/worktrees/panel-measured-integration28/test/unit/electron/renderer.js",
+      "resolved": "/home/vscode-patch-agent/worktrees/panel-measured-integration28/test/unit/electron/renderer.js",
+      "sha256": "16e11117a8b993dc9b93039eaad0023b5c3ed12cdd7bb42b34e364d6a67dbf76",
+      "links": 1
+    },
+    {
+      "path": "/home/vscode-patch-agent/worktrees/panel-measured-integration28/src/vs/workbench/test/browser/workbenchTestServices.ts",
+      "resolved": "/home/vscode-patch-agent/worktrees/panel-measured-integration28/src/vs/workbench/test/browser/workbenchTestServices.ts",
+      "sha256": "fafed08f95a5546b581a902a2b124e6d3e381afd1c077852825df81bae45cfd0",
+      "links": 1
+    },
+    {
+      "path": "/home/vscode-patch-agent/worktrees/panel-measured-integration28/out/vs/workbench/test/browser/workbenchTestServices.js",
+      "resolved": "/home/vscode-patch-agent/worktrees/panel-measured-integration28/out/vs/workbench/test/browser/workbenchTestServices.js",
+      "sha256": "90a3effc73b8ddbb95a821f4b11b3576f03248079a888df2cac92aa91317506b",
+      "links": 8
+    },
+    {
+      "path": "/home/vscode-patch-agent/worktrees/panel-measured-integration28/src/vs/platform/instantiation/test/common/instantiationServiceMock.ts",
+      "resolved": "/home/vscode-patch-agent/worktrees/panel-measured-integration28/src/vs/platform/instantiation/test/common/instantiationServiceMock.ts",
+      "sha256": "dc7b42552b0801dd31cb688dcdf29b6cf5a4b8a868fff5daae6532839551a244",
+      "links": 1
+    },
+    {
+      "path": "/home/vscode-patch-agent/worktrees/panel-measured-integration28/out/vs/platform/instantiation/test/common/instantiationServiceMock.js",
+      "resolved": "/home/vscode-patch-agent/worktrees/panel-measured-integration28/out/vs/platform/instantiation/test/common/instantiationServiceMock.js",
+      "sha256": "71dbaaa05662638eeff8f10b778bc45eb959eb549eb76046520f5f587dd4f1d1",
+      "links": 8
+    }
+  ],
+  "monotonicStart": 160425.105881824,
+  "compiler": "const fs=require('fs'),ts=require('./node_modules/typescript');for(const f of JSON.parse(process.argv[1])){const r=ts.transpileModule(fs.readFileSync('src/'+f,'utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ES2022,experimentalDecorators:true,sourceMap:true},fileName:f,reportDiagnostics:true});if(r.diagnostics.length)throw Error(JSON.stringify(r.diagnostics));const p='out/'+f.replace(/\\.ts$/,'.js');for(const [file,data] of [[p,r.outputText],[p+'.map',r.sourceMapText]]){if(fs.existsSync(file))fs.unlinkSync(file);fs.writeFileSync(file,data);}}",
+  "command": [
+    "/home/vscode-patch-agent/worktrees/local-editor-revival-order-fix/.build/electron/code-oss",
+    "test/unit/electron/index.js",
+    "--ozone-platform=headless",
+    "--run",
+    "src/vs/workbench/contrib/terminal/test/browser/terminalService.test.ts",
+    "--grep",
+    "panelMeasuredIntegration28",
+    "--reporter",
+    "spec"
+  ],
+  "head": "853acf949950dfc4955da5c1e416970a292eacfc\n",
+  "pid": 1575585,
+  "prioritySample": "    PID     TID  NI COMMAND\n1575585 1575585  19 /home/vscode-patch-agent/worktrees/local-editor-revival-order-fix/.build/electron/code-oss test/unit/electron/index.js --ozone-platform=headless --run src/vs/workbench/contrib/terminal/test/browser/terminalService.test.ts --grep panelMeasuredIntegration28 --reporter spec\n",
+  "exitCode": 0,
+  "end": 1795876007.440847,
+  "capacityAfter": 16062980096,
+  "log": "[1575615:1128/152644.772721:ERROR:ui/gl/angle_platform_impl.cc:47] Display.cpp:1119 (initialize): ANGLE Display::initialize error 12289: Could not open the default X display.\nERR: Display.cpp:1119 (initialize): ANGLE Display::initialize error 12289: Could not open the default X display.\n[1575615:1128/152644.772882:ERROR:ui/gl/egl_util.cc:92] EGL Driver message (Critical) eglInitialize: Could not open the default X display.\n[1575615:1128/152644.772919:ERROR:ui/gl/gl_display.cc:638] eglInitialize OpenGL failed with error EGL_NOT_INITIALIZED, trying next display type\n[1575615:1128/152644.772972:ERROR:ui/gl/angle_platform_impl.cc:47] Display.cpp:1119 (initialize): ANGLE Display::initialize error 12289: Could not open the default X display.\nERR: Display.cpp:1119 (initialize): ANGLE Display::initialize error 12289: Could not open the default X display.\n[1575615:1128/152644.773005:ERROR:ui/gl/egl_util.cc:92] EGL Driver message (Critical) eglInitialize: Could not open the default X display.\n[1575615:1128/152644.773031:ERROR:ui/gl/gl_display.cc:638] eglInitialize OpenGLES failed with error EGL_NOT_INITIALIZED\n[1575615:1128/152644.773055:ERROR:ui/gl/gl_display.cc:673] Initialization of all (2) EGL display types failed.\n[1575615:1128/152644.773080:ERROR:ui/ozone/common/gl_ozone_egl.cc:26] GLDisplayEGL::Initialize failed.\n[1575615:1128/152644.774082:ERROR:ui/gl/angle_platform_impl.cc:47] Display.cpp:1119 (initialize): ANGLE Display::initialize error 12289: Could not open the default X display.\nERR: Display.cpp:1119 (initialize): ANGLE Display::initialize error 12289: Could not open the default X display.\n[1575615:1128/152644.774153:ERROR:ui/gl/egl_util.cc:92] EGL Driver message (Critical) eglInitialize: Could not open the default X display.\n[1575615:1128/152644.774186:ERROR:ui/gl/gl_display.cc:638] eglInitialize OpenGL failed with error EGL_NOT_INITIALIZED, trying next display type\n[1575615:1128/152644.774227:ERROR:ui/gl/angle_platform_impl.cc:47] Display.cpp:1119 (initialize): ANGLE Display::initialize error 12289: Could not open the default X display.\nERR: Display.cpp:1119 (initialize): ANGLE Display::initialize error 12289: Could not open the default X display.\n[1575615:1128/152644.774261:ERROR:ui/gl/egl_util.cc:92] EGL Driver message (Critical) eglInitialize: Could not open the default X display.\n[1575615:1128/152644.774288:ERROR:ui/gl/gl_display.cc:638] eglInitialize OpenGLES failed with error EGL_NOT_INITIALIZED\n[1575615:1128/152644.774312:ERROR:ui/gl/gl_display.cc:673] Initialization of all (2) EGL display types failed.\n[1575615:1128/152644.774336:ERROR:ui/ozone/common/gl_ozone_egl.cc:26] GLDisplayEGL::Initialize failed.\n[1575615:1128/152644.775139:ERROR:components/viz/service/main/viz_main_impl.cc:190] Exiting GPU process due to errors during initialization\n[1575639:1128/152644.822910:ERROR:ui/gl/angle_platform_impl.cc:47] Display.cpp:1119 (initialize): ANGLE Display::initialize error 12289: Could not open the default X display.\nERR: Display.cpp:1119 (initialize): ANGLE Display::initialize error 12289: Could not open the default X display.\n[1575639:1128/152644.823012:ERROR:ui/gl/egl_util.cc:92] EGL Driver message (Critical) eglInitialize: Could not open the default X display.\n[1575639:1128/152644.823043:ERROR:ui/gl/gl_display.cc:638] eglInitialize OpenGL failed with error EGL_NOT_INITIALIZED, trying next display type\n[1575639:1128/152644.823094:ERROR:ui/gl/angle_platform_impl.cc:47] Display.cpp:1119 (initialize): ANGLE Display::initialize error 12289: Could not open the default X display.\nERR: Display.cpp:1119 (initialize): ANGLE Display::initialize error 12289: Could not open the default X display.\n[1575639:1128/152644.823123:ERROR:ui/gl/egl_util.cc:92] EGL Driver message (Critical) eglInitialize: Could not open the default X display.\n[1575639:1128/152644.823146:ERROR:ui/gl/gl_display.cc:638] eglInitialize OpenGLES failed with error EGL_NOT_INITIALIZED\n[1575639:1128/152644.823168:ERROR:ui/gl/gl_display.cc:673] Initialization of all (2) EGL display types failed.\n[1575639:1128/152644.823191:ERROR:ui/ozone/common/gl_ozone_egl.cc:26] GLDisplayEGL::Initialize failed.\n[1575639:1128/152644.824112:ERROR:ui/gl/angle_platform_impl.cc:47] Display.cpp:1119 (initialize): ANGLE Display::initialize error 12289: Could not open the default X display.\nERR: Display.cpp:1119 (initialize): ANGLE Display::initialize error 12289: Could not open the default X display.\n[1575639:1128/152644.824166:ERROR:ui/gl/egl_util.cc:92] EGL Driver message (Critical) eglInitialize: Could not open the default X display.\n[1575639:1128/152644.824190:ERROR:ui/gl/gl_display.cc:638] eglInitialize OpenGL failed with error EGL_NOT_INITIALIZED, trying next display type\n[1575639:1128/152644.824235:ERROR:ui/gl/angle_platform_impl.cc:47] Display.cpp:1119 (initialize): ANGLE Display::initialize error 12289: Could not open the default X display.\nERR: Display.cpp:1119 (initialize): ANGLE Display::initialize error 12289: Could not open the default X display.\n[1575639:1128/152644.824262:ERROR:ui/gl/egl_util.cc:92] EGL Driver message (Critical) eglInitialize: Could not open the default X display.\n[1575639:1128/152644.824288:ERROR:ui/gl/gl_display.cc:638] eglInitialize OpenGLES failed with error EGL_NOT_INITIALIZED\n[1575639:1128/152644.824311:ERROR:ui/gl/gl_display.cc:673] Initialization of all (2) EGL display types failed.\n[1575639:1128/152644.824335:ERROR:ui/ozone/common/gl_ozone_egl.cc:26] GLDisplayEGL::Initialize failed.\n[1575639:1128/152644.825264:ERROR:components/viz/service/main/viz_main_impl.cc:190] Exiting GPU process due to errors during initialization\n(node:1575638) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.\n(Use `exe --trace-deprecation ...` to show where the warning was created)\n(node:1575638) [DEP0025] DeprecationWarning: sys is deprecated. Use util instead.\n(node:1575638) ExperimentalWarning: WASI is an experimental feature and might change at any time\n\n\u001b[0m\u001b[0m\n\u001b[0m  Workbench - TerminalService\u001b[0m\n  \u001b[32m  \u2714\u001b[0m\u001b[90m panelMeasuredIntegration28 preserves actual pane identity selection and unequal measured geometry {\"orientation\":0,\"availableWidth\":1200,\"availableHeight\":1000,\"method\":\"actual live SplitView.getViewSize matched by mounted pane marker ID\",\"measured\":[{\"id\":59,\"size\":100},{\"id\":402,\"size\":200},{\"id\":17,\"size\":300},{\"id\":81,\"size\":400}],\"total\":1000,\"normalized\":[0.1,0.2,0.3,0.4],\"expected\":[0.1,0.2,0.3,0.4],\"roundingTolerance\":0.003}\u001b[0m\n\n\n\u001b[92m \u001b[0m\u001b[32m 1 passing\u001b[0m\u001b[90m (32ms)\u001b[0m\n\n"
+}

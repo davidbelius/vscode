@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+export DISPLAY=:2
+export XAUTHORITY=/home/vscode-patch-agent/.Xauthority
+export GSETTINGS_BACKEND=memory
+export NODE_OPTIONS="--max-old-space-size=4096"
+
+# Electron helpers can outlive a prior GUI while retaining the DevTools socket.
+pkill -TERM -x dconf 2>/dev/null || true
+
+code_binary="${VSCODE_PATCH_CODE:-/opt/VSCode-linux-x64/bin/code}"
+exec "$code_binary" \
+  --user-data-dir=/home/vscode-patch-agent/.local/share/vscode-patch-test \
+  --extensions-dir=/home/vscode-patch-agent/.local/share/vscode-patch-test-extensions \
+  --remote-debugging-address=127.0.0.1 \
+  --remote-debugging-port=9341 \
+  --no-proxy-server \
+  --disable-updates \
+  --remote=ssh-remote+archsurface-vscode-patch-test \
+  /home/vscode-patch-agent/test-workspace
