@@ -249,6 +249,80 @@ suite('Workbench - TerminalService', () => {
 			for (const group of groups.groups) { group.dispose(); }
 		}
 	});
+	for (const savedActive of [402, 59, 81]) {
+	test(`lateAttach28 preserves actual SplitView DOM order with saved member ${savedActive}`, async () => {
+		const profileInput = new DeferredPromise<undefined>();
+		const views = new TestViewsService();
+		instantiationService.stub(IViewsService, views);
+		instantiationService.stub(IViewsService, 'isViewVisible', () => false);
+		strictEqual(instantiationService.get(IViewsService), views);
+		strictEqual(views.isViewVisible(TERMINAL_VIEW_ID), false);
+		const descriptor = upcastPartial<IViewDescriptorService>({
+			getViewLocationById: () => ViewContainerLocation.Panel,
+			getViewContainerByViewId: () => null
+		});
+		instantiationService.stub(IViewDescriptorService, descriptor);
+		strictEqual(instantiationService.get(IViewDescriptorService), descriptor);
+		strictEqual(descriptor.getViewLocationById(TERMINAL_VIEW_ID), ViewContainerLocation.Panel);
+		strictEqual(descriptor.getViewContainerByViewId(TERMINAL_VIEW_ID), null);
+		const profile: ITerminalProfile = { profileName: 'baselineResearch28', path: '/bin/sh', isDefault: true };
+		const profiles = instantiationService.get(ITerminalProfileService).availableProfiles;
+		strictEqual(Array.isArray(profiles), true);
+		profiles.push(profile);
+		strictEqual(profiles.length, 1);
+		strictEqual(profiles[0], profile);
+		const lookupIds: number[] = [];
+		instantiationService.stub(ITerminalProfileService, 'getContributedDefaultProfile', shellLaunchConfig => {
+			lookupIds.push(shellLaunchConfig.attachPersistentProcess!.id);
+			return profileInput.p;
+		});
+		instantiationService.stub(ITerminalInstanceService, 'convertProfileToShellLaunchConfig', config => ({ ...config, cwd: '/baselineResearch28' }));
+		instantiationService.stub(ITerminalInstanceService, 'createInstance', (shellLaunchConfig, target) => {
+			const id = shellLaunchConfig.attachPersistentProcess!.id;
+			return upcastPartial<ITerminalInstance>({
+				instanceId: id, persistentProcessId: id, shouldPersist: true, shellLaunchConfig, target,
+				title: `input-${id}`, setVisible: () => {},
+				attachToElement: element => { const marker = document.createElement('span'); marker.dataset.lateAttachId = String(id); element.appendChild(marker); },
+				layout: () => {}, detachFromElement: () => {},
+				onDisposed: Event.None, onDidFocus: Event.None,
+				capabilities: upcastPartial<ITerminalInstance['capabilities']>({ onDidChangeCapabilities: Event.None, has: () => false })
+			});
+		});
+		const groups = store.add(instantiationService.createInstance(TerminalGroupService));
+		instantiationService.stub(ITerminalGroupService, groups);
+		const service = store.add(instantiationService.createInstance(TerminalService));
+		service.registerProcessSupport(true);
+		const ids = [59, 402, 17, 81];
+		const layout = { tabs: [{ isActive: true, activePersistentProcessId: savedActive,
+			terminals: ids.map(id => ({ relativeSize: 0.25, terminal: { id, pid: id + 1000, isOrphan: true } })) }] };
+		const container = document.createElement('div');
+		container.style.width = '1000px'; container.style.height = '400px'; document.body.appendChild(container);
+		try {
+			const recreation = Reflect.get(service, '_recreateTerminalGroups').call(service, layout) as Promise<ITerminalGroup[]>;
+			deepStrictEqual(lookupIds, ids); strictEqual(groups.groups.length, 0);
+			profileInput.complete(undefined);
+			const completed = await recreation;
+			strictEqual(completed.length, 1);
+			const group = completed[0];
+			deepStrictEqual(group.terminalInstances.map(t => t.persistentProcessId), ids);
+			strictEqual(group.activeInstance?.persistentProcessId, savedActive);
+			strictEqual(groups.activeGroup, group); strictEqual(groups.activeInstance, group.activeInstance);
+			strictEqual(container.querySelectorAll('.split-view-view').length, 0);
+			groups.setContainer(container);
+			const splitViews = container.querySelectorAll('.monaco-split-view2');
+			strictEqual(splitViews.length, 1, 'production creates a real SplitView');
+			const panes = Array.from(splitViews[0].querySelectorAll('.split-view-view'));
+			strictEqual(panes.length, 4);
+			const domIds = panes.map(pane => Number(pane.querySelector<HTMLElement>('[data-late-attach-id]')!.dataset.lateAttachId));
+			deepStrictEqual(group.terminalInstances.map(t => t.persistentProcessId), ids);
+			strictEqual(group.activeInstance?.persistentProcessId, savedActive);
+			strictEqual(groups.activeGroup, group); strictEqual(groups.activeInstance, group.activeInstance);
+			deepStrictEqual(domIds, ids, JSON.stringify({ savedActive, expected: ids, actualMountedDom: domIds }));
+		} finally {
+			for (const group of groups.groups) { group.dispose(); } container.remove();
+		}
+	});
+	}
 
 	suite('background terminals', () => {
 		test('should remove disposed hidden terminals and their listeners', async () => {
