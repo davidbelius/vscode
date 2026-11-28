@@ -352,4 +352,74 @@ suite('LocalTerminalBackend', () => {
 		await timeout(2100);
 	});
 
+	test('durable remote primary starts buffers immediately without a new layout RPC', async () => {
+		const layoutAck = new DeferredPromise<void>();
+		const calls: string[] = [];
+		const workbench = Object.create(TerminalService.prototype);
+		Object.defineProperty(workbench, 'instances', { value: [{}] });
+		Object.assign(workbench, {
+			_primaryBackend: { remoteAuthority: 'ssh-remote+test', setTerminalLayoutInfo: async () => { calls.push('layout'); await layoutAck.p; }, persistTerminalState: async () => { calls.push('buffers'); } },
+			_terminalGroupService: { groups: [] }, _backgroundedTerminalInstances: [],
+			_terminalConfigurationService: { config: { enablePersistentSessions: true, confirmOnExit: 'never' } },
+			_shouldReviveProcesses: () => true, _logService: new NullLogService()
+		});
+		const closing = workbench._onBeforeShutdownAsync(ShutdownReason.CLOSE);
+		try {
+			await timeout(0);
+			deepStrictEqual(calls, ['buffers'], 'remote buffer capture must start without waiting on a new layout RPC');
+			deepStrictEqual(await closing, false);
+		} finally {
+			await layoutAck.complete();
+			await closing;
+			await timeout(2100);
+		}
+	});
+
+	test('durable snapshot rejection skips incoherent buffers and preserves confirmation veto', async () => {
+		const calls: string[] = [];
+		const logService = new RecordingLogService();
+		const workbench = Object.create(TerminalService.prototype);
+		Object.defineProperty(workbench, 'instances', { value: [{}] });
+		Object.defineProperty(workbench, 'foregroundInstances', { value: [{}] });
+		Object.assign(workbench, {
+			_primaryBackend: { remoteAuthority: undefined, setTerminalLayoutInfo: async () => { calls.push('layout'); throw new Error('layout write rejected'); }, persistTerminalState: async () => { calls.push('buffers'); } },
+			_terminalGroupService: { groups: [] }, _backgroundedTerminalInstances: [],
+			_terminalConfigurationService: { config: { enablePersistentSessions: true, confirmOnExit: 'always' } },
+			_shouldReviveProcesses: () => true, _onBeforeShutdownConfirmation: async () => { calls.push('confirmation'); return true; }, _logService: logService
+		});
+		try {
+			deepStrictEqual(await workbench._onBeforeShutdownAsync(ShutdownReason.CLOSE), true, 'a layout rejection must not bypass the user veto');
+			deepStrictEqual(calls, ['layout', 'confirmation'], 'failed layout snapshots must not serialize a new unmatched buffer generation');
+			deepStrictEqual(logService.warnings.length, 1);
+			deepStrictEqual(logService.warnings[0].message, 'Could not persist terminal layout before shutdown');
+			deepStrictEqual(Reflect.get(workbench, '_isShuttingDown'), undefined);
+		} finally {
+			await timeout(2100);
+		}
+	});
+
+	test('durable deadline forbids late buffer serialization after shutdown or a veto', async () => {
+		for (const veto of [false, true]) {
+			const layoutAck = new DeferredPromise<void>();
+			const calls: string[] = [];
+			const workbench = Object.create(TerminalService.prototype);
+			Object.defineProperty(workbench, 'instances', { value: [{}] });
+			Object.defineProperty(workbench, 'foregroundInstances', { value: [{}] });
+			Object.assign(workbench, {
+				_primaryBackend: { remoteAuthority: undefined, setTerminalLayoutInfo: async () => { calls.push('layout'); await layoutAck.p; }, persistTerminalState: async () => { calls.push('buffers'); } },
+				_terminalGroupService: { groups: [], instances: [] }, _backgroundedTerminalInstances: [],
+				_terminalConfigurationService: { config: { enablePersistentSessions: true, confirmOnExit: 'always' } },
+				_shouldReviveProcesses: () => true, _onBeforeShutdownConfirmation: async () => veto, _logService: new NullLogService()
+			});
+			const closing = workbench._onBeforeShutdownAsync(ShutdownReason.CLOSE);
+			deepStrictEqual(await closing, veto);
+			if (!veto) {
+				workbench._onWillShutdown({ reason: ShutdownReason.CLOSE });
+			}
+			await layoutAck.complete();
+			await timeout(0);
+			deepStrictEqual(calls, ['layout'], 'an expired snapshot acknowledgment must not start fresh buffer capture, even if the user kept the window open');
+		}
+	});
+
 });
