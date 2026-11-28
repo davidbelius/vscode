@@ -27,6 +27,8 @@ import { ITerminalProfileResolverService } from '../../common/terminal.js';
 import { TerminalStorageKeys } from '../../common/terminalStorageKeys.js';
 import { TestContextService, TestHistoryService, TestStorageService } from '../../../../test/common/workbenchTestServices.js';
 import { LocalPty } from '../../electron-browser/localPty.js';
+import { TerminalService } from '../../browser/terminalService.js';
+import { ShutdownReason } from '../../../../services/lifecycle/common/lifecycle.js';
 import { LocalTerminalBackend } from '../../electron-browser/localTerminalBackend.js';
 
 class RecordingLogService extends NullLogService {
@@ -205,4 +207,90 @@ suite('LocalTerminalBackend', () => {
 			]]
 		});
 	});
+	test('durable hidden panel close saves current sparse layout before buffers across two remapped revivals', async () => {
+		const instantiationService = store.add(new TestInstantiationService());
+		const storageService = store.add(new TestStorageService());
+		const logService = new RecordingLogService();
+		instantiationService.stub(IWorkspaceContextService, new TestContextService());
+		instantiationService.stub(ITerminalLogService, logService);
+		instantiationService.stub(IStorageService, storageService);
+		instantiationService.stub(IExtensionService, upcastPartial<IExtensionService>({
+			whenInstalledExtensionsRegistered: async () => true, onDidChangeExtensions: Event.None, extensions: []
+		}));
+		instantiationService.stub(IConfigurationService, new TestConfigurationService());
+		instantiationService.stub(IConfigurationResolverService, upcastPartial<IConfigurationResolverService>({
+			resolveWithEnvironment: async (_environment, _folder, value) => value
+		}));
+		instantiationService.stub(IHistoryService, new TestHistoryService());
+		instantiationService.stub(IProductService, upcastPartial<IProductService>({ version: 'test' }));
+		instantiationService.stub(ITerminalProfileResolverService, upcastPartial<ITerminalProfileResolverService>({ getEnvironment: async () => ({ PATH: '/base/bin' }) }));
+		instantiationService.stub(IEnvironmentVariableService, store.add(instantiationService.createInstance(EnvironmentVariableService)));
+		const generations = [[31, 7, 44, 12, 90, 3, 6], [104, 31, 208, 59, 402, 17, 88], [203, 104, 9, 507, 63, 801, 94]];
+		const names = ['panel-a', 'panel-b', 'panel-c', 'panel-d', 'panel-e', 'panel-f', 'editor'];
+		const makeState = (ids: number[]) => JSON.stringify({ version: 1, state: ids.map((id, i) => ({
+			id, shellLaunchConfig: { name: names[i] }, processLaunchConfig: { env: {}, executableEnv: {}, options: {
+				shellIntegration: { enabled: false, suggestEnabled: false, nonce: '' }, windowsUseConptyDll: false, isScreenReaderOptimized: false
+			} }
+		})) });
+		const makeLayout = (ids: number[]) => ({ tabs: [
+			{ isActive: false, activePersistentProcessId: ids[1], terminals: [{ terminal: ids[0], relativeSize: 0.3 }, { terminal: ids[1], relativeSize: 0.7 }] },
+			{ isActive: false, activePersistentProcessId: ids[2], terminals: [{ terminal: ids[2], relativeSize: 1 }] },
+			{ isActive: true, activePersistentProcessId: ids[4], terminals: [{ terminal: ids[3], relativeSize: 0.2 }, { terminal: ids[4], relativeSize: 0.5 }, { terminal: ids[5], relativeSize: 0.3 }] }
+		], background: [] });
+		let generation = 0;
+		let hostLayout: ReturnType<typeof makeLayout> | undefined;
+		const received: unknown[] = [];
+		const revived: string[][] = [];
+		const saved: unknown[] = [];
+		instantiationService.stub(ILocalPtyService, upcastPartial<ILocalPtyService>({
+			onPtyHostExit: Event.None, onPtyHostStart: Event.None, onPtyHostUnresponsive: Event.None, onPtyHostResponsive: Event.None, onPtyHostRequestResolveVariables: Event.None,
+			getEnvironment: async () => ({ PATH: '/base/bin' }),
+			reviveTerminalProcesses: async (_workspace, state) => {
+				deepStrictEqual(state.map(s => s.id), generations[generation]);
+				revived.push(state.map(s => s.shellLaunchConfig.name!));
+			},
+			setTerminalLayoutInfo: async layout => { hostLayout = structuredClone(layout); },
+			getTerminalLayoutInfo: async () => {
+				received.push(structuredClone(hostLayout));
+				if (!hostLayout) { return undefined; }
+				// Baseline PTY expansion consumes historical keys, remaps split IDs and
+				// filters missing entries; activePersistentProcessId remains historical.
+				const mapping = new Map(generations[generation].map((id, i) => [id, generations[generation + 1][i]]));
+				return { tabs: hostLayout.tabs.map(tab => ({ ...tab, terminals: tab.terminals.filter(t => mapping.has(t.terminal)).map(t => ({ ...t, terminal: upcastPartial({ id: mapping.get(t.terminal)! }) })) })), background: [] };
+			},
+			serializeTerminalState: async ids => {
+				deepStrictEqual(ids, generations[generation + 1]);
+				saved.push(storageService.get(TerminalStorageKeys.TerminalLayoutInfo, StorageScope.WORKSPACE));
+				return makeState(ids);
+			}
+		}));
+		const workspaceId = new TestContextService().getWorkspace().id;
+		storageService.store(TerminalStorageKeys.TerminalBufferState, makeState(generations[0]), StorageScope.WORKSPACE, StorageTarget.MACHINE);
+		storageService.store(TerminalStorageKeys.TerminalLayoutInfo, JSON.stringify({ workspaceId, ...makeLayout(generations[0]) }), StorageScope.WORKSPACE, StorageTarget.MACHINE);
+		for (; generation < 2; generation++) {
+			hostLayout = undefined;
+			const backend = store.add(instantiationService.createInstance(LocalTerminalBackend));
+			await backend.getTerminalLayoutInfo();
+			const current = generations[generation + 1];
+			Reflect.set(backend, '_ptys', new Map(current.map(id => [id, upcastPartial<LocalPty>({ id })])));
+			// Exercise the real workbench close-save method with modeled attached groups.
+			// No panel reveal, resize or debounced mutation occurs between restore and close.
+			const workbench = Object.create(TerminalService.prototype);
+			const layout = makeLayout(current);
+			const groups = layout.tabs.map(tab => ({ getLayoutInfo: () => tab }));
+			Object.defineProperty(workbench, 'instances', { value: current.map(id => ({ persistentProcessId: id })) });
+			Object.assign(workbench, {
+				_primaryBackend: backend, _terminalGroupService: { groups, activeGroup: groups[2] },
+				_backgroundedTerminalInstances: [], _terminalConfigurationService: { config: { enablePersistentSessions: true, confirmOnExit: 'never' } },
+				_shouldReviveProcesses: () => true, _logService: logService
+			});
+			deepStrictEqual(await workbench._onBeforeShutdownAsync(ShutdownReason.CLOSE), false);
+			deepStrictEqual(JSON.parse(storageService.get(TerminalStorageKeys.TerminalBufferState, StorageScope.WORKSPACE)!).state.map((s: { id: number }) => s.id), current);
+		}
+		deepStrictEqual(revived, [names, names]);
+		deepStrictEqual(logService.warnings, []);
+		deepStrictEqual(saved.map(value => value && JSON.parse(value as string)), generations.slice(1).map(ids => ({ workspaceId, ...makeLayout(ids) })), 'close must write coherent current layout before serializing each buffer generation');
+		deepStrictEqual(received, generations.slice(0, 2).map(ids => ({ workspaceId, ...makeLayout(ids) })), 'both hidden reopens retain six named panel members, order, active IDs and proportions; editor stays separate');
+	});
+
 });
