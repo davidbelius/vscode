@@ -12,6 +12,7 @@ import { Disposable, DisposableMap, DisposableStore, toDisposable } from '../../
 import { Schemas } from '../../../../base/common/network.js';
 import { isMacintosh, isWeb } from '../../../../base/common/platform.js';
 import { URI } from '../../../../base/common/uri.js';
+import { StopWatch } from '../../../../base/common/stopwatch.js';
 import { IKeyMods } from '../../../../platform/quickinput/common/quickInput.js';
 import * as nls from '../../../../nls.js';
 import { ICommandService } from '../../../../platform/commands/common/commands.js';
@@ -521,10 +522,6 @@ export class TerminalService extends Disposable implements ITerminalService {
 					if (tabLayout.isActive) {
 						activeGroup = promise;
 					}
-					const activeInstance = this.instances.find(t => t.shellLaunchConfig.attachPersistentProcess?.id === tabLayout.activePersistentProcessId);
-					if (activeInstance) {
-						this.setActiveInstance(activeInstance);
-					}
 				}
 			}
 			if (layoutInfo.tabs.length) {
@@ -574,6 +571,12 @@ export class TerminalService extends Disposable implements ITerminalService {
 		const group = lastInstance?.then(instance => {
 			const g = this._terminalGroupService.getGroupForInstance(instance);
 			g?.resizePanes(tabLayout.terminals.map(terminal => terminal.relativeSize));
+			if (g && tabLayout.activePersistentProcessId !== undefined) {
+				const activeInstanceIndex = g.terminalInstances.findIndex(t => t.shellLaunchConfig.attachPersistentProcess?.id === tabLayout.activePersistentProcessId);
+				if (activeInstanceIndex !== -1) {
+					g.setActiveInstanceByIndex(activeInstanceIndex);
+				}
+			}
 			return g;
 		});
 		return group;
@@ -668,10 +671,38 @@ export class TerminalService extends Disposable implements ITerminalService {
 				// suspended and is in the process of reconnecting, the message will be put in a
 				// queue in this case for when the connection is back up and running. Aborting the
 				// process is preferable in this case.
-				await Promise.race([
-					this._primaryBackend?.persistTerminalState(),
-					timeout(2000)
-				]);
+				const backend = this._primaryBackend;
+				if (backend && !backend.remoteAuthority) {
+					const saveTimer = StopWatch.create();
+					let expired = false;
+					const deadline = timeout(2000).then(() => { expired = true; });
+					await Promise.race([
+						(async () => {
+							// Hidden restored local groups may not have emitted a layout
+							// mutation. Save their current topology before their buffers.
+							try {
+								await this._saveStateNow();
+							} catch (err) {
+								// Do not pair new buffers with a failed layout snapshot, but
+								// still allow the normal confirmation and veto path below.
+								this._logService.warn('Could not persist terminal layout before shutdown', err);
+								return;
+							}
+							// The layout RPC cannot be canceled. Its late acknowledgment
+							// must not start buffer capture after the budget or disposal.
+							if (expired || saveTimer.elapsed() >= 2000 || this._isShuttingDown) {
+								return;
+							}
+							await backend.persistTerminalState();
+						})(),
+						deadline
+					]);
+				} else {
+					await Promise.race([
+						backend?.persistTerminalState(),
+						timeout(2000)
+					]);
+				}
 			}
 
 			// Persist terminal _processes_
@@ -746,6 +777,10 @@ export class TerminalService extends Disposable implements ITerminalService {
 
 	@debounce(500)
 	private _saveState(): void {
+		this._saveStateNow();
+	}
+
+	private async _saveStateNow(): Promise<void> {
 		// Avoid saving state when shutting down as that would override process state to be revived
 		if (this._isShuttingDown) {
 			return;
@@ -759,7 +794,7 @@ export class TerminalService extends Disposable implements ITerminalService {
 		}
 		const tabs = this._terminalGroupService.groups.map(g => g.getLayoutInfo(g === this._terminalGroupService.activeGroup));
 		const state: ITerminalsLayoutInfoById = { tabs, background: this._backgroundedTerminalInstances.map(bg => bg.instance).filter(i => i.shellLaunchConfig.forcePersist).map(i => i.persistentProcessId).filter((e): e is number => e !== undefined) };
-		this._primaryBackend?.setTerminalLayoutInfo(state);
+		await this._primaryBackend?.setTerminalLayoutInfo(state);
 	}
 
 	@debounce(500)
