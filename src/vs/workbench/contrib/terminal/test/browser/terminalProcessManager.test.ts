@@ -73,6 +73,7 @@ class TestTerminalChildProcess implements ITerminalChildProcess {
 class TestTerminalInstanceService implements Partial<ITerminalInstanceService> {
 	readonly ptyHostRestartEmitter = new Emitter<void>();
 	readonly revivedAttachArgs: [id: number, pid: number][] = [];
+	readonly currentAttachArgs: [id: number, pid: number][] = [];
 	readonly createdProcesses: TestTerminalChildProcess[] = [];
 	readonly createProcessRequests: { env: IProcessEnvironment; options: ITerminalProcessOptions }[] = [];
 	refuseRevivedAttach = false;
@@ -99,6 +100,7 @@ class TestTerminalInstanceService implements Partial<ITerminalInstanceService> {
 				childProcess.id = this.createdProcesses.push(childProcess);
 				return childProcess;
 			},
+			attachToProcess: async (id: number, pid: number) => { this.currentAttachArgs.push([id, pid]); return new TestTerminalChildProcess(true); },
 			attachToRevivedProcess: async (id: number, pid: number) => {
 				this.revivedAttachArgs.push([id, pid]);
 				return this.refuseRevivedAttach ? undefined : new TestTerminalChildProcess(true);
@@ -335,6 +337,18 @@ suite('Workbench - TerminalProcessManager', () => {
 			});
 		});
 		suite('remote', () => {
+			for (const restored of [true, false]) {
+				test(`remote ${restored ? 'restored' : 'current'} editor selects the matching attach route without a fresh shell`, async () => {
+					instantiationService.stub(IRemoteAgentService, { getEnvironment: async () => upcastPartial<IRemoteAgentEnvironment>({ os: OperatingSystem.Linux, userHome: URI.file('/home/test') }) });
+					const remoteManager = store.add(instantiationService.createInstance(TerminalProcessManager, 90,
+						URI.parse('vscode-remote://ssh-remote+test/workspace'), undefined, undefined));
+					await remoteManager.createProcess({ attachPersistentProcess: { id: 10, pid: 1234, findRevivedId: restored, title: 'historical-editor-six', titleSource: TitleEventSource.Api, cwd: '/workspace', shellIntegrationNonce: '' } }, 80, 24, false);
+					deepStrictEqual(terminalInstanceService.revivedAttachArgs, restored ? [[10, 1234]] : []);
+					deepStrictEqual(terminalInstanceService.currentAttachArgs, restored ? [] : [[10, undefined]]);
+					strictEqual(terminalInstanceService.createdProcesses.length, 0);
+				});
+			}
+
 			const remoteCwd = URI.from({
 				scheme: Schemas.vscodeRemote,
 				path: 'test/cwd'
