@@ -100,7 +100,7 @@ class TestTerminalInstanceService implements Partial<ITerminalInstanceService> {
 				childProcess.id = this.createdProcesses.push(childProcess);
 				return childProcess;
 			},
-			attachToProcess: async (id: number, pid: number) => { this.currentAttachArgs.push([id, pid]); return new TestTerminalChildProcess(true); },
+			attachToProcess: async (id: number, pid?: number) => { this.currentAttachArgs.push([id, pid]); return new TestTerminalChildProcess(true); },
 			attachToRevivedProcess: async (id: number, pid: number) => {
 				this.revivedAttachArgs.push([id, pid]);
 				return this.refuseRevivedAttach ? undefined : new TestTerminalChildProcess(true);
