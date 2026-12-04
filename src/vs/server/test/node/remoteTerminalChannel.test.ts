@@ -34,7 +34,7 @@ suite('Remote terminal revival real channel', () => {
 		const client = (workspace: string) => new RemoteTerminalChannelClient('ssh-remote+test', {
 			call: async (command, args) => { calls.push({ command, args }); return server.call(upcastPartial({ remoteAuthority: 'ssh-remote+test' }), command as RemoteTerminalChannelRequest, args); },
 			listen: () => Event.None
-		}, upcastPartial({}), upcastPartial({ getWorkspace: () => ({ id: workspace }) }), upcastPartial({}), upcastPartial({}), upcastPartial({}), upcastPartial(new NullLogService()), upcastPartial({}), upcastPartial({}), upcastPartial({}));
+		}, upcastPartial({}), upcastPartial({ getWorkspace: () => ({ id: workspace, folders: [] }) }), upcastPartial({}), upcastPartial({}), upcastPartial({}), upcastPartial(new NullLogService()), upcastPartial({}), upcastPartial({}), upcastPartial({}));
 		for (const workspace of ['workspace-a', 'workspace-b']) {
 			await service.reviveTerminalProcesses(workspace, [upcastPartial<ISerializedTerminalState>({ id: 10, shellLaunchConfig: {}, processDetails: upcastPartial({ cwd: '/workspace', workspaceId: workspace, workspaceName: workspace, title: workspace + '-custom', titleSource: TitleEventSource.Api }), processLaunchConfig: { env: {}, executableEnv: {}, options: upcastPartial({}) }, unicodeVersion: '6', replayEvent: upcastPartial({ events: [{ cols: 80, rows: 24, data: '' }] }) })], 'en');
 		}
