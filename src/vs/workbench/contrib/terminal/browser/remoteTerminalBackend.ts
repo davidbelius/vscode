@@ -17,7 +17,7 @@ import { Registry } from '../../../../platform/registry/common/platform.js';
 import { IRemoteAuthorityResolverService } from '../../../../platform/remote/common/remoteAuthorityResolver.js';
 import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
 import { ISerializedTerminalCommand } from '../../../../platform/terminal/common/capabilities/capabilities.js';
-import { ITerminalRestoreError, IPtyHostLatencyMeasurement, IShellLaunchConfig, IShellLaunchConfigDto, ITerminalBackend, ITerminalBackendRegistry, ITerminalChildProcess, ITerminalEnvironment, ITerminalLogService, ITerminalProcessOptions, ITerminalProfile, ITerminalsLayoutInfo, ITerminalsLayoutInfoById, ProcessPropertyType, TerminalExtensions, TerminalIcon, TerminalSettingId, TitleEventSource, type IProcessPropertyMap } from '../../../../platform/terminal/common/terminal.js';
+import { isRemoteTerminalRestoreResult, ITerminalRestoreError, IPtyHostLatencyMeasurement, IShellLaunchConfig, IShellLaunchConfigDto, ITerminalBackend, ITerminalBackendRegistry, ITerminalChildProcess, ITerminalEnvironment, ITerminalLogService, ITerminalProcessOptions, ITerminalProfile, ITerminalsLayoutInfo, ITerminalsLayoutInfoById, ProcessPropertyType, TerminalExtensions, TerminalIcon, TerminalSettingId, TitleEventSource, type IProcessPropertyMap } from '../../../../platform/terminal/common/terminal.js';
 import { IProcessDetails } from '../../../../platform/terminal/common/terminalProcess.js';
 import { IWorkspaceContextService } from '../../../../platform/workspace/common/workspace.js';
 import { IWorkbenchContribution } from '../../../common/contributions.js';
@@ -237,7 +237,8 @@ export class RemoteTerminalBackend extends BaseTerminalBackend implements ITermi
 			const channel = this._remoteTerminalChannel;
 			try {
 				const result = await channel.attachToRevivedProcess(id, pid, savedNonce);
-				if (this._remoteTerminalChannel === channel && result?.type === 'attached' && Number.isInteger(result.id) && result.id > 0 && (result.selection === 'revived' || (result.selection === 'current' && result.id === id))) {
+				if (this._remoteTerminalChannel === channel && isRemoteTerminalRestoreResult(result) && result.type === 'attached' &&
+					(result.selection === 'revived' || result.id === id)) {
 					const pty = this._instantiationService.createInstance(RemotePty, result.id, true, this._remoteTerminalChannel);
 					this._ptys.set(result.id, pty);
 					return pty;

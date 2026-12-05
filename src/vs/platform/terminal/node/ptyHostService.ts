@@ -14,7 +14,7 @@ import { RemoteLoggerChannelClient } from '../../log/common/logIpc.js';
 import { getResolvedShellEnv } from '../../shell/node/shellEnv.js';
 import { IPtyHostProcessReplayEvent } from '../common/capabilities/capabilities.js';
 import { RequestStore } from '../common/requestStore.js';
-import { IRemoteTerminalRestoreRequest, IRemoteTerminalRestoreResult, HeartbeatConstants, IHeartbeatService, ITerminalLaunchResult, IProcessDataEvent, IProcessProperty, IProcessPropertyMap, IProcessReadyEvent, IPtyHostLatencyMeasurement, IPtyHostService, IPtyService, IRequestResolveVariablesEvent, ISerializedTerminalState, IShellLaunchConfig, ITerminalLaunchError, ITerminalProcessOptions, ITerminalProfile, ITerminalsLayoutInfo, ProcessPropertyType, TerminalIcon, TerminalIpcChannels, TerminalSettingId, TitleEventSource } from '../common/terminal.js';
+import { isRemoteTerminalRestoreResult, IRemoteTerminalRestoreRequest, IRemoteTerminalRestoreResult, HeartbeatConstants, IHeartbeatService, ITerminalLaunchResult, IProcessDataEvent, IProcessProperty, IProcessPropertyMap, IProcessReadyEvent, IPtyHostLatencyMeasurement, IPtyHostService, IPtyService, IRequestResolveVariablesEvent, ISerializedTerminalState, IShellLaunchConfig, ITerminalLaunchError, ITerminalProcessOptions, ITerminalProfile, ITerminalsLayoutInfo, ProcessPropertyType, TerminalIcon, TerminalIpcChannels, TerminalSettingId, TitleEventSource } from '../common/terminal.js';
 import { registerTerminalPlatformConfiguration } from '../common/terminalPlatformConfiguration.js';
 import { IGetTerminalLayoutInfoArgs, IProcessDetails, ISetTerminalLayoutInfoArgs } from '../common/terminalProcess.js';
 import { IPtyHostConnection, IPtyHostStarter } from './ptyHost.js';
@@ -226,13 +226,16 @@ export class PtyHostService extends Disposable implements IPtyHostService {
 		const proxy = this.__proxy;
 		const connection = this.__connection;
 		if (!proxy || !connection) {
-			return { type: 'refused', reason: 'ownerUnavailable' };
+			return { type: 'refused', protocolVersion: 1, reason: 'ownerUnavailable' };
 		}
 		try {
 			const result = await proxy.attachToRevivedProcess(request);
-			return this.__proxy === proxy && this.__connection === connection ? result : { type: 'refused', reason: 'ownerChanged' };
+			if (this.__proxy !== proxy || this.__connection !== connection) {
+				return { type: 'refused', protocolVersion: 1, reason: 'ownerChanged' };
+			}
+			return isRemoteTerminalRestoreResult(result) ? result : { type: 'refused', protocolVersion: 1, reason: 'invalidReply' };
 		} catch {
-			return { type: 'refused', reason: 'transportFailed' };
+			return { type: 'refused', protocolVersion: 1, reason: 'transportFailed' };
 		}
 	}
 

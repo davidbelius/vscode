@@ -13,7 +13,7 @@ import { URI } from '../../../base/common/uri.js';
 import { getSystemShell } from '../../../base/node/shell.js';
 import { ILogService, LogLevel } from '../../log/common/log.js';
 import { RequestStore } from '../common/requestStore.js';
-import { IRemoteTerminalRestoreRequest, IRemoteTerminalRestoreResult, ILocalPtyReloadControl, LocalPtyReloadLeaseDuration, ILocalPtyOwner, IProcessDataEvent, IProcessReadyEvent, IPtyService, IRawTerminalInstanceLayoutInfo, IReconnectConstants, IShellLaunchConfig, ITerminalInstanceLayoutInfoById, ITerminalLaunchError, ITerminalsLayoutInfo, ITerminalTabLayoutInfoById, TerminalIcon, IProcessProperty, TitleEventSource, ProcessPropertyType, IProcessPropertyMap, IFixedTerminalDimensions, IPersistentTerminalProcessLaunchConfig, ICrossVersionSerializedTerminalState, ISerializedTerminalState, ITerminalProcessOptions, IPtyHostLatencyMeasurement, type IPtyServiceContribution, PosixShellType, ITerminalLaunchResult } from '../common/terminal.js';
+import { isRemoteTerminalRestoreRequest, IRemoteTerminalRestoreRequest, IRemoteTerminalRestoreResult, ILocalPtyReloadControl, LocalPtyReloadLeaseDuration, ILocalPtyOwner, IProcessDataEvent, IProcessReadyEvent, IPtyService, IRawTerminalInstanceLayoutInfo, IReconnectConstants, IShellLaunchConfig, ITerminalInstanceLayoutInfoById, ITerminalLaunchError, ITerminalsLayoutInfo, ITerminalTabLayoutInfoById, TerminalIcon, IProcessProperty, TitleEventSource, ProcessPropertyType, IProcessPropertyMap, IFixedTerminalDimensions, IPersistentTerminalProcessLaunchConfig, ICrossVersionSerializedTerminalState, ISerializedTerminalState, ITerminalProcessOptions, IPtyHostLatencyMeasurement, type IPtyServiceContribution, PosixShellType, ITerminalLaunchResult } from '../common/terminal.js';
 import { TerminalDataBufferer } from '../common/terminalDataBuffering.js';
 import { escapeNonWindowsPath } from '../common/terminalEnvironment.js';
 import type { ISerializeOptions, SerializeAddon as XtermSerializeAddon } from '@xterm/addon-serialize';
@@ -579,12 +579,10 @@ export class PtyService extends Disposable implements IPtyService {
 	@traceRpc
 	async attachToRevivedProcess(request: IRemoteTerminalRestoreRequest): Promise<IRemoteTerminalRestoreResult> {
 		if (this._store.isDisposed) {
-			return { type: 'refused', reason: 'ownerUnavailable' };
+			return { type: 'refused', protocolVersion: 1, reason: 'ownerUnavailable' };
 		}
-		if (!request || request.version !== 1 || typeof request.workspaceId !== 'string' || !request.workspaceId ||
-			!Number.isInteger(request.id) || request.id <= 0 || !Number.isInteger(request.pid) || request.pid <= 0 ||
-			typeof request.nonce !== 'string' || !request.nonce) {
-			return { type: 'refused', reason: 'invalidIdentity' };
+		if (!isRemoteTerminalRestoreRequest(request)) {
+			return { type: 'refused', protocolVersion: 1, reason: 'invalidIdentity' };
 		}
 		const current = this._ptys.get(request.id);
 		const mapping = this._revivedPtyIdMap.get(this._getRevivingProcessId(request.workspaceId, request.id));
@@ -592,26 +590,31 @@ export class PtyService extends Disposable implements IPtyService {
 		const matchesLiveIdentity = (process: PersistentTerminalProcess | undefined) => !!process && !process.isDisposed && process.workspaceId === request.workspaceId &&
 			process.processLaunchOptions.options.shellIntegration.nonce === request.nonce;
 		const currentMatches = matchesLiveIdentity(current) && current!.pid === request.pid;
-		const revivedMatches = !!mapping && !!revived && this._ptys.get(mapping.newId) === revived && matchesLiveIdentity(revived) &&
-			mapping.state.processDetails.workspaceId === request.workspaceId && mapping.state.processDetails.pid === request.pid &&
-			mapping.state.processDetails.shellIntegrationNonce === request.nonce;
+		const historyMatches = !!mapping && mapping.state.processDetails.workspaceId === request.workspaceId &&
+			mapping.state.processDetails.pid === request.pid && mapping.state.processDetails.shellIntegrationNonce === request.nonce;
+		// A matched history cannot be reclassified as unrelated merely because its selected
+		// object expired. Refuse that stale selection even if a current process also matches.
+		if (historyMatches && (!revived || this._ptys.get(mapping!.newId) !== revived || !matchesLiveIdentity(revived))) {
+			return { type: 'refused', protocolVersion: 1, reason: 'ownerChanged' };
+		}
+		const revivedMatches = historyMatches;
 		if (currentMatches === revivedMatches) {
-			return { type: 'refused', reason: currentMatches ? 'ambiguousIdentity' : 'identityNotFound' };
+			return { type: 'refused', protocolVersion: 1, reason: currentMatches ? 'ambiguousIdentity' : 'identityNotFound' };
 		}
 		const process = currentMatches ? current! : revived!;
 		const id = currentMatches ? request.id : mapping!.newId;
 		// No await or ID-only attach may intervene between selection and timer mutation.
-		if (this._ptys.get(id) !== process || (!currentMatches && this._revivedPtyIdMap.get(this._getRevivingProcessId(request.workspaceId, request.id)) !== mapping)) {
-			return { type: 'refused', reason: 'ownerChanged' };
+		if (!matchesLiveIdentity(process) || (currentMatches && process.pid !== request.pid) || this._ptys.get(id) !== process || (!currentMatches && this._revivedPtyIdMap.get(this._getRevivingProcessId(request.workspaceId, request.id)) !== mapping)) {
+			return { type: 'refused', protocolVersion: 1, reason: 'ownerChanged' };
 		}
 		try {
 			process.attach();
 			if (process.isDisposed || this._ptys.get(id) !== process || (!currentMatches && this._revivedPtyIdMap.get(this._getRevivingProcessId(request.workspaceId, request.id)) !== mapping)) {
-				return { type: 'refused', reason: 'ownerChanged' };
+				return { type: 'refused', protocolVersion: 1, reason: 'ownerChanged' };
 			}
-			return { type: 'attached', id, selection: currentMatches ? 'current' : 'revived' };
+			return { type: 'attached', protocolVersion: 1, id, selection: currentMatches ? 'current' : 'revived' };
 		} catch {
-			return { type: 'refused', reason: 'attachFailed' };
+			return { type: 'refused', protocolVersion: 1, reason: 'attachFailed' };
 		}
 	}
 

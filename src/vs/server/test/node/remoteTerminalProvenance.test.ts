@@ -52,9 +52,12 @@ suite('Remote terminal atomic restore transport', () => {
 		};
 		const client = Object.create(RemoteTerminalChannelClient.prototype) as RemoteTerminalChannelClient;
 		Object.assign(client, { _channel: channel, _workspaceContextService: { getWorkspace: () => ({ id: request.workspaceId }) } });
-		deepStrictEqual(await client.attachToRevivedProcess(request.id, request.pid, request.nonce), { type: 'attached', id: 42, selection: 'revived' });
+		deepStrictEqual(await client.attachToRevivedProcess(request.id, request.pid, request.nonce), { type: 'attached', protocolVersion: 1, id: 42, selection: 'revived' });
 		deepStrictEqual(wireCalls, [['$attachToRevivedProcess', request]]);
 		deepStrictEqual(ownerCalls, ['attachToRevivedProcess']);
+		deepStrictEqual(attached, [42]);
+		deepStrictEqual(await client.attachToRevivedProcess(0, request.pid, request.nonce), { type: 'refused', protocolVersion: 1, reason: 'invalidIdentity' });
+		strictEqual(wireCalls.length, 1);
 		deepStrictEqual(attached, [42]);
 	});
 
@@ -67,31 +70,33 @@ suite('Remote terminal atomic restore transport', () => {
 			Object.assign(host, { __connection: {}, __proxy: { attachToRevivedProcess: () => { firstCalls++; return response.p; } } });
 			const result = host.attachToRevivedProcess(request);
 			if (replacement === 'connection') { Reflect.set(host, '__connection', {}); }
-			if (replacement === 'proxy') { Reflect.set(host, '__proxy', { attachToRevivedProcess: async () => { replacementCalls++; return { type: 'attached', id: 99 }; } }); }
+			if (replacement === 'proxy') { Reflect.set(host, '__proxy', { attachToRevivedProcess: async () => { replacementCalls++; return { type: 'attached', protocolVersion: 1, id: 99 }; } }); }
 			if (replacement === 'lost-response') { await response.error(new Error('connection lost after owner mutation')); }
-			else { await response.complete({ type: 'attached', id: 42, selection: 'revived' }); }
-			deepStrictEqual(await result, { type: 'refused', reason: replacement === 'lost-response' ? 'transportFailed' : 'ownerChanged' });
+			else { await response.complete({ type: 'attached', protocolVersion: 1, id: 42, selection: 'revived' }); }
+			deepStrictEqual(await result, { type: 'refused', protocolVersion: 1, reason: replacement === 'lost-response' ? 'transportFailed' : 'ownerChanged' });
 			deepStrictEqual([firstCalls, replacementCalls], [1, 0]);
 		});
 	}
 
 	for (const protocolVersion of [undefined, 2]) {
-		test(`proxy refuses a missing/unknown owner reply version without replay: ${protocolVersion}`, async () => {
-			let calls = 0;
-			const host = Object.create(PtyHostService.prototype) as PtyHostService;
-			Object.assign(host, { __connection: {}, __proxy: { attachToRevivedProcess: async () => {
-				calls++;
-				return { type: 'attached', protocolVersion, id: 42, selection: 'revived' };
-			} } });
-			deepStrictEqual(await host.attachToRevivedProcess(request), { type: 'refused', reason: 'invalidReply' });
-			strictEqual(calls, 1);
-		});
+		for (const type of ['attached', 'refused']) {
+			test(`proxy refuses a missing/unknown owner reply version without replay: ${protocolVersion}/${type}`, async () => {
+				let calls = 0;
+				const host = Object.create(PtyHostService.prototype) as PtyHostService;
+				Object.assign(host, { __connection: {}, __proxy: { attachToRevivedProcess: async () => {
+					calls++;
+					return { type, protocolVersion, id: 42, selection: 'revived', reason: 'identityNotFound' };
+				} } });
+				deepStrictEqual(await host.attachToRevivedProcess(request), { type: 'refused', protocolVersion: 1, reason: 'invalidReply' });
+				strictEqual(calls, 1);
+			});
+		}
 	}
 
 	test('missing owner is refused without spawning a pty host', async () => {
 		const host = Object.create(PtyHostService.prototype) as PtyHostService;
 		Object.assign(host, { _startPtyHost: () => { throw new Error('must not start a replacement owner'); } });
-		deepStrictEqual(await host.attachToRevivedProcess(request), { type: 'refused', reason: 'ownerUnavailable' });
+		deepStrictEqual(await host.attachToRevivedProcess(request), { type: 'refused', protocolVersion: 1, reason: 'ownerUnavailable' });
 		strictEqual(Reflect.get(host, '__connection'), undefined);
 	});
 });

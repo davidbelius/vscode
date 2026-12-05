@@ -471,7 +471,7 @@ suite('Workbench - TerminalInstance', () => {
 					calls.push(identity);
 					await attachStarted.complete();
 					await releaseReply.p;
-					return { type: 'refused', reason: 'ambiguousIdentity' };
+					return { type: 'refused', protocolVersion: 1, reason: 'ambiguousIdentity' };
 				} }
 			});
 			Object.assign(backend, { attachToRevivedProcess: remoteBackend.attachToRevivedProcess.bind(remoteBackend) });

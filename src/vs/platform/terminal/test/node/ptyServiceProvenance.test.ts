@@ -88,13 +88,13 @@ suite('PtyService atomic saved provenance', () => {
 		// The mutation happened before a microtask could dispose/reuse the selected ID.
 		strictEqual(target.attach.callCount, 1);
 		strictEqual(oldIdCollision.attach.callCount, 0);
-		deepStrictEqual(await result, { type: 'attached', id: 42, selection: 'revived' });
+		deepStrictEqual(await result, { type: 'attached', protocolVersion: 1, id: 42, selection: 'revived' });
 	});
 
 	test('verified current identity wins over stale saved history', async () => {
 		const live = await current();
 		const stale = await revived(88888, 'stale-history');
-		deepStrictEqual(await service.attachToRevivedProcess(request), { type: 'attached', id: 21, selection: 'current' });
+		deepStrictEqual(await service.attachToRevivedProcess(request), { type: 'attached', protocolVersion: 1, id: 21, selection: 'current' });
 		deepStrictEqual([live.attach.callCount, stale.attach.callCount], [1, 0]);
 	});
 
@@ -102,7 +102,7 @@ suite('PtyService atomic saved provenance', () => {
 		test(`${bothMatch ? 'BOTH' : 'NEITHER'} matches refuses without attachment`, async () => {
 			const live = await current(bothMatch ? request.pid : 99999);
 			const target = await revived(bothMatch ? request.pid : 88888);
-			deepStrictEqual(await service.attachToRevivedProcess(request), { type: 'refused', reason: bothMatch ? 'ambiguousIdentity' : 'identityNotFound' });
+			deepStrictEqual(await service.attachToRevivedProcess(request), { type: 'refused', protocolVersion: 1, reason: bothMatch ? 'ambiguousIdentity' : 'identityNotFound' });
 			deepStrictEqual([live.attach.callCount, target.attach.callCount], [0, 0]);
 		});
 	}
@@ -110,7 +110,7 @@ suite('PtyService atomic saved provenance', () => {
 	test('same saved ID/PID/nonce in a different workspace is not a match', async () => {
 		const live = await current(request.pid, request.nonce, 'foreign');
 		const target = await revived(request.pid, request.nonce, 'foreign');
-		deepStrictEqual(await service.attachToRevivedProcess(request), { type: 'refused', reason: 'identityNotFound' });
+		deepStrictEqual(await service.attachToRevivedProcess(request), { type: 'refused', protocolVersion: 1, reason: 'identityNotFound' });
 		deepStrictEqual([live.attach.callCount, target.attach.callCount], [0, 0]);
 	});
 
@@ -120,7 +120,7 @@ suite('PtyService atomic saved provenance', () => {
 			const target = await revived();
 			if (stale === 'disposed') { target.process.dispose(); }
 			else { ptys.set(42, live.process); }
-			deepStrictEqual(await service.attachToRevivedProcess(request), { type: 'refused', reason: 'ownerChanged' });
+			deepStrictEqual(await service.attachToRevivedProcess(request), { type: 'refused', protocolVersion: 1, reason: 'ownerChanged' });
 			deepStrictEqual([live.attach.callCount, target.attach.callCount], [0, 0]);
 		});
 	}
@@ -129,14 +129,14 @@ suite('PtyService atomic saved provenance', () => {
 		const oldTarget = await revived();
 		const replacement = await current(1, 'unrelated');
 		ptys.set(42, replacement.process);
-		deepStrictEqual(await service.attachToRevivedProcess(request), { type: 'refused', reason: 'identityNotFound' });
+		deepStrictEqual(await service.attachToRevivedProcess(request), { type: 'refused', protocolVersion: 1, reason: 'ownerChanged' });
 		deepStrictEqual([oldTarget.attach.callCount, replacement.attach.callCount], [0, 0]);
 	});
 
 	test('disposing a retained target before selection refuses without mutation', async () => {
 		const target = await revived();
 		target.process.dispose();
-		deepStrictEqual(await service.attachToRevivedProcess(request), { type: 'refused', reason: 'identityNotFound' });
+		deepStrictEqual(await service.attachToRevivedProcess(request), { type: 'refused', protocolVersion: 1, reason: 'ownerChanged' });
 		strictEqual(target.attach.callCount, 0);
 	});
 
@@ -145,7 +145,7 @@ suite('PtyService atomic saved provenance', () => {
 		const replacement = await current(1, 'unrelated');
 		target.attach.restore();
 		const attach = sandbox.stub(target.process, 'attach').callsFake(() => ptys.set(42, replacement.process));
-		deepStrictEqual(await service.attachToRevivedProcess(request), { type: 'refused', reason: 'ownerChanged' });
+		deepStrictEqual(await service.attachToRevivedProcess(request), { type: 'refused', protocolVersion: 1, reason: 'ownerChanged' });
 		deepStrictEqual([attach.callCount, replacement.attach.callCount], [1, 0]);
 	});
 
@@ -153,14 +153,14 @@ suite('PtyService atomic saved provenance', () => {
 		const target = await revived();
 		target.attach.restore();
 		const attach = sandbox.stub(target.process, 'attach').throws(new Error('attach failed'));
-		deepStrictEqual(await service.attachToRevivedProcess(request), { type: 'refused', reason: 'attachFailed' });
+		deepStrictEqual(await service.attachToRevivedProcess(request), { type: 'refused', protocolVersion: 1, reason: 'attachFailed' });
 		strictEqual(attach.callCount, 1);
 	});
 
 	for (const malformed of [{ ...request, pid: 0 }, { ...request, nonce: '' }, { ...request, version: 2 }, { ...request, id: NaN }]) {
 		test(`claimed modern malformed identity refuses: ${JSON.stringify(malformed)}`, async () => {
 			const target = await revived();
-			deepStrictEqual(await service.attachToRevivedProcess(malformed as IRemoteTerminalRestoreRequest), { type: 'refused', reason: 'invalidIdentity' });
+			deepStrictEqual(await service.attachToRevivedProcess(malformed as IRemoteTerminalRestoreRequest), { type: 'refused', protocolVersion: 1, reason: 'invalidIdentity' });
 			strictEqual(target.attach.callCount, 0);
 		});
 	}
