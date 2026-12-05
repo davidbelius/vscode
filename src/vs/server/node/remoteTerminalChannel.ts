@@ -119,6 +119,7 @@ export class RemoteTerminalChannel extends Disposable implements IServerChannel<
 				const uriTransformer = createURITransformer(ctx.remoteAuthority);
 				return this._createProcess(uriTransformer, <ICreateTerminalProcessArguments>args);
 			}
+			case RemoteTerminalChannelRequest.AttachToRevivedProcess: return this._ptyHostService.attachToRevivedProcess(args);
 			case RemoteTerminalChannelRequest.AttachToProcess: return this._ptyHostService.attachToProcess.apply(this._ptyHostService, args);
 			case RemoteTerminalChannelRequest.DetachFromProcess: return this._ptyHostService.detachFromProcess.apply(this._ptyHostService, args);
 

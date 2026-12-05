@@ -340,6 +340,7 @@ export interface IPtyService {
 	 * Persistent process IDs restart with the pty host, so a saved ID can later belong to another process.
 	 */
 	attachToProcess(id: number, pid?: number): Promise<void>;
+	attachToRevivedProcess(request: IRemoteTerminalRestoreRequest): Promise<IRemoteTerminalRestoreResult>;
 	detachFromProcess(id: number, forcePersist?: boolean): Promise<void>;
 	shutdownAll(): Promise<void>;
 
@@ -784,6 +785,28 @@ export interface ITerminalEnvironment {
 	[key: string]: string | null | undefined;
 }
 
+/** Raw saved editor identity for a single, non-replayable remote restore transaction. */
+export interface IRemoteTerminalRestoreRequest {
+	version: 1;
+	workspaceId: string;
+	id: number;
+	pid: number;
+	nonce: string;
+}
+
+export type IRemoteTerminalRestoreResult =
+	| { type: 'attached'; id: number; selection: 'current' | 'revived' }
+	| { type: 'refused'; reason: string };
+
+/** Distinguishes a refused restore from an ordinary launch failure: never start a replacement shell. */
+export interface ITerminalRestoreError extends ITerminalLaunchError {
+	type: 'remoteRestoreRefused';
+}
+
+export function isTerminalRestoreError(value: unknown): value is ITerminalRestoreError {
+	return typeof value === 'object' && value !== null && 'type' in value && value.type === 'remoteRestoreRefused';
+}
+
 export interface ITerminalLaunchError {
 	message: string;
 	code?: number;
@@ -1202,7 +1225,7 @@ export interface ITerminalBackend extends ITerminalBackendPtyServiceContribution
 	 * Attaches to the process revived for a restored terminal, otherwise to its original process. The
 	 * local backend refuses an original process whose pid differs from `pid`, unless `pid` is 0 (unknown).
 	 */
-	attachToRevivedProcess(id: number, pid: number): Promise<ITerminalChildProcess | undefined>;
+	attachToRevivedProcess(id: number, pid: number, savedNonce?: string): Promise<ITerminalChildProcess | ITerminalRestoreError | undefined>;
 	listProcesses(): Promise<IProcessDetails[]>;
 	getLatency(): Promise<IPtyHostLatencyMeasurement[]>;
 	getDefaultSystemShell(osOverride?: OperatingSystem): Promise<string>;

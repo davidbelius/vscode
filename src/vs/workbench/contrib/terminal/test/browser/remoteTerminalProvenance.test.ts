@@ -26,7 +26,7 @@ suite('RemoteTerminalBackend saved provenance', () => {
 		});
 		// The old backend accepts only two parameters and ignores the saved nonce.
 		const attach = backend.attachToRevivedProcess.bind(backend) as (id: number, pid: number, nonce?: string) => Promise<object | undefined>;
-		return { attach, calls };
+		return { attach, calls, backend };
 	}
 
 	test('complete saved history selects the revived target despite a current PID collision', async () => {
@@ -42,6 +42,14 @@ suite('RemoteTerminalBackend saved provenance', () => {
 			deepStrictEqual(calls, ['atomic:21:72265:saved-nonce']);
 		});
 	}
+
+	test('a changed remote channel cannot accept an outstanding attachment reply or replay it', async () => {
+		const { attach, calls, backend } = createBackend({ type: 'attached', id: 42, selection: 'revived' });
+		const result = attach(21, 72265, 'saved-nonce');
+		Reflect.set(backend, '_remoteTerminalChannel', { attachToRevivedProcess: () => { throw new Error('must not replay on a new channel'); } });
+		strictEqual(Reflect.get((await result)!, 'type'), 'remoteRestoreRefused');
+		deepStrictEqual(calls, ['atomic:21:72265:saved-nonce']);
+	});
 
 	test('transport failure refuses without a legacy attach', async () => {
 		const { attach, calls } = createBackend(undefined, true);
