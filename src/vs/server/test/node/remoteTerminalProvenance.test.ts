@@ -75,6 +75,19 @@ suite('Remote terminal atomic restore transport', () => {
 		});
 	}
 
+	for (const protocolVersion of [undefined, 2]) {
+		test(`proxy refuses a missing/unknown owner reply version without replay: ${protocolVersion}`, async () => {
+			let calls = 0;
+			const host = Object.create(PtyHostService.prototype) as PtyHostService;
+			Object.assign(host, { __connection: {}, __proxy: { attachToRevivedProcess: async () => {
+				calls++;
+				return { type: 'attached', protocolVersion, id: 42, selection: 'revived' };
+			} } });
+			deepStrictEqual(await host.attachToRevivedProcess(request), { type: 'refused', reason: 'invalidReply' });
+			strictEqual(calls, 1);
+		});
+	}
+
 	test('missing owner is refused without spawning a pty host', async () => {
 		const host = Object.create(PtyHostService.prototype) as PtyHostService;
 		Object.assign(host, { _startPtyHost: () => { throw new Error('must not start a replacement owner'); } });

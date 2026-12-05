@@ -35,6 +35,14 @@ suite('RemoteTerminalBackend saved provenance', () => {
 		deepStrictEqual(calls, ['atomic:21:72265:saved-nonce']);
 	});
 
+	for (const protocolVersion of [undefined, 2]) {
+		test(`otherwise valid modern success with missing/unknown version refuses: ${protocolVersion}`, async () => {
+			const { attach, calls } = createBackend({ type: 'attached', protocolVersion, id: 42, selection: 'revived' });
+			strictEqual(Reflect.get((await attach(21, 72265, 'saved-nonce'))!, 'type'), 'remoteRestoreRefused');
+			deepStrictEqual(calls, ['atomic:21:72265:saved-nonce']);
+		});
+	}
+
 	for (const reply of [undefined, 42, { type: 'refused', reason: 'ambiguous' }, { type: 'attached', id: -1, selection: 'current' }]) {
 		test(`modern refusal or malformed reply never falls back: ${JSON.stringify(reply)}`, async () => {
 			const { attach, calls } = createBackend(reply as object | undefined);

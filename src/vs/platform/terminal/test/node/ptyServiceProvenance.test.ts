@@ -114,6 +114,17 @@ suite('PtyService atomic saved provenance', () => {
 		deepStrictEqual([live.attach.callCount, target.attach.callCount], [0, 0]);
 	});
 
+	for (const stale of ['disposed', 'replaced']) {
+		test(`matched saved history with ${stale} retained target refuses even when current also matches`, async () => {
+			const live = await current();
+			const target = await revived();
+			if (stale === 'disposed') { target.process.dispose(); }
+			else { ptys.set(42, live.process); }
+			deepStrictEqual(await service.attachToRevivedProcess(request), { type: 'refused', reason: 'ownerChanged' });
+			deepStrictEqual([live.attach.callCount, target.attach.callCount], [0, 0]);
+		});
+	}
+
 	test('replacing the mapped PTY object at its numeric ID refuses instead of attaching the replacement', async () => {
 		const oldTarget = await revived();
 		const replacement = await current(1, 'unrelated');
