@@ -17,7 +17,7 @@ import { IEditorService } from '../../../../services/editor/common/editorService
 import { Schemas } from '../../../../../base/common/network.js';
 import { ILabelService } from '../../../../../platform/label/common/label.js';
 import { IEnvironmentVariableService } from '../environmentVariable.js';
-import { IProcessDataEvent, IRequestResolveVariablesEvent, IShellLaunchConfigDto, ITerminalLaunchError, ITerminalProfile, ITerminalsLayoutInfo, ITerminalsLayoutInfoById, TerminalIcon, IProcessProperty, ProcessPropertyType, IProcessPropertyMap, TitleEventSource, ISerializedTerminalState, IPtyHostController, ITerminalProcessOptions, IProcessReadyEvent, ITerminalLogService, IPtyHostLatencyMeasurement, ITerminalLaunchResult } from '../../../../../platform/terminal/common/terminal.js';
+import { isRemoteTerminalRestoreRequest, IRemoteTerminalRestoreRequest, IRemoteTerminalRestoreResult, IProcessDataEvent, IRequestResolveVariablesEvent, IShellLaunchConfigDto, ITerminalLaunchError, ITerminalProfile, ITerminalsLayoutInfo, ITerminalsLayoutInfoById, TerminalIcon, IProcessProperty, ProcessPropertyType, IProcessPropertyMap, TitleEventSource, ISerializedTerminalState, IPtyHostController, ITerminalProcessOptions, IProcessReadyEvent, ITerminalLogService, IPtyHostLatencyMeasurement, ITerminalLaunchResult } from '../../../../../platform/terminal/common/terminal.js';
 import { IGetTerminalLayoutInfoArgs, IProcessDetails, ISetTerminalLayoutInfoArgs } from '../../../../../platform/terminal/common/terminalProcess.js';
 import { IProcessEnvironment, OperatingSystem } from '../../../../../base/common/platform.js';
 import { ICompleteTerminalConfiguration } from '../terminal.js';
@@ -199,6 +199,13 @@ export class RemoteTerminalChannelClient implements IPtyHostController {
 	}
 	acceptDetachInstanceReply(requestId: number, persistentProcessId: number): Promise<void> {
 		return this._channel.call(RemoteTerminalChannelRequest.AcceptDetachInstanceReply, [requestId, persistentProcessId]);
+	}
+	attachToRevivedProcess(id: number, pid: number, nonce: string): Promise<IRemoteTerminalRestoreResult> {
+		const request: IRemoteTerminalRestoreRequest = { version: 1, workspaceId: this._workspaceContextService.getWorkspace().id, id, pid, nonce };
+		if (!isRemoteTerminalRestoreRequest(request)) {
+			return Promise.resolve({ type: 'refused', protocolVersion: 1, reason: 'invalidIdentity' });
+		}
+		return this._channel.call(RemoteTerminalChannelRequest.AttachToRevivedProcess, request);
 	}
 	attachToProcess(id: number, pid?: number): Promise<void> {
 		return this._channel.call(RemoteTerminalChannelRequest.AttachToProcess, [id, pid]);
