@@ -1,0 +1,208 @@
+{
+  "normal": [
+    {
+      "attempt": 1,
+      "sourceCommit": "9ac14952213b3152c94ee1199a997b4b73c24a8e",
+      "finishedAt": "2026-12-08T21:21:31.192574+00:00",
+      "resultSHA256": "08107ae712bb469f4cd1edf388df283e3ab80f4c8cddeaca5a5d9f60eb84a5f5",
+      "outcomes": [
+        {
+          "iteration": 1,
+          "outcome": "pass",
+          "before": [
+            "bash"
+          ],
+          "after": [
+            "bash"
+          ]
+        },
+        {
+          "iteration": 2,
+          "outcome": "blank-title",
+          "before": [
+            "bash"
+          ],
+          "after": [
+            ""
+          ]
+        }
+      ]
+    },
+    {
+      "attempt": 2,
+      "sourceCommit": "9ac14952213b3152c94ee1199a997b4b73c24a8e",
+      "finishedAt": "2026-12-08T21:25:55.398498+00:00",
+      "resultSHA256": "4476d149f12951518f976ab29c7fddb1d77e7fa33c5465c7c8acffcecee7d4ca",
+      "outcomes": [
+        {
+          "iteration": 1,
+          "outcome": "pass",
+          "before": [
+            "bash"
+          ],
+          "after": [
+            "bash"
+          ]
+        },
+        {
+          "iteration": 2,
+          "outcome": "pass",
+          "before": [
+            "bash"
+          ],
+          "after": [
+            "bash"
+          ]
+        }
+      ]
+    },
+    {
+      "attempt": 3,
+      "sourceCommit": "9ac14952213b3152c94ee1199a997b4b73c24a8e",
+      "finishedAt": "2026-12-08T21:27:02.245632+00:00",
+      "resultSHA256": "4ed36412fd6966a7875b60addc057eaaee8516e29e35c471ce5aa391a4b11578",
+      "outcomes": [
+        {
+          "outcome": "harness-error",
+          "detail": "Move Terminal into Panel was unavailable in the command palette"
+        }
+      ]
+    },
+    {
+      "attempt": 4,
+      "sourceCommit": "9ac14952213b3152c94ee1199a997b4b73c24a8e",
+      "finishedAt": "2026-12-08T21:28:07.679731+00:00",
+      "resultSHA256": "1aefa02901d7bed7d30d56b5ebc9115a105333a41d0db2f9cbca097e657aba53",
+      "outcomes": [
+        {
+          "outcome": "harness-error",
+          "detail": "Move Terminal into Panel was unavailable in the command palette"
+        }
+      ]
+    },
+    {
+      "attempt": 5,
+      "sourceCommit": "9ac14952213b3152c94ee1199a997b4b73c24a8e",
+      "finishedAt": "2026-12-08T21:30:17.447883+00:00",
+      "resultSHA256": "47ee081d7ee46635040aa821619b07c8115dea8eff45cbe75ac563a6cd4800f9",
+      "outcomes": [
+        {
+          "iteration": 1,
+          "outcome": "pass",
+          "before": [
+            "bash"
+          ],
+          "after": [
+            "bash"
+          ]
+        },
+        {
+          "iteration": 2,
+          "outcome": "blank-title",
+          "before": [
+            "bash"
+          ],
+          "after": [
+            ""
+          ]
+        }
+      ]
+    },
+    {
+      "attempt": 6,
+      "sourceCommit": "9ac14952213b3152c94ee1199a997b4b73c24a8e",
+      "finishedAt": "2026-12-08T21:33:44.168376+00:00",
+      "resultSHA256": "b9aa9268e0cd5a327a9fdb6d2bac13eb4ed86805e3c4abed0bc2b8f2bc6e0514",
+      "outcomes": [
+        {
+          "iteration": 1,
+          "outcome": "pass",
+          "before": [
+            "bash"
+          ],
+          "after": [
+            "bash"
+          ]
+        },
+        {
+          "iteration": 2,
+          "outcome": "blank-title",
+          "before": [
+            "bash"
+          ],
+          "after": [
+            ""
+          ]
+        }
+      ]
+    },
+    {
+      "attempt": 7,
+      "sourceCommit": "9ac14952213b3152c94ee1199a997b4b73c24a8e",
+      "finishedAt": "2026-12-08T21:37:00.368858+00:00",
+      "resultSHA256": "eb4b3f4b3c8b239539ee9a7c65b35136bb2734ba1c0cc3d5ad79c7113b1d2e85",
+      "outcomes": [
+        {
+          "iteration": 1,
+          "outcome": "blank-title",
+          "before": [
+            "bash"
+          ],
+          "after": [
+            ""
+          ]
+        }
+      ]
+    },
+    {
+      "attempt": 8,
+      "sourceCommit": "9ac14952213b3152c94ee1199a997b4b73c24a8e",
+      "finishedAt": "2026-12-08T21:42:00.004490+00:00",
+      "resultSHA256": "23dd8bc3e5aeba1a95a8ead70238982b6a92063bed44723f99aa565527c31649",
+      "outcomes": [
+        {
+          "outcome": "harness-error",
+          "detail": "Workbench terminal readiness timed out"
+        }
+      ]
+    }
+  ],
+  "immediate-close": [
+    {
+      "attempt": 1,
+      "sourceCommit": "9ac14952213b3152c94ee1199a997b4b73c24a8e",
+      "finishedAt": "2026-12-08T21:46:55.393710+00:00",
+      "resultSHA256": "1b1cd7f69797c60b6222662c7b0a7ad509b371e442d7167181e99a59f81de3f4",
+      "outcomes": [
+        {
+          "outcome": "harness-error",
+          "detail": "See the retained attempt log"
+        }
+      ]
+    },
+    {
+      "attempt": 2,
+      "sourceCommit": null,
+      "finishedAt": "2026-12-08T21:47:00.202851+00:00",
+      "resultSHA256": "802270dbff8e6d8af72fcbf9c5b329cf8ce80c8045efe0acba03be7924318055",
+      "outcomes": [
+        {
+          "outcome": "harness-error",
+          "detail": "See the retained attempt log"
+        }
+      ]
+    },
+    {
+      "attempt": 3,
+      "sourceCommit": null,
+      "finishedAt": "2026-12-08T21:47:03.017526+00:00",
+      "resultSHA256": "f1cb09c71908b92b2a7b1efded03e5f52bd7ce59010af0af3d93b0e25acf71ac",
+      "outcomes": [
+        {
+          "outcome": "harness-error",
+          "detail": "See the retained attempt log"
+        }
+      ]
+    }
+  ]
+}

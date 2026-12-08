@@ -25,3 +25,17 @@ one signature. The optional `--immediate-close` experiment uses the first
 inventory showing only Bash as the before snapshot and goes straight to the
 normal close and reopen command. This shortens the interval after changing
 the panel without modifying the stored layout.
+
+## Live verification
+
+The normal batch reproduced the blank title in four of five fresh fixtures
+that reached the target assertion. Three hit it on their second reopen and
+one on its first. The other three fixtures stopped before that comparison
+with harness errors. The named split was observed in the fourth original
+fixture and did not recur in this batch.
+
+The first immediate-close fixture kept Bash on both target reopens, then
+hit a later harness failure. The next two attempts stopped at launch because
+the staged client's dependency tree was a symlink to a donor checkout that
+was no longer present. This experiment did not establish a repeatable
+trigger for the split.
