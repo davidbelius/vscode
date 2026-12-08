@@ -36,6 +36,18 @@ def read(folder):
                 or not any(event['type'] == 'held-layout' and len(event['layoutIds']) == 1
                            and event['layoutIds'][0] not in held_ids for event in before['events'])):
             raise ValueError(f'Old split reproduction not confirmed at {folder}')
+    elif mode == 'flush-layout-on-close':
+        restore, = after['restore']
+        ptys = {process['id']: process['title'] for process in restore['processes']}
+        held_ids = {event['id'] for event in before['events'] if event['type'] == 'held-shutdown'}
+        current_layout = [event['layoutIds'] for event in before['events']
+                          if event['type'] == 'held-layout'][-1]
+        if (len(after['panel']) != 1 or len(current_layout) != 1
+                or restore['layoutIds'] != current_layout
+                or [ptys.get(pid) for pid in current_layout] != ['bash']
+                or [ptys.get(pid) for pid in armed['layoutIds']] != ['panel-A', 'panel-B']
+                or set(armed['layoutIds']) != held_ids):
+            raise ValueError(f'Close-time layout publication did not isolate the cause at {folder}')
     elif mode == 'control':
         restore, = after['restore']
         ptys = {process['id']: process['title'] for process in restore['processes']}

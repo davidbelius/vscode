@@ -24,7 +24,7 @@ def backend(source):
       events: [],
       lastLayout: undefined,
       capture(mode) {
-        if (this.armed || !['control', 'hold-layout', 'hold-shutdown', 'hold-both'].includes(mode)) {
+        if (this.armed || !['control', 'hold-layout', 'hold-shutdown', 'hold-both', 'flush-layout-on-close'].includes(mode)) {
           throw new Error('Unexpected ordering probe mode');
         }
         const tabs = this.lastLayout?.tabs?.filter(tab => tab.terminals.length);
@@ -38,8 +38,9 @@ def backend(source):
     };
     const layoutIds = layout?.tabs?.flatMap(tab => tab.terminals.map(t => t.terminal)) ?? [];
     const mode = diagnostic.armed?.mode;
-    if ((mode === 'hold-layout' || mode === 'hold-both') &&
+    if (['hold-layout', 'hold-both', 'flush-layout-on-close'].includes(mode) &&
         JSON.stringify(layoutIds) !== JSON.stringify(diagnostic.armed.layoutIds)) {
+      diagnostic.pendingLayout = layout;
       diagnostic.events.push({ type: 'held-layout', layoutIds });
       return new Promise(() => {});
     }''')
@@ -55,6 +56,18 @@ def backend(source):
       layoutIds: savedLayout ? JSON.parse(savedLayout).tabs.flatMap(tab => tab.terminals.map(t => t.terminal)) : [],
       processes: (reviveBufferState ?? []).map(state => ({ id: state.id, title: state.processDetails.title }))
     });''')
+    source = replace_once(source, '    const ids = Array.from(this._ptys.keys());',
+        '''    const diagnostic = globalThis.__vrtSplit;
+    if (diagnostic?.armed?.mode === 'flush-layout-on-close') {
+      const layout = diagnostic.pendingLayout;
+      const layoutIds = layout?.tabs?.flatMap(tab => tab.terminals.map(t => t.terminal)) ?? [];
+      if (layoutIds.length !== 1 || diagnostic.armed.layoutIds.includes(layoutIds[0])) {
+        throw new Error('Expected the genuine replacement layout before shutdown serialization');
+      }
+      await this._remoteTerminalChannel.setTerminalLayoutInfo(layout);
+      this._storageService.store(TerminalStorageKeys.TerminalLayoutInfo, JSON.stringify(layout), StorageScope.WORKSPACE, StorageTarget.MACHINE);
+    }
+    const ids = Array.from(this._ptys.keys());''')
     return source
 
 
@@ -62,7 +75,7 @@ def pty(source):
     return replace_once(source, '      this._remoteTerminalChannel.shutdown(this.id, immediate);',
         '''      const diagnostic = globalThis.__vrtSplit;
       const armed = diagnostic?.armed;
-      if ((armed?.mode === 'hold-shutdown' || armed?.mode === 'hold-both') && armed.layoutIds.includes(this.id)) {
+      if (['hold-shutdown', 'hold-both', 'flush-layout-on-close'].includes(armed?.mode) && armed.layoutIds.includes(this.id)) {
         diagnostic.events.push({ type: 'held-shutdown', id: this.id });
         return;
       }

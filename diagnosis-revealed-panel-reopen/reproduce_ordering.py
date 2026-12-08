@@ -8,7 +8,7 @@ import types
 from pathlib import Path
 
 COMMIT = '9ac14952213b3152c94ee1199a997b4b73c24a8e'
-MODES = ('control', 'hold-layout', 'hold-shutdown', 'hold-both')
+MODES = ('control', 'hold-layout', 'hold-shutdown', 'hold-both', 'flush-layout-on-close')
 OLD_SPLIT = ['panel-A, split 1 of 2', 'panel-B, split 2 of 2']
 
 
@@ -51,10 +51,10 @@ def worker(workspace, args):
         def pending():
             return ui.evaluate('globalThis.__vrtSplit.events')
 
-        if args.mode in ('hold-layout', 'hold-both'):
+        if args.mode in ('hold-layout', 'hold-both', 'flush-layout-on-close'):
             ui.wait_for(lambda: any(e['type'] == 'held-layout' and len(e['layoutIds']) == 1
                                         for e in pending()), 'Did not intercept the outgoing Bash layout')
-        if args.mode in ('hold-shutdown', 'hold-both'):
+        if args.mode in ('hold-shutdown', 'hold-both', 'flush-layout-on-close'):
             ui.wait_for(lambda: {e['id'] for e in pending() if e['type'] == 'held-shutdown'}
                         == set(armed['layoutIds']), 'Did not intercept the exact two old shutdowns')
         before = ui.shape(ui.ready_snapshot(config=gate.config))
