@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { CancellationToken } from '../../../../base/common/cancellation.js';
 import { Emitter } from '../../../../base/common/event.js';
 import { IProcessEnvironment, isMacintosh, isWindows, OperatingSystem, OS } from '../../../../base/common/platform.js';
 import { URI } from '../../../../base/common/uri.js';
@@ -182,9 +183,29 @@ export class LocalTerminalBackend extends BaseTerminalBackend implements ITermin
 		return this._proxy.acceptDetachInstanceReply(requestId, persistentProcessId);
 	}
 
-	async persistTerminalState(): Promise<void> {
+	private _layoutWriteGeneration = 0;
+
+	async persistTerminalState(layout?: ITerminalsLayoutInfoById, token = CancellationToken.None): Promise<void> {
+		const layoutArgs = layout && { workspaceId: this._getWorkspaceId(), tabs: layout.tabs, background: layout.background };
+		const generation = layout ? ++this._layoutWriteGeneration : this._layoutWriteGeneration;
+		if (token.isCancellationRequested) {
+			return;
+		}
+		if (layoutArgs) {
+			await this._proxy.setTerminalLayoutInfo(layoutArgs);
+			if (token.isCancellationRequested) {
+				return;
+			}
+		}
 		const ids = Array.from(this._ptys.keys());
 		const serialized = await this._proxy.serializeTerminalState(ids);
+		if (token.isCancellationRequested || generation !== this._layoutWriteGeneration) {
+			return;
+		}
+		// Keep the two recovery records together after both backend operations complete.
+		if (layoutArgs) {
+			this._storageService.store(TerminalStorageKeys.TerminalLayoutInfo, JSON.stringify(layoutArgs), StorageScope.WORKSPACE, StorageTarget.MACHINE);
+		}
 		this._storageService.store(TerminalStorageKeys.TerminalBufferState, serialized, StorageScope.WORKSPACE, StorageTarget.MACHINE);
 	}
 
@@ -337,7 +358,11 @@ export class LocalTerminalBackend extends BaseTerminalBackend implements ITermin
 			tabs: layoutInfo ? layoutInfo.tabs : [],
 			background: layoutInfo ? layoutInfo.background : null
 		};
+		const generation = ++this._layoutWriteGeneration;
 		await this._proxy.setTerminalLayoutInfo(args);
+		if (generation !== this._layoutWriteGeneration) {
+			return;
+		}
 		// Store in the storage service as well to be used when reviving processes as normally this
 		// is stored in memory on the pty host
 		this._storageService.store(TerminalStorageKeys.TerminalLayoutInfo, JSON.stringify(args), StorageScope.WORKSPACE, StorageTarget.MACHINE);
