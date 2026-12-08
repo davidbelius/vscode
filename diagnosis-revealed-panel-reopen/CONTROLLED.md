@@ -55,3 +55,19 @@ bug occurs. The checker validates the observed failure signature and reports
 success only when the requested evidence and complete client and server
 cleanup are present. Pass the result directory from a separate
 `--mode control` run to validate the matched control.
+
+## Verified outcomes
+
+Three fresh fixtures with both holds all restored the old split. The saved
+layout named the two old PTY IDs, and the genuine serialized buffer contained
+those two processes plus Bash. Both no-holds controls restored only the new
+process. The two single-hold runs also kept the old split out of the panel.
+With only the layout held, the old IDs remained in the saved layout but the
+old processes were absent from the serialized buffer. With only shutdown
+held, the old processes remained in the buffer but the saved layout named
+only Bash. Several of these controls displayed a blank title on the single
+replacement terminal. The persisted process title in each was still Bash.
+
+`ordering-observations.json` records the seven settled fixtures, their
+comparison results and hashes, the layout and buffer read on reopen, and
+verified client and server disposal.
