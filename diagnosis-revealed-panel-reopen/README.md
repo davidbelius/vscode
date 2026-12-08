@@ -19,3 +19,9 @@ python /path/to/diagnosis-revealed-panel-reopen/reproduce.py \
 ```
 
 The batch records separate observations and stops after seeing both signatures or reaching the attempt limit. It retains per-attempt logs and consults cleanup receipts before counting a comparison. Exit zero from a single underlying runner only means it settled. The product outcome comes from the comparison. The batch returning both signatures demonstrates reproduction, while per-attempt timing and the underlying causes remain open.
+
+Use `--outcome blank-title` or `--outcome restored-old-split` to run a batch for
+one signature. The optional `--immediate-close` experiment uses the first
+inventory showing only Bash as the before snapshot and goes straight to the
+normal close and reopen command. This shortens the interval after changing
+the panel without modifying the stored layout.
