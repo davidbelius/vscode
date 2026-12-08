@@ -39,3 +39,51 @@ hit a later harness failure. The next two attempts stopped at launch because
 the staged client's dependency tree was a symlink to a donor checkout that
 was no longer present. This experiment did not establish a repeatable
 trigger for the split.
+
+## Controlled reproduction of the blank title
+
+Use this procedure for the blank-title observations from original attempts
+1 and 2. It uses the same combined Stable client and the real Linux Remote
+SSH server. The narrower fixture retains two editor groups, a named
+terminal editor, the named panel split and the single default Bash
+replacement, while omitting the unrelated editor moves.
+
+The diagnostic client has one change in the compiled terminal contribution.
+When armed for a reopen, it pauses before starting a restored Bash terminal
+with a process title source. While paused, the driver requires exactly one
+visible row, verifies the accessible title is empty for that instance and
+compares the full layout against the pre-close layout. It then releases the
+original startup and requires the same instance to acquire the `bash` title.
+The hook releases automatically after 60 seconds if the driver fails to
+acknowledge it. It never assigns a title or modifies saved terminal metadata.
+
+Create the private stage on the Linux test host from the combined client
+stage and an extracted, working Stable `c445` runtime's `resources/app`
+directory. The runtime supplies real dependencies, avoiding links into a
+disposable build checkout.
+
+```sh
+python stage_deterministic.py /path/to/combined-client-stage \
+  /path/to/diagnostic-client-stage --runtime-app /path/to/stable/resources/app
+```
+
+From the test harness repository, run one fresh fixture per command and
+choose the reopen to hold. A second-reopen trial first verifies a normal
+reopen with the Bash title present.
+
+```sh
+python /path/to/diagnosis-revealed-panel-reopen/deterministic.py \
+  --roles /path/to/combined-stable-roles.json \
+  --root /path/to/owned/qualification-root \
+  --stage /path/to/diagnostic-client-stage \
+  --output /tmp/blank-title-first --hold-reopen 1
+```
+
+Repeat with `--hold-reopen 2` and a new output directory for the second
+reopen. The driver exits successfully only when it verified the blank-title
+comparison at the requested reopen, release and recovery of the same
+terminal instance, and cleanup. The controlled ordering establishes a
+repeatable way to trigger the symptom. A passive trace of a spontaneous
+failure also found genuinely empty saved metadata and eventual Bash
+title initialization. The exact timing responsible for every spontaneous
+failure remains unconfirmed.
