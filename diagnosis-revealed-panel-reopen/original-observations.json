@@ -1,0 +1,85 @@
+[
+  {
+    "attempt": 1,
+    "sourceCommit": "9ac14952213b3152c94ee1199a997b4b73c24a8e",
+    "finishedAt": "2026-12-08T20:30:00.255636+00:00",
+    "resultSHA256": "27fde96c2e0a0d9ffa5a3924079743ebfe73ea44f710b6305e6e1536501df707",
+    "outcomes": [
+      {
+        "iteration": 1,
+        "outcome": "blank-title",
+        "before": [
+          "bash"
+        ],
+        "after": [
+          ""
+        ]
+      }
+    ]
+  },
+  {
+    "attempt": 2,
+    "sourceCommit": "9ac14952213b3152c94ee1199a997b4b73c24a8e",
+    "finishedAt": "2026-12-08T20:32:13.754654+00:00",
+    "resultSHA256": "6b21380069c37f05e16d4b08cb38ad44f6a53d4dc9a3744a9ef4f0bdecec7791",
+    "outcomes": [
+      {
+        "iteration": 1,
+        "outcome": "blank-title",
+        "before": [
+          "bash"
+        ],
+        "after": [
+          ""
+        ]
+      }
+    ]
+  },
+  {
+    "attempt": 3,
+    "sourceCommit": "9ac14952213b3152c94ee1199a997b4b73c24a8e",
+    "finishedAt": "2026-12-08T20:36:39.803349+00:00",
+    "resultSHA256": "d9889e1e996db9e9da2efd7d0d4d98878fdbfbc6da6e0d81ca49021642744ea2",
+    "outcomes": [
+      {
+        "iteration": 1,
+        "outcome": "pass",
+        "before": [
+          "bash"
+        ],
+        "after": [
+          "bash"
+        ]
+      },
+      {
+        "iteration": 2,
+        "outcome": "pass",
+        "before": [
+          "bash"
+        ],
+        "after": [
+          "bash"
+        ]
+      }
+    ]
+  },
+  {
+    "attempt": 4,
+    "sourceCommit": "9ac14952213b3152c94ee1199a997b4b73c24a8e",
+    "finishedAt": "2026-12-08T20:38:47.641826+00:00",
+    "resultSHA256": "56413a6ba3de6838116d7b0e15231a7a12d807d765399e765d6c9e3c8bb1bbfc",
+    "outcomes": [
+      {
+        "iteration": 1,
+        "outcome": "restored-old-split",
+        "before": [
+          "bash"
+        ],
+        "after": [
+          "panel-A, split 1 of 2",
+          "panel-B, split 2 of 2"
+        ]
+      }
+    ]
+  }
+]
