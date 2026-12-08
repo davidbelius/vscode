@@ -1,0 +1,1418 @@
+[
+  {
+    "stage": "diagnostic-title-before",
+    "time": "2026-12-08T14:00:38.301861+00:00",
+    "trace": [
+      {
+        "attached": 45,
+        "event": "title",
+        "id": 1,
+        "previous": "",
+        "source": 0,
+        "value": "moved-twice \u65e5\u672c\u8a9e"
+      },
+      {
+        "event": "title",
+        "id": 2,
+        "previous": "",
+        "source": 3,
+        "value": ""
+      },
+      {
+        "event": "title",
+        "id": 2,
+        "previous": "",
+        "source": 3,
+        "value": ""
+      },
+      {
+        "event": "process-ready",
+        "executable": "/bin/sh",
+        "id": 2,
+        "pid": 2932148,
+        "title": ""
+      },
+      {
+        "event": "title",
+        "id": 2,
+        "previous": "",
+        "source": 0,
+        "value": "Check remote"
+      },
+      {
+        "event": "create-return",
+        "id": 2,
+        "title": "Check remote"
+      },
+      {
+        "event": "title",
+        "id": 2,
+        "previous": "Check remote",
+        "source": 1,
+        "value": "/bin/sh"
+      },
+      {
+        "event": "title",
+        "id": 3,
+        "previous": "",
+        "source": 3,
+        "value": ""
+      },
+      {
+        "event": "title",
+        "id": 4,
+        "previous": "",
+        "source": 3,
+        "value": ""
+      },
+      {
+        "event": "title",
+        "id": 5,
+        "previous": "",
+        "source": 3,
+        "value": ""
+      },
+      {
+        "event": "title",
+        "id": 3,
+        "previous": "",
+        "source": 3,
+        "value": ""
+      },
+      {
+        "event": "process-ready",
+        "executable": "/bin/sh",
+        "id": 3,
+        "pid": 2932152,
+        "title": ""
+      },
+      {
+        "event": "title",
+        "id": 3,
+        "previous": "",
+        "source": 0,
+        "value": "Check remote"
+      },
+      {
+        "event": "create-return",
+        "id": 3,
+        "title": "Check remote"
+      },
+      {
+        "event": "title",
+        "id": 4,
+        "previous": "",
+        "source": 3,
+        "value": ""
+      },
+      {
+        "event": "process-ready",
+        "executable": "/bin/sh",
+        "id": 4,
+        "pid": 2932154,
+        "title": ""
+      },
+      {
+        "event": "title",
+        "id": 4,
+        "previous": "",
+        "source": 0,
+        "value": "Check remote"
+      },
+      {
+        "event": "create-return",
+        "id": 4,
+        "title": "Check remote"
+      },
+      {
+        "event": "title",
+        "id": 3,
+        "previous": "Check remote",
+        "source": 1,
+        "value": "/bin/sh"
+      },
+      {
+        "event": "title",
+        "id": 5,
+        "previous": "",
+        "source": 3,
+        "value": ""
+      },
+      {
+        "event": "process-ready",
+        "executable": "/bin/sh",
+        "id": 5,
+        "pid": 2932157,
+        "title": ""
+      },
+      {
+        "event": "title",
+        "id": 4,
+        "previous": "Check remote",
+        "source": 1,
+        "value": "/bin/sh"
+      },
+      {
+        "event": "title",
+        "id": 5,
+        "previous": "",
+        "source": 1,
+        "value": "/bin/sh"
+      },
+      {
+        "event": "title",
+        "id": 5,
+        "previous": "sh",
+        "source": 0,
+        "value": "Check remote"
+      },
+      {
+        "event": "create-return",
+        "id": 5,
+        "title": "Check remote"
+      },
+      {
+        "attached": 45,
+        "event": "title",
+        "id": 1,
+        "previous": "moved-twice \u65e5\u672c\u8a9e",
+        "source": 3,
+        "value": "moved-twice \u65e5\u672c\u8a9e"
+      },
+      {
+        "attached": 45,
+        "event": "title",
+        "id": 1,
+        "previous": "moved-twice \u65e5\u672c\u8a9e",
+        "source": 3,
+        "value": "moved-twice \u65e5\u672c\u8a9e"
+      },
+      {
+        "event": "process-ready",
+        "executable": "/usr/bin/bash",
+        "id": 1,
+        "pid": 2932164,
+        "title": "moved-twice \u65e5\u672c\u8a9e"
+      },
+      {
+        "attached": 45,
+        "event": "title",
+        "id": 1,
+        "previous": "moved-twice \u65e5\u672c\u8a9e",
+        "source": 1,
+        "value": "/usr/bin/bash"
+      },
+      {
+        "attached": 45,
+        "event": "title",
+        "id": 1,
+        "previous": "moved-twice \u65e5\u672c\u8a9e",
+        "source": 1,
+        "value": "/usr/bin/bash"
+      },
+      {
+        "attached": 45,
+        "event": "create-return",
+        "id": 1,
+        "persistedSource": 0,
+        "persistedTitle": "moved-twice \u65e5\u672c\u8a9e",
+        "title": "moved-twice \u65e5\u672c\u8a9e"
+      },
+      {
+        "attached": 45,
+        "event": "title",
+        "id": 1,
+        "previous": "moved-twice \u65e5\u672c\u8a9e",
+        "source": 3,
+        "value": "moved-twice \u65e5\u672c\u8a9e"
+      },
+      {
+        "event": "title",
+        "id": 5,
+        "previous": "Check remote",
+        "source": 1,
+        "value": "/usr/bin/bash"
+      },
+      {
+        "event": "title",
+        "id": 6,
+        "previous": "",
+        "source": 3,
+        "value": ""
+      },
+      {
+        "event": "title",
+        "id": 6,
+        "previous": "",
+        "source": 3,
+        "value": ""
+      },
+      {
+        "event": "process-ready",
+        "executable": "/usr/bin/bash",
+        "id": 6,
+        "pid": 2932220,
+        "title": ""
+      },
+      {
+        "event": "title",
+        "id": 6,
+        "previous": "",
+        "source": 1,
+        "value": "/usr/bin/bash"
+      },
+      {
+        "event": "create-return",
+        "id": 6,
+        "title": "bash"
+      },
+      {
+        "event": "title",
+        "id": 6,
+        "previous": "bash",
+        "source": 1,
+        "value": "/usr/bin/bash"
+      },
+      {
+        "event": "title",
+        "id": 6,
+        "previous": "bash",
+        "source": 2,
+        "value": "vscode-patch-agent@archsurface:~/.local/state/vrt-attempts/5ee34576/workspace"
+      },
+      {
+        "event": "title",
+        "id": 6,
+        "previous": "bash",
+        "source": 3,
+        "value": "bash"
+      }
+    ]
+  },
+  {
+    "stage": "diagnostic-title-after",
+    "time": "2026-12-08T14:00:49.575970+00:00",
+    "trace": [
+      {
+        "attached": 53,
+        "event": "title",
+        "id": 1,
+        "previous": "",
+        "source": 0,
+        "value": "moved-twice \u65e5\u672c\u8a9e"
+      },
+      {
+        "event": "title",
+        "id": 2,
+        "previous": "",
+        "source": 3,
+        "value": ""
+      },
+      {
+        "event": "title",
+        "id": 3,
+        "previous": "",
+        "source": 3,
+        "value": ""
+      },
+      {
+        "event": "title",
+        "id": 4,
+        "previous": "",
+        "source": 3,
+        "value": ""
+      },
+      {
+        "event": "title",
+        "id": 5,
+        "previous": "",
+        "source": 3,
+        "value": ""
+      },
+      {
+        "event": "title",
+        "id": 2,
+        "previous": "",
+        "source": 3,
+        "value": ""
+      },
+      {
+        "event": "process-ready",
+        "executable": "/bin/sh",
+        "id": 2,
+        "pid": 2932875,
+        "title": ""
+      },
+      {
+        "event": "title",
+        "id": 3,
+        "previous": "",
+        "source": 3,
+        "value": ""
+      },
+      {
+        "event": "process-ready",
+        "executable": "/bin/sh",
+        "id": 3,
+        "pid": 2932878,
+        "title": ""
+      },
+      {
+        "event": "title",
+        "id": 4,
+        "previous": "",
+        "source": 3,
+        "value": ""
+      },
+      {
+        "event": "process-ready",
+        "executable": "/bin/sh",
+        "id": 4,
+        "pid": 2932880,
+        "title": ""
+      },
+      {
+        "event": "title",
+        "id": 5,
+        "previous": "",
+        "source": 3,
+        "value": ""
+      },
+      {
+        "event": "process-ready",
+        "executable": "/bin/sh",
+        "id": 5,
+        "pid": 2932883,
+        "title": ""
+      },
+      {
+        "event": "title",
+        "id": 2,
+        "previous": "",
+        "source": 1,
+        "value": "/bin/sh"
+      },
+      {
+        "event": "title",
+        "id": 3,
+        "previous": "",
+        "source": 1,
+        "value": "/bin/sh"
+      },
+      {
+        "event": "title",
+        "id": 4,
+        "previous": "",
+        "source": 1,
+        "value": "/bin/sh"
+      },
+      {
+        "event": "title",
+        "id": 5,
+        "previous": "",
+        "source": 1,
+        "value": "/bin/sh"
+      },
+      {
+        "event": "title",
+        "id": 2,
+        "previous": "sh",
+        "source": 0,
+        "value": "Check remote"
+      },
+      {
+        "event": "title",
+        "id": 3,
+        "previous": "sh",
+        "source": 0,
+        "value": "Check remote"
+      },
+      {
+        "event": "title",
+        "id": 4,
+        "previous": "sh",
+        "source": 0,
+        "value": "Check remote"
+      },
+      {
+        "event": "title",
+        "id": 5,
+        "previous": "sh",
+        "source": 0,
+        "value": "Check remote"
+      },
+      {
+        "event": "create-return",
+        "id": 2,
+        "title": "Check remote"
+      },
+      {
+        "event": "create-return",
+        "id": 3,
+        "title": "Check remote"
+      },
+      {
+        "event": "create-return",
+        "id": 4,
+        "title": "Check remote"
+      },
+      {
+        "event": "create-return",
+        "id": 5,
+        "title": "Check remote"
+      },
+      {
+        "attached": 66,
+        "event": "title",
+        "id": 6,
+        "previous": "",
+        "source": 3,
+        "value": ""
+      },
+      {
+        "attached": 66,
+        "event": "title",
+        "id": 6,
+        "previous": "",
+        "source": 3,
+        "value": ""
+      },
+      {
+        "event": "process-ready",
+        "executable": "/usr/bin/bash",
+        "id": 6,
+        "pid": 2932908,
+        "title": ""
+      },
+      {
+        "attached": 66,
+        "event": "title",
+        "id": 6,
+        "previous": "",
+        "source": 1,
+        "value": "/usr/bin/bash"
+      },
+      {
+        "attached": 66,
+        "event": "title",
+        "id": 6,
+        "previous": "bash",
+        "source": 1,
+        "value": "/usr/bin/bash"
+      },
+      {
+        "attached": 66,
+        "event": "create-return",
+        "id": 6,
+        "persistedSource": 1,
+        "persistedTitle": "",
+        "title": "bash"
+      },
+      {
+        "attached": 66,
+        "event": "title",
+        "id": 6,
+        "previous": "bash",
+        "source": 1,
+        "value": ""
+      },
+      {
+        "attached": 66,
+        "event": "title",
+        "id": 6,
+        "previous": "",
+        "source": 2,
+        "value": "vscode-patch-agent@archsurface:~/.local/state/vrt-attempts/5ee34576/workspace"
+      },
+      {
+        "attached": 66,
+        "event": "title",
+        "id": 6,
+        "previous": "",
+        "source": 3,
+        "value": ""
+      },
+      {
+        "attached": 53,
+        "event": "title",
+        "id": 1,
+        "previous": "moved-twice \u65e5\u672c\u8a9e",
+        "source": 3,
+        "value": "moved-twice \u65e5\u672c\u8a9e"
+      },
+      {
+        "attached": 53,
+        "event": "title",
+        "id": 1,
+        "previous": "moved-twice \u65e5\u672c\u8a9e",
+        "source": 3,
+        "value": "moved-twice \u65e5\u672c\u8a9e"
+      },
+      {
+        "event": "process-ready",
+        "executable": "/usr/bin/bash",
+        "id": 1,
+        "pid": 2932921,
+        "title": "moved-twice \u65e5\u672c\u8a9e"
+      },
+      {
+        "attached": 53,
+        "event": "title",
+        "id": 1,
+        "previous": "moved-twice \u65e5\u672c\u8a9e",
+        "source": 1,
+        "value": "/usr/bin/bash"
+      },
+      {
+        "attached": 53,
+        "event": "title",
+        "id": 1,
+        "previous": "moved-twice \u65e5\u672c\u8a9e",
+        "source": 1,
+        "value": "/usr/bin/bash"
+      },
+      {
+        "attached": 53,
+        "event": "create-return",
+        "id": 1,
+        "persistedSource": 0,
+        "persistedTitle": "moved-twice \u65e5\u672c\u8a9e",
+        "title": "moved-twice \u65e5\u672c\u8a9e"
+      },
+      {
+        "attached": 53,
+        "event": "title",
+        "id": 1,
+        "previous": "moved-twice \u65e5\u672c\u8a9e",
+        "source": 3,
+        "value": "moved-twice \u65e5\u672c\u8a9e"
+      }
+    ]
+  },
+  {
+    "after": {
+      "editorTerminals": [
+        "moved-twice \u65e5\u672c\u8a9e"
+      ],
+      "groups": [
+        {
+          "rect": {
+            "h": 535,
+            "w": 393,
+            "x": 353,
+            "y": 36
+          },
+          "tabs": [
+            [
+              "alpha.txt",
+              "alpha.txt",
+              false,
+              false
+            ],
+            [
+              "beta.txt",
+              "beta.txt",
+              true,
+              false
+            ]
+          ]
+        },
+        {
+          "rect": {
+            "h": 535,
+            "w": 393,
+            "x": 746,
+            "y": 36
+          },
+          "tabs": [
+            [
+              "gamma.txt",
+              "gamma.txt",
+              false,
+              false
+            ],
+            [
+              "terminal",
+              "moved-twice \u65e5\u672c\u8a9e",
+              true,
+              false
+            ],
+            [
+              "settings.json",
+              "settings.json",
+              false,
+              false
+            ]
+          ]
+        }
+      ],
+      "panel": [
+        ""
+      ],
+      "panelRects": [
+        {
+          "h": 292,
+          "w": 788,
+          "x": 352,
+          "y": 576
+        }
+      ],
+      "panelVisible": true,
+      "panes": [
+        {
+          "h": 503,
+          "w": 393,
+          "x": 746,
+          "y": 68
+        },
+        {
+          "h": 258,
+          "w": 666,
+          "x": 353,
+          "y": 609
+        }
+      ]
+    },
+    "assertion": "revealed-panel",
+    "before": {
+      "editorTerminals": [
+        "moved-twice \u65e5\u672c\u8a9e"
+      ],
+      "groups": [
+        {
+          "rect": {
+            "h": 535,
+            "w": 393,
+            "x": 353,
+            "y": 36
+          },
+          "tabs": [
+            [
+              "alpha.txt",
+              "alpha.txt",
+              false,
+              false
+            ],
+            [
+              "beta.txt",
+              "beta.txt",
+              true,
+              false
+            ]
+          ]
+        },
+        {
+          "rect": {
+            "h": 535,
+            "w": 393,
+            "x": 746,
+            "y": 36
+          },
+          "tabs": [
+            [
+              "gamma.txt",
+              "gamma.txt",
+              false,
+              false
+            ],
+            [
+              "terminal",
+              "moved-twice \u65e5\u672c\u8a9e",
+              true,
+              false
+            ],
+            [
+              "settings.json",
+              "settings.json",
+              false,
+              false
+            ]
+          ]
+        }
+      ],
+      "panel": [
+        "bash"
+      ],
+      "panelRects": [
+        {
+          "h": 292,
+          "w": 788,
+          "x": 352,
+          "y": 576
+        }
+      ],
+      "panelVisible": true,
+      "panes": [
+        {
+          "h": 503,
+          "w": 393,
+          "x": 746,
+          "y": 68
+        },
+        {
+          "h": 258,
+          "w": 666,
+          "x": 353,
+          "y": 609
+        }
+      ]
+    },
+    "iteration": 1,
+    "lifecycle": "close-reopen",
+    "passed": false,
+    "stage": "orientation-comparison",
+    "time": "2026-12-08T14:00:49.576116+00:00"
+  },
+  {
+    "elapsed": 0.08499019197188318,
+    "matchesBaseline": false,
+    "rawPanel": [
+      "Terminal 6 "
+    ],
+    "stage": "diagnostic-reopen-sample",
+    "state": {
+      "editorTerminals": [
+        "moved-twice \u65e5\u672c\u8a9e"
+      ],
+      "groups": [
+        {
+          "rect": {
+            "h": 535,
+            "w": 393,
+            "x": 353,
+            "y": 36
+          },
+          "tabs": [
+            [
+              "alpha.txt",
+              "alpha.txt",
+              false,
+              false
+            ],
+            [
+              "beta.txt",
+              "beta.txt",
+              true,
+              false
+            ]
+          ]
+        },
+        {
+          "rect": {
+            "h": 535,
+            "w": 393,
+            "x": 746,
+            "y": 36
+          },
+          "tabs": [
+            [
+              "gamma.txt",
+              "gamma.txt",
+              false,
+              false
+            ],
+            [
+              "terminal",
+              "moved-twice \u65e5\u672c\u8a9e",
+              true,
+              false
+            ],
+            [
+              "settings.json",
+              "settings.json",
+              false,
+              false
+            ]
+          ]
+        }
+      ],
+      "panel": [
+        ""
+      ],
+      "panelRects": [
+        {
+          "h": 292,
+          "w": 788,
+          "x": 352,
+          "y": 576
+        }
+      ],
+      "panelVisible": true,
+      "panes": [
+        {
+          "h": 503,
+          "w": 393,
+          "x": 746,
+          "y": 68
+        },
+        {
+          "h": 258,
+          "w": 666,
+          "x": 353,
+          "y": 609
+        }
+      ]
+    },
+    "time": "2026-12-08T14:00:49.735967+00:00"
+  },
+  {
+    "elapsed": 1.07483480789233,
+    "matchesBaseline": false,
+    "rawPanel": [
+      "Terminal 6 "
+    ],
+    "stage": "diagnostic-reopen-sample",
+    "state": {
+      "editorTerminals": [
+        "moved-twice \u65e5\u672c\u8a9e"
+      ],
+      "groups": [
+        {
+          "rect": {
+            "h": 535,
+            "w": 393,
+            "x": 353,
+            "y": 36
+          },
+          "tabs": [
+            [
+              "alpha.txt",
+              "alpha.txt",
+              false,
+              false
+            ],
+            [
+              "beta.txt",
+              "beta.txt",
+              true,
+              false
+            ]
+          ]
+        },
+        {
+          "rect": {
+            "h": 535,
+            "w": 393,
+            "x": 746,
+            "y": 36
+          },
+          "tabs": [
+            [
+              "gamma.txt",
+              "gamma.txt",
+              false,
+              false
+            ],
+            [
+              "terminal",
+              "moved-twice \u65e5\u672c\u8a9e",
+              true,
+              false
+            ],
+            [
+              "settings.json",
+              "settings.json",
+              false,
+              false
+            ]
+          ]
+        }
+      ],
+      "panel": [
+        ""
+      ],
+      "panelRects": [
+        {
+          "h": 292,
+          "w": 788,
+          "x": 352,
+          "y": 576
+        }
+      ],
+      "panelVisible": true,
+      "panes": [
+        {
+          "h": 503,
+          "w": 393,
+          "x": 746,
+          "y": 68
+        },
+        {
+          "h": 258,
+          "w": 666,
+          "x": 353,
+          "y": 609
+        }
+      ]
+    },
+    "time": "2026-12-08T14:00:50.726128+00:00"
+  },
+  {
+    "elapsed": 2.072988400934264,
+    "matchesBaseline": false,
+    "rawPanel": [
+      "Terminal 6 "
+    ],
+    "stage": "diagnostic-reopen-sample",
+    "state": {
+      "editorTerminals": [
+        "moved-twice \u65e5\u672c\u8a9e"
+      ],
+      "groups": [
+        {
+          "rect": {
+            "h": 535,
+            "w": 393,
+            "x": 353,
+            "y": 36
+          },
+          "tabs": [
+            [
+              "alpha.txt",
+              "alpha.txt",
+              false,
+              false
+            ],
+            [
+              "beta.txt",
+              "beta.txt",
+              true,
+              false
+            ]
+          ]
+        },
+        {
+          "rect": {
+            "h": 535,
+            "w": 393,
+            "x": 746,
+            "y": 36
+          },
+          "tabs": [
+            [
+              "gamma.txt",
+              "gamma.txt",
+              false,
+              false
+            ],
+            [
+              "terminal",
+              "moved-twice \u65e5\u672c\u8a9e",
+              true,
+              false
+            ],
+            [
+              "settings.json",
+              "settings.json",
+              false,
+              false
+            ]
+          ]
+        }
+      ],
+      "panel": [
+        ""
+      ],
+      "panelRects": [
+        {
+          "h": 292,
+          "w": 788,
+          "x": 352,
+          "y": 576
+        }
+      ],
+      "panelVisible": true,
+      "panes": [
+        {
+          "h": 503,
+          "w": 393,
+          "x": 746,
+          "y": 68
+        },
+        {
+          "h": 258,
+          "w": 666,
+          "x": 353,
+          "y": 609
+        }
+      ]
+    },
+    "time": "2026-12-08T14:00:51.716288+00:00"
+  },
+  {
+    "elapsed": 4.0727055529132485,
+    "matchesBaseline": false,
+    "rawPanel": [
+      "Terminal 6 "
+    ],
+    "stage": "diagnostic-reopen-sample",
+    "state": {
+      "editorTerminals": [
+        "moved-twice \u65e5\u672c\u8a9e"
+      ],
+      "groups": [
+        {
+          "rect": {
+            "h": 535,
+            "w": 393,
+            "x": 353,
+            "y": 36
+          },
+          "tabs": [
+            [
+              "alpha.txt",
+              "alpha.txt",
+              false,
+              false
+            ],
+            [
+              "beta.txt",
+              "beta.txt",
+              true,
+              false
+            ]
+          ]
+        },
+        {
+          "rect": {
+            "h": 535,
+            "w": 393,
+            "x": 746,
+            "y": 36
+          },
+          "tabs": [
+            [
+              "gamma.txt",
+              "gamma.txt",
+              false,
+              false
+            ],
+            [
+              "terminal",
+              "moved-twice \u65e5\u672c\u8a9e",
+              true,
+              false
+            ],
+            [
+              "settings.json",
+              "settings.json",
+              false,
+              false
+            ]
+          ]
+        }
+      ],
+      "panel": [
+        ""
+      ],
+      "panelRects": [
+        {
+          "h": 292,
+          "w": 788,
+          "x": 352,
+          "y": 576
+        }
+      ],
+      "panelVisible": true,
+      "panes": [
+        {
+          "h": 503,
+          "w": 393,
+          "x": 746,
+          "y": 68
+        },
+        {
+          "h": 258,
+          "w": 666,
+          "x": 353,
+          "y": 609
+        }
+      ]
+    },
+    "time": "2026-12-08T14:00:53.727517+00:00"
+  },
+  {
+    "elapsed": 8.065632668905891,
+    "matchesBaseline": false,
+    "rawPanel": [
+      "Terminal 6 "
+    ],
+    "stage": "diagnostic-reopen-sample",
+    "state": {
+      "editorTerminals": [
+        "moved-twice \u65e5\u672c\u8a9e"
+      ],
+      "groups": [
+        {
+          "rect": {
+            "h": 535,
+            "w": 393,
+            "x": 353,
+            "y": 36
+          },
+          "tabs": [
+            [
+              "alpha.txt",
+              "alpha.txt",
+              false,
+              false
+            ],
+            [
+              "beta.txt",
+              "beta.txt",
+              true,
+              false
+            ]
+          ]
+        },
+        {
+          "rect": {
+            "h": 535,
+            "w": 393,
+            "x": 746,
+            "y": 36
+          },
+          "tabs": [
+            [
+              "gamma.txt",
+              "gamma.txt",
+              false,
+              false
+            ],
+            [
+              "terminal",
+              "moved-twice \u65e5\u672c\u8a9e",
+              true,
+              false
+            ],
+            [
+              "settings.json",
+              "settings.json",
+              false,
+              false
+            ]
+          ]
+        }
+      ],
+      "panel": [
+        ""
+      ],
+      "panelRects": [
+        {
+          "h": 292,
+          "w": 788,
+          "x": 352,
+          "y": 576
+        }
+      ],
+      "panelVisible": true,
+      "panes": [
+        {
+          "h": 503,
+          "w": 393,
+          "x": 746,
+          "y": 68
+        },
+        {
+          "h": 258,
+          "w": 666,
+          "x": 353,
+          "y": 609
+        }
+      ]
+    },
+    "time": "2026-12-08T14:00:57.705527+00:00"
+  },
+  {
+    "elapsed": 15.068376662908122,
+    "matchesBaseline": false,
+    "rawPanel": [
+      "Terminal 6 "
+    ],
+    "stage": "diagnostic-reopen-sample",
+    "state": {
+      "editorTerminals": [
+        "moved-twice \u65e5\u672c\u8a9e"
+      ],
+      "groups": [
+        {
+          "rect": {
+            "h": 535,
+            "w": 393,
+            "x": 353,
+            "y": 36
+          },
+          "tabs": [
+            [
+              "alpha.txt",
+              "alpha.txt",
+              false,
+              false
+            ],
+            [
+              "beta.txt",
+              "beta.txt",
+              true,
+              false
+            ]
+          ]
+        },
+        {
+          "rect": {
+            "h": 535,
+            "w": 393,
+            "x": 746,
+            "y": 36
+          },
+          "tabs": [
+            [
+              "gamma.txt",
+              "gamma.txt",
+              false,
+              false
+            ],
+            [
+              "terminal",
+              "moved-twice \u65e5\u672c\u8a9e",
+              true,
+              false
+            ],
+            [
+              "settings.json",
+              "settings.json",
+              false,
+              false
+            ]
+          ]
+        }
+      ],
+      "panel": [
+        ""
+      ],
+      "panelRects": [
+        {
+          "h": 292,
+          "w": 788,
+          "x": 352,
+          "y": 576
+        }
+      ],
+      "panelVisible": true,
+      "panes": [
+        {
+          "h": 503,
+          "w": 393,
+          "x": 746,
+          "y": 68
+        },
+        {
+          "h": 258,
+          "w": 666,
+          "x": 353,
+          "y": 609
+        }
+      ]
+    },
+    "time": "2026-12-08T14:01:04.713653+00:00"
+  },
+  {
+    "elapsed": 30.07712123193778,
+    "matchesBaseline": false,
+    "rawPanel": [
+      "Terminal 6 "
+    ],
+    "stage": "diagnostic-reopen-sample",
+    "state": {
+      "editorTerminals": [
+        "moved-twice \u65e5\u672c\u8a9e"
+      ],
+      "groups": [
+        {
+          "rect": {
+            "h": 535,
+            "w": 393,
+            "x": 353,
+            "y": 36
+          },
+          "tabs": [
+            [
+              "alpha.txt",
+              "alpha.txt",
+              false,
+              false
+            ],
+            [
+              "beta.txt",
+              "beta.txt",
+              true,
+              false
+            ]
+          ]
+        },
+        {
+          "rect": {
+            "h": 535,
+            "w": 393,
+            "x": 746,
+            "y": 36
+          },
+          "tabs": [
+            [
+              "gamma.txt",
+              "gamma.txt",
+              false,
+              false
+            ],
+            [
+              "terminal",
+              "moved-twice \u65e5\u672c\u8a9e",
+              true,
+              false
+            ],
+            [
+              "settings.json",
+              "settings.json",
+              false,
+              false
+            ]
+          ]
+        }
+      ],
+      "panel": [
+        ""
+      ],
+      "panelRects": [
+        {
+          "h": 292,
+          "w": 788,
+          "x": 352,
+          "y": 576
+        }
+      ],
+      "panelVisible": true,
+      "panes": [
+        {
+          "h": 503,
+          "w": 393,
+          "x": 746,
+          "y": 68
+        },
+        {
+          "h": 258,
+          "w": 666,
+          "x": 353,
+          "y": 609
+        }
+      ]
+    },
+    "time": "2026-12-08T14:01:19.715982+00:00"
+  },
+  {
+    "panel": [
+      "Terminal 6 "
+    ],
+    "proof": "2932908 /usr/bin/bash",
+    "stage": "diagnostic-shell-input",
+    "time": "2026-12-08T14:01:21.142274+00:00"
+  }
+]
