@@ -591,9 +591,13 @@ export class TerminalInstance extends Disposable implements ITerminalInstance {
 			await this._createProcess();
 
 			// Re-establish the title after reconnect
-			if (this.shellLaunchConfig.attachPersistentProcess) {
-				this._cwd = this.shellLaunchConfig.attachPersistentProcess.cwd;
-				this._setTitle(this.shellLaunchConfig.attachPersistentProcess.title, this.shellLaunchConfig.attachPersistentProcess.titleSource);
+			const attachedProcess = this.shellLaunchConfig.attachPersistentProcess;
+			if (attachedProcess) {
+				this._cwd = attachedProcess.cwd;
+				// A revived process may not have reported its title yet.
+				if (attachedProcess.titleSource !== TitleEventSource.Process || attachedProcess.title) {
+					this._setTitle(attachedProcess.title, attachedProcess.titleSource);
+				}
 				this.setShellType(this.shellType);
 			}
 
