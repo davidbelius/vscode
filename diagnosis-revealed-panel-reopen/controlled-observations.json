@@ -1,0 +1,177 @@
+[
+  {
+    "holdReopen": 1,
+    "sourceCommit": "9ac14952213b3152c94ee1199a997b4b73c24a8e",
+    "finishedAt": "2026-12-08T22:06:30.353424+00:00",
+    "outcomes": [
+      {
+        "iteration": 1,
+        "outcome": "blank-title",
+        "before": [
+          "bash"
+        ],
+        "after": [
+          ""
+        ]
+      }
+    ],
+    "savedTitle": "",
+    "executable": "/usr/bin/bash",
+    "heldRows": [
+      "Terminal 6 "
+    ],
+    "instanceId": 6,
+    "persistentId": 10,
+    "recoveredTitle": "bash",
+    "holdObservedAt": "2026-12-08T22:06:27.213761+00:00",
+    "recoveredAt": "2026-12-08T22:06:27.387269+00:00",
+    "samePrimary": true,
+    "cleanupSettled": true,
+    "resultSHA256": "c00eb2924643cf770dff0283f47991dc99c285120a5ab6dedbc68c0adbd41877",
+    "eventsSHA256": "65b4fe0a8e60865efa6807a7de81024f3a7af17cb89568d89caea7821a923641"
+  },
+  {
+    "holdReopen": 2,
+    "sourceCommit": "9ac14952213b3152c94ee1199a997b4b73c24a8e",
+    "finishedAt": "2026-12-08T22:08:42.113083+00:00",
+    "outcomes": [
+      {
+        "iteration": 1,
+        "outcome": "pass",
+        "before": [
+          "bash"
+        ],
+        "after": [
+          "bash"
+        ]
+      },
+      {
+        "iteration": 2,
+        "outcome": "blank-title",
+        "before": [
+          "bash"
+        ],
+        "after": [
+          ""
+        ]
+      }
+    ],
+    "savedTitle": "",
+    "executable": "/usr/bin/bash",
+    "heldRows": [
+      "Terminal 6 "
+    ],
+    "instanceId": 6,
+    "persistentId": 16,
+    "recoveredTitle": "bash",
+    "holdObservedAt": "2026-12-08T22:08:39.712272+00:00",
+    "recoveredAt": "2026-12-08T22:08:39.890233+00:00",
+    "samePrimary": true,
+    "cleanupSettled": true,
+    "resultSHA256": "b568c39bcce4c7bef7189b74439837e5888960a6164ad9c27bff98e7e998bf56",
+    "eventsSHA256": "f6e7e093a1550ebee9b12c007eda694a4c2e2f1318788c465b9113d882665b4b"
+  },
+  {
+    "holdReopen": 1,
+    "sourceCommit": "9ac14952213b3152c94ee1199a997b4b73c24a8e",
+    "finishedAt": "2026-12-08T22:09:29.190423+00:00",
+    "outcomes": [
+      {
+        "iteration": 1,
+        "outcome": "blank-title",
+        "before": [
+          "bash"
+        ],
+        "after": [
+          ""
+        ]
+      }
+    ],
+    "savedTitle": "",
+    "executable": "/usr/bin/bash",
+    "heldRows": [
+      "Terminal 6 "
+    ],
+    "instanceId": 6,
+    "persistentId": 10,
+    "recoveredTitle": "bash",
+    "holdObservedAt": "2026-12-08T22:09:26.441692+00:00",
+    "recoveredAt": "2026-12-08T22:09:27.027324+00:00",
+    "samePrimary": true,
+    "cleanupSettled": true,
+    "resultSHA256": "697f69002f23d9420fd1f43f41671592582ce25e3a6d968b0cb9b21f164ae426",
+    "eventsSHA256": "ef43d4efb903bf57c01912f49a1509f9a5de6970a14c93109ee2c0070a8a0afe"
+  },
+  {
+    "holdReopen": 2,
+    "sourceCommit": "9ac14952213b3152c94ee1199a997b4b73c24a8e",
+    "finishedAt": "2026-12-08T22:10:27.582996+00:00",
+    "outcomes": [
+      {
+        "iteration": 1,
+        "outcome": "pass",
+        "before": [
+          "bash"
+        ],
+        "after": [
+          "bash"
+        ]
+      },
+      {
+        "iteration": 2,
+        "outcome": "blank-title",
+        "before": [
+          "bash"
+        ],
+        "after": [
+          ""
+        ]
+      }
+    ],
+    "savedTitle": "",
+    "executable": "/usr/bin/bash",
+    "heldRows": [
+      "Terminal 6 "
+    ],
+    "instanceId": 6,
+    "persistentId": 16,
+    "recoveredTitle": "bash",
+    "holdObservedAt": "2026-12-08T22:10:25.198229+00:00",
+    "recoveredAt": "2026-12-08T22:10:25.390084+00:00",
+    "samePrimary": true,
+    "cleanupSettled": true,
+    "resultSHA256": "13fd28a3303d1e9de718efdddf02d5c4603c282577ac9eefc3e28c9272e7f34c",
+    "eventsSHA256": "2eaab62e6b9dbbdc044f226b9b04d5fc5d7fef05d5705d13fb53b1ef9e1faf93"
+  },
+  {
+    "holdReopen": 1,
+    "sourceCommit": "9ac14952213b3152c94ee1199a997b4b73c24a8e",
+    "finishedAt": "2026-12-08T22:11:15.149104+00:00",
+    "outcomes": [
+      {
+        "iteration": 1,
+        "outcome": "blank-title",
+        "before": [
+          "bash"
+        ],
+        "after": [
+          ""
+        ]
+      }
+    ],
+    "savedTitle": "",
+    "executable": "/usr/bin/bash",
+    "heldRows": [
+      "Terminal 6 "
+    ],
+    "instanceId": 6,
+    "persistentId": 10,
+    "recoveredTitle": "bash",
+    "holdObservedAt": "2026-12-08T22:11:12.727463+00:00",
+    "recoveredAt": "2026-12-08T22:11:12.911693+00:00",
+    "samePrimary": true,
+    "cleanupSettled": true,
+    "resultSHA256": "a576fb0ce6ab97a934053710b56799d5faadf14812b83882a57377fce1122971",
+    "eventsSHA256": "10579f9883a4b7948d1b2f19cc4c4f6edb080736149173b7f3b732be8df23134"
+  }
+]
