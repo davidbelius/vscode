@@ -2482,6 +2482,10 @@ export class TerminalInstance extends Disposable implements ITerminalInstance {
 	}
 
 	private _setTitle(title: string | undefined, eventSource: TitleEventSource): void {
+		// A reconnect can report an empty process title before the PTY has one.
+		if (eventSource === TitleEventSource.Process && !title && this._shellLaunchConfig?.attachPersistentProcess) {
+			return;
+		}
 		if ((this._shellLaunchConfig?.type === 'Task' || this._titleSource === TitleEventSource.Api) && eventSource === TitleEventSource.Process) {
 			return;
 		}

@@ -17,3 +17,18 @@ The upstream reason that the attached title was empty is still unverified. Trace
 ## Dependency
 
 The `startup-layout-overwrite` Linux Remote SSH Stable combined validation depends on resolving this issue. Its existing startup fix (`2f360addf25`, defer terminal layout saves until connection completes) addresses a separate failure. Retest the original startup suite once this title bug is fixed.
+
+## Shared process-title experiment
+
+Both saved reconnect metadata and live PTY title properties go through
+`TerminalInstance._setTitle`. The experimental guard treats empty process
+titles as unavailable when the instance is configured to attach to a
+persistent process. Nonempty updates still apply, and API and sequence title
+sources retain their existing behavior.
+
+Two Chromium regressions isolate the saved and live inputs. Both failed with
+a blank title on the original diagnosis source and passed with the shared
+guard. Both also verify that a later nonempty process title is applied. The
+full TerminalInstance Chromium suite passed. The live input was injected
+through the terminal child-process property event. A live Remote SSH
+reproduction of that event during the intermittent failure remains open.
