@@ -486,6 +486,41 @@ suite('Workbench - TerminalInstance', () => {
 			});
 		}
 
+		test('reconnected panel retains its Bash title when the PTY reports an empty process title', async () => {
+			const sandbox = createSandbox();
+			store.add(toDisposable(() => sandbox.restore()));
+			const terminalInstanceService = store.add(new TestTerminalInstanceService());
+			const backend = await terminalInstanceService.getBackend();
+			const child = store.add(new TestTerminalChildProcess(true));
+			const ready = store.add(new Emitter<IProcessReadyEvent>());
+			const propertyChanged = store.add(new Emitter<IProcessProperty>());
+			child.onProcessReady = ready.event;
+			child.onDidChangeProperty = propertyChanged.event;
+			sandbox.stub(child, 'start').callsFake(async () => {
+				propertyChanged.fire({ type: ProcessPropertyType.InitialCwd, value: '/test' });
+				ready.fire({ pid: 1234, cwd: '/test', windowsPty: undefined });
+				return undefined;
+			});
+			sandbox.stub(terminalInstanceService, 'getBackend').resolves({
+				...backend,
+				attachToProcess: async () => child
+			});
+			const instance = await createTerminalInstance(terminalInstanceService, undefined, {
+				executable: '/usr/bin/bash',
+				attachPersistentProcess: {
+					id: 42, pid: 5678, title: '', titleSource: TitleEventSource.Process,
+					cwd: '/test', shellIntegrationNonce: ''
+				}
+			});
+			instance.target = TerminalLocation.Panel;
+			await instance.processReady;
+			await timeout(0);
+			strictEqual(instance.title, 'bash');
+
+			propertyChanged.fire({ type: ProcessPropertyType.Title, value: '' });
+			strictEqual(instance.title, 'bash');
+		});
+
 		for (const { titleSource, title, reattach, expectedTitle, action, pending } of [
 			{ titleSource: TitleEventSource.Api, title: 'build-server', reattach: true, expectedTitle: 'build-server', action: undefined, pending: false },
 			{ titleSource: TitleEventSource.Api, title: 'build-server', reattach: false, expectedTitle: 'build-server', action: undefined, pending: false },
