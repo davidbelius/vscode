@@ -1,0 +1,437 @@
+[
+  {
+    "run": "held-r2",
+    "mode": "hold-both",
+    "sourceCommit": "9ac14952213b3152c94ee1199a997b4b73c24a8e",
+    "finishedAt": "2026-12-08T21:59:37.353125+00:00",
+    "oldLayoutIds": [
+      5,
+      6
+    ],
+    "before": [
+      "bash"
+    ],
+    "after": [
+      "panel-A, split 1 of 2",
+      "panel-B, split 2 of 2"
+    ],
+    "events": [
+      {
+        "layoutIds": [
+          5,
+          6
+        ],
+        "mode": "hold-both",
+        "type": "armed"
+      },
+      {
+        "id": 5,
+        "type": "held-shutdown"
+      },
+      {
+        "layoutIds": [
+          6
+        ],
+        "type": "held-layout"
+      },
+      {
+        "id": 6,
+        "type": "held-shutdown"
+      },
+      {
+        "layoutIds": [],
+        "type": "held-layout"
+      },
+      {
+        "layoutIds": [
+          7
+        ],
+        "type": "held-layout"
+      }
+    ],
+    "restore": [
+      {
+        "layoutIds": [
+          5,
+          6
+        ],
+        "processes": [
+          {
+            "id": 5,
+            "title": "panel-A"
+          },
+          {
+            "id": 6,
+            "title": "panel-B"
+          },
+          {
+            "id": 7,
+            "title": "bash"
+          }
+        ]
+      }
+    ],
+    "comparisonPassed": false,
+    "resultSHA256": "b3de56a9731b037dee7bb71880d601ae4097310d3c365744d650fdb7442b151e",
+    "clientAndServerRemoved": true
+  },
+  {
+    "run": "control-1",
+    "mode": "control",
+    "sourceCommit": "9ac14952213b3152c94ee1199a997b4b73c24a8e",
+    "finishedAt": "2026-12-08T22:00:42.671309+00:00",
+    "oldLayoutIds": [
+      5,
+      6
+    ],
+    "before": [
+      "bash"
+    ],
+    "after": [
+      ""
+    ],
+    "events": [
+      {
+        "layoutIds": [
+          5,
+          6
+        ],
+        "mode": "control",
+        "type": "armed"
+      }
+    ],
+    "restore": [
+      {
+        "layoutIds": [
+          7
+        ],
+        "processes": [
+          {
+            "id": 7,
+            "title": "bash"
+          }
+        ]
+      }
+    ],
+    "comparisonPassed": false,
+    "resultSHA256": "0286228d4581948a75573811906fbb103d9616c1e5af1c97f85b651d43d41692",
+    "clientAndServerRemoved": true
+  },
+  {
+    "run": "held-2",
+    "mode": "hold-both",
+    "sourceCommit": "9ac14952213b3152c94ee1199a997b4b73c24a8e",
+    "finishedAt": "2026-12-08T22:02:18.754021+00:00",
+    "oldLayoutIds": [
+      5,
+      6
+    ],
+    "before": [
+      "bash"
+    ],
+    "after": [
+      "panel-A, split 1 of 2",
+      "panel-B, split 2 of 2"
+    ],
+    "events": [
+      {
+        "layoutIds": [
+          5,
+          6
+        ],
+        "mode": "hold-both",
+        "type": "armed"
+      },
+      {
+        "id": 5,
+        "type": "held-shutdown"
+      },
+      {
+        "layoutIds": [
+          6
+        ],
+        "type": "held-layout"
+      },
+      {
+        "layoutIds": [
+          6
+        ],
+        "type": "held-layout"
+      },
+      {
+        "id": 6,
+        "type": "held-shutdown"
+      },
+      {
+        "layoutIds": [],
+        "type": "held-layout"
+      },
+      {
+        "layoutIds": [
+          7
+        ],
+        "type": "held-layout"
+      }
+    ],
+    "restore": [
+      {
+        "layoutIds": [
+          5,
+          6
+        ],
+        "processes": [
+          {
+            "id": 5,
+            "title": "panel-A"
+          },
+          {
+            "id": 6,
+            "title": "panel-B"
+          },
+          {
+            "id": 7,
+            "title": "bash"
+          }
+        ]
+      }
+    ],
+    "comparisonPassed": false,
+    "resultSHA256": "acdd0be079d5adc65f24c00eb86004620dd0fc9868f00c1342fab68091f99d97",
+    "clientAndServerRemoved": true
+  },
+  {
+    "run": "hold-shutdown-1",
+    "mode": "hold-shutdown",
+    "sourceCommit": "9ac14952213b3152c94ee1199a997b4b73c24a8e",
+    "finishedAt": "2026-12-08T22:03:55.359526+00:00",
+    "oldLayoutIds": [
+      5,
+      6
+    ],
+    "before": [
+      "bash"
+    ],
+    "after": [
+      ""
+    ],
+    "events": [
+      {
+        "layoutIds": [
+          5,
+          6
+        ],
+        "mode": "hold-shutdown",
+        "type": "armed"
+      },
+      {
+        "id": 5,
+        "type": "held-shutdown"
+      },
+      {
+        "id": 6,
+        "type": "held-shutdown"
+      }
+    ],
+    "restore": [
+      {
+        "layoutIds": [
+          7
+        ],
+        "processes": [
+          {
+            "id": 5,
+            "title": "panel-A"
+          },
+          {
+            "id": 6,
+            "title": "panel-B"
+          },
+          {
+            "id": 7,
+            "title": "bash"
+          }
+        ]
+      }
+    ],
+    "comparisonPassed": false,
+    "resultSHA256": "866d438d2b7c48e0558bf248d797e381c149d5f5631a16ef265c32b3c34d3ed8",
+    "clientAndServerRemoved": true
+  },
+  {
+    "run": "held-3",
+    "mode": "hold-both",
+    "sourceCommit": "9ac14952213b3152c94ee1199a997b4b73c24a8e",
+    "finishedAt": "2026-12-08T22:05:44.937573+00:00",
+    "oldLayoutIds": [
+      5,
+      6
+    ],
+    "before": [
+      "bash"
+    ],
+    "after": [
+      "panel-A, split 1 of 2",
+      "panel-B, split 2 of 2"
+    ],
+    "events": [
+      {
+        "layoutIds": [
+          5,
+          6
+        ],
+        "mode": "hold-both",
+        "type": "armed"
+      },
+      {
+        "id": 5,
+        "type": "held-shutdown"
+      },
+      {
+        "layoutIds": [
+          6
+        ],
+        "type": "held-layout"
+      },
+      {
+        "id": 6,
+        "type": "held-shutdown"
+      },
+      {
+        "layoutIds": [],
+        "type": "held-layout"
+      },
+      {
+        "layoutIds": [
+          7
+        ],
+        "type": "held-layout"
+      }
+    ],
+    "restore": [
+      {
+        "layoutIds": [
+          5,
+          6
+        ],
+        "processes": [
+          {
+            "id": 5,
+            "title": "panel-A"
+          },
+          {
+            "id": 6,
+            "title": "panel-B"
+          },
+          {
+            "id": 7,
+            "title": "bash"
+          }
+        ]
+      }
+    ],
+    "comparisonPassed": false,
+    "resultSHA256": "38ff4124d559467516d6e1a988cc575d077a54506fd2a72b4bb88cce78a56db6",
+    "clientAndServerRemoved": true
+  },
+  {
+    "run": "control-2",
+    "mode": "control",
+    "sourceCommit": "9ac14952213b3152c94ee1199a997b4b73c24a8e",
+    "finishedAt": "2026-12-08T22:06:24.238928+00:00",
+    "oldLayoutIds": [
+      5,
+      6
+    ],
+    "before": [
+      "bash"
+    ],
+    "after": [
+      "bash"
+    ],
+    "events": [
+      {
+        "layoutIds": [
+          5,
+          6
+        ],
+        "mode": "control",
+        "type": "armed"
+      }
+    ],
+    "restore": [
+      {
+        "layoutIds": [
+          7
+        ],
+        "processes": [
+          {
+            "id": 7,
+            "title": "bash"
+          }
+        ]
+      }
+    ],
+    "comparisonPassed": true,
+    "resultSHA256": "a8359d88d6e2c45a4ae84c991800da88c59a145028495486d38478cdf424662a",
+    "clientAndServerRemoved": true
+  },
+  {
+    "run": "hold-layout-1",
+    "mode": "hold-layout",
+    "sourceCommit": "9ac14952213b3152c94ee1199a997b4b73c24a8e",
+    "finishedAt": "2026-12-08T22:07:27.665413+00:00",
+    "oldLayoutIds": [
+      5,
+      6
+    ],
+    "before": [
+      "bash"
+    ],
+    "after": [
+      ""
+    ],
+    "events": [
+      {
+        "layoutIds": [
+          5,
+          6
+        ],
+        "mode": "hold-layout",
+        "type": "armed"
+      },
+      {
+        "layoutIds": [
+          6
+        ],
+        "type": "held-layout"
+      },
+      {
+        "layoutIds": [],
+        "type": "held-layout"
+      },
+      {
+        "layoutIds": [
+          7
+        ],
+        "type": "held-layout"
+      }
+    ],
+    "restore": [
+      {
+        "layoutIds": [
+          5,
+          6
+        ],
+        "processes": [
+          {
+            "id": 7,
+            "title": "bash"
+          }
+        ]
+      }
+    ],
+    "comparisonPassed": false,
+    "resultSHA256": "e16d876ab1cd59bf4072ef697ca8c76603ad6a7035b39eac24fc790b5529eacc",
+    "clientAndServerRemoved": true
+  }
+]
