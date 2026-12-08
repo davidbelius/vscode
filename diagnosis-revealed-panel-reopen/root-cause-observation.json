@@ -1,0 +1,100 @@
+{
+  "sourceCommit": "9ac14952213b3152c94ee1199a997b4b73c24a8e",
+  "environment": "Linux Remote SSH",
+  "finishedAt": "2026-12-08T22:22:26.759326+00:00",
+  "eventClock": "performance.now milliseconds in one reopened renderer",
+  "instrumented": "Passive workbench probe, no startup hold or title changes",
+  "sameLayoutExceptTitle": true,
+  "cleanupSettled": true,
+  "priorPanelSnapshots": [
+    {
+      "time": 3797.5,
+      "rows": []
+    },
+    {
+      "time": 4225.5,
+      "rows": []
+    },
+    {
+      "time": 4661.299999952316,
+      "rows": []
+    },
+    {
+      "time": 5475.299999952316,
+      "rows": []
+    },
+    {
+      "time": 6019.5,
+      "rows": []
+    },
+    {
+      "time": 6465.399999976158,
+      "rows": []
+    },
+    {
+      "time": 6902.899999976158,
+      "rows": []
+    }
+  ],
+  "firstAccessibleLabel": {
+    "attached": 51,
+    "event": "get-aria-label",
+    "id": 5,
+    "process": "",
+    "saved": "",
+    "time": 7177.799999952316,
+    "title": ""
+  },
+  "failingPanelSnapshot": {
+    "time": 7356.799999952316,
+    "rows": [
+      "Terminal 5 "
+    ]
+  },
+  "processReady": {
+    "attached": 51,
+    "event": "process-ready",
+    "executable": "/usr/bin/bash",
+    "id": 5,
+    "pid": 3790709,
+    "process": "",
+    "saved": "",
+    "source": 1,
+    "time": 7480.399999976158,
+    "title": ""
+  },
+  "titleInitialized": {
+    "attached": 51,
+    "event": "label-change",
+    "executable": "/usr/bin/bash",
+    "id": 5,
+    "incoming": "bash",
+    "process": "bash",
+    "saved": "",
+    "source": 1,
+    "time": 7481.899999976158,
+    "title": "bash"
+  },
+  "emptySavedTitleReapplied": {
+    "attached": 51,
+    "event": "set-title",
+    "executable": "/usr/bin/bash",
+    "id": 5,
+    "incoming": "",
+    "incomingSource": 1,
+    "process": "bash",
+    "saved": "",
+    "source": 1,
+    "time": 7485.599999904633,
+    "title": "bash"
+  },
+  "recoveredPanelSnapshot": {
+    "time": 7497.599999904633,
+    "rows": [
+      "Terminal 5 bash"
+    ]
+  },
+  "elapsedToRecoveryMs": 140.8,
+  "resultSHA256": "8baa1b44a415f8016a54a831cf8d2627b849e6988312c6bea8dad73a8f66bfdd",
+  "eventsSHA256": "2d0832bc5d1d6d3ffc11a1661d1d5f61bf89e644b90f1dd233b5e1b2d1f64080"
+}

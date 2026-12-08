@@ -87,3 +87,30 @@ repeatable way to trigger the symptom. A passive trace of a spontaneous
 failure also found genuinely empty saved metadata and eventual Bash
 title initialization. The exact timing responsible for every spontaneous
 failure remains unconfirmed.
+
+### Root cause observed in an unpaused reopen
+
+A fresh Linux Remote SSH run on `9ac14952213` reproduced the original
+one-row blank title with passive tracing only. The trace sampled DOM rows and
+title events together in the same renderer, using the same monotonic clock.
+
+- The restored persistent process supplied empty title metadata. VS Code
+  created the panel row before the remote Bash process was ready, so the row
+  had an empty title.
+- The startup harness's readiness check accepted an empty terminal list.
+  The follow-up wait accepted the first visible terminal row as soon as the
+  panel contained one row, without checking its title readiness again. This
+  was the snapshot used for the failed comparison.
+- Bash then reported ready and the normal client initialization assigned
+  `bash`. The same terminal instance rendered `bash` in the next sample,
+  140.8 ms after the test read the blank row, without focus or input.
+- VS Code subsequently received the empty saved title at the post-create
+  application point while its title already read `bash`. The generalized
+  guard preserved `bash`.
+
+The title can therefore be blank during real restoration even though the
+eventual title is correct. The observed startup test failure comes from
+sampling before title initialization. The diagnosis covers the blank-title
+signature. The old named split reappearing has a separate investigation.
+
+See `root-cause-observation.json` for the event order and evidence digests.
