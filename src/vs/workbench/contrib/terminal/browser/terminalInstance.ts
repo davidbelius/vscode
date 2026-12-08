@@ -2185,8 +2185,11 @@ export class TerminalInstance extends Disposable implements ITerminalInstance {
 		}
 	}
 
-	private _updateTitleProperties(title: string | undefined, eventSource: TitleEventSource): string {
+	private _updateTitleProperties(title: string | undefined, eventSource: TitleEventSource): string | undefined {
 		if (title === undefined) {
+			if (eventSource === TitleEventSource.Process) {
+				return undefined;
+			}
 			if (eventSource === TitleEventSource.Api) {
 				this._staticTitle = undefined;
 				this._titleSource = TitleEventSource.Process;
@@ -2206,6 +2209,9 @@ export class TerminalInstance extends Disposable implements ITerminalInstance {
 					} else if (firstSpaceIndex > -1) {
 						title = title.substring(0, firstSpaceIndex);
 					}
+				}
+				if (!title.trim()) {
+					return undefined;
 				}
 				this._processName = title;
 				break;
@@ -2482,16 +2488,15 @@ export class TerminalInstance extends Disposable implements ITerminalInstance {
 	}
 
 	private _setTitle(title: string | undefined, eventSource: TitleEventSource): void {
-		// A reconnect can report an empty process title before the PTY has one.
-		if (eventSource === TitleEventSource.Process && !title && this._shellLaunchConfig?.attachPersistentProcess) {
-			return;
-		}
 		if ((this._shellLaunchConfig?.type === 'Task' || this._titleSource === TitleEventSource.Api) && eventSource === TitleEventSource.Process) {
 			return;
 		}
 
 		const reset = !title;
 		title = this._updateTitleProperties(title, eventSource);
+		if (title === undefined) {
+			return;
+		}
 		const titleChanged = title !== this._title;
 		this._title = title;
 		this._labelComputer?.refreshLabel(this, reset);

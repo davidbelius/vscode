@@ -32,3 +32,9 @@ guard. Both also verify that a later nonempty process title is applied. The
 full TerminalInstance Chromium suite passed. The live input was injected
 through the terminal child-process property event. A live Remote SSH
 reproduction of that event during the intermittent failure remains open.
+
+A second experiment removed the attachment-specific guard. Process title
+updates now have to yield a usable name after platform-specific parsing
+before changing the stored name or refreshing the displayed label. Both
+original Chromium regressions passed unchanged, including their subsequent
+nonempty update assertions. All 130 tests in the browser suite passed.
