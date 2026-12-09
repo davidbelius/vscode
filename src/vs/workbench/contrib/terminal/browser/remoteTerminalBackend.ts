@@ -156,8 +156,15 @@ export class RemoteTerminalBackend extends BaseTerminalBackend implements ITermi
 				return;
 			}
 		}
-		const ids = Array.from(this._ptys.keys());
-		const serialized = await this._remoteTerminalChannel.serializeTerminalState(ids);
+		// A restored panel PTY may already be in the layout while its attach reply
+		// is still pending. Serialize it directly on the host alongside attached PTYs.
+		const ids = new Set(this._ptys.keys());
+		for (const tab of layout?.tabs ?? []) {
+			for (const { terminal } of tab.terminals) {
+				ids.add(terminal);
+			}
+		}
+		const serialized = await this._remoteTerminalChannel.serializeTerminalState([...ids]);
 		if (token.isCancellationRequested) {
 			return;
 		}

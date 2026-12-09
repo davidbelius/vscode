@@ -782,7 +782,14 @@ export class TerminalService extends Disposable implements ITerminalService {
 	}
 
 	private _getTerminalLayoutInfo(): ITerminalsLayoutInfoById {
-		const tabs = this._terminalGroupService.groups.map(g => g.getLayoutInfo(g === this._terminalGroupService.activeGroup));
+		const tabs = this._terminalGroupService.groups.map(g => g.getLayoutInfo(g === this._terminalGroupService.activeGroup, instance => {
+			if (instance.persistentProcessId !== undefined) {
+				return instance.shouldPersist ? instance.persistentProcessId : undefined;
+			}
+			// The remote host already owns this PTY. Its ID is usable for persistence
+			// before the client finishes attaching, as long as this pane still exists.
+			return this._environmentService.remoteAuthority ? instance.shellLaunchConfig.attachPersistentProcess?.id : undefined;
+		}));
 		return { tabs, background: this._backgroundedTerminalInstances.map(bg => bg.instance).filter(i => i.shellLaunchConfig.forcePersist).map(i => i.persistentProcessId).filter((e): e is number => e !== undefined) };
 	}
 

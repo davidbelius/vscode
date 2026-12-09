@@ -338,10 +338,10 @@ export class TerminalGroup extends Disposable implements ITerminalGroup {
 		return this._terminalInstances[this._activeInstanceIndex];
 	}
 
-	getLayoutInfo(isActive: boolean): ITerminalTabLayoutInfoById {
+	getLayoutInfo(isActive: boolean, getPersistentId = (instance: ITerminalInstance) => instance.shouldPersist ? instance.persistentProcessId : undefined): ITerminalTabLayoutInfoById {
 		const instances = this.terminalInstances
-			.map((instance, index) => ({ instance, index }))
-			.filter(({ instance }) => isNumber(instance.persistentProcessId) && instance.shouldPersist);
+			.map((instance, index) => ({ instance, index, terminal: getPersistentId(instance) }))
+			.filter(({ terminal }) => isNumber(terminal));
 		// A hidden restored group may have pending proportions but no measured pane sizes yet.
 		// Keep the original indexes when excluding nonpersistent terminals. If the group
 		// membership changed, use measured sizes for every pane instead of mixing units.
@@ -350,11 +350,11 @@ export class TerminalGroup extends Disposable implements ITerminalGroup {
 		const totalSize = sizes.reduce((total, size) => total + size, 0);
 		return {
 			isActive: isActive,
-			activePersistentProcessId: this.activeInstance ? this.activeInstance.persistentProcessId : undefined,
-			terminals: instances.map(({ instance }, index) => {
+			activePersistentProcessId: this.activeInstance ? getPersistentId(this.activeInstance) : undefined,
+			terminals: instances.map(({ terminal }, index) => {
 				return {
 					relativeSize: totalSize > 0 ? sizes[index] / totalSize : 0,
-					terminal: instance.persistentProcessId || 0
+					terminal: terminal!
 				};
 			})
 		};
