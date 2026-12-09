@@ -360,6 +360,61 @@ suite('Workbench - TerminalService', () => {
 				await Promise.all(attachments);
 			}));
 		}
+		for (const replyTime of [50, 5800]) {
+			test(`reopens the saved editor terminal when the remote snapshot takes ${replyTime}ms`, () => runWithFakedTimers({}, async () => {
+				await configurationService.setUserConfiguration(TERMINAL_CONFIG_SECTION, {
+					enablePersistentSessions: true, persistentSessionReviveProcess: 'onExitAndWindowClose', confirmOnExit: 'never'
+				});
+				configurationService.onDidChangeConfigurationEmitter.fire({
+					affectsConfiguration: () => true, affectedKeys: ['terminal.integrated.persistentSessionReviveProcess']
+				} as unknown as IConfigurationChangeEvent);
+
+				// The editor descriptor survives close. Only its PTY is attached; both panel
+				// PTYs are still reattaching when the window asks for the remote snapshot.
+				const editorDescriptor = { id: 24, title: 'editor-final Ω' };
+				const tabs = [{ isActive: true, activePersistentProcessId: 22, terminals: [
+					{ terminal: 22, relativeSize: 0.5 }, { terminal: 23, relativeSize: 0.5 }
+				] }];
+				const storage = new Map<string, string>();
+				const backend = Object.assign(Object.create(RemoteTerminalBackend.prototype), {
+					_ptys: new Map([[editorDescriptor.id, { id: editorDescriptor.id }]]),
+					_storageService: { store: (key: string, value: string) => storage.set(key, value) },
+					_remoteTerminalChannel: {
+						setTerminalLayoutInfo: async () => {},
+						serializeTerminalState: async (ids: number[]) => {
+							await timeout(replyTime);
+							return JSON.stringify({ version: 1, state: ids.map(id => ({ id })) });
+						}
+					}
+				});
+				Reflect.set(terminalService, '_primaryBackend', backend);
+				Reflect.set(terminalService, '_terminalGroupService', { instances: [], groups: [{ getLayoutInfo: () => tabs[0] }] });
+				Reflect.set(terminalService, '_terminalEditorService', { instances: [editorDescriptor] });
+				const veto = await Reflect.get(terminalService, '_onBeforeShutdownAsync').call(terminalService, ShutdownReason.CLOSE);
+				strictEqual(veto, false);
+
+				// Only state durable when the window actually closes is visible on reopen.
+				const atClose = new Map(storage);
+				const revived = new Set<number>();
+				const reopened: RemoteTerminalBackend = Object.assign(Object.create(RemoteTerminalBackend.prototype), {
+					_storageService: { get: (key: string) => atClose.get(key), remove: (key: string) => atClose.delete(key) },
+					_getWorkspaceId: () => 'test-remote',
+					_remoteTerminalChannel: {
+						reviveTerminalProcesses: async (_workspace: string, state: { id: number }[]) => {
+							for (const process of state) {
+								revived.add(process.id);
+							}
+						},
+						setTerminalLayoutInfo: async () => {},
+						getTerminalLayoutInfo: async () => undefined
+					}
+				});
+				await reopened.getTerminalLayoutInfo();
+				await timeout(replyTime); // Settle any late reply from the closed window.
+				strictEqual(revived.has(editorDescriptor.id), true, 'saved editor-final Ω has no revived PTY on reopen');
+			}));
+		}
+
 	});
 
 	suite('persistent title and icon updates', () => {
