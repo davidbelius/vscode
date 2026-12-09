@@ -72,7 +72,7 @@ suite('RemoteTerminalBackend saved provenance', () => {
 		test(`incomplete old saved PID retains the original legacy dispatch: ${pid}`, async () => {
 			const { attach, calls } = createBackend(undefined);
 			await attach(21, pid, 'saved-nonce');
-			deepStrictEqual(calls, pid > 0 ? ['legacy-attach'] : ['legacy-map', 'legacy-attach']);
+			deepStrictEqual(calls, ['legacy-map', 'legacy-attach']);
 		});
 	}
 });

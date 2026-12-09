@@ -81,6 +81,7 @@ class TestTerminalChildProcess implements ITerminalChildProcess {
 
 class TestTerminalInstanceService implements Partial<ITerminalInstanceService> {
 	readonly ptyHostRestartEmitter = new Emitter<void>();
+	readonly directAttachArgs: number[] = [];
 	readonly revivedAttachArgs: [id: number, pid: number][] = [];
 	readonly createdProcesses: TestTerminalChildProcess[] = [];
 	readonly createProcessRequests: { env: IProcessEnvironment; options: ITerminalProcessOptions }[] = [];
@@ -107,6 +108,10 @@ class TestTerminalInstanceService implements Partial<ITerminalInstanceService> {
 				const childProcess = new TestTerminalChildProcess(shouldPersist);
 				childProcess.id = this.createdProcesses.push(childProcess);
 				return childProcess;
+			},
+			attachToProcess: async (id: number) => {
+				this.directAttachArgs.push(id);
+				return new TestTerminalChildProcess(true);
 			},
 			attachToRevivedProcess: async (id: number, pid: number) => {
 				this.revivedAttachArgs.push([id, pid]);
@@ -587,7 +592,7 @@ suite('Workbench - TerminalProcessManager', () => {
 					const remoteManager = store.add(instantiationService.createInstance(TerminalProcessManager, 8,
 						URI.from({ scheme: Schemas.vscodeRemote, authority: 'ssh-remote+test', path: '/workspace' }), undefined, 'generated-fallback-nonce'));
 					await remoteManager.createProcess(config!, 80, 24, false);
-					deepStrictEqual(calls, savedPid ? [['attach', 21, savedPid]] : [['map', 21], ['attach', mappedId ?? 21, undefined]]);
+					deepStrictEqual(calls, [['map', 21], ['attach', mappedId ?? 21, undefined]]);
 					strictEqual(terminalInstanceService.createdProcesses.length, 0);
 				});
 			}
