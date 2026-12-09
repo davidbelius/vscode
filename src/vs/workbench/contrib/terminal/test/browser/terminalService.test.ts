@@ -265,7 +265,7 @@ suite('Workbench - TerminalService', () => {
 			updateIcon(terminalService, instance, false);
 			await timeout(500);
 
-			strictEqual(backend.titleUpdateCount, 0);
+			deepStrictEqual(backend.titleUpdates, []);
 			strictEqual(backend.iconUpdateCount, 0);
 		}));
 
@@ -276,10 +276,23 @@ suite('Workbench - TerminalService', () => {
 			updateIcon(terminalService, instance, true);
 			await timeout(500);
 
-			strictEqual(backend.titleUpdateCount, 1);
+			deepStrictEqual(backend.titleUpdates, [{ id: 13, title: 'terminal title', source: TitleEventSource.Process }]);
 			strictEqual(backend.iconUpdateCount, 1);
-			strictEqual(backend.lastTitle, 'terminal title');
 			strictEqual(backend.lastIconUserInitiated, true);
+		}));
+
+		test('should deliver overlapping custom titles to both persistent terminals', () => runWithFakedTimers({}, async () => {
+			const first = createTerminalInstance({ persistentProcessId: 13, staticTitle: 'restore-first' });
+			const second = createTerminalInstance({ persistentProcessId: 14, staticTitle: 'restore-second' });
+
+			updateTitle(terminalService, second);
+			updateTitle(terminalService, first);
+			await timeout(500);
+
+			deepStrictEqual(backend.titleUpdates.sort((a, b) => a.id - b.id), [
+				{ id: 13, title: 'restore-first', source: TitleEventSource.Api },
+				{ id: 14, title: 'restore-second', source: TitleEventSource.Api },
+			]);
 		}));
 
 		test('should update pty host icon metadata for every terminal in the debounce window', () => runWithFakedTimers({}, async () => {
@@ -308,15 +321,13 @@ async function setConfirmOnKill(configurationService: TestConfigurationService, 
 }
 
 class TestPersistentTerminalBackend implements Partial<ITerminalBackend> {
-	titleUpdateCount = 0;
+	titleUpdates: { id: number; title: string; source: TitleEventSource }[] = [];
 	iconUpdateCount = 0;
-	lastTitle: string | undefined;
 	lastIconUserInitiated: boolean | undefined;
 	iconUpdates: { id: number; userInitiated: boolean; icon: TerminalIcon; color?: string }[] = [];
 
-	async updateTitle(_id: number, title: string, _titleSource: TitleEventSource): Promise<void> {
-		this.titleUpdateCount++;
-		this.lastTitle = title;
+	async updateTitle(id: number, title: string, source: TitleEventSource): Promise<void> {
+		this.titleUpdates.push({ id, title, source });
 	}
 
 	async updateIcon(id: number, userInitiated: boolean, icon: TerminalIcon, color?: string): Promise<void> {
@@ -326,12 +337,12 @@ class TestPersistentTerminalBackend implements Partial<ITerminalBackend> {
 	}
 }
 
-function createTerminalInstance(options?: { customPtyImplementation?: boolean; persistentProcessId?: number; icon?: TerminalIcon; color?: string }): ITerminalInstance {
+function createTerminalInstance(options?: { customPtyImplementation?: boolean; persistentProcessId?: number; staticTitle?: string; icon?: TerminalIcon; color?: string }): ITerminalInstance {
 	return {
 		persistentProcessId: options?.persistentProcessId ?? 13,
 		title: 'terminal title',
 		titleSource: TitleEventSource.Process,
-		staticTitle: undefined,
+		staticTitle: options?.staticTitle,
 		icon: options?.icon ?? { id: 'remote' },
 		color: options?.color,
 		isDisposed: false,
