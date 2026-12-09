@@ -19,6 +19,11 @@ import { TestConfigurationService } from '../../../../../platform/configuration/
 import { EnvironmentVariableMutatorType, type IEnvironmentVariableCollection } from '../../../../../platform/terminal/common/environmentVariable.js';
 import { ITerminalChildProcess, TitleEventSource, type IProcessReadyEvent, type ITerminalBackend, type ITerminalProcessOptions } from '../../../../../platform/terminal/common/terminal.js';
 import { ITerminalInstanceService, ITerminalService } from '../../browser/terminal.js';
+import { TerminalInputSerializer } from '../../browser/terminalEditorSerializer.js';
+import { TerminalEditorService } from '../../browser/terminalEditorService.js';
+import { TerminalEditorInput } from '../../browser/terminalEditorInput.js';
+import { RemoteTerminalBackend } from '../../browser/remoteTerminalBackend.js';
+import { ITerminalEditorService, ITerminalInstance } from '../../browser/terminal.js';
 import { TerminalProcessManager } from '../../browser/terminalProcessManager.js';
 import { RemotePty } from '../../browser/remotePty.js';
 import { RemoteTerminalChannelClient } from '../../common/remote/remoteTerminalChannel.js';
@@ -509,6 +514,92 @@ suite('Workbench - TerminalProcessManager', () => {
 				}, 1, 1, false);
 				strictEqual(p, undefined);
 				strictEqual(manager.shouldPersist, false);
+			});
+			setup(() => instantiationService.stub(IRemoteAgentService, {
+				getEnvironment: async () => upcastPartial<IRemoteAgentEnvironment>({ os: OperatingSystem.Linux, userHome: URI.file('/home/test') })
+			}));
+
+			test('revived remote editor resolves its saved process ID before attaching', async () => {
+				const remoteManager = store.add(instantiationService.createInstance(TerminalProcessManager, 4,
+					URI.from({ scheme: Schemas.vscodeRemote, authority: 'ssh-remote+test', path: '/workspace' }), undefined, undefined));
+				await remoteManager.createProcess({
+					attachPersistentProcess: { id: 21, pid: 72265, findRevivedId: true, title: 'zsh', titleSource: TitleEventSource.Process, cwd: '', shellIntegrationNonce: '' }
+				}, 80, 24, false);
+				deepStrictEqual({ revived: terminalInstanceService.revivedAttachArgs, direct: terminalInstanceService.directAttachArgs },
+					{ revived: [[21, 72265]], direct: [] });
+			});
+
+			test('modern refusal carries the raw saved nonce and returns before fresh-shell fallback', async () => {
+				const calls: unknown[] = [];
+				const backend = await terminalInstanceService.getBackend();
+				backend.attachToRevivedProcess = async (id, pid, nonce) => {
+					calls.push([id, pid, nonce]);
+					return { type: 'remoteRestoreRefused', message: 'Saved identity refused' };
+				};
+				terminalInstanceService.getBackend = async () => backend;
+				const remoteManager = store.add(instantiationService.createInstance(TerminalProcessManager, 7,
+					URI.from({ scheme: Schemas.vscodeRemote, authority: 'ssh-remote+test', path: '/workspace' }), undefined, 'different-manager-fallback'));
+				const attachPersistentProcess = { id: 21, pid: 72265, findRevivedId: true, title: 'zsh', titleSource: TitleEventSource.Process, cwd: '', shellIntegrationNonce: 'raw-saved-nonce' };
+				const config = { attachPersistentProcess };
+				deepStrictEqual(await remoteManager.createProcess(config, 80, 24, false), { type: 'remoteRestoreRefused', message: 'Saved identity refused' });
+				deepStrictEqual(calls, [[21, 72265, 'raw-saved-nonce']]);
+				strictEqual(config.attachPersistentProcess, attachPersistentProcess);
+				strictEqual(terminalInstanceService.createdProcesses.length, 0);
+			});
+
+			for (const { mappedId, savedPid, savedNonce } of [
+				{ mappedId: 42, savedPid: undefined, savedNonce: 'old-serializer-nonce' },
+				{ mappedId: undefined, savedPid: undefined, savedNonce: 'old-serializer-nonce' },
+				{ mappedId: undefined, savedPid: 72265, savedNonce: undefined },
+				{ mappedId: undefined, savedPid: 72265, savedNonce: '' }
+			]) {
+				test(`actual old serializer remains legacy through decode/revive/manager (pid ${savedPid}, nonce ${savedNonce}, map ${mappedId})`, async () => {
+					const calls: unknown[] = [];
+					let config: Parameters<TerminalProcessManager['createProcess']>[0] | undefined;
+					const editorService = Object.create(TerminalEditorService.prototype) as TerminalEditorService;
+					Object.assign(editorService, {
+						_terminalInstanceService: { createInstance: (value: typeof config) => { config = value; return { resource: URI.file('/saved-editor') }; } },
+						_instantiationService: { createInstance: () => ({}) },
+						_registerInstance: () => { }
+					});
+					const serializer = new TerminalInputSerializer(upcastPartial<ITerminalEditorService>({ reviveInput: editorService.reviveInput.bind(editorService) }));
+					const saved = serializer.serialize(upcastPartial<TerminalEditorInput>({ terminalInstance: upcastPartial<ITerminalInstance>({
+						persistentProcessId: 21, processId: savedPid, shouldPersist: true, title: 'old saved editor', titleSource: TitleEventSource.Api,
+						shellIntegrationNonce: savedNonce, shellLaunchConfig: {}
+					}) }))!;
+					deepStrictEqual({ pid: JSON.parse(saved).pid, nonce: JSON.parse(saved).shellIntegrationNonce }, { pid: savedPid ?? 0, nonce: savedNonce });
+					serializer.deserialize(instantiationService, saved);
+					strictEqual(config!.attachPersistentProcess!.findRevivedId, true);
+					const child = new TestTerminalChildProcess(true);
+					const remoteBackend = Object.create(RemoteTerminalBackend.prototype) as RemoteTerminalBackend;
+					Object.assign(remoteBackend, {
+						_ptys: new Map(), _logService: { trace: () => { } },
+						_instantiationService: { createInstance: (_type: unknown, id: number) => { child.id = id; return child; } },
+						_remoteTerminalChannel: {
+							getRevivedPtyNewId: async (id: number) => { calls.push(['map', id]); return mappedId; },
+							attachToProcess: async (id: number, pid?: number) => { calls.push(['attach', id, pid]); },
+							attachToRevivedProcess: async () => { throw new Error('Old pid0 must never enter modern restore'); }
+						}
+					});
+					const backend = await terminalInstanceService.getBackend();
+					backend.attachToRevivedProcess = remoteBackend.attachToRevivedProcess.bind(remoteBackend);
+					terminalInstanceService.getBackend = async () => backend;
+					const remoteManager = store.add(instantiationService.createInstance(TerminalProcessManager, 8,
+						URI.from({ scheme: Schemas.vscodeRemote, authority: 'ssh-remote+test', path: '/workspace' }), undefined, 'generated-fallback-nonce'));
+					await remoteManager.createProcess(config!, 80, 24, false);
+					deepStrictEqual(calls, savedPid ? [['attach', 21, savedPid]] : [['map', 21], ['attach', mappedId ?? 21, undefined]]);
+					strictEqual(terminalInstanceService.createdProcesses.length, 0);
+				});
+			}
+
+			test('current remote process ID attaches without revival lookup', async () => {
+				const remoteManager = store.add(instantiationService.createInstance(TerminalProcessManager, 5,
+					URI.from({ scheme: Schemas.vscodeRemote, authority: 'ssh-remote+test', path: '/workspace' }), undefined, undefined));
+				await remoteManager.createProcess({
+					attachPersistentProcess: { id: 21, pid: 72265, title: 'zsh', titleSource: TitleEventSource.Process, cwd: '', shellIntegrationNonce: '' }
+				}, 80, 24, false);
+				deepStrictEqual({ revived: terminalInstanceService.revivedAttachArgs, direct: terminalInstanceService.directAttachArgs },
+					{ revived: [], direct: [21] });
 			});
 		});
 	});

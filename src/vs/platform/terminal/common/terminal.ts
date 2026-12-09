@@ -338,6 +338,7 @@ export interface IPtyService {
 	 * Persistent process IDs restart with the pty host, so a saved ID can later belong to another process.
 	 */
 	attachToProcess(id: number, pid?: number): Promise<void>;
+	attachToRevivedProcess(request: IRemoteTerminalRestoreRequest): Promise<IRemoteTerminalRestoreResult>;
 	detachFromProcess(id: number, forcePersist?: boolean): Promise<void>;
 	shutdownAll(): Promise<void>;
 
@@ -782,6 +783,48 @@ export interface ITerminalEnvironment {
 	[key: string]: string | null | undefined;
 }
 
+/** Raw saved editor identity for a single, non-replayable remote restore transaction. */
+export interface IRemoteTerminalRestoreRequest {
+	version: 1;
+	workspaceId: string;
+	id: number;
+	pid: number;
+	nonce: string;
+}
+
+export function isRemoteTerminalRestoreRequest(value: unknown): value is IRemoteTerminalRestoreRequest {
+	return typeof value === 'object' && value !== null && 'version' in value && value.version === 1 &&
+		'workspaceId' in value && typeof value.workspaceId === 'string' && value.workspaceId.length > 0 &&
+		'id' in value && typeof value.id === 'number' && Number.isInteger(value.id) && value.id > 0 &&
+		'pid' in value && typeof value.pid === 'number' && Number.isInteger(value.pid) && value.pid > 0 &&
+		'nonce' in value && typeof value.nonce === 'string' && value.nonce.length > 0;
+}
+
+export type IRemoteTerminalRestoreResult =
+	| { type: 'attached'; protocolVersion: 1; id: number; selection: 'current' | 'revived' }
+	| { type: 'refused'; protocolVersion: 1; reason: string };
+
+/** Validate the modern reply at both IPC boundaries; old and unknown versions never attach. */
+export function isRemoteTerminalRestoreResult(value: unknown): value is IRemoteTerminalRestoreResult {
+	if (typeof value !== 'object' || value === null || !('protocolVersion' in value) || value.protocolVersion !== 1 || !('type' in value)) {
+		return false;
+	}
+	if (value.type === 'attached') {
+		return 'id' in value && typeof value.id === 'number' && Number.isInteger(value.id) && value.id > 0 &&
+			'selection' in value && (value.selection === 'current' || value.selection === 'revived');
+	}
+	return value.type === 'refused' && 'reason' in value && typeof value.reason === 'string' && value.reason.length > 0;
+}
+
+/** Distinguishes a refused restore from an ordinary launch failure: never start a replacement shell. */
+export interface ITerminalRestoreError extends ITerminalLaunchError {
+	type: 'remoteRestoreRefused';
+}
+
+export function isTerminalRestoreError(value: unknown): value is ITerminalRestoreError {
+	return typeof value === 'object' && value !== null && 'type' in value && value.type === 'remoteRestoreRefused';
+}
+
 export interface ITerminalLaunchError {
 	message: string;
 	code?: number;
@@ -1208,7 +1251,7 @@ export interface ITerminalBackend extends ITerminalBackendPtyServiceContribution
 	 * Attaches to the process revived for a restored terminal, otherwise to its original process. The
 	 * local backend refuses an original process whose pid differs from `pid`, unless `pid` is 0 (unknown).
 	 */
-	attachToRevivedProcess(id: number, pid: number): Promise<ITerminalChildProcess | undefined>;
+	attachToRevivedProcess(id: number, pid: number, savedNonce?: string): Promise<ITerminalChildProcess | ITerminalRestoreError | undefined>;
 	listProcesses(): Promise<IProcessDetails[]>;
 	getLatency(): Promise<IPtyHostLatencyMeasurement[]>;
 	getDefaultSystemShell(osOverride?: OperatingSystem): Promise<string>;
