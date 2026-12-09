@@ -13,7 +13,7 @@ import { URI } from '../../../base/common/uri.js';
 import { getSystemShell } from '../../../base/node/shell.js';
 import { ILogService, LogLevel } from '../../log/common/log.js';
 import { RequestStore } from '../common/requestStore.js';
-import { ILocalPtyReloadControl, LocalPtyReloadLeaseDuration, ILocalPtyOwner, IProcessDataEvent, IProcessReadyEvent, IPtyService, IRawTerminalInstanceLayoutInfo, IReconnectConstants, IShellLaunchConfig, ITerminalInstanceLayoutInfoById, ITerminalLaunchError, ITerminalsLayoutInfo, ITerminalTabLayoutInfoById, TerminalIcon, IProcessProperty, TitleEventSource, ProcessPropertyType, IProcessPropertyMap, IFixedTerminalDimensions, IPersistentTerminalProcessLaunchConfig, ICrossVersionSerializedTerminalState, ISerializedTerminalState, ITerminalProcessOptions, IPtyHostLatencyMeasurement, type IPtyServiceContribution, PosixShellType, ITerminalLaunchResult } from '../common/terminal.js';
+import { isRemoteTerminalRestoreRequest, IRemoteTerminalRestoreRequest, IRemoteTerminalRestoreResult, ILocalPtyReloadControl, LocalPtyReloadLeaseDuration, ILocalPtyOwner, IProcessDataEvent, IProcessReadyEvent, IPtyService, IRawTerminalInstanceLayoutInfo, IReconnectConstants, IShellLaunchConfig, ITerminalInstanceLayoutInfoById, ITerminalLaunchError, ITerminalsLayoutInfo, ITerminalTabLayoutInfoById, TerminalIcon, IProcessProperty, TitleEventSource, ProcessPropertyType, IProcessPropertyMap, IFixedTerminalDimensions, IPersistentTerminalProcessLaunchConfig, ICrossVersionSerializedTerminalState, ISerializedTerminalState, ITerminalProcessOptions, IPtyHostLatencyMeasurement, type IPtyServiceContribution, PosixShellType, ITerminalLaunchResult } from '../common/terminal.js';
 import { TerminalDataBufferer } from '../common/terminalDataBuffering.js';
 import { escapeNonWindowsPath } from '../common/terminalEnvironment.js';
 import type { ISerializeOptions, SerializeAddon as XtermSerializeAddon } from '@xterm/addon-serialize';
@@ -136,7 +136,7 @@ export class PtyService extends Disposable implements IPtyService {
 	private readonly _ptys: Map<number, PersistentTerminalProcess> = new Map();
 	private readonly _workspaceLayoutInfos = new Map<WorkspaceId, { layout: ISetTerminalLayoutInfoArgs; revivedPtyIds: Set<number> }>();
 	private readonly _detachInstanceRequestStore: RequestStore<IProcessDetails | undefined, { workspaceId: string; instanceId: number }>;
-	private readonly _revivedPtyIdMap: Map<string, { newId: number; state: ISerializedTerminalState }> = new Map();
+	private readonly _revivedPtyIdMap: Map<string, { newId: number; state: ISerializedTerminalState; process?: PersistentTerminalProcess }> = new Map();
 
 	// #region Pty service contribution RPC calls
 
@@ -507,7 +507,7 @@ export class PtyService extends Disposable implements IPtyService {
 		);
 		// Don't start the process here as there's no terminal to answer CPR
 		const oldId = this._getRevivingProcessId(workspaceId, terminal.id);
-		this._revivedPtyIdMap.set(oldId, { newId, state: terminal });
+		this._revivedPtyIdMap.set(oldId, { newId, state: terminal, process: this._ptys.get(newId) });
 		this._logService.info(`Revived process, old id ${oldId} -> new id ${newId}`);
 	}
 
@@ -573,6 +573,49 @@ export class PtyService extends Disposable implements IPtyService {
 		this._ptys.set(id, persistentProcess);
 		if (localBinding) { this.localOwners.set(id, { owner: localBinding.owner, process: persistentProcess }); }
 		return id;
+	}
+
+	/** Select and attach in this owning service's synchronous turn, retaining the exact object. */
+	@traceRpc
+	async attachToRevivedProcess(request: IRemoteTerminalRestoreRequest): Promise<IRemoteTerminalRestoreResult> {
+		if (this._store.isDisposed) {
+			return { type: 'refused', protocolVersion: 1, reason: 'ownerUnavailable' };
+		}
+		if (!isRemoteTerminalRestoreRequest(request)) {
+			return { type: 'refused', protocolVersion: 1, reason: 'invalidIdentity' };
+		}
+		const current = this._ptys.get(request.id);
+		const mapping = this._revivedPtyIdMap.get(this._getRevivingProcessId(request.workspaceId, request.id));
+		const revived = mapping?.process;
+		const matchesLiveIdentity = (process: PersistentTerminalProcess | undefined) => !!process && !process.isDisposed && process.workspaceId === request.workspaceId &&
+			process.processLaunchOptions.options.shellIntegration.nonce === request.nonce;
+		const currentMatches = matchesLiveIdentity(current) && current!.pid === request.pid;
+		const historyMatches = !!mapping && mapping.state.processDetails.workspaceId === request.workspaceId &&
+			mapping.state.processDetails.pid === request.pid && mapping.state.processDetails.shellIntegrationNonce === request.nonce;
+		// A matched history cannot be reclassified as unrelated merely because its selected
+		// object expired. Refuse that stale selection even if a current process also matches.
+		if (historyMatches && (!revived || this._ptys.get(mapping!.newId) !== revived || !matchesLiveIdentity(revived))) {
+			return { type: 'refused', protocolVersion: 1, reason: 'ownerChanged' };
+		}
+		const revivedMatches = historyMatches;
+		if (currentMatches === revivedMatches) {
+			return { type: 'refused', protocolVersion: 1, reason: currentMatches ? 'ambiguousIdentity' : 'identityNotFound' };
+		}
+		const process = currentMatches ? current! : revived!;
+		const id = currentMatches ? request.id : mapping!.newId;
+		// No await or ID-only attach may intervene between selection and timer mutation.
+		if (!matchesLiveIdentity(process) || (currentMatches && process.pid !== request.pid) || this._ptys.get(id) !== process || (!currentMatches && this._revivedPtyIdMap.get(this._getRevivingProcessId(request.workspaceId, request.id)) !== mapping)) {
+			return { type: 'refused', protocolVersion: 1, reason: 'ownerChanged' };
+		}
+		try {
+			process.attach();
+			if (process.isDisposed || this._ptys.get(id) !== process || (!currentMatches && this._revivedPtyIdMap.get(this._getRevivingProcessId(request.workspaceId, request.id)) !== mapping)) {
+				return { type: 'refused', protocolVersion: 1, reason: 'ownerChanged' };
+			}
+			return { type: 'attached', protocolVersion: 1, id, selection: currentMatches ? 'current' : 'revived' };
+		} catch {
+			return { type: 'refused', protocolVersion: 1, reason: 'attachFailed' };
+		}
 	}
 
 	@traceRpc
@@ -892,11 +935,7 @@ export class PtyService extends Disposable implements IPtyService {
 			}
 			doneSet.add(persistentProcessId);
 			const persistentProcess = this._throwIfNoPty(persistentProcessId);
-<<<<<<< HEAD
-			const processDetails = persistentProcess && await this._buildProcessDetails(ptyId, persistentProcess, wasRevived);
-=======
-			const processDetails = persistentProcess && await this._buildProcessDetails(ptyId, persistentProcess, revivedPtyId !== undefined ? 'revived' : 'live');
->>>>>>> 208a21ead6f (Avoid querying live attachment status in Stable terminal snapshots)
+			const processDetails = persistentProcess && await this._buildProcessDetails(ptyId, persistentProcess, wasRevived ? 'revived' : 'live');
 			return {
 				terminal: { ...processDetails, id: persistentProcessId },
 				relativeSize: hasLayout ? t.relativeSize : 0
@@ -1035,6 +1074,7 @@ class PersistentTerminalProcess extends Disposable {
 	private _wasRevived: boolean;
 	private _fixedDimensions: IFixedTerminalDimensions | undefined;
 
+	get isDisposed(): boolean { return this._store.isDisposed; }
 	get pid(): number { return this._pid; }
 	get shellLaunchConfig(): IShellLaunchConfig { return this._terminalProcess.shellLaunchConfig; }
 	get hasWrittenData(): boolean { return this._interactionState.value !== InteractionState.None; }
