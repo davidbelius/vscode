@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { CancellationToken } from '../../../../base/common/cancellation.js';
 import { Emitter } from '../../../../base/common/event.js';
 import { IProcessEnvironment, isMacintosh, isWindows, OperatingSystem, OS } from '../../../../base/common/platform.js';
 import { URI } from '../../../../base/common/uri.js';
@@ -181,9 +182,29 @@ export class LocalTerminalBackend extends BaseTerminalBackend implements ITermin
 		return this._proxy.acceptDetachInstanceReply(requestId, persistentProcessId);
 	}
 
-	async persistTerminalState(): Promise<void> {
+	private _layoutWriteGeneration = 0;
+
+	async persistTerminalState(layout?: ITerminalsLayoutInfoById, token = CancellationToken.None): Promise<void> {
+		if (token.isCancellationRequested) {
+			return;
+		}
+		const layoutArgs = layout && this._getLayoutArgs(layout);
+		const generation = layoutArgs ? ++this._layoutWriteGeneration : this._layoutWriteGeneration;
+		if (layoutArgs) {
+			await this._proxy.setTerminalLayoutInfo(layoutArgs);
+			if (token.isCancellationRequested) {
+				return;
+			}
+		}
 		const ids = Array.from(this._ptys.keys());
 		const serialized = await this._proxy.serializeTerminalState(ids);
+		if (token.isCancellationRequested || generation !== this._layoutWriteGeneration) {
+			return;
+		}
+		// Publish the matching recovery records without yielding between them.
+		if (layoutArgs) {
+			this._storageService.store(TerminalStorageKeys.TerminalLayoutInfo, JSON.stringify(layoutArgs), StorageScope.WORKSPACE, StorageTarget.MACHINE);
+		}
 		this._storageService.store(TerminalStorageKeys.TerminalBufferState, serialized, StorageScope.WORKSPACE, StorageTarget.MACHINE);
 	}
 
@@ -316,15 +337,19 @@ export class LocalTerminalBackend extends BaseTerminalBackend implements ITermin
 	}
 
 	async setTerminalLayoutInfo(layoutInfo?: ITerminalsLayoutInfoById): Promise<void> {
-		const args: ISetTerminalLayoutInfoArgs = {
-			workspaceId: this._getWorkspaceId(),
-			tabs: layoutInfo ? layoutInfo.tabs : [],
-			background: layoutInfo ? layoutInfo.background : null
-		};
+		const args = this._getLayoutArgs(layoutInfo);
+		const generation = ++this._layoutWriteGeneration;
 		await this._proxy.setTerminalLayoutInfo(args);
+		if (generation !== this._layoutWriteGeneration) {
+			return;
+		}
 		// Store in the storage service as well to be used when reviving processes as normally this
 		// is stored in memory on the pty host
 		this._storageService.store(TerminalStorageKeys.TerminalLayoutInfo, JSON.stringify(args), StorageScope.WORKSPACE, StorageTarget.MACHINE);
+	}
+
+	private _getLayoutArgs(layout?: ITerminalsLayoutInfoById): ISetTerminalLayoutInfoArgs {
+		return { workspaceId: this._getWorkspaceId(), tabs: layout?.tabs ?? [], background: layout?.background ?? null };
 	}
 
 	async getTerminalLayoutInfo(): Promise<ITerminalsLayoutInfo | undefined> {

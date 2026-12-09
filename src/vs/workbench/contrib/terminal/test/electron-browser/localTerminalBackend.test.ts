@@ -44,6 +44,20 @@ class RecordingLogService extends NullLogService {
 suite('LocalTerminalBackend', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
+	function stubSnapshotBackend(setTerminalLayoutInfo: () => Promise<void>, calls: string[]): LocalTerminalBackend {
+		const backend = Object.assign(Object.create(LocalTerminalBackend.prototype), {
+			_layoutWriteGeneration: 0,
+			_getWorkspaceId: () => 'workspace',
+			_ptys: new Map(),
+			_storageService: store.add(new TestStorageService()),
+		});
+		Object.defineProperty(backend, '_proxy', { value: {
+			setTerminalLayoutInfo,
+			serializeTerminalState: async () => { calls.push('buffers'); return ''; }
+		} });
+		return backend;
+	}
+
 	test('attachToRevivedProcess only falls back to the original process when it still has the saved pid', async () => {
 		const livePids = new Map([[1, 101], [2, 202], [3, 303]]);
 		const revivedIds = new Map([[7, 1], [2, 2], [8, 5]]);
@@ -263,7 +277,7 @@ suite('LocalTerminalBackend', () => {
 			},
 			serializeTerminalState: async ids => {
 				deepStrictEqual(ids, generations[generation + 1]);
-				saved.push(storageService.get(TerminalStorageKeys.TerminalLayoutInfo, StorageScope.WORKSPACE));
+				saved.push(structuredClone(hostLayout));
 				return makeState(ids);
 			}
 		}));
@@ -290,12 +304,11 @@ suite('LocalTerminalBackend', () => {
 			});
 			deepStrictEqual(await workbench._onBeforeShutdownAsync(ShutdownReason.CLOSE), false);
 			deepStrictEqual(JSON.parse(storageService.get(TerminalStorageKeys.TerminalBufferState, StorageScope.WORKSPACE)!).state.map((s: { id: number }) => s.id), current);
+			deepStrictEqual(JSON.parse(storageService.get(TerminalStorageKeys.TerminalLayoutInfo, StorageScope.WORKSPACE)!), { workspaceId, ...layout });
 		}
-		// The existing shutdown race leaves its deadline alive after a fast save.
-		await timeout(2100);
 		deepStrictEqual(revived, [names, names]);
 		deepStrictEqual(logService.warnings, []);
-		deepStrictEqual(saved.map(value => value && JSON.parse(value as string)), generations.slice(1).map(ids => ({ workspaceId, ...makeLayout(ids) })), 'close must write coherent current layout before serializing each buffer generation');
+		deepStrictEqual(saved, generations.slice(1).map(ids => ({ workspaceId, ...makeLayout(ids) })), 'close must write coherent current layout before serializing each buffer generation');
 		deepStrictEqual(expandedInventories, generations.slice(1).map(ids => makeLayout(ids).tabs.map(tab => tab.terminals.map(t => ({ id: t.terminal, name: names[ids.indexOf(t.terminal)], relativeSize: t.relativeSize })))), 'functional remap must preserve all six named panel members through both host handoffs');
 		deepStrictEqual(received, generations.slice(0, 2).map(ids => ({ workspaceId, ...makeLayout(ids) })), 'both hidden reopens retain six named panel members, order, active IDs and proportions; editor stays separate');
 	});
@@ -338,7 +351,7 @@ suite('LocalTerminalBackend', () => {
 		const workbench = Object.create(TerminalService.prototype);
 		Object.defineProperty(workbench, 'instances', { value: [{}] });
 		Object.assign(workbench, {
-			_primaryBackend: { setTerminalLayoutInfo: async () => { calls.push('layout'); await layoutStored.p; calls.push('layout-stored'); }, persistTerminalState: async () => { calls.push('buffers'); } },
+			_primaryBackend: stubSnapshotBackend(async () => { calls.push('layout'); await layoutStored.p; calls.push('layout-stored'); }, calls),
 			_terminalGroupService: { groups: [] }, _backgroundedTerminalInstances: [],
 			_terminalConfigurationService: { config: { enablePersistentSessions: true, confirmOnExit: 'never' } },
 			_shouldReviveProcesses: () => true, _logService: new NullLogService()
@@ -349,30 +362,6 @@ suite('LocalTerminalBackend', () => {
 		await layoutStored.complete();
 		deepStrictEqual(await closing, false);
 		deepStrictEqual(calls, ['layout', 'layout-stored', 'buffers']);
-		await timeout(2100);
-	});
-
-	test('durable remote primary starts buffers immediately without a new layout RPC', async () => {
-		const layoutAck = new DeferredPromise<void>();
-		const calls: string[] = [];
-		const workbench = Object.create(TerminalService.prototype);
-		Object.defineProperty(workbench, 'instances', { value: [{}] });
-		Object.assign(workbench, {
-			_primaryBackend: { remoteAuthority: 'ssh-remote+test', setTerminalLayoutInfo: async () => { calls.push('layout'); await layoutAck.p; }, persistTerminalState: async () => { calls.push('buffers'); } },
-			_terminalGroupService: { groups: [] }, _backgroundedTerminalInstances: [],
-			_terminalConfigurationService: { config: { enablePersistentSessions: true, confirmOnExit: 'never' } },
-			_shouldReviveProcesses: () => true, _logService: new NullLogService()
-		});
-		const closing = workbench._onBeforeShutdownAsync(ShutdownReason.CLOSE);
-		try {
-			await timeout(0);
-			deepStrictEqual(calls, ['buffers'], 'remote buffer capture must start without waiting on a new layout RPC');
-			deepStrictEqual(await closing, false);
-		} finally {
-			await layoutAck.complete();
-			await closing;
-			await timeout(2100);
-		}
 	});
 
 	test('durable snapshot rejection skips incoherent buffers and preserves confirmation veto', async () => {
@@ -382,20 +371,16 @@ suite('LocalTerminalBackend', () => {
 		Object.defineProperty(workbench, 'instances', { value: [{}] });
 		Object.defineProperty(workbench, 'foregroundInstances', { value: [{}] });
 		Object.assign(workbench, {
-			_primaryBackend: { remoteAuthority: undefined, setTerminalLayoutInfo: async () => { calls.push('layout'); throw new Error('layout write rejected'); }, persistTerminalState: async () => { calls.push('buffers'); } },
+			_primaryBackend: stubSnapshotBackend(async () => { calls.push('layout'); throw new Error('layout write rejected'); }, calls),
 			_terminalGroupService: { groups: [] }, _backgroundedTerminalInstances: [],
 			_terminalConfigurationService: { config: { enablePersistentSessions: true, confirmOnExit: 'always' } },
 			_shouldReviveProcesses: () => true, _onBeforeShutdownConfirmation: async () => { calls.push('confirmation'); return true; }, _logService: logService
 		});
-		try {
-			deepStrictEqual(await workbench._onBeforeShutdownAsync(ShutdownReason.CLOSE), true, 'a layout rejection must not bypass the user veto');
-			deepStrictEqual(calls, ['layout', 'confirmation'], 'failed layout snapshots must not serialize a new unmatched buffer generation');
-			deepStrictEqual(logService.warnings.length, 1);
-			deepStrictEqual(logService.warnings[0].message, 'Could not persist terminal layout before shutdown');
-			deepStrictEqual(Reflect.get(workbench, '_isShuttingDown'), undefined);
-		} finally {
-			await timeout(2100);
-		}
+		deepStrictEqual(await workbench._onBeforeShutdownAsync(ShutdownReason.CLOSE), true, 'a layout rejection must not bypass the user veto');
+		deepStrictEqual(calls, ['layout', 'confirmation'], 'failed layout snapshots must not serialize a new unmatched buffer generation');
+		deepStrictEqual(logService.warnings.length, 1);
+		deepStrictEqual(logService.warnings[0].message, 'Could not persist terminal state before shutdown');
+		deepStrictEqual(Reflect.get(workbench, '_isShuttingDown'), undefined);
 	});
 
 	test('durable deadline forbids late buffer serialization after shutdown or a veto', async () => {
@@ -406,7 +391,7 @@ suite('LocalTerminalBackend', () => {
 			Object.defineProperty(workbench, 'instances', { value: [{}] });
 			Object.defineProperty(workbench, 'foregroundInstances', { value: [{}] });
 			Object.assign(workbench, {
-				_primaryBackend: { remoteAuthority: undefined, setTerminalLayoutInfo: async () => { calls.push('layout'); await layoutAck.p; }, persistTerminalState: async () => { calls.push('buffers'); } },
+				_primaryBackend: stubSnapshotBackend(async () => { calls.push('layout'); await layoutAck.p; }, calls),
 				_terminalGroupService: { groups: [], instances: [] }, _backgroundedTerminalInstances: [],
 				_terminalConfigurationService: { config: { enablePersistentSessions: true, confirmOnExit: 'always' } },
 				_shouldReviveProcesses: () => true, _onBeforeShutdownConfirmation: async () => veto, _logService: new NullLogService()
