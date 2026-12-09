@@ -75,19 +75,27 @@ async function simulate(separation) {
 	debounce(500)(Client.prototype, '_updateTitle', descriptor);
 	const update = descriptor.value.bind(client);
 	const [first, middle] = terminals;
+	first.title = first.staticTitle = 'first-seed';
+	remote.get(first.persistentProcessId).setTitle(first.title, api.Api);
 	middle.title = middle.staticTitle = 'restore-middle';
 	update(middle);
-	advance(separation);
-	first.title = first.staticTitle = 'restore-first';
-	update(first);
-	advance(separation + 501);
+	if (separation !== undefined) {
+		advance(separation);
+		first.title = first.staticTitle = 'restore-first';
+		update(first);
+	}
+	advance((separation ?? 0) + 501);
 	assert.equal(timers.size, 0);
 	await Promise.all([...remote.values()].map(p => p.detach(false)));
 	return { sent, kept: Object.fromEntries(kept) };
 }
 
-const overlapping = await simulate(411);
+const overlapping = await simulate(0);
+const originalTiming = await simulate(411);
+const renameOnly = await simulate();
 const spaced = await simulate(501);
 assert.deepEqual(overlapping, { sent: [[6, 'restore-first']], kept: { 6: true, 7: false } });
+assert.deepEqual(originalTiming, overlapping);
+assert.deepEqual(renameOnly, { sent: [[7, 'restore-middle']], kept: { 6: true, 7: true } });
 assert.deepEqual(spaced, { sent: [[7, 'restore-middle'], [6, 'restore-first']], kept: { 6: true, 7: true } });
-console.log(JSON.stringify({ overlapping, spaced }, null, '\t'));
+console.log(JSON.stringify({ overlapping, originalTiming, renameOnly, spaced }, null, '\t'));

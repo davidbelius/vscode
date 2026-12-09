@@ -1,0 +1,774 @@
+{
+  "diagnosisCommit": "b5869b8d39ee3ae2426c0bcb59992b85f165cc25",
+  "environment": "Linux Remote SSH",
+  "runtimeCommit": "be5531a90f90f4b542c62017a78e08091a72a3e3",
+  "sourceCommit": "ceb499aea5bfdaf8e02afad839d626ce6715f090",
+  "observationOnlyRuntimeHooks": true,
+  "trials": [
+    {
+      "trial": "pair-1",
+      "startedAt": "2026-12-09T19:46:52.436196+00:00",
+      "finishedAt": "2026-12-09T19:47:19.464138+00:00",
+      "queueSpacingMs": 3,
+      "clientAndBackend": {
+        "backendTitleEvents": [
+          {
+            "event": "title",
+            "id": 7,
+            "pid": 1216106,
+            "time": "2026-12-09T19:47:07.349Z",
+            "title": "restore-first-burst",
+            "titleSource": 0
+          }
+        ],
+        "clientTitleEvents": [
+          {
+            "disposed": false,
+            "event": "queued",
+            "instanceId": 6,
+            "persistentId": 6,
+            "staticTitle": "restore-middle",
+            "time": "2026-12-09T19:47:06.842Z",
+            "title": "restore-middle"
+          },
+          {
+            "disposed": false,
+            "event": "queued",
+            "instanceId": 5,
+            "persistentId": 7,
+            "staticTitle": "restore-first-burst",
+            "time": "2026-12-09T19:47:06.845Z",
+            "title": "restore-first-burst"
+          },
+          {
+            "disposed": false,
+            "event": "dispatched",
+            "instanceId": 5,
+            "persistentId": 7,
+            "staticTitle": "restore-first-burst",
+            "time": "2026-12-09T19:47:07.345Z",
+            "title": "restore-first-burst"
+          }
+        ],
+        "panesAfter": [
+          {
+            "instanceId": 5,
+            "persistentId": 7,
+            "title": "restore-first-burst"
+          },
+          {
+            "instanceId": 6,
+            "persistentId": 6,
+            "title": "restore-middle"
+          }
+        ],
+        "panesBefore": [
+          {
+            "instanceId": 5,
+            "persistentId": 7,
+            "title": "restore-first"
+          },
+          {
+            "instanceId": 6,
+            "persistentId": 6,
+            "title": "bash"
+          }
+        ],
+        "stage": "title-reproduction",
+        "time": "2026-12-09T19:47:08.509283+00:00",
+        "variant": "pair"
+      },
+      "reload": {
+        "paneTitles": [
+          "restore-first-burst"
+        ],
+        "persistence": [
+          {
+            "event": "persistence",
+            "id": 7,
+            "interaction": "Session",
+            "pid": 1216106,
+            "shouldPersist": true,
+            "time": "2026-12-09T19:47:10.086Z",
+            "title": "restore-first-burst"
+          },
+          {
+            "event": "persistence",
+            "id": 6,
+            "interaction": "None",
+            "pid": 1216106,
+            "shouldPersist": true,
+            "time": "2026-12-09T19:47:10.087Z",
+            "title": "/usr/bin/bash"
+          }
+        ],
+        "resolved": [
+          {
+            "event": "resolved-layout",
+            "ids": [
+              7
+            ],
+            "pid": 1216106,
+            "tabs": [
+              {
+                "active": true,
+                "activeId": 7,
+                "members": [
+                  {
+                    "id": 7,
+                    "orphan": true,
+                    "pid": 1216276,
+                    "title": "restore-first-burst"
+                  }
+                ]
+              }
+            ],
+            "time": "2026-12-09T19:47:14.379Z"
+          }
+        ],
+        "stage": "reload-outcome",
+        "time": "2026-12-09T19:47:18.444161+00:00",
+        "variant": "pair"
+      },
+      "sameServerAfterReload": true,
+      "clientAndServerRetired": true
+    },
+    {
+      "trial": "single-1",
+      "startedAt": "2026-12-09T19:47:21.686497+00:00",
+      "finishedAt": "2026-12-09T19:47:50.675699+00:00",
+      "queueSpacingMs": null,
+      "clientAndBackend": {
+        "backendTitleEvents": [
+          {
+            "event": "title",
+            "id": 6,
+            "pid": 1217976,
+            "time": "2026-12-09T19:47:36.965Z",
+            "title": "restore-middle",
+            "titleSource": 0
+          }
+        ],
+        "clientTitleEvents": [
+          {
+            "disposed": false,
+            "event": "queued",
+            "instanceId": 6,
+            "persistentId": 6,
+            "staticTitle": "restore-middle",
+            "time": "2026-12-09T19:47:36.463Z",
+            "title": "restore-middle"
+          },
+          {
+            "disposed": false,
+            "event": "dispatched",
+            "instanceId": 6,
+            "persistentId": 6,
+            "staticTitle": "restore-middle",
+            "time": "2026-12-09T19:47:36.963Z",
+            "title": "restore-middle"
+          }
+        ],
+        "panesAfter": [
+          {
+            "instanceId": 5,
+            "persistentId": 7,
+            "title": "restore-first"
+          },
+          {
+            "instanceId": 6,
+            "persistentId": 6,
+            "title": "restore-middle"
+          }
+        ],
+        "panesBefore": [
+          {
+            "instanceId": 5,
+            "persistentId": 7,
+            "title": "restore-first"
+          },
+          {
+            "instanceId": 6,
+            "persistentId": 6,
+            "title": "bash"
+          }
+        ],
+        "stage": "title-reproduction",
+        "time": "2026-12-09T19:47:38.427550+00:00",
+        "variant": "single"
+      },
+      "reload": {
+        "paneTitles": [
+          "restore-first",
+          "restore-middle"
+        ],
+        "persistence": [
+          {
+            "event": "persistence",
+            "id": 7,
+            "interaction": "Session",
+            "pid": 1217976,
+            "shouldPersist": true,
+            "time": "2026-12-09T19:47:40.214Z",
+            "title": "restore-first"
+          },
+          {
+            "event": "persistence",
+            "id": 6,
+            "interaction": "Session",
+            "pid": 1217976,
+            "shouldPersist": true,
+            "time": "2026-12-09T19:47:40.214Z",
+            "title": "restore-middle"
+          }
+        ],
+        "resolved": [
+          {
+            "event": "resolved-layout",
+            "ids": [
+              6,
+              7
+            ],
+            "pid": 1217976,
+            "tabs": [
+              {
+                "active": true,
+                "activeId": 7,
+                "members": [
+                  {
+                    "id": 7,
+                    "orphan": true,
+                    "pid": 1218577,
+                    "title": "restore-first"
+                  },
+                  {
+                    "id": 6,
+                    "orphan": true,
+                    "pid": 1218489,
+                    "title": "restore-middle"
+                  }
+                ]
+              }
+            ],
+            "time": "2026-12-09T19:47:45.115Z"
+          }
+        ],
+        "stage": "reload-outcome",
+        "time": "2026-12-09T19:47:49.637814+00:00",
+        "variant": "single"
+      },
+      "sameServerAfterReload": true,
+      "clientAndServerRetired": true
+    },
+    {
+      "trial": "pair-2",
+      "startedAt": "2026-12-09T19:48:45.920240+00:00",
+      "finishedAt": "2026-12-09T19:49:13.070625+00:00",
+      "queueSpacingMs": 2,
+      "clientAndBackend": {
+        "backendTitleEvents": [
+          {
+            "event": "title",
+            "id": 5,
+            "pid": 1224627,
+            "time": "2026-12-09T19:49:00.039Z",
+            "title": "restore-first-burst",
+            "titleSource": 0
+          }
+        ],
+        "clientTitleEvents": [
+          {
+            "disposed": false,
+            "event": "queued",
+            "instanceId": 6,
+            "persistentId": 6,
+            "staticTitle": "restore-middle",
+            "time": "2026-12-09T19:48:59.532Z",
+            "title": "restore-middle"
+          },
+          {
+            "disposed": false,
+            "event": "queued",
+            "instanceId": 5,
+            "persistentId": 5,
+            "staticTitle": "restore-first-burst",
+            "time": "2026-12-09T19:48:59.534Z",
+            "title": "restore-first-burst"
+          },
+          {
+            "disposed": false,
+            "event": "dispatched",
+            "instanceId": 5,
+            "persistentId": 5,
+            "staticTitle": "restore-first-burst",
+            "time": "2026-12-09T19:49:00.034Z",
+            "title": "restore-first-burst"
+          }
+        ],
+        "panesAfter": [
+          {
+            "instanceId": 5,
+            "persistentId": 5,
+            "title": "restore-first-burst"
+          },
+          {
+            "instanceId": 6,
+            "persistentId": 6,
+            "title": "restore-middle"
+          }
+        ],
+        "panesBefore": [
+          {
+            "instanceId": 5,
+            "persistentId": 5,
+            "title": "restore-first"
+          },
+          {
+            "instanceId": 6,
+            "persistentId": 6,
+            "title": "bash"
+          }
+        ],
+        "stage": "title-reproduction",
+        "time": "2026-12-09T19:49:01.154143+00:00",
+        "variant": "pair"
+      },
+      "reload": {
+        "paneTitles": [
+          "restore-first-burst"
+        ],
+        "persistence": [
+          {
+            "event": "persistence",
+            "id": 5,
+            "interaction": "Session",
+            "pid": 1224627,
+            "shouldPersist": true,
+            "time": "2026-12-09T19:49:02.676Z",
+            "title": "restore-first-burst"
+          },
+          {
+            "event": "persistence",
+            "id": 6,
+            "interaction": "None",
+            "pid": 1224627,
+            "shouldPersist": true,
+            "time": "2026-12-09T19:49:02.676Z",
+            "title": "bash"
+          }
+        ],
+        "resolved": [
+          {
+            "event": "resolved-layout",
+            "ids": [
+              5
+            ],
+            "pid": 1224627,
+            "tabs": [
+              {
+                "active": true,
+                "activeId": 7,
+                "members": [
+                  {
+                    "id": 5,
+                    "orphan": true,
+                    "pid": 1224686,
+                    "title": "restore-first-burst"
+                  }
+                ]
+              }
+            ],
+            "time": "2026-12-09T19:49:07.240Z"
+          }
+        ],
+        "stage": "reload-outcome",
+        "time": "2026-12-09T19:49:11.972777+00:00",
+        "variant": "pair"
+      },
+      "sameServerAfterReload": true,
+      "clientAndServerRetired": true
+    },
+    {
+      "trial": "single-2",
+      "startedAt": "2026-12-09T19:49:15.293823+00:00",
+      "finishedAt": "2026-12-09T19:49:42.415638+00:00",
+      "queueSpacingMs": null,
+      "clientAndBackend": {
+        "backendTitleEvents": [
+          {
+            "event": "title",
+            "id": 6,
+            "pid": 1226713,
+            "time": "2026-12-09T19:49:30.552Z",
+            "title": "restore-middle",
+            "titleSource": 0
+          }
+        ],
+        "clientTitleEvents": [
+          {
+            "disposed": false,
+            "event": "queued",
+            "instanceId": 6,
+            "persistentId": 6,
+            "staticTitle": "restore-middle",
+            "time": "2026-12-09T19:49:30.050Z",
+            "title": "restore-middle"
+          },
+          {
+            "disposed": false,
+            "event": "dispatched",
+            "instanceId": 6,
+            "persistentId": 6,
+            "staticTitle": "restore-middle",
+            "time": "2026-12-09T19:49:30.550Z",
+            "title": "restore-middle"
+          }
+        ],
+        "panesAfter": [
+          {
+            "instanceId": 5,
+            "persistentId": 7,
+            "title": "restore-first"
+          },
+          {
+            "instanceId": 6,
+            "persistentId": 6,
+            "title": "restore-middle"
+          }
+        ],
+        "panesBefore": [
+          {
+            "instanceId": 5,
+            "persistentId": 7,
+            "title": "restore-first"
+          },
+          {
+            "instanceId": 6,
+            "persistentId": 6,
+            "title": "bash"
+          }
+        ],
+        "stage": "title-reproduction",
+        "time": "2026-12-09T19:49:31.618697+00:00",
+        "variant": "single"
+      },
+      "reload": {
+        "paneTitles": [
+          "restore-first",
+          "restore-middle"
+        ],
+        "persistence": [
+          {
+            "event": "persistence",
+            "id": 7,
+            "interaction": "Session",
+            "pid": 1226713,
+            "shouldPersist": true,
+            "time": "2026-12-09T19:49:33.161Z",
+            "title": "restore-first"
+          },
+          {
+            "event": "persistence",
+            "id": 6,
+            "interaction": "Session",
+            "pid": 1226713,
+            "shouldPersist": true,
+            "time": "2026-12-09T19:49:33.161Z",
+            "title": "restore-middle"
+          }
+        ],
+        "resolved": [
+          {
+            "event": "resolved-layout",
+            "ids": [
+              6,
+              7
+            ],
+            "pid": 1226713,
+            "tabs": [
+              {
+                "active": true,
+                "activeId": 7,
+                "members": [
+                  {
+                    "id": 7,
+                    "orphan": true,
+                    "pid": 1226911,
+                    "title": "restore-first"
+                  },
+                  {
+                    "id": 6,
+                    "orphan": true,
+                    "pid": 1226874,
+                    "title": "restore-middle"
+                  }
+                ]
+              }
+            ],
+            "time": "2026-12-09T19:49:37.278Z"
+          }
+        ],
+        "stage": "reload-outcome",
+        "time": "2026-12-09T19:49:41.401115+00:00",
+        "variant": "single"
+      },
+      "sameServerAfterReload": true,
+      "clientAndServerRetired": true
+    },
+    {
+      "trial": "pair-3",
+      "startedAt": "2026-12-09T19:49:44.710598+00:00",
+      "finishedAt": "2026-12-09T19:50:11.822085+00:00",
+      "queueSpacingMs": 2,
+      "clientAndBackend": {
+        "backendTitleEvents": [
+          {
+            "event": "title",
+            "id": 7,
+            "pid": 1228225,
+            "time": "2026-12-09T19:49:59.466Z",
+            "title": "restore-first-burst",
+            "titleSource": 0
+          }
+        ],
+        "clientTitleEvents": [
+          {
+            "disposed": false,
+            "event": "queued",
+            "instanceId": 6,
+            "persistentId": 6,
+            "staticTitle": "restore-middle",
+            "time": "2026-12-09T19:49:58.961Z",
+            "title": "restore-middle"
+          },
+          {
+            "disposed": false,
+            "event": "queued",
+            "instanceId": 5,
+            "persistentId": 7,
+            "staticTitle": "restore-first-burst",
+            "time": "2026-12-09T19:49:58.963Z",
+            "title": "restore-first-burst"
+          },
+          {
+            "disposed": false,
+            "event": "dispatched",
+            "instanceId": 5,
+            "persistentId": 7,
+            "staticTitle": "restore-first-burst",
+            "time": "2026-12-09T19:49:59.463Z",
+            "title": "restore-first-burst"
+          }
+        ],
+        "panesAfter": [
+          {
+            "instanceId": 5,
+            "persistentId": 7,
+            "title": "restore-first-burst"
+          },
+          {
+            "instanceId": 6,
+            "persistentId": 6,
+            "title": "restore-middle"
+          }
+        ],
+        "panesBefore": [
+          {
+            "instanceId": 5,
+            "persistentId": 7,
+            "title": "restore-first"
+          },
+          {
+            "instanceId": 6,
+            "persistentId": 6,
+            "title": "bash"
+          }
+        ],
+        "stage": "title-reproduction",
+        "time": "2026-12-09T19:50:00.765308+00:00",
+        "variant": "pair"
+      },
+      "reload": {
+        "paneTitles": [
+          "restore-first-burst"
+        ],
+        "persistence": [
+          {
+            "event": "persistence",
+            "id": 7,
+            "interaction": "Session",
+            "pid": 1228225,
+            "shouldPersist": true,
+            "time": "2026-12-09T19:50:02.303Z",
+            "title": "restore-first-burst"
+          },
+          {
+            "event": "persistence",
+            "id": 6,
+            "interaction": "None",
+            "pid": 1228225,
+            "shouldPersist": true,
+            "time": "2026-12-09T19:50:02.304Z",
+            "title": "/usr/bin/bash"
+          }
+        ],
+        "resolved": [
+          {
+            "event": "resolved-layout",
+            "ids": [
+              7
+            ],
+            "pid": 1228225,
+            "tabs": [
+              {
+                "active": true,
+                "activeId": 7,
+                "members": [
+                  {
+                    "id": 7,
+                    "orphan": true,
+                    "pid": 1228390,
+                    "title": "restore-first-burst"
+                  }
+                ]
+              }
+            ],
+            "time": "2026-12-09T19:50:06.600Z"
+          }
+        ],
+        "stage": "reload-outcome",
+        "time": "2026-12-09T19:50:10.844096+00:00",
+        "variant": "pair"
+      },
+      "sameServerAfterReload": true,
+      "clientAndServerRetired": true
+    },
+    {
+      "trial": "single-3",
+      "startedAt": "2026-12-09T19:50:14.676452+00:00",
+      "finishedAt": "2026-12-09T19:50:43.908397+00:00",
+      "queueSpacingMs": null,
+      "clientAndBackend": {
+        "backendTitleEvents": [
+          {
+            "event": "title",
+            "id": 6,
+            "pid": 1229679,
+            "time": "2026-12-09T19:50:30.507Z",
+            "title": "restore-middle",
+            "titleSource": 0
+          }
+        ],
+        "clientTitleEvents": [
+          {
+            "disposed": false,
+            "event": "queued",
+            "instanceId": 6,
+            "persistentId": 6,
+            "staticTitle": "restore-middle",
+            "time": "2026-12-09T19:50:30.006Z",
+            "title": "restore-middle"
+          },
+          {
+            "disposed": false,
+            "event": "dispatched",
+            "instanceId": 6,
+            "persistentId": 6,
+            "staticTitle": "restore-middle",
+            "time": "2026-12-09T19:50:30.506Z",
+            "title": "restore-middle"
+          }
+        ],
+        "panesAfter": [
+          {
+            "instanceId": 5,
+            "persistentId": 7,
+            "title": "restore-first"
+          },
+          {
+            "instanceId": 6,
+            "persistentId": 6,
+            "title": "restore-middle"
+          }
+        ],
+        "panesBefore": [
+          {
+            "instanceId": 5,
+            "persistentId": 7,
+            "title": "restore-first"
+          },
+          {
+            "instanceId": 6,
+            "persistentId": 6,
+            "title": "bash"
+          }
+        ],
+        "stage": "title-reproduction",
+        "time": "2026-12-09T19:50:31.589449+00:00",
+        "variant": "single"
+      },
+      "reload": {
+        "paneTitles": [
+          "restore-first",
+          "restore-middle"
+        ],
+        "persistence": [
+          {
+            "event": "persistence",
+            "id": 7,
+            "interaction": "Session",
+            "pid": 1229679,
+            "shouldPersist": true,
+            "time": "2026-12-09T19:50:33.253Z",
+            "title": "restore-first"
+          },
+          {
+            "event": "persistence",
+            "id": 6,
+            "interaction": "Session",
+            "pid": 1229679,
+            "shouldPersist": true,
+            "time": "2026-12-09T19:50:33.254Z",
+            "title": "restore-middle"
+          }
+        ],
+        "resolved": [
+          {
+            "event": "resolved-layout",
+            "ids": [
+              6,
+              7
+            ],
+            "pid": 1229679,
+            "tabs": [
+              {
+                "active": true,
+                "activeId": 7,
+                "members": [
+                  {
+                    "id": 7,
+                    "orphan": true,
+                    "pid": 1229940,
+                    "title": "restore-first"
+                  },
+                  {
+                    "id": 6,
+                    "orphan": true,
+                    "pid": 1229914,
+                    "title": "restore-middle"
+                  }
+                ]
+              }
+            ],
+            "time": "2026-12-09T19:50:38.451Z"
+          }
+        ],
+        "stage": "reload-outcome",
+        "time": "2026-12-09T19:50:42.806243+00:00",
+        "variant": "single"
+      },
+      "sameServerAfterReload": true,
+      "clientAndServerRetired": true
+    }
+  ]
+}
