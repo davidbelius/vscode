@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { deepStrictEqual } from 'assert';
-import { DeferredPromise } from '../../../../../base/common/async.js';
+import { DeferredPromise, timeout } from '../../../../../base/common/async.js';
 import { Event } from '../../../../../base/common/event.js';
 import { upcastPartial } from '../../../../../base/test/common/mock.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
@@ -16,7 +16,7 @@ import { TestConfigurationService } from '../../../../../platform/configuration/
 import { ExtensionIdentifier, type IExtensionDescription } from '../../../../../platform/extensions/common/extensions.js';
 import { IProductService } from '../../../../../platform/product/common/productService.js';
 import { EnvironmentVariableMutatorType, type ISerializableEnvironmentVariableCollections } from '../../../../../platform/terminal/common/environmentVariable.js';
-import { ILocalPtyService, ITerminalChildProcess, ITerminalLogService, type ISerializedTerminalState } from '../../../../../platform/terminal/common/terminal.js';
+import { ILocalPtyService, ITerminalChildProcess, ITerminalLogService, type IPtyHostAttachTarget, type ISerializedTerminalState } from '../../../../../platform/terminal/common/terminal.js';
 import { IWorkspaceContextService } from '../../../../../platform/workspace/common/workspace.js';
 import { IExtensionService } from '../../../../services/extensions/common/extensions.js';
 import { IConfigurationResolverService } from '../../../../services/configurationResolver/common/configurationResolver.js';
@@ -27,6 +27,10 @@ import { ITerminalProfileResolverService } from '../../common/terminal.js';
 import { TerminalStorageKeys } from '../../common/terminalStorageKeys.js';
 import { TestContextService, TestHistoryService, TestStorageService } from '../../../../test/common/workbenchTestServices.js';
 import { LocalPty } from '../../electron-browser/localPty.js';
+import type { ISetTerminalLayoutInfoArgs } from '../../../../../platform/terminal/common/terminalProcess.js';
+import { TerminalGroup } from '../../browser/terminalGroup.js';
+import { TerminalService } from '../../browser/terminalService.js';
+import { ShutdownReason } from '../../../../services/lifecycle/common/lifecycle.js';
 import { LocalTerminalBackend } from '../../electron-browser/localTerminalBackend.js';
 
 class RecordingLogService extends NullLogService {
@@ -39,6 +43,20 @@ class RecordingLogService extends NullLogService {
 
 suite('LocalTerminalBackend', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
+
+	function stubSnapshotBackend(setTerminalLayoutInfo: () => Promise<void>, calls: string[]): LocalTerminalBackend {
+		const backend = Object.assign(Object.create(LocalTerminalBackend.prototype), {
+			_layoutWriteGeneration: 0,
+			_getWorkspaceId: () => 'workspace',
+			_ptys: new Map(),
+			_storageService: store.add(new TestStorageService()),
+		});
+		Object.defineProperty(backend, '_proxy', { value: {
+			setTerminalLayoutInfo,
+			serializeTerminalState: async () => { calls.push('buffers'); return ''; }
+		} });
+		return backend;
+	}
 
 	test('attachToRevivedProcess only falls back to the original process when it still has the saved pid', async () => {
 		const livePids = new Map([[1, 101], [2, 202], [3, 303]]);
@@ -205,4 +223,188 @@ suite('LocalTerminalBackend', () => {
 			]]
 		});
 	});
+	test('durable hidden panel close saves current sparse layout before buffers across two remapped revivals', async () => {
+		const instantiationService = store.add(new TestInstantiationService());
+		const storageService = store.add(new TestStorageService());
+		const logService = new RecordingLogService();
+		instantiationService.stub(IWorkspaceContextService, new TestContextService());
+		instantiationService.stub(ITerminalLogService, logService);
+		instantiationService.stub(IStorageService, storageService);
+		instantiationService.stub(IExtensionService, upcastPartial<IExtensionService>({
+			whenInstalledExtensionsRegistered: async () => true, onDidChangeExtensions: Event.None, extensions: []
+		}));
+		instantiationService.stub(IConfigurationService, new TestConfigurationService());
+		instantiationService.stub(IConfigurationResolverService, upcastPartial<IConfigurationResolverService>({
+			resolveWithEnvironment: async (_environment, _folder, value) => value
+		}));
+		instantiationService.stub(IHistoryService, new TestHistoryService());
+		instantiationService.stub(IProductService, upcastPartial<IProductService>({ version: 'test' }));
+		instantiationService.stub(ITerminalProfileResolverService, upcastPartial<ITerminalProfileResolverService>({ getEnvironment: async () => ({ PATH: '/base/bin' }) }));
+		instantiationService.stub(IEnvironmentVariableService, store.add(instantiationService.createInstance(EnvironmentVariableService)));
+		const generations = [[31, 7, 44, 12, 90, 3, 6], [104, 31, 208, 59, 402, 17, 88], [203, 104, 9, 507, 63, 801, 94]];
+		const names = ['panel-a', 'panel-b', 'panel-c', 'panel-d', 'panel-e', 'panel-f', 'editor'];
+		const makeState = (ids: number[]) => JSON.stringify({ version: 1, state: ids.map((id, i) => ({
+			id, shellLaunchConfig: { name: names[i] }, processLaunchConfig: { env: {}, executableEnv: {}, options: {
+				shellIntegration: { enabled: false, suggestEnabled: false, nonce: '' }, windowsUseConptyDll: false, isScreenReaderOptimized: false
+			} }
+		})) });
+		const makeLayout = (ids: number[]) => ({ tabs: [
+			{ isActive: false, activePersistentProcessId: ids[1], terminals: [{ terminal: ids[0], relativeSize: 0.3 }, { terminal: ids[1], relativeSize: 0.7 }] },
+			{ isActive: false, activePersistentProcessId: ids[2], terminals: [{ terminal: ids[2], relativeSize: 1 }] },
+			{ isActive: true, activePersistentProcessId: ids[4], terminals: [{ terminal: ids[3], relativeSize: 0.2 }, { terminal: ids[4], relativeSize: 0.5 }, { terminal: ids[5], relativeSize: 0.3 }] }
+		], background: [] });
+		let generation = 0;
+		let hostLayout: ISetTerminalLayoutInfoArgs | undefined;
+		const received: unknown[] = [];
+		const expandedInventories: unknown[] = [];
+		const revived: string[][] = [];
+		const saved: unknown[] = [];
+		instantiationService.stub(ILocalPtyService, upcastPartial<ILocalPtyService>({
+			onPtyHostExit: Event.None, onPtyHostStart: Event.None, onPtyHostUnresponsive: Event.None, onPtyHostResponsive: Event.None, onPtyHostRequestResolveVariables: Event.None,
+			getEnvironment: async () => ({ PATH: '/base/bin' }),
+			reviveTerminalProcesses: async (_workspace, state) => {
+				deepStrictEqual(state.map(s => s.id), generations[generation]);
+				revived.push(state.map(s => s.shellLaunchConfig.name!));
+			},
+			setTerminalLayoutInfo: async layout => { hostLayout = structuredClone(layout); },
+			getTerminalLayoutInfo: async () => {
+				received.push(structuredClone(hostLayout));
+				if (!hostLayout) { return undefined; }
+				// Baseline PTY expansion consumes historical keys, remaps split IDs and
+				// filters missing entries; activePersistentProcessId remains historical.
+				const mapping = new Map(generations[generation].map((id, i) => [id, generations[generation + 1][i]]));
+				return { tabs: hostLayout.tabs.map(tab => ({ ...tab, terminals: tab.terminals.filter(t => mapping.has(t.terminal)).map(t => ({ ...t, terminal: upcastPartial<IPtyHostAttachTarget>({ id: mapping.get(t.terminal)!, title: names[generations[generation].indexOf(t.terminal)] }) })) })), background: [] };
+			},
+			serializeTerminalState: async ids => {
+				deepStrictEqual(ids, generations[generation + 1]);
+				saved.push(structuredClone(hostLayout));
+				return makeState(ids);
+			}
+		}));
+		const workspaceId = new TestContextService().getWorkspace().id;
+		storageService.store(TerminalStorageKeys.TerminalBufferState, makeState(generations[0]), StorageScope.WORKSPACE, StorageTarget.MACHINE);
+		storageService.store(TerminalStorageKeys.TerminalLayoutInfo, JSON.stringify({ workspaceId, ...makeLayout(generations[0]) }), StorageScope.WORKSPACE, StorageTarget.MACHINE);
+		for (; generation < 2; generation++) {
+			hostLayout = undefined;
+			const backend = store.add(instantiationService.createInstance(LocalTerminalBackend));
+			const expanded = await backend.getTerminalLayoutInfo();
+			expandedInventories.push(expanded?.tabs.map(tab => tab.terminals.map(t => ({ id: t.terminal?.id, name: t.terminal?.title, relativeSize: t.relativeSize }))));
+			const current = generations[generation + 1];
+			Reflect.set(backend, '_ptys', new Map(current.map(id => [id, upcastPartial<LocalPty>({ id })])));
+			// Exercise the real workbench close-save method with modeled attached groups.
+			// No panel reveal, resize or debounced mutation occurs between restore and close.
+			const workbench = Object.create(TerminalService.prototype);
+			const layout = makeLayout(current);
+			const groups = layout.tabs.map(tab => ({ getLayoutInfo: () => tab }));
+			Object.defineProperty(workbench, 'instances', { value: current.map(id => ({ persistentProcessId: id })) });
+			Object.assign(workbench, {
+				_primaryBackend: backend, _terminalGroupService: { groups, activeGroup: groups[2] },
+				_backgroundedTerminalInstances: [], _terminalConfigurationService: { config: { enablePersistentSessions: true, confirmOnExit: 'never' } },
+				_shouldReviveProcesses: () => true, _logService: logService
+			});
+			deepStrictEqual(await workbench._onBeforeShutdownAsync(ShutdownReason.CLOSE), false);
+			deepStrictEqual(JSON.parse(storageService.get(TerminalStorageKeys.TerminalBufferState, StorageScope.WORKSPACE)!).state.map((s: { id: number }) => s.id), current);
+			deepStrictEqual(JSON.parse(storageService.get(TerminalStorageKeys.TerminalLayoutInfo, StorageScope.WORKSPACE)!), { workspaceId, ...layout });
+		}
+		deepStrictEqual(revived, [names, names]);
+		deepStrictEqual(logService.warnings, []);
+		deepStrictEqual(saved, generations.slice(1).map(ids => ({ workspaceId, ...makeLayout(ids) })), 'close must write coherent current layout before serializing each buffer generation');
+		deepStrictEqual(expandedInventories, generations.slice(1).map(ids => makeLayout(ids).tabs.map(tab => tab.terminals.map(t => ({ id: t.terminal, name: names[ids.indexOf(t.terminal)], relativeSize: t.relativeSize })))), 'functional remap must preserve all six named panel members through both host handoffs');
+		deepStrictEqual(received, generations.slice(0, 2).map(ids => ({ workspaceId, ...makeLayout(ids) })), 'both hidden reopens retain six named panel members, order, active IDs and proportions; editor stays separate');
+	});
+
+	test('durable panel snapshot uses current group filtering and preserves empty disabled and reload neighbors', async () => {
+		const calls: unknown[] = [];
+		const backend = { setTerminalLayoutInfo: async (layout: unknown) => { calls.push(layout); }, persistTerminalState: async () => { calls.push('buffers'); } };
+		const workbench = Object.create(TerminalService.prototype);
+		const group = Object.create(TerminalGroup.prototype);
+		const live = { persistentProcessId: 104, shouldPersist: true };
+		// A disposed terminal has been removed from the group's attached inventory;
+		// undefined persistent IDs and nonpersistent instances are filtered by the real group.
+		Object.defineProperty(group, 'terminalInstances', { value: [live, { persistentProcessId: undefined, shouldPersist: true }, { persistentProcessId: 99, shouldPersist: false }] });
+		Object.defineProperty(group, 'activeInstance', { value: live });
+		Reflect.set(group, '_splitPaneContainer', { getPaneSize: () => 100 });
+		Object.defineProperty(workbench, 'instances', { value: [live] });
+		const config = { enablePersistentSessions: true, confirmOnExit: 'never', persistentSessionReviveProcess: 'onExitAndWindowClose' };
+		const groupService = { groups: [group], activeGroup: group };
+		Object.assign(workbench, { _primaryBackend: backend, _terminalGroupService: groupService, _backgroundedTerminalInstances: [], _terminalConfigurationService: { config }, _logService: new NullLogService() });
+		// Visible mutation and close share the exact synchronous snapshot owner.
+		await workbench._saveStateNow();
+		deepStrictEqual(calls.splice(0), [{ tabs: [{ isActive: true, activePersistentProcessId: 104, terminals: [{ terminal: 104, relativeSize: 1 }] }], background: [] }]);
+		groupService.groups = [];
+		await workbench._saveStateNow();
+		deepStrictEqual(calls.splice(0), [{ tabs: [], background: [] }], 'intentional empty layout must replace stale panel IDs');
+		config.enablePersistentSessions = false;
+		await workbench._saveStateNow();
+		deepStrictEqual(calls, []);
+		deepStrictEqual(await workbench._onBeforeShutdownAsync(ShutdownReason.CLOSE), false);
+		deepStrictEqual(calls, [], 'disabled persistence saves neither layout nor buffers');
+		config.enablePersistentSessions = true;
+		Reflect.set(workbench, '_isShuttingDown', false);
+		deepStrictEqual(await workbench._onBeforeShutdownAsync(ShutdownReason.RELOAD), false);
+		deepStrictEqual(calls, [], 'reload keeps the existing live process path without revival buffer serialization');
+	});
+
+	test('durable close awaits layout storage before buffer serialization', async () => {
+		const layoutStored = new DeferredPromise<void>();
+		const calls: string[] = [];
+		const workbench = Object.create(TerminalService.prototype);
+		Object.defineProperty(workbench, 'instances', { value: [{}] });
+		Object.assign(workbench, {
+			_primaryBackend: stubSnapshotBackend(async () => { calls.push('layout'); await layoutStored.p; calls.push('layout-stored'); }, calls),
+			_terminalGroupService: { groups: [] }, _backgroundedTerminalInstances: [],
+			_terminalConfigurationService: { config: { enablePersistentSessions: true, confirmOnExit: 'never' } },
+			_shouldReviveProcesses: () => true, _logService: new NullLogService()
+		});
+		const closing = workbench._onBeforeShutdownAsync(ShutdownReason.CLOSE);
+		await timeout(0);
+		deepStrictEqual(calls, ['layout']);
+		await layoutStored.complete();
+		deepStrictEqual(await closing, false);
+		deepStrictEqual(calls, ['layout', 'layout-stored', 'buffers']);
+	});
+
+	test('durable snapshot rejection skips incoherent buffers and preserves confirmation veto', async () => {
+		const calls: string[] = [];
+		const logService = new RecordingLogService();
+		const workbench = Object.create(TerminalService.prototype);
+		Object.defineProperty(workbench, 'instances', { value: [{}] });
+		Object.defineProperty(workbench, 'foregroundInstances', { value: [{}] });
+		Object.assign(workbench, {
+			_primaryBackend: stubSnapshotBackend(async () => { calls.push('layout'); throw new Error('layout write rejected'); }, calls),
+			_terminalGroupService: { groups: [] }, _backgroundedTerminalInstances: [],
+			_terminalConfigurationService: { config: { enablePersistentSessions: true, confirmOnExit: 'always' } },
+			_shouldReviveProcesses: () => true, _onBeforeShutdownConfirmation: async () => { calls.push('confirmation'); return true; }, _logService: logService
+		});
+		deepStrictEqual(await workbench._onBeforeShutdownAsync(ShutdownReason.CLOSE), true, 'a layout rejection must not bypass the user veto');
+		deepStrictEqual(calls, ['layout', 'confirmation'], 'failed layout snapshots must not serialize a new unmatched buffer generation');
+		deepStrictEqual(logService.warnings.length, 1);
+		deepStrictEqual(logService.warnings[0].message, 'Could not persist terminal state before shutdown');
+		deepStrictEqual(Reflect.get(workbench, '_isShuttingDown'), undefined);
+	});
+
+	test('durable deadline forbids late buffer serialization after shutdown or a veto', async () => {
+		for (const veto of [false, true]) {
+			const layoutAck = new DeferredPromise<void>();
+			const calls: string[] = [];
+			const workbench = Object.create(TerminalService.prototype);
+			Object.defineProperty(workbench, 'instances', { value: [{}] });
+			Object.defineProperty(workbench, 'foregroundInstances', { value: [{}] });
+			Object.assign(workbench, {
+				_primaryBackend: stubSnapshotBackend(async () => { calls.push('layout'); await layoutAck.p; }, calls),
+				_terminalGroupService: { groups: [], instances: [] }, _backgroundedTerminalInstances: [],
+				_terminalConfigurationService: { config: { enablePersistentSessions: true, confirmOnExit: 'always' } },
+				_shouldReviveProcesses: () => true, _onBeforeShutdownConfirmation: async () => veto, _logService: new NullLogService()
+			});
+			const closing = workbench._onBeforeShutdownAsync(ShutdownReason.CLOSE);
+			deepStrictEqual(await closing, veto);
+			if (!veto) {
+				workbench._onWillShutdown({ reason: ShutdownReason.CLOSE });
+			}
+			await layoutAck.complete();
+			await timeout(0);
+			deepStrictEqual(calls, ['layout'], 'an expired snapshot acknowledgment must not start fresh buffer capture, even if the user kept the window open');
+		}
+	});
+
 });
