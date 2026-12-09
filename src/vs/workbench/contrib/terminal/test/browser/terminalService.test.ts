@@ -12,10 +12,10 @@ import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/tes
 import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
 import { IDialogService } from '../../../../../platform/dialogs/common/dialogs.js';
 import { TestDialogService } from '../../../../../platform/dialogs/test/common/testDialogService.js';
-import { TerminalLocation, TitleEventSource, type ITerminalBackend, type ITerminalsLayoutInfo, type ITerminalsLayoutInfoById, type TerminalIcon } from '../../../../../platform/terminal/common/terminal.js';
+import { TerminalLocation, TitleEventSource, type ITerminalProfile, type ITerminalBackend, type ITerminalsLayoutInfo, type ITerminalsLayoutInfoById, type TerminalIcon } from '../../../../../platform/terminal/common/terminal.js';
 import { ITerminalGroupService, ITerminalInstance, ITerminalInstanceService, ITerminalService, TerminalConnectionState, type ITerminalGroup } from '../../browser/terminal.js';
 import { TerminalService } from '../../browser/terminalService.js';
-import { ITerminalProfileService, TERMINAL_CONFIG_SECTION } from '../../common/terminal.js';
+import { ITerminalProfileService, TERMINAL_CONFIG_SECTION, TERMINAL_VIEW_ID } from '../../common/terminal.js';
 import { URI } from '../../../../../base/common/uri.js';
 import { TerminalGroup } from '../../browser/terminalGroup.js';
 import { RemoteTerminalBackend } from '../../browser/remoteTerminalBackend.js';
@@ -23,8 +23,13 @@ import { TerminalStorageKeys } from '../../common/terminalStorageKeys.js';
 import { ShutdownReason } from '../../../../services/lifecycle/common/lifecycle.js';
 import { IRemoteAgentService } from '../../../../services/remote/common/remoteAgentService.js';
 import { IWorkbenchEnvironmentService } from '../../../../services/environment/common/environmentService.js';
-import { TestEnvironmentService, TestTerminalGroupService, workbenchInstantiationService } from '../../../../test/browser/workbenchTestServices.js';
+import { TestEnvironmentService, TestTerminalGroupService, TestViewsService, workbenchInstantiationService } from '../../../../test/browser/workbenchTestServices.js';
 import type { IConfigurationChangeEvent } from '../../../../../platform/configuration/common/configuration.js';
+
+import { TerminalGroupService } from '../../browser/terminalGroupService.js';
+import { IViewDescriptorService, ViewContainerLocation } from '../../../../common/views.js';
+import { IViewsService } from '../../../../services/views/common/viewsService.js';
+import { upcastPartial } from '../../../../../base/test/common/mock.js';
 
 suite('Workbench - TerminalService', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
@@ -112,6 +117,274 @@ suite('Workbench - TerminalService', () => {
 		]);
 		disposed.fire(editor);
 	}));
+
+	test('baselineResearch28 restores saved middle active member after real split settlement', async () => {
+		const profileInput = new DeferredPromise<undefined>();
+		const views = new TestViewsService();
+		instantiationService.stub(IViewsService, views);
+		instantiationService.stub(IViewsService, 'isViewVisible', () => false);
+		strictEqual(instantiationService.get(IViewsService), views);
+		strictEqual(views.isViewVisible(TERMINAL_VIEW_ID), false);
+		const descriptor = upcastPartial<IViewDescriptorService>({
+			getViewLocationById: () => ViewContainerLocation.Panel,
+			getViewContainerByViewId: () => null
+		});
+		instantiationService.stub(IViewDescriptorService, descriptor);
+		strictEqual(instantiationService.get(IViewDescriptorService), descriptor);
+		strictEqual(descriptor.getViewLocationById(TERMINAL_VIEW_ID), ViewContainerLocation.Panel);
+		strictEqual(descriptor.getViewContainerByViewId(TERMINAL_VIEW_ID), null);
+		const profile: ITerminalProfile = { profileName: 'baselineResearch28', path: '/bin/sh', isDefault: true };
+		const profiles = instantiationService.get(ITerminalProfileService).availableProfiles;
+		strictEqual(Array.isArray(profiles), true);
+		profiles.push(profile);
+		strictEqual(profiles.length, 1);
+		strictEqual(profiles[0], profile);
+		const lookupIds: number[] = [];
+		instantiationService.stub(ITerminalProfileService, 'getContributedDefaultProfile', shellLaunchConfig => {
+			lookupIds.push(shellLaunchConfig.attachPersistentProcess!.id);
+			return profileInput.p;
+		});
+		instantiationService.stub(ITerminalInstanceService, 'convertProfileToShellLaunchConfig', config => ({ ...config, cwd: '/baselineResearch28' }));
+		instantiationService.stub(ITerminalInstanceService, 'createInstance', (shellLaunchConfig, target) => {
+			const id = shellLaunchConfig.attachPersistentProcess!.id;
+			return upcastPartial<ITerminalInstance>({
+				instanceId: id, persistentProcessId: id, shouldPersist: true, shellLaunchConfig, target,
+				title: `input-${id}`, setVisible: () => {},
+				onDisposed: Event.None, onDidFocus: Event.None,
+				capabilities: upcastPartial<ITerminalInstance['capabilities']>({ onDidChangeCapabilities: Event.None, has: () => false })
+			});
+		});
+		const groups = store.add(instantiationService.createInstance(TerminalGroupService));
+		instantiationService.stub(ITerminalGroupService, groups);
+		const service = store.add(instantiationService.createInstance(TerminalService));
+		service.registerProcessSupport(true);
+		const ids = [59, 402, 17];
+		const layout = { tabs: [{ isActive: true, activePersistentProcessId: 402,
+			terminals: ids.map((id, index) => ({ relativeSize: [0.2, 0.5, 0.3][index], terminal: { id, pid: id + 1000, isOrphan: true } })) }] };
+		try {
+			const recreation = Reflect.get(service, '_recreateTerminalGroups').call(service, layout) as Promise<ITerminalGroup[]>;
+			strictEqual(profileInput.isSettled, false);
+			deepStrictEqual(lookupIds, ids, 'all attachment lookups reached the unsettled external profile gate');
+			strictEqual(groups.groups.length, 0, 'external profile input holds actual creation');
+			profileInput.complete(undefined);
+			const completed = await recreation;
+			const snapshots = groups.groups.map(group => group.getLayoutInfo(true));
+			const attachedIds = groups.groups.map(group => group.terminalInstances.map(instance => instance.persistentProcessId));
+			const observation = JSON.stringify({ expected: { members: ids, activePersistentProcessId: 402 }, actual: snapshots, attachedIds, completedGroups: completed.length });
+			strictEqual(completed.length, 1, observation);
+			strictEqual(groups.groups.length, 1, observation);
+			deepStrictEqual(attachedIds[0], ids, observation);
+			deepStrictEqual(snapshots[0].terminals.map(terminal => terminal.terminal), ids, observation);
+			strictEqual(snapshots[0].activePersistentProcessId, 402, observation);
+		} finally {
+			for (const group of groups.groups) { group.dispose(); }
+		}
+
+	});
+	test('activeMemberOrder28 keeps settled members local when inactive first tab finishes later', async () => {
+		const profileInput = new DeferredPromise<undefined>();
+		const lateInput = new DeferredPromise<undefined>();
+		const views = new TestViewsService();
+		instantiationService.stub(IViewsService, views);
+		instantiationService.stub(IViewsService, 'isViewVisible', () => false);
+		strictEqual(instantiationService.get(IViewsService), views);
+		strictEqual(views.isViewVisible(TERMINAL_VIEW_ID), false);
+		const descriptor = upcastPartial<IViewDescriptorService>({
+			getViewLocationById: () => ViewContainerLocation.Panel,
+			getViewContainerByViewId: () => null
+		});
+		instantiationService.stub(IViewDescriptorService, descriptor);
+		strictEqual(instantiationService.get(IViewDescriptorService), descriptor);
+		strictEqual(descriptor.getViewLocationById(TERMINAL_VIEW_ID), ViewContainerLocation.Panel);
+		strictEqual(descriptor.getViewContainerByViewId(TERMINAL_VIEW_ID), null);
+		const profile: ITerminalProfile = { profileName: 'baselineResearch28', path: '/bin/sh', isDefault: true };
+		const profiles = instantiationService.get(ITerminalProfileService).availableProfiles;
+		strictEqual(Array.isArray(profiles), true);
+		profiles.push(profile);
+		strictEqual(profiles.length, 1);
+		strictEqual(profiles[0], profile);
+		const lookupIds: number[] = [];
+		instantiationService.stub(ITerminalProfileService, 'getContributedDefaultProfile', shellLaunchConfig => {
+			lookupIds.push(shellLaunchConfig.attachPersistentProcess!.id);
+			return shellLaunchConfig.attachPersistentProcess!.id === 59 ? lateInput.p : profileInput.p;
+		});
+		instantiationService.stub(ITerminalInstanceService, 'convertProfileToShellLaunchConfig', config => ({ ...config, cwd: '/baselineResearch28' }));
+		instantiationService.stub(ITerminalInstanceService, 'createInstance', (shellLaunchConfig, target) => {
+			const id = shellLaunchConfig.attachPersistentProcess!.id;
+			return upcastPartial<ITerminalInstance>({
+				instanceId: id + 9000, persistentProcessId: id, shouldPersist: true, shellLaunchConfig, target,
+				title: `input-${id}`, setVisible: () => {},
+				onDisposed: Event.None, onDidFocus: Event.None,
+				capabilities: upcastPartial<ITerminalInstance['capabilities']>({ onDidChangeCapabilities: Event.None, has: () => false })
+			});
+		});
+		const groups = store.add(instantiationService.createInstance(TerminalGroupService));
+		instantiationService.stub(ITerminalGroupService, groups);
+		const service = store.add(instantiationService.createInstance(TerminalService));
+		service.registerProcessSupport(true);
+		const tab = (ids: number[], activePersistentProcessId: number, isActive: boolean) => ({ isActive, activePersistentProcessId,
+			terminals: ids.map(id => ({ relativeSize: 1 / ids.length, terminal: { id, pid: id + 1000, isOrphan: true } })) });
+		try {
+			const recreation = Reflect.get(service, '_recreateTerminalGroups').call(service, { tabs: [tab([59, 402, 17], 402, false), tab([81, 203, 94], 203, true)] }) as Promise<ITerminalGroup[]>;
+			deepStrictEqual(lookupIds, [59, 402, 17, 81, 203, 94]);
+			strictEqual(groups.groups.length, 0);
+			profileInput.complete(undefined);
+			for (let i = 0; i < 20 && !groups.activeGroup; i++) { await timeout(0); }
+			strictEqual(groups.activeGroup?.terminalInstances[0].persistentProcessId, 81);
+			const savedActiveGroup = groups.activeGroup;
+			lateInput.complete(undefined);
+			const completed = await recreation;
+			strictEqual(completed.length, 2);
+			const first = completed[0]; const second = completed[1];
+			deepStrictEqual(first.terminalInstances.map(t => t.persistentProcessId), [59, 402, 17]);
+			deepStrictEqual(second.terminalInstances.map(t => t.persistentProcessId), [81, 203, 94]);
+			strictEqual(first.activeInstance, first.terminalInstances[1]);
+			strictEqual(second.activeInstance, second.terminalInstances[1]);
+			strictEqual(groups.activeGroup, savedActiveGroup);
+			strictEqual(groups.activeGroup, second);
+			strictEqual(groups.activeInstance, second.terminalInstances[1]);
+		} finally {
+			for (const group of groups.groups) { group.dispose(); }
+		}
+	});
+	test('activeMemberOrder28 preserves fallback for filtered saved member with duplicate attachment in another group', async () => {
+		const profileInput = new DeferredPromise<undefined>();
+		const views = new TestViewsService();
+		instantiationService.stub(IViewsService, views);
+		instantiationService.stub(IViewsService, 'isViewVisible', () => false);
+		strictEqual(instantiationService.get(IViewsService), views);
+		strictEqual(views.isViewVisible(TERMINAL_VIEW_ID), false);
+		const descriptor = upcastPartial<IViewDescriptorService>({
+			getViewLocationById: () => ViewContainerLocation.Panel,
+			getViewContainerByViewId: () => null
+		});
+		instantiationService.stub(IViewDescriptorService, descriptor);
+		strictEqual(instantiationService.get(IViewDescriptorService), descriptor);
+		strictEqual(descriptor.getViewLocationById(TERMINAL_VIEW_ID), ViewContainerLocation.Panel);
+		strictEqual(descriptor.getViewContainerByViewId(TERMINAL_VIEW_ID), null);
+		const profile: ITerminalProfile = { profileName: 'baselineResearch28', path: '/bin/sh', isDefault: true };
+		const profiles = instantiationService.get(ITerminalProfileService).availableProfiles;
+		strictEqual(Array.isArray(profiles), true);
+		profiles.push(profile);
+		strictEqual(profiles.length, 1);
+		strictEqual(profiles[0], profile);
+		const lookupIds: number[] = [];
+		instantiationService.stub(ITerminalProfileService, 'getContributedDefaultProfile', shellLaunchConfig => {
+			lookupIds.push(shellLaunchConfig.attachPersistentProcess!.id);
+			return profileInput.p;
+		});
+		instantiationService.stub(ITerminalInstanceService, 'convertProfileToShellLaunchConfig', config => ({ ...config, cwd: '/baselineResearch28' }));
+		let created = 0;
+		instantiationService.stub(ITerminalInstanceService, 'createInstance', (shellLaunchConfig, target) => {
+			const id = shellLaunchConfig.attachPersistentProcess!.id;
+			const instanceId = 9000 + lookupIds.length + created++;
+			return upcastPartial<ITerminalInstance>({
+				instanceId, persistentProcessId: id, shouldPersist: true, shellLaunchConfig, target,
+				title: `input-${id}`, setVisible: () => {},
+				onDisposed: Event.None, onDidFocus: Event.None,
+				capabilities: upcastPartial<ITerminalInstance['capabilities']>({ onDidChangeCapabilities: Event.None, has: () => false })
+			});
+		});
+		const groups = store.add(instantiationService.createInstance(TerminalGroupService));
+		instantiationService.stub(ITerminalGroupService, groups);
+		const service = store.add(instantiationService.createInstance(TerminalService));
+		service.registerProcessSupport(true);
+		const tab = (ids: number[], activePersistentProcessId: number, isActive: boolean, filtered: number) => ({ isActive, activePersistentProcessId,
+			terminals: ids.map(id => ({ relativeSize: 1 / ids.length, terminal: { id, pid: id + 1000, isOrphan: id !== filtered } })) });
+		try {
+			const recreation = Reflect.get(service, '_recreateTerminalGroups').call(service, { tabs: [tab([59, 402, 17], 402, true, 402), tab([402, 81, 17], 402, false, -1)] }) as Promise<ITerminalGroup[]>;
+			deepStrictEqual(lookupIds, [59, 17, 402, 81, 17]);
+			strictEqual(groups.groups.length, 0);
+			profileInput.complete(undefined);
+			const completed = await recreation;
+			strictEqual(completed.length, 2);
+			const first = completed[0]; const second = completed[1];
+			deepStrictEqual(first.terminalInstances.map(t => t.persistentProcessId), [59, 17]);
+			deepStrictEqual(second.terminalInstances.map(t => t.persistentProcessId), [402, 81, 17]);
+			strictEqual(first.activeInstance, first.terminalInstances[1]);
+			strictEqual(second.activeInstance, second.terminalInstances[0]);
+			strictEqual(groups.activeGroup, first);
+			strictEqual(groups.activeInstance, first.terminalInstances[1]);
+			strictEqual(first.terminalInstances[1] === second.terminalInstances[2], false);
+			strictEqual(first.terminalInstances[1].instanceId === second.terminalInstances[2].instanceId, false);
+		} finally {
+			for (const group of groups.groups) { group.dispose(); }
+		}
+	});
+	for (const savedActive of [402, 59, 81]) {
+	test(`lateAttach28 preserves actual SplitView DOM order with saved member ${savedActive}`, async () => {
+		const profileInput = new DeferredPromise<undefined>();
+		const views = new TestViewsService();
+		instantiationService.stub(IViewsService, views);
+		instantiationService.stub(IViewsService, 'isViewVisible', () => false);
+		strictEqual(instantiationService.get(IViewsService), views);
+		strictEqual(views.isViewVisible(TERMINAL_VIEW_ID), false);
+		const descriptor = upcastPartial<IViewDescriptorService>({
+			getViewLocationById: () => ViewContainerLocation.Panel,
+			getViewContainerByViewId: () => null
+		});
+		instantiationService.stub(IViewDescriptorService, descriptor);
+		strictEqual(instantiationService.get(IViewDescriptorService), descriptor);
+		strictEqual(descriptor.getViewLocationById(TERMINAL_VIEW_ID), ViewContainerLocation.Panel);
+		strictEqual(descriptor.getViewContainerByViewId(TERMINAL_VIEW_ID), null);
+		const profile: ITerminalProfile = { profileName: 'baselineResearch28', path: '/bin/sh', isDefault: true };
+		const profiles = instantiationService.get(ITerminalProfileService).availableProfiles;
+		strictEqual(Array.isArray(profiles), true);
+		profiles.push(profile);
+		strictEqual(profiles.length, 1);
+		strictEqual(profiles[0], profile);
+		const lookupIds: number[] = [];
+		instantiationService.stub(ITerminalProfileService, 'getContributedDefaultProfile', shellLaunchConfig => {
+			lookupIds.push(shellLaunchConfig.attachPersistentProcess!.id);
+			return profileInput.p;
+		});
+		instantiationService.stub(ITerminalInstanceService, 'convertProfileToShellLaunchConfig', config => ({ ...config, cwd: '/baselineResearch28' }));
+		instantiationService.stub(ITerminalInstanceService, 'createInstance', (shellLaunchConfig, target) => {
+			const id = shellLaunchConfig.attachPersistentProcess!.id;
+			return upcastPartial<ITerminalInstance>({
+				instanceId: id, persistentProcessId: id, shouldPersist: true, shellLaunchConfig, target,
+				title: `input-${id}`, setVisible: () => {},
+				attachToElement: element => { const marker = document.createElement('span'); marker.dataset.lateAttachId = String(id); element.appendChild(marker); },
+				layout: () => {}, detachFromElement: () => {},
+				onDisposed: Event.None, onDidFocus: Event.None,
+				capabilities: upcastPartial<ITerminalInstance['capabilities']>({ onDidChangeCapabilities: Event.None, has: () => false })
+			});
+		});
+		const groups = store.add(instantiationService.createInstance(TerminalGroupService));
+		instantiationService.stub(ITerminalGroupService, groups);
+		const service = store.add(instantiationService.createInstance(TerminalService));
+		service.registerProcessSupport(true);
+		const ids = [59, 402, 17, 81];
+		const layout = { tabs: [{ isActive: true, activePersistentProcessId: savedActive,
+			terminals: ids.map(id => ({ relativeSize: 0.25, terminal: { id, pid: id + 1000, isOrphan: true } })) }] };
+		const container = document.createElement('div');
+		container.style.width = '1000px'; container.style.height = '400px'; document.body.appendChild(container);
+		try {
+			const recreation = Reflect.get(service, '_recreateTerminalGroups').call(service, layout) as Promise<ITerminalGroup[]>;
+			deepStrictEqual(lookupIds, ids); strictEqual(groups.groups.length, 0);
+			profileInput.complete(undefined);
+			const completed = await recreation;
+			strictEqual(completed.length, 1);
+			const group = completed[0];
+			deepStrictEqual(group.terminalInstances.map(t => t.persistentProcessId), ids);
+			strictEqual(group.activeInstance?.persistentProcessId, savedActive);
+			strictEqual(groups.activeGroup, group); strictEqual(groups.activeInstance, group.activeInstance);
+			strictEqual(container.querySelectorAll('.split-view-view').length, 0);
+			groups.setContainer(container);
+			const splitViews = container.querySelectorAll('.monaco-split-view2');
+			strictEqual(splitViews.length, 1, 'production creates a real SplitView');
+			const panes = Array.from(splitViews[0].querySelectorAll('.split-view-view'));
+			strictEqual(panes.length, 4);
+			const domIds = panes.map(pane => Number(pane.querySelector<HTMLElement>('[data-late-attach-id]')!.dataset.lateAttachId));
+			deepStrictEqual(group.terminalInstances.map(t => t.persistentProcessId), ids);
+			strictEqual(group.activeInstance?.persistentProcessId, savedActive);
+			strictEqual(groups.activeGroup, group); strictEqual(groups.activeInstance, group.activeInstance);
+			deepStrictEqual(domIds, ids, JSON.stringify({ savedActive, expected: ids, actualMountedDom: domIds }));
+		} finally {
+			for (const group of groups.groups) { group.dispose(); } container.remove();
+		}
+	});
+	}
 
 	suite('background terminals', () => {
 		test('should remove disposed hidden terminals and their listeners', async () => {
