@@ -519,10 +519,6 @@ export class TerminalService extends Disposable implements ITerminalService {
 					if (tabLayout.isActive) {
 						activeGroup = promise;
 					}
-					const activeInstance = this.instances.find(t => t.shellLaunchConfig.attachPersistentProcess?.id === tabLayout.activePersistentProcessId);
-					if (activeInstance) {
-						this.setActiveInstance(activeInstance);
-					}
 				}
 			}
 			if (layoutInfo.tabs.length) {
@@ -562,6 +558,12 @@ export class TerminalService extends Disposable implements ITerminalService {
 		const group = lastInstance?.then(instance => {
 			const g = this._terminalGroupService.getGroupForInstance(instance);
 			g?.resizePanes(tabLayout.terminals.map(terminal => terminal.relativeSize));
+			if (g && tabLayout.activePersistentProcessId !== undefined) {
+				const activeInstanceIndex = g.terminalInstances.findIndex(t => t.shellLaunchConfig.attachPersistentProcess?.id === tabLayout.activePersistentProcessId);
+				if (activeInstanceIndex !== -1) {
+					g.setActiveInstanceByIndex(activeInstanceIndex);
+				}
+			}
 			return g;
 		});
 		return group;
