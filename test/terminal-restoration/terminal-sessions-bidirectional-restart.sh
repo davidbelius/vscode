@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+source "$(dirname "${BASH_SOURCE[0]}")/wait-restored-panel-titles.sh"
+
 port=${1:-19421}
 repo=${VSCODE_SOURCE_REPO:-$HOME/src/vscode-terminal-editor-fix}
 base=${VSCODE_TS_HANDOFF_BASE:-$HOME/vscode-ts-bidirectional-test}
@@ -741,7 +743,7 @@ if [[ ${VSCODE_TS_TEST_MODE:-} == profile-panel-restarts ]]; then
     "$driver" --port "$port" screenshot "$artifacts/$phase.png"
     "$driver" --port "$port" text >"$artifacts/$phase.txt"
     panel_observer=$(sed 's/^export //' "$(dirname "${BASH_SOURCE[0]}")/gui_menu_observation.mjs")
-    "$driver" --port "$port" eval \
+    read_restored_panel_titles 3 \
       "(()=>{$panel_observer;return visiblePanelTabs(document).map(e=>e.label).sort()})()" \
       >"$artifacts/$phase-names.json"
     if ! jq -e '.result.result.value == ["profile-panel-1","profile-panel-2","profile-panel-3"]' \
@@ -775,6 +777,13 @@ if [[ ${VSCODE_TS_TEST_MODE:-basic} == panel-renamed-restart ]]; then
   command 'Terminal: Focus Terminal'
   wait_for 'panel=[0-9]* editor=none'
   wait_for_tmux_clients 1
+  read_restored_panel_titles 1 '
+    (() => {
+      const visible = selector => [...document.querySelectorAll(selector)].filter(e => e.offsetParent);
+      const tabs = visible(".terminal-tabs-entry");
+      const rows = tabs.length ? tabs : visible(".single-terminal-tab");
+      return rows.map(e => (e.querySelector(".label-name")?.textContent ?? e.innerText ?? "").trim());
+    })()' >"$artifacts/$phase-titles.json"
   after_ui=$("$driver" --port "$port" text)
   if ! grep -Fq "$panel_name" <<<"$after_ui"; then
     printf 'FAIL: panel terminal survived restart but lost exact name %s\n' "$panel_name" |
