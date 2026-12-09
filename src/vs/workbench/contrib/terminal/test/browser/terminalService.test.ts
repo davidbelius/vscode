@@ -254,9 +254,8 @@ suite('Workbench - TerminalService', () => {
 	});
 
 	suite('remote panel close during terminal reattachment', () => {
-		for (const pendingOnClose of [false, true]) {
-			test(pendingOnClose ? 'preserves both saved split panes on close during remote reattachment' :
-				'preserves both saved split panes on close after remote reattachment', () => runWithFakedTimers({}, async () => {
+		for (const scenario of ['attached', 'both pending', 'one pending', 'one closed', 'both closed'] as const) {
+			test(`persists the current split with ${scenario} on close`, () => runWithFakedTimers({}, async () => {
 				await configurationService.setUserConfiguration(TERMINAL_CONFIG_SECTION, {
 					enablePersistentSessions: true,
 					persistentSessionReviveProcess: 'onExitAndWindowClose',
@@ -270,6 +269,7 @@ suite('Workbench - TerminalService', () => {
 				const panelIds = [7, 8];
 				const instances = panelIds.map(id => ({
 					instanceId: id,
+					shellLaunchConfig: { attachPersistentProcess: { id } },
 					persistentProcessId: undefined as number | undefined,
 					shouldPersist: true
 				}));
@@ -284,14 +284,14 @@ suite('Workbench - TerminalService', () => {
 				] };
 				let savedTabs: ITerminalsLayoutInfoById['tabs'] = [originalSplit];
 				let serializedIds: number[] | undefined;
-				const finishAttach = new DeferredPromise<void>();
+				const finishAttach = panelIds.map(() => new DeferredPromise<void>());
 				const backend = Object.create(RemoteTerminalBackend.prototype) as RemoteTerminalBackend;
 				Object.assign(backend, {
 					_ptys: new Map(),
 					_instantiationService: { createInstance: (_type: unknown, id: number) => ({ id }) },
 					_storageService: { store() { } },
 					_remoteTerminalChannel: {
-						attachToProcess: () => finishAttach.p,
+						attachToProcess: (id: number) => finishAttach[panelIds.indexOf(id)].p,
 						setTerminalLayoutInfo: async (layout: ITerminalsLayoutInfoById) => { savedTabs = layout.tabs; },
 						serializeTerminalState: async (ids: number[]) => {
 							serializedIds = ids;
@@ -300,32 +300,41 @@ suite('Workbench - TerminalService', () => {
 					}
 				});
 				Reflect.set(terminalService, '_primaryBackend', backend);
+				Reflect.set(terminalService, '_environmentService', { remoteAuthority: 'test' });
 				Reflect.set(terminalService, '_terminalGroupService', {
 					instances, groups: [group], activeGroup: group
 				});
 				const attachments = instances.map(async (instance, index) => {
 					const pty = await backend.attachToProcess(panelIds[index]);
 					instance.persistentProcessId = pty?.id;
-					Reflect.get(terminalService, '_saveState').call(terminalService);
 				});
-				if (!pendingOnClose) {
-					await finishAttach.complete();
-					await Promise.all(attachments);
+				if (scenario === 'attached' || scenario === 'one pending') {
+					await finishAttach[0].complete();
+					await attachments[0];
 				}
+				if (scenario === 'attached') {
+					await finishAttach[1].complete();
+					await attachments[1];
+				}
+				const closed = scenario === 'one closed' ? 1 : scenario === 'both closed' ? 2 : 0;
+				instances.splice(0, closed);
+				Reflect.set(group, '_activeInstanceIndex', instances.length - 1);
+				const expected = {
+					...originalSplit,
+					activePersistentProcessId: closed === 2 ? undefined : 8,
+					terminals: originalSplit.terminals.slice(closed).map(pane => ({ ...pane, relativeSize: 1 / instances.length }))
+				};
 				Reflect.get(terminalService, '_saveState').call(terminalService);
 				await timeout(501);
-
+				deepStrictEqual(savedTabs, [expected]);
 				const close = Reflect.get(terminalService, '_onBeforeShutdownAsync').call(terminalService, ShutdownReason.CLOSE);
-				if (pendingOnClose) {
-					// Close crosses the persistence boundary while the attach RPC replies are held.
-					// The virtual delay leaves room for an implementation that waits for the replies.
-					await timeout(1);
-					await finishAttach.complete();
-					await Promise.all(attachments);
-				}
 				strictEqual(await close, false);
-				deepStrictEqual({ savedLayout: savedTabs, serializedIds: serializedIds?.toSorted((a, b) => a - b) },
-					{ savedLayout: [originalSplit], serializedIds: panelIds });
+				deepStrictEqual(savedTabs, [expected]);
+				if (closed < 2) {
+					deepStrictEqual(serializedIds?.toSorted((a, b) => a - b), panelIds.slice(closed));
+				}
+				await Promise.all(finishAttach.filter(reply => !reply.isSettled).map(reply => reply.complete()));
+				await Promise.all(attachments);
 			}));
 		}
 	});
