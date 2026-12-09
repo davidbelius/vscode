@@ -6,13 +6,13 @@
 import * as domStylesheets from '../../../../base/browser/domStylesheets.js';
 import * as cssValue from '../../../../base/browser/cssValue.js';
 import { DeferredPromise, timeout, type MaybePromise } from '../../../../base/common/async.js';
+import { CancellationTokenSource } from '../../../../base/common/cancellation.js';
 import { debounce, memoize } from '../../../../base/common/decorators.js';
 import { DynamicListEventMultiplexer, Emitter, Event, IDynamicListEventMultiplexer } from '../../../../base/common/event.js';
 import { Disposable, DisposableMap, DisposableStore, toDisposable } from '../../../../base/common/lifecycle.js';
 import { Schemas } from '../../../../base/common/network.js';
 import { isMacintosh, isWeb } from '../../../../base/common/platform.js';
 import { URI } from '../../../../base/common/uri.js';
-import { StopWatch } from '../../../../base/common/stopwatch.js';
 import { IKeyMods } from '../../../../platform/quickinput/common/quickInput.js';
 import * as nls from '../../../../nls.js';
 import { ICommandService } from '../../../../platform/commands/common/commands.js';
@@ -74,6 +74,7 @@ export class TerminalService extends Disposable implements ITerminalService {
 	private readonly _terminalShellTypeContextKey: IContextKey<string>;
 
 	private _isShuttingDown: boolean = false;
+	private _savingShutdownSnapshot = false;
 	private _backgroundedTerminalInstances: IBackgroundTerminal[] = [];
 	private readonly _backgroundedTerminalDisposables = this._register(new DisposableMap<number>());
 	private _processSupportContextKey: IContextKey<boolean>;
@@ -646,36 +647,23 @@ export class TerminalService extends Disposable implements ITerminalService {
 				// queue in this case for when the connection is back up and running. Aborting the
 				// process is preferable in this case.
 				const backend = this._primaryBackend;
-				if (backend && !backend.remoteAuthority) {
-					const saveTimer = StopWatch.create();
-					let expired = false;
-					const deadline = timeout(2000).then(() => { expired = true; });
-					await Promise.race([
-						(async () => {
-							// Hidden restored local groups may not have emitted a layout
-							// mutation. Save their current topology before their buffers.
-							try {
-								await this._saveStateNow();
-							} catch (err) {
-								// Do not pair new buffers with a failed layout snapshot, but
-								// still allow the normal confirmation and veto path below.
-								this._logService.warn('Could not persist terminal layout before shutdown', err);
-								return;
-							}
-							// The layout RPC cannot be canceled. Its late acknowledgment
-							// must not start buffer capture after the budget or disposal.
-							if (expired || saveTimer.elapsed() >= 2000 || this._isShuttingDown) {
-								return;
-							}
-							await backend.persistTerminalState();
-						})(),
-						deadline
-					]);
-				} else {
-					await Promise.race([
-						backend?.persistTerminalState(),
-						timeout(2000)
-					]);
+				if (backend) {
+					const cancellation = new CancellationTokenSource();
+					const deadline = timeout(2000);
+					this._savingShutdownSnapshot = true;
+					try {
+						await Promise.race([
+							backend.persistTerminalState(this._getTerminalLayoutInfo(), cancellation.token),
+							deadline
+						]);
+					} catch (error) {
+						// A failed snapshot must still allow the normal confirmation and veto path.
+						this._logService.warn('Could not persist terminal state before shutdown', error);
+					} finally {
+						cancellation.dispose(true);
+						deadline.cancel();
+						this._savingShutdownSnapshot = false;
+					}
 				}
 			}
 
@@ -756,15 +744,18 @@ export class TerminalService extends Disposable implements ITerminalService {
 
 	private async _saveStateNow(): Promise<void> {
 		// Avoid saving state when shutting down as that would override process state to be revived
-		if (this._isShuttingDown) {
+		if (this._isShuttingDown || this._savingShutdownSnapshot) {
 			return;
 		}
 		if (!this._terminalConfigurationService.config.enablePersistentSessions) {
 			return;
 		}
+		await this._primaryBackend?.setTerminalLayoutInfo(this._getTerminalLayoutInfo());
+	}
+
+	private _getTerminalLayoutInfo(): ITerminalsLayoutInfoById {
 		const tabs = this._terminalGroupService.groups.map(g => g.getLayoutInfo(g === this._terminalGroupService.activeGroup));
-		const state: ITerminalsLayoutInfoById = { tabs, background: this._backgroundedTerminalInstances.map(bg => bg.instance).filter(i => i.shellLaunchConfig.forcePersist).map(i => i.persistentProcessId).filter((e): e is number => e !== undefined) };
-		await this._primaryBackend?.setTerminalLayoutInfo(state);
+		return { tabs, background: this._backgroundedTerminalInstances.map(bg => bg.instance).filter(i => i.shellLaunchConfig.forcePersist).map(i => i.persistentProcessId).filter((e): e is number => e !== undefined) };
 	}
 
 	@debounce(500)
