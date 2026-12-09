@@ -338,18 +338,19 @@ export class TerminalGroup extends Disposable implements ITerminalGroup {
 		return this._terminalInstances[this._activeInstanceIndex];
 	}
 
-	getLayoutInfo(isActive: boolean): ITerminalTabLayoutInfoById {
-		const instances = this.terminalInstances.filter(instance => isNumber(instance.persistentProcessId) && instance.shouldPersist);
-		const totalSize = instances.map(t => this._splitPaneContainer?.getPaneSize(t) || 0).reduce((total, size) => total += size, 0);
+	getLayoutInfo(isActive: boolean, getPersistentId = (instance: ITerminalInstance) => instance.shouldPersist ? instance.persistentProcessId : undefined): ITerminalTabLayoutInfoById {
+		const terminals = this.terminalInstances.flatMap(instance => {
+			const terminal = getPersistentId(instance);
+			return terminal === undefined ? [] : [{ terminal, size: this._splitPaneContainer?.getPaneSize(instance) ?? 0 }];
+		});
+		const totalSize = terminals.reduce((total, terminal) => total + terminal.size, 0);
 		return {
-			isActive: isActive,
-			activePersistentProcessId: this.activeInstance ? this.activeInstance.persistentProcessId : undefined,
-			terminals: instances.map(t => {
-				return {
-					relativeSize: totalSize > 0 ? this._splitPaneContainer!.getPaneSize(t) / totalSize : 0,
-					terminal: t.persistentProcessId || 0
-				};
-			})
+			isActive,
+			activePersistentProcessId: this.activeInstance ? getPersistentId(this.activeInstance) : undefined,
+			terminals: terminals.map(({ terminal, size }) => ({
+				terminal,
+				relativeSize: totalSize > 0 ? size / totalSize : 0
+			}))
 		};
 	}
 
