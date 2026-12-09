@@ -1,0 +1,1149 @@
+{
+  "environment": "Linux Remote SSH",
+  "release": "Insiders",
+  "baselineCommit": "be5531a90f90f4b542c62017a78e08091a72a3e3",
+  "clientAndServerSourceCommit": "ceb499aea5bfdaf8e02afad839d626ce6715f090",
+  "instrumentation": "Title and PTY trace hooks",
+  "finishedAt": "2026-12-09T14:51:05.156189+00:00",
+  "resultSHA256": "bdbbb94ca24c1503ff54ec4434c7278a99b8ae5205c55502cc5f7224ee15390b",
+  "comparison": {
+    "assertion": "restore-separate after reload",
+    "before": {
+      "rows": [
+        "restore-first",
+        "restore-middle",
+        "restore-last",
+        "restore-separate"
+      ],
+      "panes": [
+        "restore-separate"
+      ],
+      "focused": "restore-separate"
+    },
+    "after": {
+      "rows": [
+        "restore-first",
+        "restore-last",
+        "restore-separate"
+      ],
+      "panes": [
+        "restore-separate"
+      ],
+      "focused": "restore-separate"
+    },
+    "panelInitiallyHidden": true,
+    "passed": false
+  },
+  "clientTitleEvents": [
+    {
+      "disposed": false,
+      "event": "queued",
+      "instanceId": 1,
+      "persistentId": 1,
+      "staticTitle": "Check remote",
+      "time": "2026-12-09T14:50:39.591Z",
+      "title": "Check remote"
+    },
+    {
+      "disposed": false,
+      "event": "queued",
+      "instanceId": 1,
+      "persistentId": 1,
+      "staticTitle": "Check remote",
+      "time": "2026-12-09T14:50:39.591Z",
+      "title": "Check remote"
+    },
+    {
+      "disposed": false,
+      "event": "queued",
+      "instanceId": 2,
+      "persistentId": 2,
+      "staticTitle": "Check remote",
+      "time": "2026-12-09T14:50:39.593Z",
+      "title": "Check remote"
+    },
+    {
+      "disposed": false,
+      "event": "queued",
+      "instanceId": 2,
+      "persistentId": 2,
+      "staticTitle": "Check remote",
+      "time": "2026-12-09T14:50:39.593Z",
+      "title": "Check remote"
+    },
+    {
+      "disposed": false,
+      "event": "queued",
+      "instanceId": 3,
+      "persistentId": 3,
+      "staticTitle": "Check remote",
+      "time": "2026-12-09T14:50:39.593Z",
+      "title": "Check remote"
+    },
+    {
+      "disposed": false,
+      "event": "queued",
+      "instanceId": 3,
+      "persistentId": 3,
+      "staticTitle": "Check remote",
+      "time": "2026-12-09T14:50:39.593Z",
+      "title": "Check remote"
+    },
+    {
+      "disposed": false,
+      "event": "queued",
+      "instanceId": 4,
+      "persistentId": 4,
+      "staticTitle": "Check remote",
+      "time": "2026-12-09T14:50:39.594Z",
+      "title": "Check remote"
+    },
+    {
+      "disposed": false,
+      "event": "queued",
+      "instanceId": 4,
+      "persistentId": 4,
+      "staticTitle": "Check remote",
+      "time": "2026-12-09T14:50:39.594Z",
+      "title": "Check remote"
+    },
+    {
+      "disposed": true,
+      "event": "dispatched",
+      "instanceId": 4,
+      "staticTitle": "Check remote",
+      "time": "2026-12-09T14:50:40.097Z",
+      "title": "Check remote"
+    },
+    {
+      "disposed": false,
+      "event": "queued",
+      "instanceId": 5,
+      "persistentId": 5,
+      "time": "2026-12-09T14:50:40.400Z",
+      "title": "bash"
+    },
+    {
+      "disposed": false,
+      "event": "queued",
+      "instanceId": 5,
+      "persistentId": 5,
+      "time": "2026-12-09T14:50:40.402Z",
+      "title": "bash"
+    },
+    {
+      "disposed": false,
+      "event": "queued",
+      "instanceId": 5,
+      "persistentId": 5,
+      "time": "2026-12-09T14:50:40.433Z",
+      "title": "bash"
+    },
+    {
+      "disposed": false,
+      "event": "queued",
+      "instanceId": 5,
+      "persistentId": 5,
+      "time": "2026-12-09T14:50:40.435Z",
+      "title": "bash"
+    },
+    {
+      "disposed": false,
+      "event": "dispatched",
+      "instanceId": 5,
+      "persistentId": 5,
+      "time": "2026-12-09T14:50:40.935Z",
+      "title": "bash"
+    },
+    {
+      "disposed": false,
+      "event": "queued",
+      "instanceId": 5,
+      "persistentId": 5,
+      "staticTitle": "restore-first",
+      "time": "2026-12-09T14:50:41.980Z",
+      "title": "restore-first"
+    },
+    {
+      "disposed": false,
+      "event": "queued",
+      "instanceId": 5,
+      "persistentId": 6,
+      "staticTitle": "restore-first",
+      "time": "2026-12-09T14:50:42.399Z",
+      "title": "restore-first"
+    },
+    {
+      "disposed": false,
+      "event": "queued",
+      "instanceId": 5,
+      "persistentId": 6,
+      "staticTitle": "restore-first",
+      "time": "2026-12-09T14:50:42.400Z",
+      "title": "restore-first"
+    },
+    {
+      "disposed": false,
+      "event": "queued",
+      "instanceId": 5,
+      "persistentId": 6,
+      "staticTitle": "restore-first",
+      "time": "2026-12-09T14:50:42.407Z",
+      "title": "restore-first"
+    },
+    {
+      "disposed": false,
+      "event": "queued",
+      "instanceId": 5,
+      "persistentId": 6,
+      "staticTitle": "restore-first",
+      "time": "2026-12-09T14:50:42.408Z",
+      "title": "restore-first"
+    },
+    {
+      "disposed": false,
+      "event": "dispatched",
+      "instanceId": 5,
+      "persistentId": 6,
+      "staticTitle": "restore-first",
+      "time": "2026-12-09T14:50:42.919Z",
+      "title": "restore-first"
+    },
+    {
+      "disposed": false,
+      "event": "queued",
+      "instanceId": 6,
+      "persistentId": 7,
+      "time": "2026-12-09T14:50:43.135Z",
+      "title": "bash"
+    },
+    {
+      "disposed": false,
+      "event": "queued",
+      "instanceId": 6,
+      "persistentId": 7,
+      "time": "2026-12-09T14:50:43.137Z",
+      "title": "bash"
+    },
+    {
+      "disposed": false,
+      "event": "queued",
+      "instanceId": 6,
+      "persistentId": 7,
+      "time": "2026-12-09T14:50:43.150Z",
+      "title": "bash"
+    },
+    {
+      "disposed": false,
+      "event": "queued",
+      "instanceId": 6,
+      "persistentId": 7,
+      "time": "2026-12-09T14:50:43.153Z",
+      "title": "bash"
+    },
+    {
+      "disposed": false,
+      "event": "dispatched",
+      "instanceId": 6,
+      "persistentId": 7,
+      "time": "2026-12-09T14:50:43.653Z",
+      "title": "bash"
+    },
+    {
+      "disposed": false,
+      "event": "queued",
+      "instanceId": 6,
+      "persistentId": 7,
+      "staticTitle": "restore-middle",
+      "time": "2026-12-09T14:50:44.942Z",
+      "title": "restore-middle"
+    },
+    {
+      "disposed": false,
+      "event": "queued",
+      "instanceId": 5,
+      "persistentId": 6,
+      "staticTitle": "restore-first",
+      "time": "2026-12-09T14:50:45.353Z",
+      "title": "restore-first"
+    },
+    {
+      "disposed": false,
+      "event": "queued",
+      "instanceId": 5,
+      "persistentId": 6,
+      "staticTitle": "restore-first",
+      "time": "2026-12-09T14:50:45.356Z",
+      "title": "restore-first"
+    },
+    {
+      "disposed": false,
+      "event": "dispatched",
+      "instanceId": 5,
+      "persistentId": 6,
+      "staticTitle": "restore-first",
+      "time": "2026-12-09T14:50:45.861Z",
+      "title": "restore-first"
+    },
+    {
+      "disposed": false,
+      "event": "queued",
+      "instanceId": 7,
+      "persistentId": 8,
+      "time": "2026-12-09T14:50:46.100Z",
+      "title": "bash"
+    },
+    {
+      "disposed": false,
+      "event": "queued",
+      "instanceId": 7,
+      "persistentId": 8,
+      "time": "2026-12-09T14:50:46.105Z",
+      "title": "bash"
+    },
+    {
+      "disposed": false,
+      "event": "queued",
+      "instanceId": 7,
+      "persistentId": 8,
+      "time": "2026-12-09T14:50:46.129Z",
+      "title": "bash"
+    },
+    {
+      "disposed": false,
+      "event": "queued",
+      "instanceId": 7,
+      "persistentId": 8,
+      "time": "2026-12-09T14:50:46.131Z",
+      "title": "bash"
+    },
+    {
+      "disposed": false,
+      "event": "dispatched",
+      "instanceId": 7,
+      "persistentId": 8,
+      "time": "2026-12-09T14:50:46.632Z",
+      "title": "bash"
+    },
+    {
+      "disposed": false,
+      "event": "queued",
+      "instanceId": 7,
+      "persistentId": 8,
+      "staticTitle": "restore-last",
+      "time": "2026-12-09T14:50:47.791Z",
+      "title": "restore-last"
+    },
+    {
+      "disposed": false,
+      "event": "dispatched",
+      "instanceId": 7,
+      "persistentId": 8,
+      "staticTitle": "restore-last",
+      "time": "2026-12-09T14:50:48.291Z",
+      "title": "restore-last"
+    },
+    {
+      "disposed": false,
+      "event": "queued",
+      "instanceId": 8,
+      "persistentId": 9,
+      "time": "2026-12-09T14:50:48.888Z",
+      "title": "bash"
+    },
+    {
+      "disposed": false,
+      "event": "queued",
+      "instanceId": 8,
+      "persistentId": 9,
+      "time": "2026-12-09T14:50:48.892Z",
+      "title": "bash"
+    },
+    {
+      "disposed": false,
+      "event": "queued",
+      "instanceId": 8,
+      "persistentId": 9,
+      "time": "2026-12-09T14:50:48.913Z",
+      "title": "bash"
+    },
+    {
+      "disposed": false,
+      "event": "queued",
+      "instanceId": 8,
+      "persistentId": 9,
+      "time": "2026-12-09T14:50:48.916Z",
+      "title": "bash"
+    },
+    {
+      "disposed": false,
+      "event": "dispatched",
+      "instanceId": 8,
+      "persistentId": 9,
+      "time": "2026-12-09T14:50:49.416Z",
+      "title": "bash"
+    },
+    {
+      "disposed": false,
+      "event": "queued",
+      "instanceId": 8,
+      "persistentId": 9,
+      "staticTitle": "restore-separate",
+      "time": "2026-12-09T14:50:50.640Z",
+      "title": "restore-separate"
+    },
+    {
+      "disposed": false,
+      "event": "dispatched",
+      "instanceId": 8,
+      "persistentId": 9,
+      "staticTitle": "restore-separate",
+      "time": "2026-12-09T14:50:51.140Z",
+      "title": "restore-separate"
+    }
+  ],
+  "remotePtyEvents": [
+    {
+      "time": "2026-12-09T14:50:38.366Z",
+      "event": "create",
+      "id": 1,
+      "name": "Check remote"
+    },
+    {
+      "time": "2026-12-09T14:50:38.378Z",
+      "event": "create",
+      "id": 2,
+      "name": "Check remote"
+    },
+    {
+      "time": "2026-12-09T14:50:38.380Z",
+      "event": "create",
+      "id": 3,
+      "name": "Check remote"
+    },
+    {
+      "time": "2026-12-09T14:50:38.383Z",
+      "event": "create",
+      "id": 4,
+      "name": "Check remote"
+    },
+    {
+      "time": "2026-12-09T14:50:39.722Z",
+      "event": "exit",
+      "id": 4,
+      "status": 0
+    },
+    {
+      "time": "2026-12-09T14:50:40.298Z",
+      "event": "create",
+      "id": 5
+    },
+    {
+      "time": "2026-12-09T14:50:40.902Z",
+      "event": "set-layout",
+      "tabs": [
+        {
+          "active": true,
+          "activeId": 5,
+          "members": [
+            {
+              "id": 5
+            }
+          ]
+        }
+      ],
+      "ids": [
+        1,
+        2,
+        3,
+        5
+      ]
+    },
+    {
+      "time": "2026-12-09T14:50:40.937Z",
+      "event": "title",
+      "id": 5,
+      "title": "bash",
+      "titleSource": 3
+    },
+    {
+      "time": "2026-12-09T14:50:42.345Z",
+      "event": "create",
+      "id": 6
+    },
+    {
+      "time": "2026-12-09T14:50:42.352Z",
+      "event": "shutdown",
+      "id": 5,
+      "immediate": false
+    },
+    {
+      "time": "2026-12-09T14:50:42.602Z",
+      "event": "exit",
+      "id": 5,
+      "status": 0
+    },
+    {
+      "time": "2026-12-09T14:50:42.902Z",
+      "event": "set-layout",
+      "tabs": [
+        {
+          "active": true,
+          "activeId": 6,
+          "members": [
+            {
+              "id": 6
+            }
+          ]
+        }
+      ],
+      "ids": [
+        1,
+        2,
+        3,
+        6
+      ]
+    },
+    {
+      "time": "2026-12-09T14:50:42.921Z",
+      "event": "title",
+      "id": 6,
+      "title": "restore-first",
+      "titleSource": 0
+    },
+    {
+      "time": "2026-12-09T14:50:43.076Z",
+      "event": "create",
+      "id": 7
+    },
+    {
+      "time": "2026-12-09T14:50:43.642Z",
+      "event": "set-layout",
+      "tabs": [
+        {
+          "active": true,
+          "activeId": 7,
+          "members": [
+            {
+              "id": 6
+            },
+            {
+              "id": 7
+            }
+          ]
+        }
+      ],
+      "ids": [
+        1,
+        2,
+        3,
+        6,
+        7
+      ]
+    },
+    {
+      "time": "2026-12-09T14:50:43.654Z",
+      "event": "title",
+      "id": 7,
+      "title": "bash",
+      "titleSource": 3
+    },
+    {
+      "time": "2026-12-09T14:50:45.864Z",
+      "event": "title",
+      "id": 6,
+      "title": "restore-first",
+      "titleSource": 0
+    },
+    {
+      "time": "2026-12-09T14:50:46.037Z",
+      "event": "create",
+      "id": 8
+    },
+    {
+      "time": "2026-12-09T14:50:46.601Z",
+      "event": "set-layout",
+      "tabs": [
+        {
+          "active": true,
+          "activeId": 8,
+          "members": [
+            {
+              "id": 6
+            },
+            {
+              "id": 7
+            },
+            {
+              "id": 8
+            }
+          ]
+        }
+      ],
+      "ids": [
+        1,
+        2,
+        3,
+        6,
+        7,
+        8
+      ]
+    },
+    {
+      "time": "2026-12-09T14:50:46.633Z",
+      "event": "title",
+      "id": 8,
+      "title": "bash",
+      "titleSource": 3
+    },
+    {
+      "time": "2026-12-09T14:50:46.711Z",
+      "event": "exit",
+      "id": 1,
+      "status": 0
+    },
+    {
+      "time": "2026-12-09T14:50:46.713Z",
+      "event": "exit",
+      "id": 2,
+      "status": 0
+    },
+    {
+      "time": "2026-12-09T14:50:46.716Z",
+      "event": "exit",
+      "id": 3,
+      "status": 0
+    },
+    {
+      "time": "2026-12-09T14:50:48.293Z",
+      "event": "title",
+      "id": 8,
+      "title": "restore-last",
+      "titleSource": 0
+    },
+    {
+      "time": "2026-12-09T14:50:48.827Z",
+      "event": "create",
+      "id": 9
+    },
+    {
+      "time": "2026-12-09T14:50:49.418Z",
+      "event": "set-layout",
+      "tabs": [
+        {
+          "active": false,
+          "activeId": 8,
+          "members": [
+            {
+              "id": 6
+            },
+            {
+              "id": 7
+            },
+            {
+              "id": 8
+            }
+          ]
+        },
+        {
+          "active": true,
+          "activeId": 9,
+          "members": [
+            {
+              "id": 9
+            }
+          ]
+        }
+      ],
+      "ids": [
+        6,
+        7,
+        8,
+        9
+      ]
+    },
+    {
+      "time": "2026-12-09T14:50:49.418Z",
+      "event": "title",
+      "id": 9,
+      "title": "bash",
+      "titleSource": 3
+    },
+    {
+      "time": "2026-12-09T14:50:51.142Z",
+      "event": "title",
+      "id": 9,
+      "title": "restore-separate",
+      "titleSource": 0
+    },
+    {
+      "time": "2026-12-09T14:50:52.182Z",
+      "event": "set-layout",
+      "tabs": [
+        {
+          "active": false,
+          "activeId": 8,
+          "members": [
+            {
+              "id": 6
+            },
+            {
+              "id": 7
+            },
+            {
+              "id": 8
+            }
+          ]
+        },
+        {
+          "active": true,
+          "activeId": 9,
+          "members": [
+            {
+              "id": 9
+            }
+          ]
+        }
+      ],
+      "ids": [
+        6,
+        7,
+        8,
+        9
+      ]
+    },
+    {
+      "time": "2026-12-09T14:50:53.004Z",
+      "event": "set-layout",
+      "tabs": [
+        {
+          "active": false,
+          "activeId": 8,
+          "members": [
+            {
+              "id": 6
+            },
+            {
+              "id": 7
+            },
+            {
+              "id": 8
+            }
+          ]
+        },
+        {
+          "active": true,
+          "activeId": 9,
+          "members": [
+            {
+              "id": 9
+            }
+          ]
+        }
+      ],
+      "ids": [
+        6,
+        7,
+        8,
+        9
+      ]
+    },
+    {
+      "time": "2026-12-09T14:50:53.502Z",
+      "event": "detach",
+      "id": 6,
+      "forcePersist": false
+    },
+    {
+      "time": "2026-12-09T14:50:53.502Z",
+      "event": "persistence",
+      "id": 6,
+      "title": "restore-first",
+      "interaction": "Session",
+      "shouldPersist": true
+    },
+    {
+      "time": "2026-12-09T14:50:53.503Z",
+      "event": "detach",
+      "id": 7,
+      "forcePersist": false
+    },
+    {
+      "time": "2026-12-09T14:50:53.503Z",
+      "event": "persistence",
+      "id": 7,
+      "title": "bash",
+      "interaction": "None",
+      "shouldPersist": true
+    },
+    {
+      "time": "2026-12-09T14:50:53.503Z",
+      "event": "detach",
+      "id": 8,
+      "forcePersist": false
+    },
+    {
+      "time": "2026-12-09T14:50:53.503Z",
+      "event": "persistence",
+      "id": 8,
+      "title": "restore-last",
+      "interaction": "Session",
+      "shouldPersist": true
+    },
+    {
+      "time": "2026-12-09T14:50:53.503Z",
+      "event": "detach",
+      "id": 9,
+      "forcePersist": false
+    },
+    {
+      "time": "2026-12-09T14:50:53.503Z",
+      "event": "persistence",
+      "id": 9,
+      "title": "restore-separate",
+      "interaction": "Session",
+      "shouldPersist": true
+    },
+    {
+      "time": "2026-12-09T14:50:53.503Z",
+      "event": "exit",
+      "id": 7,
+      "status": 0
+    },
+    {
+      "time": "2026-12-09T14:50:58.741Z",
+      "event": "get-layout",
+      "tabs": [
+        {
+          "active": false,
+          "activeId": 8,
+          "members": [
+            {
+              "id": 6
+            },
+            {
+              "id": 7
+            },
+            {
+              "id": 8
+            }
+          ]
+        },
+        {
+          "active": true,
+          "activeId": 9,
+          "members": [
+            {
+              "id": 9
+            }
+          ]
+        }
+      ],
+      "ids": [
+        6,
+        8,
+        9
+      ]
+    },
+    {
+      "time": "2026-12-09T14:50:58.743Z",
+      "event": "resolved-layout",
+      "tabs": [
+        {
+          "active": false,
+          "activeId": 8,
+          "members": [
+            {
+              "id": 6,
+              "title": "restore-first",
+              "orphan": true,
+              "pid": 852190
+            },
+            {
+              "id": 8,
+              "title": "restore-last",
+              "orphan": true,
+              "pid": 852375
+            }
+          ]
+        },
+        {
+          "active": true,
+          "activeId": 9,
+          "members": [
+            {
+              "id": 9,
+              "title": "restore-separate",
+              "orphan": true,
+              "pid": 852515
+            }
+          ]
+        }
+      ],
+      "ids": [
+        6,
+        8,
+        9
+      ]
+    },
+    {
+      "time": "2026-12-09T14:50:59.513Z",
+      "event": "create",
+      "id": 10,
+      "name": "Check remote"
+    },
+    {
+      "time": "2026-12-09T14:50:59.543Z",
+      "event": "create",
+      "id": 11,
+      "name": "Check remote"
+    },
+    {
+      "time": "2026-12-09T14:50:59.544Z",
+      "event": "create",
+      "id": 12,
+      "name": "Check remote"
+    },
+    {
+      "time": "2026-12-09T14:50:59.545Z",
+      "event": "create",
+      "id": 13,
+      "name": "Check remote"
+    },
+    {
+      "time": "2026-12-09T14:50:59.828Z",
+      "event": "attach",
+      "id": 6
+    },
+    {
+      "time": "2026-12-09T14:50:59.828Z",
+      "event": "attach",
+      "id": 9
+    },
+    {
+      "time": "2026-12-09T14:50:59.828Z",
+      "event": "attach",
+      "id": 8
+    },
+    {
+      "time": "2026-12-09T14:50:59.862Z",
+      "event": "exit",
+      "id": 13,
+      "status": 0
+    },
+    {
+      "time": "2026-12-09T14:51:00.537Z",
+      "event": "title",
+      "id": 8,
+      "title": "restore-last",
+      "titleSource": 0
+    },
+    {
+      "time": "2026-12-09T14:51:00.549Z",
+      "event": "set-layout",
+      "tabs": [
+        {
+          "active": false,
+          "activeId": 8,
+          "members": [
+            {
+              "id": 6
+            },
+            {
+              "id": 8
+            }
+          ]
+        },
+        {
+          "active": true,
+          "activeId": 9,
+          "members": [
+            {
+              "id": 9
+            }
+          ]
+        }
+      ],
+      "ids": [
+        6,
+        8,
+        9,
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "time": "2026-12-09T14:51:02.674Z",
+      "event": "set-layout",
+      "tabs": [
+        {
+          "active": false,
+          "activeId": 8,
+          "members": [
+            {
+              "id": 6
+            },
+            {
+              "id": 8
+            }
+          ]
+        },
+        {
+          "active": true,
+          "activeId": 9,
+          "members": [
+            {
+              "id": 9
+            }
+          ]
+        }
+      ],
+      "ids": [
+        6,
+        8,
+        9,
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "time": "2026-12-09T14:51:04.201Z",
+      "event": "set-layout",
+      "tabs": [
+        {
+          "active": false,
+          "activeId": 8,
+          "members": [
+            {
+              "id": 6
+            },
+            {
+              "id": 8
+            }
+          ]
+        },
+        {
+          "active": true,
+          "activeId": 9,
+          "members": [
+            {
+              "id": 9
+            }
+          ]
+        }
+      ],
+      "ids": [
+        6,
+        8,
+        9,
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "time": "2026-12-09T14:51:04.598Z",
+      "event": "orphan-reply",
+      "id": 6
+    },
+    {
+      "time": "2026-12-09T14:51:04.599Z",
+      "event": "orphan-reply",
+      "id": 8
+    },
+    {
+      "time": "2026-12-09T14:51:04.600Z",
+      "event": "orphan-reply",
+      "id": 9
+    },
+    {
+      "time": "2026-12-09T14:51:04.600Z",
+      "event": "orphan-reply",
+      "id": 10
+    },
+    {
+      "time": "2026-12-09T14:51:04.600Z",
+      "event": "orphan-reply",
+      "id": 11
+    },
+    {
+      "time": "2026-12-09T14:51:04.600Z",
+      "event": "orphan-reply",
+      "id": 12
+    },
+    {
+      "time": "2026-12-09T14:51:04.702Z",
+      "event": "shutdown",
+      "id": 6,
+      "immediate": false
+    },
+    {
+      "time": "2026-12-09T14:51:04.702Z",
+      "event": "shutdown",
+      "id": 8,
+      "immediate": false
+    },
+    {
+      "time": "2026-12-09T14:51:04.702Z",
+      "event": "shutdown",
+      "id": 9,
+      "immediate": false
+    },
+    {
+      "time": "2026-12-09T14:51:04.702Z",
+      "event": "shutdown",
+      "id": 10,
+      "immediate": false
+    },
+    {
+      "time": "2026-12-09T14:51:04.702Z",
+      "event": "shutdown",
+      "id": 11,
+      "immediate": false
+    },
+    {
+      "time": "2026-12-09T14:51:04.702Z",
+      "event": "shutdown",
+      "id": 12,
+      "immediate": false
+    },
+    {
+      "time": "2026-12-09T14:51:04.953Z",
+      "event": "exit",
+      "id": 6,
+      "status": 0
+    },
+    {
+      "time": "2026-12-09T14:51:04.953Z",
+      "event": "exit",
+      "id": 8,
+      "status": 0
+    },
+    {
+      "time": "2026-12-09T14:51:04.953Z",
+      "event": "exit",
+      "id": 10,
+      "status": 0
+    },
+    {
+      "time": "2026-12-09T14:51:04.953Z",
+      "event": "exit",
+      "id": 11,
+      "status": 0
+    },
+    {
+      "time": "2026-12-09T14:51:04.953Z",
+      "event": "exit",
+      "id": 12,
+      "status": 0
+    },
+    {
+      "time": "2026-12-09T14:51:05.132Z",
+      "event": "exit",
+      "id": 9,
+      "status": 0
+    }
+  ]
+}
