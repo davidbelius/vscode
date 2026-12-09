@@ -5,7 +5,7 @@
 
 import * as domStylesheets from '../../../../base/browser/domStylesheets.js';
 import * as cssValue from '../../../../base/browser/cssValue.js';
-import { DeferredPromise, timeout, type MaybePromise } from '../../../../base/common/async.js';
+import { DeferredPromise, RunOnceScheduler, timeout, type MaybePromise } from '../../../../base/common/async.js';
 import { debounce, memoize } from '../../../../base/common/decorators.js';
 import { DynamicListEventMultiplexer, Emitter, Event, IDynamicListEventMultiplexer } from '../../../../base/common/event.js';
 import { Disposable, DisposableMap, DisposableStore, toDisposable } from '../../../../base/common/lifecycle.js';
@@ -77,6 +77,8 @@ export class TerminalService extends Disposable implements ITerminalService {
 	private readonly _backgroundedTerminalDisposables = this._register(new DisposableMap<number>());
 	private _processSupportContextKey: IContextKey<boolean>;
 
+	private readonly _pendingMetadataUpdates = new Map<ITerminalInstance, { title?: boolean; iconUserInitiated?: boolean }>();
+	private readonly _metadataUpdateScheduler = this._register(new RunOnceScheduler(() => this._flushMetadataUpdates(), 500));
 	private _primaryBackend?: ITerminalBackend;
 	private _terminalHasBeenCreated: IContextKey<boolean>;
 	private _terminalCountContextKey: IContextKey<number>;
@@ -734,24 +736,45 @@ export class TerminalService extends Disposable implements ITerminalService {
 		this._primaryBackend?.setTerminalLayoutInfo(state);
 	}
 
-	@debounce(500)
 	private _updateTitle(instance: ITerminalInstance | undefined): void {
-		if (!this._terminalConfigurationService.config.enablePersistentSessions || !instance || instance.shellLaunchConfig.customPtyImplementation || !instance.persistentProcessId || !instance.title || instance.isDisposed) {
-			return;
-		}
-		if (instance.staticTitle) {
-			this._primaryBackend?.updateTitle(instance.persistentProcessId, instance.staticTitle, TitleEventSource.Api);
-		} else {
-			this._primaryBackend?.updateTitle(instance.persistentProcessId, instance.title, instance.titleSource);
+		if (instance) {
+			this._getPendingMetadataUpdate(instance).title = true;
 		}
 	}
 
-	@debounce(500)
 	private _updateIcon(instance: ITerminalInstance, userInitiated: boolean): void {
-		if (!this._terminalConfigurationService.config.enablePersistentSessions || !instance || instance.shellLaunchConfig.customPtyImplementation || !instance.persistentProcessId || !instance.icon || instance.isDisposed) {
-			return;
+		const update = this._getPendingMetadataUpdate(instance);
+		// A user-initiated icon change marks the session as interacted even if a later change was not user-initiated.
+		update.iconUserInitiated = userInitiated || update.iconUserInitiated === true;
+	}
+
+	private _getPendingMetadataUpdate(instance: ITerminalInstance): { title?: boolean; iconUserInitiated?: boolean } {
+		let update = this._pendingMetadataUpdates.get(instance);
+		if (!update) {
+			update = {};
+			this._pendingMetadataUpdates.set(instance, update);
 		}
-		this._primaryBackend?.updateIcon(instance.persistentProcessId, userInitiated, instance.icon, instance.color);
+		// Keep the first deadline so a busy terminal cannot delay another terminal's updates.
+		if (!this._metadataUpdateScheduler.isScheduled()) {
+			this._metadataUpdateScheduler.schedule();
+		}
+		return update;
+	}
+
+	private _flushMetadataUpdates(): void {
+		const updates = [...this._pendingMetadataUpdates];
+		this._pendingMetadataUpdates.clear();
+		for (const [instance, update] of updates) {
+			if (!this._terminalConfigurationService.config.enablePersistentSessions || instance.shellLaunchConfig.customPtyImplementation || !instance.persistentProcessId || instance.isDisposed) {
+				continue;
+			}
+			if (update.title && instance.title) {
+				this._primaryBackend?.updateTitle(instance.persistentProcessId, instance.staticTitle || instance.title, instance.staticTitle ? TitleEventSource.Api : instance.titleSource);
+			}
+			if (update.iconUserInitiated !== undefined && instance.icon) {
+				this._primaryBackend?.updateIcon(instance.persistentProcessId, update.iconUserInitiated, instance.icon, instance.color);
+			}
+		}
 	}
 
 	refreshActiveGroup(): void {
