@@ -3,6 +3,8 @@
 # Licensed under the MIT License. See License.txt in the project root for license information.
 # Shared read-only observations for native restoration/relaunch GUI cases.
 
+source "$(dirname "${BASH_SOURCE[0]}")/wait-restored-panel-titles.sh"
+
 roundtrip_snapshot() {
   local db
   "$driver" --port "$port" screenshot "$artifacts/$phase.png"
@@ -15,8 +17,12 @@ roundtrip_assert_title() {
   local observation observer expected
   # Require the exact visible label, not a substring such as 'a' in 'bash'.
   observer=$(sed 's/^export //' "$(dirname "${BASH_SOURCE[0]}")/gui_menu_observation.mjs")
-  observation=$("$driver" --port "$port" eval \
-    "(()=>{$observer; return visibleTerminalLabels(document)})()")
+  local expression="(()=>{$observer; return visibleTerminalLabels(document)})()"
+  if [[ $phase == *panel ]]; then
+    observation=$(read_restored_panel_titles 1 "$expression") || return
+  else
+    observation=$("$driver" --port "$port" eval "$expression") || return
+  fi
   printf '%s\n' "$observation" >"$artifacts/$phase-labels.json"
   if [[ $phase == *panel ]]; then
     expected=$(jq -cn --arg label "a${remote_authority:+ - workspace}" '[{kind:"single",label:$label}]')
