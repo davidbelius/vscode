@@ -32,12 +32,10 @@ import { IWorkspaceContextService, IWorkspaceFolder } from '../../../../../platf
 import { IWorkspaceTrustRequestService } from '../../../../../platform/workspace/common/workspaceTrust.js';
 import { Workspace } from '../../../../../platform/workspace/test/common/testWorkspace.js';
 import { IViewDescriptorService } from '../../../../common/views.js';
-import { ISerializedTerminalEditorInput, ITerminalConfigurationService, ITerminalEditorService, ITerminalInstance, ITerminalInstanceService, ITerminalService } from '../../browser/terminal.js';
+import { ITerminalConfigurationService, ITerminalInstance, ITerminalInstanceService, ITerminalService } from '../../browser/terminal.js';
 import { RemoteTerminalBackend } from '../../browser/remoteTerminalBackend.js';
 import { IRemoteAgentService } from '../../../../services/remote/common/remoteAgentService.js';
 import { IRemoteAgentEnvironment } from '../../../../../platform/remote/common/remoteAgentEnvironment.js';
-import { TerminalEditorInput } from '../../browser/terminalEditorInput.js';
-import { TerminalInputSerializer } from '../../browser/terminalEditorSerializer.js';
 import { TerminalConfigurationService } from '../../browser/terminalConfigurationService.js';
 import { parseExitResult, TerminalInstance, TerminalLabelComputer } from '../../browser/terminalInstance.js';
 import { TerminalIconPicker } from '../../browser/terminalIconPicker.js';
@@ -552,7 +550,6 @@ suite('Workbench - TerminalInstance', () => {
 				const exited = Event.toPromise(instance.onExit);
 				await releaseReply.complete();
 				const error = await exited;
-				await instance.initialProcessReplayComplete;
 				strictEqual(typeof error === 'object' && error !== undefined && 'type' in error && error.type, 'remoteRestoreRefused');
 				deepStrictEqual(calls, [[21, 72265, 'raw-saved-history']]);
 				strictEqual(terminalInstanceService.createProcessCount, 0);
