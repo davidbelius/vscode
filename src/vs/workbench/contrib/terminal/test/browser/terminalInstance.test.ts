@@ -39,6 +39,7 @@ import { RemoteTerminalBackend } from '../../browser/remoteTerminalBackend.js';
 import { IRemoteAgentService } from '../../../../services/remote/common/remoteAgentService.js';
 import { IRemoteAgentEnvironment } from '../../../../../platform/remote/common/remoteAgentEnvironment.js';
 import { TerminalConfigurationService } from '../../browser/terminalConfigurationService.js';
+import { TerminalEditorService } from '../../browser/terminalEditorService.js';
 import { parseExitResult, TerminalInstance, TerminalLabelComputer } from '../../browser/terminalInstance.js';
 import { TerminalIconPicker } from '../../browser/terminalIconPicker.js';
 import { IEnvironmentVariableService } from '../../common/environmentVariable.js';
@@ -590,6 +591,94 @@ suite('Workbench - TerminalInstance', () => {
 				strictEqual(replacement.callCount, 0);
 				strictEqual(terminalInstanceService.createProcessCount, 1);
 			} finally { sandbox.restore(); }
+		});
+
+		test('restored remote editor attaches to the saved process when the historical ID was reused', async () => {
+			const terminalInstanceService = store.add(new TestTerminalInstanceService());
+			const instantiationService = createTerminalInstantiationService(terminalInstanceService);
+			instantiationService.stub(IRemoteAgentService, {
+				getEnvironment: async () => upcastPartial<IRemoteAgentEnvironment>({ os: OperatingSystem.Linux, userHome: URI.file('/home/test') })
+			});
+
+			const savedId = 21;
+			const makeProcess = (id: number, pid: number, nonce: string, marker: string) => {
+				const child = store.add(new TestTerminalChildProcess(true));
+				const ready = store.add(new Emitter<IProcessReadyEvent>());
+				child.id = id;
+				child.onProcessReady = ready.event;
+				child.start = async () => {
+					ready.fire({ pid, cwd: '/workspace', windowsPty: undefined });
+					return undefined;
+				};
+				return { child, pid, nonce, marker, historicalId: savedId };
+			};
+			const intended = makeProcess(42, 3222, 'historical-shell', 'revived intended process');
+			const competing = makeProcess(savedId, 7333, 'new-shell', 'newly created competing process');
+			const processes = [intended, competing];
+			const attachments: typeof processes = [];
+
+			const remoteBackend = Object.create(RemoteTerminalBackend.prototype) as RemoteTerminalBackend;
+			Object.assign(remoteBackend, {
+				_ptys: new Map(),
+				_logService: { trace: () => { } },
+				_instantiationService: {
+					createInstance: (_ctor: unknown, id: number) => {
+						const process = processes.find(candidate => candidate.child.id === id);
+						ok(process);
+						return process.child;
+					}
+				},
+				_remoteTerminalChannel: {
+					getRevivedPtyNewId: async (id: number) => id === intended.historicalId ? intended.child.id : undefined,
+					attachToProcess: async (id: number) => {
+						const process = processes.find(candidate => candidate.child.id === id);
+						ok(process);
+						attachments.push(process);
+					},
+					attachToRevivedProcess: async (id: number, pid: number, nonce: string) => {
+						const process = processes.find(candidate => candidate.historicalId === id && candidate.pid === pid && candidate.nonce === nonce);
+						ok(process, 'The editor must forward the saved PTY identity');
+						attachments.push(process);
+						return { type: 'attached', protocolVersion: 1, id: process.child.id, selection: process === intended ? 'revived' : 'current' };
+					}
+				}
+			});
+			const backend = await terminalInstanceService.getBackend();
+			terminalInstanceService.getBackend = async () => ({
+				...backend,
+				attachToProcess: remoteBackend.attachToProcess.bind(remoteBackend),
+				attachToRevivedProcess: remoteBackend.attachToRevivedProcess.bind(remoteBackend)
+			});
+
+			const editorService = Object.create(TerminalEditorService.prototype) as TerminalEditorService;
+			Object.assign(editorService, {
+				_instantiationService: instantiationService,
+				_registerInstance: () => { },
+				_terminalInstanceService: {
+					createInstance: (config: IShellLaunchConfig, target: TerminalLocation) => {
+						config.cwd = URI.from({ scheme: Schemas.vscodeRemote, authority: 'ssh-remote+test', path: '/workspace' });
+						const instance = store.add(instantiationService.createInstance(TerminalInstance, terminalShellTypeContextKey, config));
+						instance.target = target;
+						return instance;
+					}
+				}
+			});
+			const serializer = new TerminalInputSerializer(editorService);
+			const editor = store.add(serializer.deserialize(instantiationService, JSON.stringify({
+				id: savedId,
+				pid: intended.pid,
+				shellIntegrationNonce: intended.nonce,
+				title: 'same editor title',
+				titleSource: TitleEventSource.Api,
+				cwd: ''
+			})) as TerminalEditorInput);
+			const restored = editor.terminalInstance!;
+			await restored.processReady;
+			const attachedChild = Reflect.get(Reflect.get(restored, '_processManager'), '_process');
+			const attached = processes.find(process => process.child === attachedChild);
+			strictEqual(attachedChild, intended.child, `Restored editor received: ${attached?.marker ?? 'unknown process'}`);
+			deepStrictEqual(attachments.map(process => process.marker), [intended.marker]);
+			strictEqual(terminalInstanceService.createProcessCount, 0, 'Restoration must not launch a replacement shell');
 		});
 
 		test('should preserve title for task terminals', async () => {
