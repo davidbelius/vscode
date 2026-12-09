@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { CancellationToken } from '../../../../base/common/cancellation.js';
 import { DeferredPromise } from '../../../../base/common/async.js';
 import { Emitter } from '../../../../base/common/event.js';
 import { revive } from '../../../../base/common/marshalling.js';
@@ -51,7 +52,7 @@ export class RemoteTerminalBackendContribution implements IWorkbenchContribution
 	}
 }
 
-class RemoteTerminalBackend extends BaseTerminalBackend implements ITerminalBackend {
+export class RemoteTerminalBackend extends BaseTerminalBackend implements ITerminalBackend {
 	private readonly _ptys: Map<number, RemotePty> = new Map();
 
 	private readonly _whenConnected = new DeferredPromise<void>();
@@ -143,12 +144,28 @@ class RemoteTerminalBackend extends BaseTerminalBackend implements ITerminalBack
 		return this._remoteTerminalChannel.acceptDetachInstanceReply(requestId, persistentProcessId);
 	}
 
-	async persistTerminalState(): Promise<void> {
+	async persistTerminalState(layout?: ITerminalsLayoutInfoById, token = CancellationToken.None): Promise<void> {
 		if (!this._remoteTerminalChannel) {
 			throw new Error(`Cannot persist terminal state when there is no remote!`);
 		}
+		if (token.isCancellationRequested) {
+			return;
+		}
+		if (layout) {
+			await this._remoteTerminalChannel.setTerminalLayoutInfo(layout);
+			if (token.isCancellationRequested) {
+				return;
+			}
+		}
 		const ids = Array.from(this._ptys.keys());
 		const serialized = await this._remoteTerminalChannel.serializeTerminalState(ids);
+		if (token.isCancellationRequested) {
+			return;
+		}
+		// Publish the matching recovery records without yielding between them.
+		if (layout) {
+			this._storageService.store(TerminalStorageKeys.TerminalLayoutInfo, JSON.stringify(layout), StorageScope.WORKSPACE, StorageTarget.MACHINE);
+		}
 		this._storageService.store(TerminalStorageKeys.TerminalBufferState, serialized, StorageScope.WORKSPACE, StorageTarget.MACHINE);
 	}
 
