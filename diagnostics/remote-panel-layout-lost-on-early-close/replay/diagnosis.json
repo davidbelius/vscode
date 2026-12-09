@@ -1,0 +1,84 @@
+{
+  "issue": "startup-revival-provenance",
+  "environment": "Linux Remote without SSH",
+  "release": "Insiders be55",
+  "sourceCommit": "5e797b122043e34392041ed1f568e0f5dd585055",
+  "originalResult": "evidence/startup-provenance-row1.609het/be55/linux-direct-full-row1/trial/result.json",
+  "originalResultSHA256": "dcda34bd6a88e34d5e57d8675ffbfb02d66ce56e621736c8b90510b40226bf50",
+  "reproductionResult": "result.json",
+  "reproductionResultSHA256": "0e6928eab55212433e805121c09c76ba0334752c89cdf065e2bb3e78e741d373",
+  "sameExpectedAndObservedLayout": true,
+  "originalCloseIteration": 2,
+  "reproducedCloseIteration": 3,
+  "replayDifferences": [
+    "stop after mixed-named-split with up to 12 close/reopen cycles",
+    "explicit private shared storage directory for the test client",
+    "read-only workspace SQLite capture after the verified desktop exit",
+    "structured logging in a private copy of the same remote PTY service"
+  ],
+  "causalSequence": [
+    {
+      "serverLocalTime": "2026-12-09 21:30:15.037",
+      "event": "layout-set",
+      "workspace": "a0d014350517a70a331dfa9499f52194",
+      "tabs": [
+        {
+          "isActive": true,
+          "terminals": []
+        }
+      ]
+    },
+    {
+      "serverLocalTime": "2026-12-09 21:30:18.185",
+      "event": "serialize-request",
+      "ids": [],
+      "ptys": [
+        {
+          "id": 7,
+          "pid": -1,
+          "written": true
+        },
+        {
+          "id": 8,
+          "pid": -1,
+          "written": true
+        },
+        {
+          "id": 9,
+          "pid": -1,
+          "written": true
+        }
+      ]
+    },
+    {
+      "serverLocalTime": "2026-12-09 21:30:18.185",
+      "event": "serialize-result",
+      "state": []
+    },
+    {
+      "serverLocalTime": "2026-12-09 21:30:39.892",
+      "event": "layout-get",
+      "workspace": "a0d014350517a70a331dfa9499f52194",
+      "tabs": [
+        {
+          "isActive": true,
+          "terminals": []
+        }
+      ],
+      "present": [
+        7,
+        8,
+        9
+      ]
+    },
+    {
+      "serverLocalTime": "2026-12-09 21:30:39.892",
+      "event": "layout-return",
+      "workspace": "a0d014350517a70a331dfa9499f52194",
+      "tabs": []
+    }
+  ],
+  "diagnosis": "The workbench allowed graceful close while restored terminal attachments were still pending. The last panel-layout write omitted both restored panel entries, and shutdown serialized an empty client PTY registry even though the remote PTY host still held the three revived entries. The next workbench read the empty layout and opened one default bash pane.",
+  "limit": "The original attempt had UI evidence only. The timing and save/restore records are from the matching traced reproduction.",
+  "control": "On the previous close in the same traced run, the full split was written and all three PTYs were registered and serialized before shutdown; the next window restored both named panes."
+}
