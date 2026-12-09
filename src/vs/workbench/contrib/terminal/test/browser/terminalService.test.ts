@@ -295,6 +295,30 @@ suite('Workbench - TerminalService', () => {
 			]);
 		}));
 
+		test('should flush metadata at the first deadline while titles keep changing', () => runWithFakedTimers({}, async () => {
+			const waiting = createTerminalInstance({ persistentProcessId: 13, staticTitle: 'waiting' });
+			const busy = createTerminalInstance({ persistentProcessId: 14 });
+
+			updateTitle(terminalService, waiting);
+			for (const title of ['first', 'second', 'latest']) {
+				await timeout(100);
+				Object.assign(busy, { staticTitle: title });
+				updateTitle(terminalService, busy);
+				updateIcon(terminalService, busy, title === 'first');
+			}
+			deepStrictEqual(backend.titleUpdates, []);
+			deepStrictEqual(backend.iconUpdates, []);
+			await timeout(200);
+
+			deepStrictEqual(backend.titleUpdates, [
+				{ id: 13, title: 'waiting', source: TitleEventSource.Api },
+				{ id: 14, title: 'latest', source: TitleEventSource.Api },
+			]);
+			deepStrictEqual(backend.iconUpdates, [
+				{ id: 14, userInitiated: true, icon: { id: 'remote' }, color: undefined },
+			]);
+		}));
+
 		test('should update pty host icon metadata for every terminal in the debounce window', () => runWithFakedTimers({}, async () => {
 			const first = createTerminalInstance({ persistentProcessId: 13, icon: { id: 'book' }, color: 'ansiBlue' });
 			const second = createTerminalInstance({ persistentProcessId: 14, icon: { id: 'terminal' }, color: 'ansiRed' });
