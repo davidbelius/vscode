@@ -17,6 +17,7 @@ import { ITerminalInstance, ITerminalInstanceService, ITerminalService } from '.
 import { TerminalService } from '../../browser/terminalService.js';
 import { TerminalGroup } from '../../browser/terminalGroup.js';
 import { RemoteTerminalBackend } from '../../browser/remoteTerminalBackend.js';
+import { TerminalStorageKeys } from '../../common/terminalStorageKeys.js';
 import { ShutdownReason } from '../../../../services/lifecycle/common/lifecycle.js';
 import { TERMINAL_CONFIG_SECTION } from '../../common/terminal.js';
 import { IRemoteAgentService } from '../../../../services/remote/common/remoteAgentService.js';
@@ -285,17 +286,22 @@ suite('Workbench - TerminalService', () => {
 				let savedTabs: ITerminalsLayoutInfoById['tabs'] = [originalSplit];
 				let serializedIds: number[] | undefined;
 				const finishAttach = panelIds.map(() => new DeferredPromise<void>());
+				const storage = new Map<string, string>();
 				const backend = Object.create(RemoteTerminalBackend.prototype) as RemoteTerminalBackend;
 				Object.assign(backend, {
 					_ptys: new Map(),
 					_instantiationService: { createInstance: (_type: unknown, id: number) => ({ id }) },
-					_storageService: { store() { } },
+					_storageService: {
+						store: (key: string, value: string) => storage.set(key, value),
+						get: (key: string) => storage.get(key),
+						remove: (key: string) => storage.delete(key)
+					},
 					_remoteTerminalChannel: {
 						attachToProcess: (id: number) => finishAttach[panelIds.indexOf(id)].p,
 						setTerminalLayoutInfo: async (layout: ITerminalsLayoutInfoById) => { savedTabs = layout.tabs; },
 						serializeTerminalState: async (ids: number[]) => {
 							serializedIds = ids;
-							return JSON.stringify({ version: 1, state: ids });
+							return JSON.stringify({ version: 1, state: ids.map(id => ({ id })) });
 						}
 					}
 				});
@@ -332,6 +338,23 @@ suite('Workbench - TerminalService', () => {
 				deepStrictEqual(savedTabs, [expected]);
 				if (closed < 2) {
 					deepStrictEqual(serializedIds?.toSorted((a, b) => a - b), panelIds.slice(closed));
+					let revivedIds: number[] | undefined;
+					let restoredLayout: ITerminalsLayoutInfoById | undefined;
+					const reopened: RemoteTerminalBackend = Object.assign(Object.create(RemoteTerminalBackend.prototype), {
+						_storageService: Reflect.get(backend, '_storageService'),
+						_getWorkspaceId: () => 'test-remote',
+						_remoteTerminalChannel: {
+							reviveTerminalProcesses: async (_workspace: string, state: { id: number }[]) => {
+								revivedIds = state.map(process => process.id);
+							},
+							setTerminalLayoutInfo: async (layout: ITerminalsLayoutInfoById) => { restoredLayout = layout; },
+							getTerminalLayoutInfo: async () => restoredLayout
+						}
+					});
+					strictEqual(storage.has(TerminalStorageKeys.TerminalBufferState), true);
+					await reopened.getTerminalLayoutInfo();
+					deepStrictEqual(restoredLayout?.tabs, [expected]);
+					deepStrictEqual(revivedIds?.toSorted((a, b) => a - b), panelIds.slice(closed));
 				}
 				await Promise.all(finishAttach.filter(reply => !reply.isSettled).map(reply => reply.complete()));
 				await Promise.all(attachments);
