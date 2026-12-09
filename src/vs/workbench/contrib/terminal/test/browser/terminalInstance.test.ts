@@ -7,10 +7,10 @@ import { deepStrictEqual, ok, strictEqual } from 'assert';
 import { createSandbox, spy } from 'sinon';
 import { Dimension } from '../../../../../base/browser/dom.js';
 import { DomScrollableElement } from '../../../../../base/browser/ui/scrollbar/scrollableElement.js';
-import { AutoOpenBarrier, timeout } from '../../../../../base/common/async.js';
+import { DeferredPromise, AutoOpenBarrier, timeout } from '../../../../../base/common/async.js';
 import { Codicon } from '../../../../../base/common/codicons.js';
 import { Emitter, Event } from '../../../../../base/common/event.js';
-import { Disposable, toDisposable } from '../../../../../base/common/lifecycle.js';
+import { Disposable, isDisposable, toDisposable } from '../../../../../base/common/lifecycle.js';
 import { Schemas } from '../../../../../base/common/network.js';
 import { isWindows, OperatingSystem, type IProcessEnvironment } from '../../../../../base/common/platform.js';
 import { URI } from '../../../../../base/common/uri.js';
@@ -21,6 +21,7 @@ import { TestConfigurationService } from '../../../../../platform/configuration/
 import { CodeDataTransfers } from '../../../../../platform/dnd/browser/dnd.js';
 import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
 import { ResultKind } from '../../../../../platform/keybinding/common/keybindingResolver.js';
+import { INotificationService } from '../../../../../platform/notification/common/notification.js';
 import { IQuickInputHideEvent, IQuickInputService, IQuickPick, IQuickPickDidAcceptEvent, IQuickPickItem, QuickInputHideReason } from '../../../../../platform/quickinput/common/quickInput.js';
 import { TerminalCapability, type ICwdDetectionCapability } from '../../../../../platform/terminal/common/capabilities/capabilities.js';
 import { PromptInputState } from '../../../../../platform/terminal/common/capabilities/commandDetection/promptInputModel.js';
@@ -30,7 +31,12 @@ import { IWorkspaceContextService, IWorkspaceFolder } from '../../../../../platf
 import { IWorkspaceTrustRequestService } from '../../../../../platform/workspace/common/workspaceTrust.js';
 import { Workspace } from '../../../../../platform/workspace/test/common/testWorkspace.js';
 import { IViewDescriptorService } from '../../../../common/views.js';
-import { ITerminalConfigurationService, ITerminalInstance, ITerminalInstanceService, ITerminalService } from '../../browser/terminal.js';
+import { ISerializedTerminalEditorInput, ITerminalConfigurationService, ITerminalEditorService, ITerminalInstance, ITerminalInstanceService, ITerminalService } from '../../browser/terminal.js';
+import { RemoteTerminalBackend } from '../../browser/remoteTerminalBackend.js';
+import { IRemoteAgentService } from '../../../../services/remote/common/remoteAgentService.js';
+import { IRemoteAgentEnvironment } from '../../../../../platform/remote/common/remoteAgentEnvironment.js';
+import { TerminalEditorInput } from '../../browser/terminalEditorInput.js';
+import { TerminalInputSerializer } from '../../browser/terminalEditorSerializer.js';
 import { TerminalConfigurationService } from '../../browser/terminalConfigurationService.js';
 import { parseExitResult, TerminalInstance, TerminalLabelComputer } from '../../browser/terminalInstance.js';
 import { TerminalIconPicker } from '../../browser/terminalIconPicker.js';
@@ -440,6 +446,82 @@ suite('Workbench - TerminalInstance', () => {
 
 			ok(exitResult && typeof exitResult === 'object' && typeof exitResult.message === 'string');
 			strictEqual(terminalInstanceService.createProcessCount, 1);
+		});
+
+		test('actual restored editor refusal crosses backend and manager into terminal exit without create or relaunch', async () => {
+			const terminalInstanceService = store.add(new TestTerminalInstanceService());
+			const instantiationService = createTerminalInstantiationService(terminalInstanceService);
+			instantiationService.stub(IRemoteAgentService, {
+				getEnvironment: async () => upcastPartial<IRemoteAgentEnvironment>({ os: OperatingSystem.Linux, userHome: URI.file('/home/test') })
+			});
+			const releaseReply = new DeferredPromise<void>();
+			const attachStarted = new DeferredPromise<void>();
+			const calls: unknown[] = [];
+			const backend = await terminalInstanceService.getBackend();
+			const remoteBackend = Object.create(RemoteTerminalBackend.prototype) as RemoteTerminalBackend;
+			Object.assign(remoteBackend, {
+				_logService: { trace: () => { } },
+				_remoteTerminalChannel: { attachToRevivedProcess: async (...identity: unknown[]) => {
+					calls.push(identity);
+					await attachStarted.complete();
+					await releaseReply.p;
+					return { type: 'refused', protocolVersion: 1, reason: 'ambiguousIdentity' };
+				} }
+			});
+			Object.assign(backend, { attachToRevivedProcess: remoteBackend.attachToRevivedProcess.bind(remoteBackend) });
+			terminalInstanceService.getBackend = async () => backend;
+			const instance = store.add(instantiationService.createInstance(TerminalInstance, terminalShellTypeContextKey, {
+				cwd: URI.from({ scheme: Schemas.vscodeRemote, authority: 'ssh-remote+test', path: '/workspace' }),
+				attachPersistentProcess: { id: 21, pid: 72265, findRevivedId: true, title: 'saved editor', titleSource: TitleEventSource.Api, cwd: '', shellIntegrationNonce: 'raw-saved-history' }
+			}));
+			await attachStarted.p;
+			Reflect.set(instance, '_usedShellIntegrationInjection', true);
+			Reflect.get(instance, '_processManager').processState = ProcessState.KilledDuringLaunch;
+			const sandbox = createSandbox();
+			const notifications: INotificationService = Reflect.get(instance, '_notificationService');
+			const notify = notifications.notify.bind(notifications);
+			sandbox.stub(notifications, 'notify').callsFake(notification => {
+				for (const action of notification.actions?.primary ?? []) { if (isDisposable(action)) { store.add(action); } }
+				return notify(notification);
+			});
+			try {
+				const relaunch = sandbox.stub(instance, 'relaunch');
+				const exited = Event.toPromise(instance.onExit);
+				await releaseReply.complete();
+				const error = await exited;
+				await instance.initialProcessReplayComplete;
+				strictEqual(typeof error === 'object' && error !== undefined && 'type' in error && error.type, 'remoteRestoreRefused');
+				deepStrictEqual(calls, [[21, 72265, 'raw-saved-history']]);
+				strictEqual(terminalInstanceService.createProcessCount, 0);
+				strictEqual(relaunch.callCount, 0);
+				strictEqual(instance.shellLaunchConfig.ignoreShellIntegration, undefined);
+			} finally { sandbox.restore(); }
+		});
+
+		test('a modern restore refusal cannot trigger shell-integration replacement or a fresh shell', async () => {
+			const terminalInstanceService = store.add(new TestTerminalInstanceService());
+			const instance = await createTerminalInstance(terminalInstanceService);
+			await terminalInstanceService.processCreatedPromise;
+			await timeout(0);
+			const manager = Reflect.get(instance, '_processManager');
+			Reflect.set(instance, '_usedShellIntegrationInjection', true);
+			Reflect.set(manager, 'processState', ProcessState.KilledDuringLaunch);
+			const sandbox = createSandbox();
+			const notifications: INotificationService = Reflect.get(instance, '_notificationService');
+			const notify = notifications.notify.bind(notifications);
+			sandbox.stub(notifications, 'notify').callsFake(notification => {
+				for (const action of notification.actions?.primary ?? []) { if (isDisposable(action)) { store.add(action); } }
+				return notify(notification);
+			});
+			try {
+				const replacement = sandbox.stub(instance, 'relaunch');
+				const error = { type: 'remoteRestoreRefused', message: 'Saved identity refused' };
+				const exit = Event.toPromise(instance.onExit);
+				await Reflect.get(instance, '_onProcessExit').call(instance, error);
+				strictEqual(await exit, error);
+				strictEqual(replacement.callCount, 0);
+				strictEqual(terminalInstanceService.createProcessCount, 1);
+			} finally { sandbox.restore(); }
 		});
 
 		test('should preserve title for task terminals', async () => {

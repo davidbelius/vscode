@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { localize } from '../../../../nls.js';
 import { DeferredPromise } from '../../../../base/common/async.js';
 import { Emitter } from '../../../../base/common/event.js';
 import { revive } from '../../../../base/common/marshalling.js';
@@ -16,7 +17,7 @@ import { Registry } from '../../../../platform/registry/common/platform.js';
 import { IRemoteAuthorityResolverService } from '../../../../platform/remote/common/remoteAuthorityResolver.js';
 import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
 import { ISerializedTerminalCommand } from '../../../../platform/terminal/common/capabilities/capabilities.js';
-import { IPtyHostLatencyMeasurement, IShellLaunchConfig, IShellLaunchConfigDto, ITerminalBackend, ITerminalBackendRegistry, ITerminalChildProcess, ITerminalEnvironment, ITerminalLogService, ITerminalProcessOptions, ITerminalProfile, ITerminalsLayoutInfo, ITerminalsLayoutInfoById, ProcessPropertyType, TerminalExtensions, TerminalIcon, TerminalSettingId, TitleEventSource, type IProcessPropertyMap } from '../../../../platform/terminal/common/terminal.js';
+import { isRemoteTerminalRestoreResult, ITerminalRestoreError, IPtyHostLatencyMeasurement, IShellLaunchConfig, IShellLaunchConfigDto, ITerminalBackend, ITerminalBackendRegistry, ITerminalChildProcess, ITerminalEnvironment, ITerminalLogService, ITerminalProcessOptions, ITerminalProfile, ITerminalsLayoutInfo, ITerminalsLayoutInfoById, ProcessPropertyType, TerminalExtensions, TerminalIcon, TerminalSettingId, TitleEventSource, type IProcessPropertyMap } from '../../../../platform/terminal/common/terminal.js';
 import { IProcessDetails } from '../../../../platform/terminal/common/terminalProcess.js';
 import { IWorkspaceContextService } from '../../../../platform/workspace/common/workspace.js';
 import { IWorkbenchContribution } from '../../../common/contributions.js';
@@ -50,7 +51,7 @@ export class RemoteTerminalBackendContribution implements IWorkbenchContribution
 	}
 }
 
-class RemoteTerminalBackend extends BaseTerminalBackend implements ITerminalBackend {
+export class RemoteTerminalBackend extends BaseTerminalBackend implements ITerminalBackend {
 	private readonly _ptys: Map<number, RemotePty> = new Map();
 
 	private readonly _whenConnected = new DeferredPromise<void>();
@@ -229,7 +230,24 @@ class RemoteTerminalBackend extends BaseTerminalBackend implements ITerminalBack
 		return undefined;
 	}
 
-	async attachToRevivedProcess(id: number): Promise<ITerminalChildProcess | undefined> {
+	async attachToRevivedProcess(id: number, pid: number, savedNonce?: string): Promise<ITerminalChildProcess | ITerminalRestoreError | undefined> {
+		// Classify the raw saved identity, never the process manager's generated fallback nonce.
+		// Old serializers legitimately wrote pid: 0 together with a nonce.
+		if (Number.isInteger(pid) && pid > 0 && typeof savedNonce === 'string' && savedNonce.length > 0) {
+			const channel = this._remoteTerminalChannel;
+			try {
+				const result = await channel.attachToRevivedProcess(id, pid, savedNonce);
+				if (this._remoteTerminalChannel === channel && isRemoteTerminalRestoreResult(result) && result.type === 'attached' &&
+					(result.selection === 'revived' || result.id === id)) {
+					const pty = this._instantiationService.createInstance(RemotePty, result.id, true, this._remoteTerminalChannel);
+					this._ptys.set(result.id, pty);
+					return pty;
+				}
+			} catch (e) {
+				this._logService.trace(`Remote terminal restore refused: ${e.message}`);
+			}
+			return { type: 'remoteRestoreRefused', message: localize('remoteTerminalRestoreRefused', "The saved terminal could not be safely restored. No replacement shell was started.") };
+		}
 		if (!this._remoteTerminalChannel) {
 			throw new Error(`Cannot create remote terminal when there is no remote!`);
 		}
