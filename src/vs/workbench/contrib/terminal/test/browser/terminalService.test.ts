@@ -3,17 +3,21 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { fail, strictEqual } from 'assert';
-import { timeout } from '../../../../../base/common/async.js';
+import { deepStrictEqual, fail, strictEqual } from 'assert';
+import { DeferredPromise, timeout } from '../../../../../base/common/async.js';
 import { Emitter } from '../../../../../base/common/event.js';
 import { runWithFakedTimers } from '../../../../../base/test/common/timeTravelScheduler.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
 import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
 import { IDialogService } from '../../../../../platform/dialogs/common/dialogs.js';
 import { TestDialogService } from '../../../../../platform/dialogs/test/common/testDialogService.js';
-import { TerminalLocation, TitleEventSource, type ITerminalBackend, type TerminalIcon } from '../../../../../platform/terminal/common/terminal.js';
+import { TerminalLocation, TitleEventSource, type IShellLaunchConfig, type ITerminalBackend, type ITerminalsLayoutInfoById, type TerminalIcon } from '../../../../../platform/terminal/common/terminal.js';
+import { URI } from '../../../../../base/common/uri.js';
 import { ITerminalInstance, ITerminalInstanceService, ITerminalService } from '../../browser/terminal.js';
 import { TerminalService } from '../../browser/terminalService.js';
+import { TerminalGroup } from '../../browser/terminalGroup.js';
+import { RemoteTerminalBackend } from '../../browser/remoteTerminalBackend.js';
+import { ShutdownReason } from '../../../../services/lifecycle/common/lifecycle.js';
 import { TERMINAL_CONFIG_SECTION } from '../../common/terminal.js';
 import { IRemoteAgentService } from '../../../../services/remote/common/remoteAgentService.js';
 import { workbenchInstantiationService } from '../../../../test/browser/workbenchTestServices.js';
@@ -194,6 +198,83 @@ suite('Workbench - TerminalService', () => {
 				dispose: () => onExitEmitter.fire(undefined)
 			} satisfies Partial<ITerminalInstance> as unknown as ITerminalInstance);
 		});
+	});
+
+	suite('remote panel close during terminal reattachment', () => {
+		for (const pendingOnClose of [false, true]) {
+			test(pendingOnClose ? 'preserves both saved split panes on close during remote reattachment' :
+				'preserves both saved split panes on close after remote reattachment', () => runWithFakedTimers({}, async () => {
+				await configurationService.setUserConfiguration(TERMINAL_CONFIG_SECTION, {
+					enablePersistentSessions: true,
+					persistentSessionReviveProcess: 'onExitAndWindowClose',
+					confirmOnExit: 'never'
+				});
+				configurationService.onDidChangeConfigurationEmitter.fire({
+					affectsConfiguration: () => true,
+					affectedKeys: ['terminal.integrated.persistentSessionReviveProcess']
+				} as unknown as IConfigurationChangeEvent);
+
+				const panelIds = [7, 8];
+				const instances = panelIds.map(id => ({
+					instanceId: id,
+					persistentProcessId: undefined as number | undefined,
+					shouldPersist: true
+				}));
+				const group = Object.create(TerminalGroup.prototype) as TerminalGroup;
+				Object.assign(group, {
+					_terminalInstances: instances,
+					_activeInstanceIndex: 1,
+					_splitPaneContainer: { getPaneSize: () => 50 }
+				});
+				const originalSplit = { isActive: true, activePersistentProcessId: 8, terminals: [
+					{ terminal: 7, relativeSize: 0.5 }, { terminal: 8, relativeSize: 0.5 }
+				] };
+				let savedTabs: ITerminalsLayoutInfoById['tabs'] = [originalSplit];
+				let serializedIds: number[] | undefined;
+				const finishAttach = new DeferredPromise<void>();
+				const backend = Object.create(RemoteTerminalBackend.prototype) as RemoteTerminalBackend;
+				Object.assign(backend, {
+					_ptys: new Map(),
+					_instantiationService: { createInstance: (_type: unknown, id: number) => ({ id }) },
+					_storageService: { store() { } },
+					_remoteTerminalChannel: {
+						attachToProcess: () => finishAttach.p,
+						setTerminalLayoutInfo: async (layout: ITerminalsLayoutInfoById) => { savedTabs = layout.tabs; },
+						serializeTerminalState: async (ids: number[]) => {
+							serializedIds = ids;
+							return JSON.stringify({ version: 1, state: ids });
+						}
+					}
+				});
+				Reflect.set(terminalService, '_primaryBackend', backend);
+				Reflect.set(terminalService, '_terminalGroupService', {
+					instances, groups: [group], activeGroup: group
+				});
+				const attachments = instances.map(async (instance, index) => {
+					const pty = await backend.attachToProcess(panelIds[index]);
+					instance.persistentProcessId = pty?.id;
+					Reflect.get(terminalService, '_saveState').call(terminalService);
+				});
+				if (!pendingOnClose) {
+					await finishAttach.complete();
+					await Promise.all(attachments);
+				}
+				Reflect.get(terminalService, '_saveState').call(terminalService);
+				await timeout(501);
+
+				const close = Reflect.get(terminalService, '_onBeforeShutdownAsync').call(terminalService, ShutdownReason.CLOSE);
+				if (pendingOnClose) {
+					// Close crosses the persistence boundary while the attach RPC replies are held.
+					// The virtual delay leaves room for an implementation that waits for the replies.
+					await timeout(1);
+					await finishAttach.complete();
+					await Promise.all(attachments);
+				}
+				strictEqual(await close, false);
+				deepStrictEqual({ savedLayout: savedTabs, serializedIds: serializedIds?.toSorted((a, b) => a - b) },
+					{ savedLayout: [originalSplit], serializedIds: panelIds });
+			}));
+		}
 	});
 
 	suite('persistent title and icon updates', () => {
