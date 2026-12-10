@@ -237,7 +237,7 @@ export class PtyService extends Disposable implements IPtyService {
 					r({
 						id: persistentProcessId,
 						shellLaunchConfig: persistentProcess.shellLaunchConfig,
-						processDetails: await this._buildProcessDetails(persistentProcessId, persistentProcess),
+						processDetails: await this._buildProcessDetails(persistentProcessId, persistentProcess, 'snapshot'),
 						processLaunchConfig: persistentProcess.processLaunchOptions,
 						unicodeVersion: persistentProcess.unicodeVersion,
 						replayEvent: await persistentProcess.serializeNormalBuffer(),
@@ -623,7 +623,7 @@ export class PtyService extends Disposable implements IPtyService {
 			}
 			doneSet.add(persistentProcessId);
 			const persistentProcess = this._throwIfNoPty(persistentProcessId);
-			const processDetails = persistentProcess && await this._buildProcessDetails(ptyId, persistentProcess, revivedPtyId !== undefined);
+			const processDetails = persistentProcess && await this._buildProcessDetails(ptyId, persistentProcess, revivedPtyId !== undefined ? 'revived' : 'live');
 			return {
 				terminal: { ...processDetails, id: persistentProcessId },
 				relativeSize: hasLayout ? t.relativeSize : 0
@@ -645,11 +645,11 @@ export class PtyService extends Disposable implements IPtyService {
 		return `${workspaceId}-${ptyId}`;
 	}
 
-	private async _buildProcessDetails(id: number, persistentProcess: PersistentTerminalProcess, wasRevived: boolean = false): Promise<IProcessDetails> {
+	private async _buildProcessDetails(id: number, persistentProcess: PersistentTerminalProcess, purpose: 'live' | 'revived' | 'snapshot' = 'live'): Promise<IProcessDetails> {
 		performance.mark(`code/willBuildProcessDetails/${id}`);
-		// If the process was just revived, don't do the orphan check as it will
-		// take some time
-		const [cwd, isOrphan] = await Promise.all([persistentProcess.getCwd(), wasRevived ? true : persistentProcess.isOrphaned()]);
+		// Snapshots must finish without waiting for a renderer to answer. A just-revived
+		// process also has no attached renderer yet.
+		const [cwd, isOrphan] = await Promise.all([persistentProcess.getCwd(), purpose === 'live' ? persistentProcess.isOrphaned() : true]);
 		const result = {
 			id,
 			title: persistentProcess.title,
