@@ -78,7 +78,6 @@ class TestTerminalInstanceService implements Partial<ITerminalInstanceService> {
 	readonly ptyHostRestartEmitter = new Emitter<void>();
 	readonly directAttachArgs: number[] = [];
 	readonly revivedAttachArgs: [id: number, pid: number][] = [];
-	readonly directAttachArgs: number[] = [];
 	readonly createdProcesses: TestTerminalChildProcess[] = [];
 	readonly createProcessRequests: { env: IProcessEnvironment; options: ITerminalProcessOptions }[] = [];
 	refuseRevivedAttach = false;

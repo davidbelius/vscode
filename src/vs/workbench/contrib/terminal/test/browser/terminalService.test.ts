@@ -12,11 +12,10 @@ import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/tes
 import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
 import { IDialogService } from '../../../../../platform/dialogs/common/dialogs.js';
 import { TestDialogService } from '../../../../../platform/dialogs/test/common/testDialogService.js';
-import { TerminalLocation, TitleEventSource, type ITerminalProfile, type ITerminalBackend, type ITerminalsLayoutInfo, type ITerminalsLayoutInfoById, type TerminalIcon } from '../../../../../platform/terminal/common/terminal.js';
+import { TerminalLocation, TitleEventSource, type ITerminalProfile, type IShellLaunchConfig, type ITerminalBackend, type ITerminalsLayoutInfo, type ITerminalsLayoutInfoById, type TerminalIcon } from '../../../../../platform/terminal/common/terminal.js';
 import { ITerminalGroupService, ITerminalInstance, ITerminalInstanceService, ITerminalService, TerminalConnectionState, type ITerminalGroup } from '../../browser/terminal.js';
 import { TerminalService } from '../../browser/terminalService.js';
 import { ITerminalProfileService, TERMINAL_CONFIG_SECTION, TERMINAL_VIEW_ID } from '../../common/terminal.js';
-import { URI } from '../../../../../base/common/uri.js';
 import { TerminalGroup } from '../../browser/terminalGroup.js';
 import { RemoteTerminalBackend } from '../../browser/remoteTerminalBackend.js';
 import { TerminalStorageKeys } from '../../common/terminalStorageKeys.js';
@@ -29,7 +28,6 @@ import type { IConfigurationChangeEvent } from '../../../../../platform/configur
 import { TerminalGroupService } from '../../browser/terminalGroupService.js';
 import { IViewDescriptorService, ViewContainerLocation } from '../../../../common/views.js';
 import { IViewsService } from '../../../../services/views/common/viewsService.js';
-import { upcastPartial } from '../../../../../base/test/common/mock.js';
 
 suite('Workbench - TerminalService', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
@@ -140,12 +138,12 @@ suite('Workbench - TerminalService', () => {
 		strictEqual(profiles.length, 1);
 		strictEqual(profiles[0], profile);
 		const lookupIds: number[] = [];
-		instantiationService.stub(ITerminalProfileService, 'getContributedDefaultProfile', shellLaunchConfig => {
+		instantiationService.stub(ITerminalProfileService, 'getContributedDefaultProfile', (shellLaunchConfig: IShellLaunchConfig) => {
 			lookupIds.push(shellLaunchConfig.attachPersistentProcess!.id);
 			return profileInput.p;
 		});
-		instantiationService.stub(ITerminalInstanceService, 'convertProfileToShellLaunchConfig', config => ({ ...config, cwd: '/baselineResearch28' }));
-		instantiationService.stub(ITerminalInstanceService, 'createInstance', (shellLaunchConfig, target) => {
+		instantiationService.stub(ITerminalInstanceService, 'convertProfileToShellLaunchConfig', (config?: IShellLaunchConfig | ITerminalProfile) => ({ ...config, cwd: '/baselineResearch28' }));
+		instantiationService.stub(ITerminalInstanceService, 'createInstance', (shellLaunchConfig: IShellLaunchConfig, target: TerminalLocation) => {
 			const id = shellLaunchConfig.attachPersistentProcess!.id;
 			return upcastPartial<ITerminalInstance>({
 				instanceId: id, persistentProcessId: id, shouldPersist: true, shellLaunchConfig, target,
@@ -177,7 +175,7 @@ suite('Workbench - TerminalService', () => {
 			deepStrictEqual(snapshots[0].terminals.map(terminal => terminal.terminal), ids, observation);
 			strictEqual(snapshots[0].activePersistentProcessId, 402, observation);
 		} finally {
-			for (const group of groups.groups) { group.dispose(); }
+			for (const group of groups.groups) { (group as TerminalGroup).dispose(); }
 		}
 
 	});
@@ -204,12 +202,12 @@ suite('Workbench - TerminalService', () => {
 		strictEqual(profiles.length, 1);
 		strictEqual(profiles[0], profile);
 		const lookupIds: number[] = [];
-		instantiationService.stub(ITerminalProfileService, 'getContributedDefaultProfile', shellLaunchConfig => {
+		instantiationService.stub(ITerminalProfileService, 'getContributedDefaultProfile', (shellLaunchConfig: IShellLaunchConfig) => {
 			lookupIds.push(shellLaunchConfig.attachPersistentProcess!.id);
 			return shellLaunchConfig.attachPersistentProcess!.id === 59 ? lateInput.p : profileInput.p;
 		});
-		instantiationService.stub(ITerminalInstanceService, 'convertProfileToShellLaunchConfig', config => ({ ...config, cwd: '/baselineResearch28' }));
-		instantiationService.stub(ITerminalInstanceService, 'createInstance', (shellLaunchConfig, target) => {
+		instantiationService.stub(ITerminalInstanceService, 'convertProfileToShellLaunchConfig', (config?: IShellLaunchConfig | ITerminalProfile) => ({ ...config, cwd: '/baselineResearch28' }));
+		instantiationService.stub(ITerminalInstanceService, 'createInstance', (shellLaunchConfig: IShellLaunchConfig, target: TerminalLocation) => {
 			const id = shellLaunchConfig.attachPersistentProcess!.id;
 			return upcastPartial<ITerminalInstance>({
 				instanceId: id + 9000, persistentProcessId: id, shouldPersist: true, shellLaunchConfig, target,
@@ -244,7 +242,7 @@ suite('Workbench - TerminalService', () => {
 			strictEqual(groups.activeGroup, second);
 			strictEqual(groups.activeInstance, second.terminalInstances[1]);
 		} finally {
-			for (const group of groups.groups) { group.dispose(); }
+			for (const group of groups.groups) { (group as TerminalGroup).dispose(); }
 		}
 	});
 	test('activeMemberOrder28 preserves fallback for filtered saved member with duplicate attachment in another group', async () => {
@@ -269,13 +267,13 @@ suite('Workbench - TerminalService', () => {
 		strictEqual(profiles.length, 1);
 		strictEqual(profiles[0], profile);
 		const lookupIds: number[] = [];
-		instantiationService.stub(ITerminalProfileService, 'getContributedDefaultProfile', shellLaunchConfig => {
+		instantiationService.stub(ITerminalProfileService, 'getContributedDefaultProfile', (shellLaunchConfig: IShellLaunchConfig) => {
 			lookupIds.push(shellLaunchConfig.attachPersistentProcess!.id);
 			return profileInput.p;
 		});
-		instantiationService.stub(ITerminalInstanceService, 'convertProfileToShellLaunchConfig', config => ({ ...config, cwd: '/baselineResearch28' }));
+		instantiationService.stub(ITerminalInstanceService, 'convertProfileToShellLaunchConfig', (config?: IShellLaunchConfig | ITerminalProfile) => ({ ...config, cwd: '/baselineResearch28' }));
 		let created = 0;
-		instantiationService.stub(ITerminalInstanceService, 'createInstance', (shellLaunchConfig, target) => {
+		instantiationService.stub(ITerminalInstanceService, 'createInstance', (shellLaunchConfig: IShellLaunchConfig, target: TerminalLocation) => {
 			const id = shellLaunchConfig.attachPersistentProcess!.id;
 			const instanceId = 9000 + lookupIds.length + created++;
 			return upcastPartial<ITerminalInstance>({
@@ -308,7 +306,7 @@ suite('Workbench - TerminalService', () => {
 			strictEqual(first.terminalInstances[1] === second.terminalInstances[2], false);
 			strictEqual(first.terminalInstances[1].instanceId === second.terminalInstances[2].instanceId, false);
 		} finally {
-			for (const group of groups.groups) { group.dispose(); }
+			for (const group of groups.groups) { (group as TerminalGroup).dispose(); }
 		}
 	});
 	for (const savedActive of [402, 59, 81]) {
@@ -334,12 +332,12 @@ suite('Workbench - TerminalService', () => {
 		strictEqual(profiles.length, 1);
 		strictEqual(profiles[0], profile);
 		const lookupIds: number[] = [];
-		instantiationService.stub(ITerminalProfileService, 'getContributedDefaultProfile', shellLaunchConfig => {
+		instantiationService.stub(ITerminalProfileService, 'getContributedDefaultProfile', (shellLaunchConfig: IShellLaunchConfig) => {
 			lookupIds.push(shellLaunchConfig.attachPersistentProcess!.id);
 			return profileInput.p;
 		});
-		instantiationService.stub(ITerminalInstanceService, 'convertProfileToShellLaunchConfig', config => ({ ...config, cwd: '/baselineResearch28' }));
-		instantiationService.stub(ITerminalInstanceService, 'createInstance', (shellLaunchConfig, target) => {
+		instantiationService.stub(ITerminalInstanceService, 'convertProfileToShellLaunchConfig', (config?: IShellLaunchConfig | ITerminalProfile) => ({ ...config, cwd: '/baselineResearch28' }));
+		instantiationService.stub(ITerminalInstanceService, 'createInstance', (shellLaunchConfig: IShellLaunchConfig, target: TerminalLocation) => {
 			const id = shellLaunchConfig.attachPersistentProcess!.id;
 			return upcastPartial<ITerminalInstance>({
 				instanceId: id, persistentProcessId: id, shouldPersist: true, shellLaunchConfig, target,
@@ -381,7 +379,7 @@ suite('Workbench - TerminalService', () => {
 			strictEqual(groups.activeGroup, group); strictEqual(groups.activeInstance, group.activeInstance);
 			deepStrictEqual(domIds, ids, JSON.stringify({ savedActive, expected: ids, actualMountedDom: domIds }));
 		} finally {
-			for (const group of groups.groups) { group.dispose(); } container.remove();
+			for (const group of groups.groups) { (group as TerminalGroup).dispose(); } container.remove();
 		}
 	});
 	}

@@ -32,6 +32,9 @@ import { IWorkspaceTrustRequestService } from '../../../../../platform/workspace
 import { Workspace } from '../../../../../platform/workspace/test/common/testWorkspace.js';
 import { IViewDescriptorService } from '../../../../common/views.js';
 import { ITerminalConfigurationService, ITerminalInstance, ITerminalInstanceService, ITerminalService } from '../../browser/terminal.js';
+import type { ISerializedTerminalEditorInput, ITerminalEditorService } from '../../browser/terminal.js';
+import type { TerminalEditorInput } from '../../browser/terminalEditorInput.js';
+import { TerminalInputSerializer } from '../../browser/terminalEditorSerializer.js';
 import { RemoteTerminalBackend } from '../../browser/remoteTerminalBackend.js';
 import { IRemoteAgentService } from '../../../../services/remote/common/remoteAgentService.js';
 import { IRemoteAgentEnvironment } from '../../../../../platform/remote/common/remoteAgentEnvironment.js';

@@ -28,7 +28,6 @@ import { ITerminalProfileResolverService } from '../../common/terminal.js';
 import { TerminalStorageKeys } from '../../common/terminalStorageKeys.js';
 import { TestContextService, TestHistoryService, TestStorageService } from '../../../../test/common/workbenchTestServices.js';
 import { LocalPty } from '../../electron-browser/localPty.js';
-import type { ISetTerminalLayoutInfoArgs } from '../../../../../platform/terminal/common/terminalProcess.js';
 import { TerminalGroup } from '../../browser/terminalGroup.js';
 import { TerminalService } from '../../browser/terminalService.js';
 import { ShutdownReason } from '../../../../services/lifecycle/common/lifecycle.js';
