@@ -6,6 +6,7 @@
 import * as domStylesheets from '../../../../base/browser/domStylesheets.js';
 import * as cssValue from '../../../../base/browser/cssValue.js';
 import { DeferredPromise, timeout, type MaybePromise } from '../../../../base/common/async.js';
+import { CancellationTokenSource } from '../../../../base/common/cancellation.js';
 import { debounce, memoize } from '../../../../base/common/decorators.js';
 import { DynamicListEventMultiplexer, Emitter, Event, IDynamicListEventMultiplexer } from '../../../../base/common/event.js';
 import { Disposable, DisposableMap, DisposableStore, toDisposable } from '../../../../base/common/lifecycle.js';
@@ -73,6 +74,7 @@ export class TerminalService extends Disposable implements ITerminalService {
 	private readonly _terminalShellTypeContextKey: IContextKey<string>;
 
 	private _isShuttingDown: boolean = false;
+	private _savingShutdownSnapshot = false;
 	private _backgroundedTerminalInstances: IBackgroundTerminal[] = [];
 	private readonly _backgroundedTerminalDisposables = this._register(new DisposableMap<number>());
 	private _processSupportContextKey: IContextKey<boolean>;
@@ -639,15 +641,27 @@ export class TerminalService extends Disposable implements ITerminalService {
 			this._shutdownWindowCount = await this._nativeDelegate?.getWindowCount();
 			const shouldReviveProcesses = this._shouldReviveProcesses(reason);
 			if (shouldReviveProcesses) {
-				// Attempt to persist the terminal state but only allow 2000ms as we can't block
-				// shutdown. This can happen when in a remote workspace but the other side has been
-				// suspended and is in the process of reconnecting, the message will be put in a
-				// queue in this case for when the connection is back up and running. Aborting the
-				// process is preferable in this case.
-				await Promise.race([
-					this._primaryBackend?.persistTerminalState(),
-					timeout(2000)
-				]);
+				// Allow extra time for a remote snapshot to travel back to the window.
+				// Keep the wait bounded because a suspended remote may be reconnecting.
+				const backend = this._primaryBackend;
+				if (backend) {
+					const cancellation = new CancellationTokenSource();
+					const deadline = timeout(backend.remoteAuthority === undefined ? 2000 : 5000);
+					this._savingShutdownSnapshot = true;
+					try {
+						await Promise.race([
+							backend.persistTerminalState(this._getTerminalLayoutInfo(), cancellation.token),
+							deadline
+						]);
+					} catch (error) {
+						// A failed snapshot must still allow the normal confirmation and veto path.
+						this._logService.warn('Could not persist terminal state before shutdown', error);
+					} finally {
+						cancellation.dispose(true);
+						deadline.cancel();
+						this._savingShutdownSnapshot = false;
+					}
+				}
 			}
 
 			// Persist terminal _processes_
@@ -722,16 +736,30 @@ export class TerminalService extends Disposable implements ITerminalService {
 
 	@debounce(500)
 	private _saveState(): void {
+		this._saveStateNow();
+	}
+
+	private async _saveStateNow(): Promise<void> {
 		// Avoid saving state when shutting down as that would override process state to be revived
-		if (this._isShuttingDown) {
+		if (this._isShuttingDown || this._savingShutdownSnapshot) {
 			return;
 		}
 		if (!this._terminalConfigurationService.config.enablePersistentSessions) {
 			return;
 		}
-		const tabs = this._terminalGroupService.groups.map(g => g.getLayoutInfo(g === this._terminalGroupService.activeGroup));
-		const state: ITerminalsLayoutInfoById = { tabs, background: this._backgroundedTerminalInstances.map(bg => bg.instance).filter(i => i.shellLaunchConfig.forcePersist).map(i => i.persistentProcessId).filter((e): e is number => e !== undefined) };
-		this._primaryBackend?.setTerminalLayoutInfo(state);
+		await this._primaryBackend?.setTerminalLayoutInfo(this._getTerminalLayoutInfo());
+	}
+
+	private _getTerminalLayoutInfo(): ITerminalsLayoutInfoById {
+		const tabs = this._terminalGroupService.groups.map(g => g.getLayoutInfo(g === this._terminalGroupService.activeGroup, instance => {
+			if (instance.persistentProcessId !== undefined) {
+				return instance.shouldPersist ? instance.persistentProcessId : undefined;
+			}
+			// The remote host already owns this PTY. Its ID is usable for persistence
+			// before the client finishes attaching, as long as this pane still exists.
+			return this._environmentService.remoteAuthority ? instance.shellLaunchConfig.attachPersistentProcess?.id : undefined;
+		}));
+		return { tabs, background: this._backgroundedTerminalInstances.map(bg => bg.instance).filter(i => i.shellLaunchConfig.forcePersist).map(i => i.persistentProcessId).filter((e): e is number => e !== undefined) };
 	}
 
 	@debounce(500)

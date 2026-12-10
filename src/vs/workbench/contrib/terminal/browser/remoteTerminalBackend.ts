@@ -4,6 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { localize } from '../../../../nls.js';
+import { CancellationToken } from '../../../../base/common/cancellation.js';
 import { DeferredPromise } from '../../../../base/common/async.js';
 import { Emitter } from '../../../../base/common/event.js';
 import { revive } from '../../../../base/common/marshalling.js';
@@ -143,12 +144,35 @@ export class RemoteTerminalBackend extends BaseTerminalBackend implements ITermi
 		return this._remoteTerminalChannel.acceptDetachInstanceReply(requestId, persistentProcessId);
 	}
 
-	async persistTerminalState(): Promise<void> {
+	async persistTerminalState(layout?: ITerminalsLayoutInfoById, token = CancellationToken.None): Promise<void> {
 		if (!this._remoteTerminalChannel) {
 			throw new Error(`Cannot persist terminal state when there is no remote!`);
 		}
-		const ids = Array.from(this._ptys.keys());
-		const serialized = await this._remoteTerminalChannel.serializeTerminalState(ids);
+		if (token.isCancellationRequested) {
+			return;
+		}
+		if (layout) {
+			await this._remoteTerminalChannel.setTerminalLayoutInfo(layout);
+			if (token.isCancellationRequested) {
+				return;
+			}
+		}
+		// A restored panel PTY may already be in the layout while its attach reply
+		// is still pending. Serialize it directly on the host alongside attached PTYs.
+		const ids = new Set(this._ptys.keys());
+		for (const tab of layout?.tabs ?? []) {
+			for (const { terminal } of tab.terminals) {
+				ids.add(terminal);
+			}
+		}
+		const serialized = await this._remoteTerminalChannel.serializeTerminalState([...ids]);
+		if (token.isCancellationRequested) {
+			return;
+		}
+		// Publish the matching recovery records without yielding between them.
+		if (layout) {
+			this._storageService.store(TerminalStorageKeys.TerminalLayoutInfo, JSON.stringify(layout), StorageScope.WORKSPACE, StorageTarget.MACHINE);
+		}
 		this._storageService.store(TerminalStorageKeys.TerminalBufferState, serialized, StorageScope.WORKSPACE, StorageTarget.MACHINE);
 	}
 
