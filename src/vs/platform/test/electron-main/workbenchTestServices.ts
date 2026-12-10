@@ -34,6 +34,8 @@ export class TestLifecycleMainService implements ILifecycleMainService {
 	}
 
 	onWillLoadWindow = Event.None;
+	onWillUnloadWindow = Event.None;
+	onDidFailUnloadWindow = Event.None;
 	onBeforeCloseWindow = Event.None;
 
 	wasRestarted = false;

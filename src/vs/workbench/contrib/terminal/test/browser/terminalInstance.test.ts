@@ -33,7 +33,7 @@ import { Workspace } from '../../../../../platform/workspace/test/common/testWor
 import { IViewDescriptorService } from '../../../../common/views.js';
 import { ITerminalConfigurationService, ITerminalInstance, ITerminalInstanceService, ITerminalService } from '../../browser/terminal.js';
 import type { ISerializedTerminalEditorInput, ITerminalEditorService } from '../../browser/terminal.js';
-import type { TerminalEditorInput } from '../../browser/terminalEditorInput.js';
+import { TerminalEditorInput } from '../../browser/terminalEditorInput.js';
 import { TerminalInputSerializer } from '../../browser/terminalEditorSerializer.js';
 import { RemoteTerminalBackend } from '../../browser/remoteTerminalBackend.js';
 import { IRemoteAgentService } from '../../../../services/remote/common/remoteAgentService.js';
