@@ -665,15 +665,12 @@ export class TerminalService extends Disposable implements ITerminalService {
 			this._shutdownWindowCount = await this._nativeDelegate?.getWindowCount();
 			const shouldReviveProcesses = this._shouldReviveProcesses(reason);
 			if (shouldReviveProcesses) {
-				// Attempt to persist the terminal state but only allow 2000ms as we can't block
-				// shutdown. This can happen when in a remote workspace but the other side has been
-				// suspended and is in the process of reconnecting, the message will be put in a
-				// queue in this case for when the connection is back up and running. Aborting the
-				// process is preferable in this case.
+				// Allow extra time for a remote snapshot to travel back to the window.
+				// Keep the wait bounded because a suspended remote may be reconnecting.
 				const backend = this._primaryBackend;
 				if (backend) {
 					const cancellation = new CancellationTokenSource();
-					const deadline = timeout(2000);
+					const deadline = timeout(backend.remoteAuthority === undefined ? 2000 : 5000);
 					this._savingShutdownSnapshot = true;
 					try {
 						await Promise.race([
