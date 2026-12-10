@@ -423,6 +423,67 @@ suite('Workbench - TerminalService', () => {
 
 	});
 
+	suite('remote close with a delayed terminal snapshot', () => {
+		for (const replyDelay of [50, 2500]) {
+			test(`can revive both panel and both editor PTYs after a ${replyDelay}ms snapshot reply`, () => runWithFakedTimers({}, async () => {
+				await configurationService.setUserConfiguration(TERMINAL_CONFIG_SECTION, {
+					enablePersistentSessions: true, persistentSessionReviveProcess: 'onExitAndWindowClose', confirmOnExit: 'never'
+				});
+				configurationService.onDidChangeConfigurationEmitter.fire({
+					affectsConfiguration: () => true, affectedKeys: ['terminal.integrated.persistentSessionReviveProcess']
+				} as unknown as IConfigurationChangeEvent);
+
+				const panel = [{ id: 5, title: 'panel-A' }, { id: 6, title: 'panel-B' }];
+				const editors = [{ id: 7, title: 'moved-twice 日本語' }, { id: 8, title: 'fresh B 🧪' }];
+				const terminals = [...panel, ...editors];
+				const storage = new Map<string, string>();
+				let hostSnapshot: number[] = [];
+				const backend = Object.assign(Object.create(RemoteTerminalBackend.prototype), {
+					_ptys: new Map(terminals.map(pty => [pty.id, pty])),
+					_storageService: { store: (key: string, value: string) => storage.set(key, value) },
+					_remoteTerminalChannel: {
+						setTerminalLayoutInfo: async () => {},
+						serializeTerminalState: async (ids: number[]) => {
+							hostSnapshot = [...ids];
+							const serialized = JSON.stringify({ version: 1, state: terminals.filter(t => ids.includes(t.id)) });
+							// The host has already serialized the PTYs. Delay only the reply.
+							await timeout(replyDelay);
+							return serialized;
+						}
+					}
+				});
+				Reflect.set(terminalService, '_primaryBackend', backend);
+				Reflect.set(terminalService, '_terminalEditorService', { instances: editors });
+				Reflect.set(terminalService, '_terminalGroupService', {
+					instances: panel,
+					groups: [{ getLayoutInfo: () => ({
+						isActive: true, activePersistentProcessId: 6,
+						terminals: [{ terminal: 5, relativeSize: 0.12 }, { terminal: 6, relativeSize: 0.88 }]
+					}) }]
+				});
+
+				const close = Reflect.get(terminalService, '_onBeforeShutdownAsync');
+				strictEqual(await close.call(terminalService, ShutdownReason.CLOSE), false);
+				deepStrictEqual(hostSnapshot.sort((a, b) => a - b), [5, 6, 7, 8], 'host received all four PTY IDs');
+
+				const atClose = new Map(storage);
+				const revived: typeof terminals = [];
+				const reopened: RemoteTerminalBackend = Object.assign(Object.create(RemoteTerminalBackend.prototype), {
+					_storageService: { get: (key: string) => atClose.get(key), remove: (key: string) => atClose.delete(key) },
+					_getWorkspaceId: () => 'test-remote',
+					_remoteTerminalChannel: {
+						reviveTerminalProcesses: async (_workspace: string, state: typeof terminals) => { revived.push(...state); },
+						setTerminalLayoutInfo: async () => {},
+						getTerminalLayoutInfo: async () => undefined
+					}
+				});
+				await reopened.getTerminalLayoutInfo();
+				await timeout(replyDelay);
+				deepStrictEqual(revived, terminals, 'reopen should recover the four named PTYs from state available at close');
+			}));
+		}
+	});
+
 	suite('persistent title and icon updates', () => {
 		let backend: TestPersistentTerminalBackend;
 
