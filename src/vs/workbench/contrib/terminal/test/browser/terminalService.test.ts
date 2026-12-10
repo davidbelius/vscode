@@ -377,6 +377,7 @@ suite('Workbench - TerminalService', () => {
 				] }];
 				const storage = new Map<string, string>();
 				const backend = Object.assign(Object.create(RemoteTerminalBackend.prototype), {
+					remoteAuthority: 'test-remote',
 					_ptys: new Map([[editorDescriptor.id, { id: editorDescriptor.id }]]),
 					_storageService: { store: (key: string, value: string) => storage.set(key, value) },
 					_remoteTerminalChannel: {
@@ -424,8 +425,14 @@ suite('Workbench - TerminalService', () => {
 	});
 
 	suite('remote close with a delayed terminal snapshot', () => {
-		for (const replyDelay of [50, 2500]) {
-			test(`can revive both panel and both editor PTYs after a ${replyDelay}ms snapshot reply`, () => runWithFakedTimers({}, async () => {
+		const scenarios = [
+			{ name: 'restores all four terminals after a prompt remote reply', remoteAuthority: 'test-remote', replyDelay: 50, closeDelay: 50 },
+			{ name: 'restores all four terminals after a slow remote reply', remoteAuthority: 'test-remote', replyDelay: 2500, closeDelay: 2500 },
+			{ name: 'closes after five seconds with a stalled remote reply', remoteAuthority: 'test-remote', replyDelay: 5800, closeDelay: 5000, timesOut: true },
+			{ name: 'closes after two seconds with a stalled local reply', remoteAuthority: undefined, replyDelay: 2500, closeDelay: 2000, timesOut: true }
+		];
+		for (const { name, remoteAuthority, replyDelay, closeDelay, timesOut } of scenarios) {
+			test(name, () => runWithFakedTimers({}, async () => {
 				await configurationService.setUserConfiguration(TERMINAL_CONFIG_SECTION, {
 					enablePersistentSessions: true, persistentSessionReviveProcess: 'onExitAndWindowClose', confirmOnExit: 'never'
 				});
@@ -439,6 +446,7 @@ suite('Workbench - TerminalService', () => {
 				const storage = new Map<string, string>();
 				let hostSnapshot: number[] = [];
 				const backend = Object.assign(Object.create(RemoteTerminalBackend.prototype), {
+					remoteAuthority,
 					_ptys: new Map(terminals.map(pty => [pty.id, pty])),
 					_storageService: { store: (key: string, value: string) => storage.set(key, value) },
 					_remoteTerminalChannel: {
@@ -463,7 +471,9 @@ suite('Workbench - TerminalService', () => {
 				});
 
 				const close = Reflect.get(terminalService, '_onBeforeShutdownAsync');
+				const closeStarted = Date.now();
 				strictEqual(await close.call(terminalService, ShutdownReason.CLOSE), false);
+				const elapsed = Date.now() - closeStarted;
 				deepStrictEqual(hostSnapshot.sort((a, b) => a - b), [5, 6, 7, 8], 'host received all four PTY IDs');
 
 				const atClose = new Map(storage);
@@ -479,7 +489,11 @@ suite('Workbench - TerminalService', () => {
 				});
 				await reopened.getTerminalLayoutInfo();
 				await timeout(replyDelay);
-				deepStrictEqual(revived, terminals, 'reopen should recover the four named PTYs from state available at close');
+				deepStrictEqual(revived, timesOut ? [] : terminals, 'reopen should use only the snapshot available at close');
+				strictEqual(elapsed, closeDelay);
+				if (timesOut) {
+					strictEqual(storage.size, 0, 'a late snapshot must not write after shutdown');
+				}
 			}));
 		}
 	});
