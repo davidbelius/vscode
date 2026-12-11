@@ -77,6 +77,8 @@ class TestTerminalInstanceService implements Partial<ITerminalInstanceService> {
 	readonly createdProcesses: TestTerminalChildProcess[] = [];
 	readonly createProcessRequests: { env: IProcessEnvironment; options: ITerminalProcessOptions }[] = [];
 	refuseRevivedAttach = false;
+	refuseDirectAttach = false;
+	revivedProcessId = 0;
 	async getBackend() {
 		return {
 			onPtyHostExit: Event.None,
@@ -102,11 +104,16 @@ class TestTerminalInstanceService implements Partial<ITerminalInstanceService> {
 			},
 			attachToProcess: async (id: number) => {
 				this.directAttachArgs.push(id);
-				return new TestTerminalChildProcess(true);
+				return this.refuseDirectAttach ? undefined : new TestTerminalChildProcess(true);
 			},
 			attachToRevivedProcess: async (id: number, pid: number) => {
 				this.revivedAttachArgs.push([id, pid]);
-				return this.refuseRevivedAttach ? undefined : new TestTerminalChildProcess(true);
+				if (this.refuseRevivedAttach) {
+					return undefined;
+				}
+				const childProcess = new TestTerminalChildProcess(true);
+				childProcess.id = this.revivedProcessId;
+				return childProcess;
 			},
 			getLatency: () => Promise.resolve([]),
 			getShellEnvironment: () => Promise.resolve({})
@@ -372,6 +379,22 @@ suite('Workbench - TerminalProcessManager', () => {
 				}, 80, 24, false);
 				deepStrictEqual({ revived: terminalInstanceService.revivedAttachArgs, direct: terminalInstanceService.directAttachArgs },
 					{ revived: [[21, 72265]], direct: [] });
+			});
+
+			test('direct remote reopen keeps the revived editor PTY instead of launching a new shell', async () => {
+				terminalInstanceService.refuseDirectAttach = true;
+				terminalInstanceService.revivedProcessId = 10;
+				const remoteManager = store.add(instantiationService.createInstance(TerminalProcessManager, 4,
+					URI.from({ scheme: Schemas.vscodeRemote, authority: '127.0.0.1:8000', path: '/workspace' }), undefined, undefined));
+				await remoteManager.createProcess({
+					attachPersistentProcess: { id: 7, pid: 72265, findRevivedId: true, title: 'editor', titleSource: TitleEventSource.Api, cwd: '', shellIntegrationNonce: '' }
+				}, 80, 24, false);
+				deepStrictEqual({
+					persistentId: remoteManager.persistentProcessId,
+					revived: terminalInstanceService.revivedAttachArgs,
+					direct: terminalInstanceService.directAttachArgs,
+					freshShells: terminalInstanceService.createdProcesses.length
+				}, { persistentId: 10, revived: [[7, 72265]], direct: [], freshShells: 0 });
 			});
 
 			test('current remote process ID attaches without revival lookup', async () => {
