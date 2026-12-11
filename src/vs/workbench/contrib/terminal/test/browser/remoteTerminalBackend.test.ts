@@ -4,31 +4,34 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { deepStrictEqual, strictEqual } from 'assert';
+import { DeferredPromise, timeout } from '../../../../../base/common/async.js';
+import { TerminalStorageKeys } from '../../common/terminalStorageKeys.js';
 import { RemoteTerminalBackend } from '../../browser/remoteTerminalBackend.js';
 
 suite('RemoteTerminalBackend revival', () => {
-	function backendWithProcesses(pids: Map<number, number>, revivedId: number | undefined) {
+	function backendWithProcesses(pids: Map<number, number>, revivedId: number | undefined | (() => number | undefined)) {
 		const attempts: [id: number, pid: number | undefined][] = [];
 		const lookups: number[] = [];
 		const backend = Object.create(RemoteTerminalBackend.prototype) as RemoteTerminalBackend;
+		const channel = {
+			attachToProcess: async (id: number, pid?: number) => {
+				attempts.push([id, pid]);
+				if (!pids.has(id) || (pid !== undefined && pids.get(id) !== pid)) {
+					throw new Error('Process ID or PID mismatch');
+				}
+			},
+			getRevivedPtyNewId: async (id: number) => {
+				lookups.push(id);
+				return typeof revivedId === 'function' ? revivedId() : revivedId;
+			}
+		};
 		Object.assign(backend, {
 			_ptys: new Map(),
 			_logService: { trace: () => { } },
 			_instantiationService: { createInstance: (_type: unknown, id: number) => ({ id }) },
-			_remoteTerminalChannel: {
-				attachToProcess: async (id: number, pid?: number) => {
-					attempts.push([id, pid]);
-					if (!pids.has(id) || (pid !== undefined && pids.get(id) !== pid)) {
-						throw new Error('Process ID or PID mismatch');
-					}
-				},
-				getRevivedPtyNewId: async (id: number) => {
-					lookups.push(id);
-					return revivedId;
-				}
-			}
+			_remoteTerminalChannel: channel
 		});
-		return { backend, attempts, lookups };
+		return { backend, attempts, lookups, channel };
 	}
 
 	test('matching current process wins over stale revival mapping', async () => {
@@ -50,6 +53,38 @@ suite('RemoteTerminalBackend revival', () => {
 		deepStrictEqual(await backend.attachToRevivedProcess(21, 72265), { id: 42 });
 		deepStrictEqual(attempts, [[21, 72265], [42, undefined]]);
 		deepStrictEqual(lookups, [21]);
+	});
+
+	test('editor attachment that starts before layout restore finds the revived remote process', async () => {
+		const processes = new Map<number, number>();
+		const { backend, channel } = backendWithProcesses(processes, () => processes.has(42) ? 42 : undefined);
+		const buffer = JSON.stringify({ version: 1, state: [{ id: 21 }] });
+		const storage = new Map<string, string>([[TerminalStorageKeys.TerminalBufferState, buffer]]);
+		const finishRevival = new DeferredPromise<void>();
+		let revivalCount = 0;
+		Object.assign(backend, {
+			_workspaceContextService: { getWorkspace: () => ({ id: 'workspace' }) },
+			_storageService: { get: (key: string) => storage.get(key), remove: (key: string) => storage.delete(key) }
+		});
+		Object.assign(channel, {
+			reviveTerminalProcesses: async (workspaceId: string, state: unknown) => {
+				strictEqual(workspaceId, 'workspace');
+				deepStrictEqual(state, [{ id: 21 }]);
+				revivalCount++;
+				await finishRevival.p;
+				processes.set(42, 88888);
+			},
+			getTerminalLayoutInfo: async () => undefined
+		});
+
+		const attachment = backend.attachToRevivedProcess(21, 72265);
+		const layout = backend.getTerminalLayoutInfo();
+		// Let any uncoordinated lookup finish while the remote revival RPC is still pending.
+		await timeout(0);
+		await finishRevival.complete();
+		await layout;
+		strictEqual(revivalCount, 1);
+		deepStrictEqual(await attachment, { id: 42 });
 	});
 
 	test('unknown PID uses revival mapping before an unverified original ID', async () => {
