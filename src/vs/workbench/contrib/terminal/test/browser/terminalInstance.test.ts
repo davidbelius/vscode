@@ -595,8 +595,8 @@ suite('Workbench - TerminalInstance', () => {
 			} finally { sandbox.restore(); }
 		});
 
-		for (const replayFirst of [false, true]) {
-			test(`remote editor survives reopen when PTY replay completes ${replayFirst ? 'before' : 'after'} editor attachment starts`, async () => {
+		for (const order of ['layout settled', 'layout pending', 'editor first'] as const) {
+			test(`remote editor survives reopen with ${order}`, async () => {
 				const terminalInstanceService = store.add(new TestTerminalInstanceService());
 				const instantiationService = createTerminalInstantiationService(terminalInstanceService);
 				instantiationService.stub(IRemoteAgentService, {
@@ -619,6 +619,7 @@ suite('Workbench - TerminalInstance', () => {
 				const finishReplay = new DeferredPromise<void>();
 				const editorRequestedAttach = new DeferredPromise<void>();
 				let mapped = false;
+				let replays = 0;
 				const storage = new Map([[TerminalStorageKeys.TerminalBufferState, JSON.stringify({ version: 1, state: [{ id: savedId }] })]]);
 				const backend = Object.create(RemoteTerminalBackend.prototype) as RemoteTerminalBackend;
 				Object.assign(backend, {
@@ -628,7 +629,7 @@ suite('Workbench - TerminalInstance', () => {
 					_storageService: { get: (key: TerminalStorageKeys) => storage.get(key), remove: (key: TerminalStorageKeys) => storage.delete(key) },
 					_instantiationService: { createInstance: (_ctor: unknown, id: number) => { strictEqual(id, revivedId); return child; } },
 					_remoteTerminalChannel: {
-						reviveTerminalProcesses: async () => { await finishReplay.p; mapped = true; },
+						reviveTerminalProcesses: async () => { replays++; await finishReplay.p; mapped = true; },
 						getTerminalLayoutInfo: async () => undefined,
 						attachToRevivedProcess: async (id: number, savedPid: number, savedNonce: string) => {
 							deepStrictEqual([id, savedPid, savedNonce], [savedId, pid, nonce]);
@@ -647,8 +648,8 @@ suite('Workbench - TerminalInstance', () => {
 					}
 				});
 
-				const layout = backend.getTerminalLayoutInfo();
-				if (replayFirst) {
+				let layout = order === 'editor first' ? undefined : backend.getTerminalLayoutInfo();
+				if (order === 'layout settled') {
 					await finishReplay.complete();
 					await layout;
 				}
@@ -680,10 +681,15 @@ suite('Workbench - TerminalInstance', () => {
 					Event.toPromise(restored.onDisposed).then(() => 'disposed')
 				]);
 				await editorRequestedAttach.p;
-				if (!replayFirst) {
+				if (order === 'editor first') {
+					strictEqual(replays, 1, 'Editor attachment starts stored replay');
+					layout = backend.getTerminalLayoutInfo();
+				}
+				if (order !== 'layout settled') {
 					await finishReplay.complete();
 				}
 				await layout;
+				strictEqual(replays, 1);
 				strictEqual(await outcome, 'attached', 'The saved terminal editor must survive concurrent PTY replay');
 				strictEqual(editor.isDisposed(), false);
 				strictEqual(Reflect.get(Reflect.get(restored, '_processManager'), '_process'), child);
