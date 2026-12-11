@@ -1,0 +1,1186 @@
+{
+  "overnight": {
+    "sourceCommit": "7f75a09f73b5063e72ff9d4c0530b7b9ff60641e",
+    "environment": "Linux Remote SSH",
+    "status": "assertion",
+    "passed": false,
+    "passedCases": 2,
+    "plannedCases": 8,
+    "finishedAt": "2026-12-11T01:29:14.262107+00:00",
+    "before": {
+      "groups": [
+        {
+          "rect": {
+            "x": 353,
+            "y": 36,
+            "w": 393,
+            "h": 831
+          },
+          "tabs": [
+            [
+              "alpha.txt",
+              "alpha.txt",
+              false,
+              false
+            ],
+            [
+              "beta.txt",
+              "beta.txt",
+              true,
+              false
+            ]
+          ]
+        },
+        {
+          "rect": {
+            "x": 746,
+            "y": 36,
+            "w": 393,
+            "h": 831
+          },
+          "tabs": [
+            [
+              "gamma.txt",
+              "gamma.txt",
+              false,
+              false
+            ],
+            [
+              "terminal",
+              "moved-twice 日本語",
+              true,
+              false
+            ]
+          ]
+        }
+      ],
+      "panelVisible": false,
+      "panelRects": [],
+      "panes": [
+        {
+          "x": 746,
+          "y": 68,
+          "w": 393,
+          "h": 799
+        }
+      ],
+      "panel": [],
+      "editorTerminals": [
+        "moved-twice 日本語"
+      ]
+    },
+    "after": {
+      "groups": [
+        {
+          "rect": {
+            "x": 353,
+            "y": 36,
+            "w": 393,
+            "h": 831
+          },
+          "tabs": [
+            [
+              "alpha.txt",
+              "alpha.txt",
+              false,
+              false
+            ],
+            [
+              "beta.txt",
+              "beta.txt",
+              true,
+              false
+            ]
+          ]
+        },
+        {
+          "rect": {
+            "x": 746,
+            "y": 36,
+            "w": 393,
+            "h": 831
+          },
+          "tabs": [
+            [
+              "gamma.txt",
+              "gamma.txt",
+              true,
+              false
+            ]
+          ]
+        }
+      ],
+      "panelVisible": false,
+      "panelRects": [],
+      "panes": [],
+      "panel": [],
+      "editorTerminals": []
+    },
+    "events": [
+      {
+        "stage": "orientation-comparison",
+        "assertion": "mixed-named-split",
+        "lifecycle": "reload",
+        "iteration": 1,
+        "passed": true,
+        "time": "2026-12-11T01:25:32.818362+00:00"
+      },
+      {
+        "stage": "orientation-comparison",
+        "assertion": "mixed-named-split",
+        "lifecycle": "reload",
+        "iteration": 2,
+        "passed": true,
+        "time": "2026-12-11T01:26:22.556251+00:00"
+      },
+      {
+        "stage": "orientation-comparison",
+        "assertion": "mixed-named-split",
+        "lifecycle": "close-reopen",
+        "iteration": 1,
+        "passed": true,
+        "time": "2026-12-11T01:26:43.499547+00:00"
+      },
+      {
+        "stage": "orientation-comparison",
+        "assertion": "mixed-named-split",
+        "lifecycle": "close-reopen",
+        "iteration": 2,
+        "passed": true,
+        "time": "2026-12-11T01:26:53.471559+00:00"
+      },
+      {
+        "stage": "orientation-comparison",
+        "assertion": "renamed-moved",
+        "lifecycle": "reload",
+        "iteration": 1,
+        "passed": true,
+        "time": "2026-12-11T01:27:09.639524+00:00"
+      },
+      {
+        "stage": "orientation-comparison",
+        "assertion": "renamed-moved",
+        "lifecycle": "reload",
+        "iteration": 2,
+        "passed": true,
+        "time": "2026-12-11T01:27:18.038354+00:00"
+      },
+      {
+        "stage": "orientation-comparison",
+        "assertion": "renamed-moved",
+        "lifecycle": "close-reopen",
+        "iteration": 1,
+        "passed": true,
+        "time": "2026-12-11T01:27:28.584185+00:00"
+      },
+      {
+        "stage": "orientation-comparison",
+        "assertion": "renamed-moved",
+        "lifecycle": "close-reopen",
+        "iteration": 2,
+        "passed": true,
+        "time": "2026-12-11T01:27:41.797395+00:00"
+      },
+      {
+        "stage": "orientation-comparison",
+        "assertion": "hidden-panel",
+        "lifecycle": "reload",
+        "iteration": 1,
+        "passed": true,
+        "time": "2026-12-11T01:27:54.621812+00:00"
+      },
+      {
+        "stage": "orientation-comparison",
+        "assertion": "hidden-panel",
+        "lifecycle": "reload",
+        "iteration": 2,
+        "passed": true,
+        "time": "2026-12-11T01:28:05.808055+00:00"
+      },
+      {
+        "stage": "orientation-comparison",
+        "assertion": "hidden-panel",
+        "lifecycle": "close-reopen",
+        "iteration": 1,
+        "passed": true,
+        "time": "2026-12-11T01:28:58.694558+00:00"
+      },
+      {
+        "stage": "orientation-comparison",
+        "assertion": "hidden-panel",
+        "lifecycle": "close-reopen",
+        "iteration": 2,
+        "passed": false,
+        "time": "2026-12-11T01:29:12.991534+00:00"
+      }
+    ]
+  },
+  "trace_only": {
+    "sourceCommit": "7f75a09f73b5063e72ff9d4c0530b7b9ff60641e",
+    "environment": "Linux Remote SSH",
+    "status": "assertion",
+    "passed": false,
+    "passedCases": 2,
+    "plannedCases": 8,
+    "finishedAt": "2026-12-11T06:40:15.699064+00:00",
+    "before": {
+      "groups": [
+        {
+          "rect": {
+            "x": 353,
+            "y": 36,
+            "w": 393,
+            "h": 831
+          },
+          "tabs": [
+            [
+              "alpha.txt",
+              "alpha.txt",
+              false,
+              false
+            ],
+            [
+              "beta.txt",
+              "beta.txt",
+              true,
+              false
+            ]
+          ]
+        },
+        {
+          "rect": {
+            "x": 746,
+            "y": 36,
+            "w": 393,
+            "h": 831
+          },
+          "tabs": [
+            [
+              "gamma.txt",
+              "gamma.txt",
+              false,
+              false
+            ],
+            [
+              "terminal",
+              "moved-twice 日本語",
+              true,
+              false
+            ]
+          ]
+        }
+      ],
+      "panelVisible": false,
+      "panelRects": [],
+      "panes": [
+        {
+          "x": 746,
+          "y": 68,
+          "w": 393,
+          "h": 799
+        }
+      ],
+      "panel": [],
+      "editorTerminals": [
+        "moved-twice 日本語"
+      ]
+    },
+    "after": {
+      "groups": [
+        {
+          "rect": {
+            "x": 353,
+            "y": 36,
+            "w": 393,
+            "h": 831
+          },
+          "tabs": [
+            [
+              "alpha.txt",
+              "alpha.txt",
+              false,
+              false
+            ],
+            [
+              "beta.txt",
+              "beta.txt",
+              true,
+              false
+            ]
+          ]
+        },
+        {
+          "rect": {
+            "x": 746,
+            "y": 36,
+            "w": 393,
+            "h": 831
+          },
+          "tabs": [
+            [
+              "gamma.txt",
+              "gamma.txt",
+              true,
+              false
+            ]
+          ]
+        }
+      ],
+      "panelVisible": false,
+      "panelRects": [],
+      "panes": [],
+      "panel": [],
+      "editorTerminals": []
+    },
+    "events": [
+      {
+        "stage": "orientation-comparison",
+        "assertion": "mixed-named-split",
+        "lifecycle": "reload",
+        "iteration": 1,
+        "passed": true,
+        "time": "2026-12-11T06:37:56.761735+00:00"
+      },
+      {
+        "stage": "orientation-comparison",
+        "assertion": "mixed-named-split",
+        "lifecycle": "reload",
+        "iteration": 2,
+        "passed": true,
+        "time": "2026-12-11T06:38:06.908538+00:00"
+      },
+      {
+        "stage": "orientation-comparison",
+        "assertion": "mixed-named-split",
+        "lifecycle": "close-reopen",
+        "iteration": 1,
+        "passed": true,
+        "time": "2026-12-11T06:38:17.453849+00:00"
+      },
+      {
+        "stage": "orientation-comparison",
+        "assertion": "mixed-named-split",
+        "lifecycle": "close-reopen",
+        "iteration": 2,
+        "passed": true,
+        "time": "2026-12-11T06:38:29.685401+00:00"
+      },
+      {
+        "stage": "orientation-comparison",
+        "assertion": "renamed-moved",
+        "lifecycle": "reload",
+        "iteration": 1,
+        "passed": true,
+        "time": "2026-12-11T06:38:47.188593+00:00"
+      },
+      {
+        "stage": "orientation-comparison",
+        "assertion": "renamed-moved",
+        "lifecycle": "reload",
+        "iteration": 2,
+        "passed": true,
+        "time": "2026-12-11T06:38:57.112644+00:00"
+      },
+      {
+        "stage": "orientation-comparison",
+        "assertion": "renamed-moved",
+        "lifecycle": "close-reopen",
+        "iteration": 1,
+        "passed": true,
+        "time": "2026-12-11T06:39:07.853383+00:00"
+      },
+      {
+        "stage": "orientation-comparison",
+        "assertion": "renamed-moved",
+        "lifecycle": "close-reopen",
+        "iteration": 2,
+        "passed": true,
+        "time": "2026-12-11T06:39:20.042631+00:00"
+      },
+      {
+        "stage": "orientation-comparison",
+        "assertion": "hidden-panel",
+        "lifecycle": "reload",
+        "iteration": 1,
+        "passed": true,
+        "time": "2026-12-11T06:39:32.506289+00:00"
+      },
+      {
+        "stage": "orientation-comparison",
+        "assertion": "hidden-panel",
+        "lifecycle": "reload",
+        "iteration": 2,
+        "passed": true,
+        "time": "2026-12-11T06:39:41.745195+00:00"
+      },
+      {
+        "stage": "orientation-comparison",
+        "assertion": "hidden-panel",
+        "lifecycle": "close-reopen",
+        "iteration": 1,
+        "passed": true,
+        "time": "2026-12-11T06:39:51.600400+00:00"
+      },
+      {
+        "stage": "orientation-comparison",
+        "assertion": "hidden-panel",
+        "lifecycle": "close-reopen",
+        "iteration": 2,
+        "passed": false,
+        "time": "2026-12-11T06:40:01.283680+00:00"
+      }
+    ]
+  },
+  "instrumented": {
+    "sourceCommit": "7f75a09f73b5063e72ff9d4c0530b7b9ff60641e",
+    "environment": "Linux Remote SSH",
+    "status": "assertion",
+    "passed": false,
+    "passedCases": 5,
+    "plannedCases": 8,
+    "finishedAt": "2026-12-11T06:49:04.236654+00:00",
+    "before": {
+      "groups": [
+        {
+          "rect": {
+            "x": 353,
+            "y": 36,
+            "w": 393,
+            "h": 535
+          },
+          "tabs": [
+            [
+              "delta.txt",
+              "delta.txt",
+              false,
+              true
+            ],
+            [
+              "terminal",
+              "fresh B 🧪",
+              true,
+              false
+            ],
+            [
+              "alpha.txt",
+              "alpha.txt",
+              false,
+              false
+            ],
+            [
+              "beta.txt",
+              "beta.txt",
+              false,
+              false
+            ]
+          ]
+        },
+        {
+          "rect": {
+            "x": 746,
+            "y": 36,
+            "w": 393,
+            "h": 268
+          },
+          "tabs": [
+            [
+              "gamma.txt",
+              "gamma.txt",
+              false,
+              false
+            ],
+            [
+              "terminal",
+              "moved-twice 日本語",
+              true,
+              false
+            ]
+          ]
+        },
+        {
+          "rect": {
+            "x": 746,
+            "y": 304,
+            "w": 393,
+            "h": 267
+          },
+          "tabs": []
+        }
+      ],
+      "panelVisible": true,
+      "panelRects": [
+        {
+          "x": 352,
+          "y": 576,
+          "w": 788,
+          "h": 292
+        }
+      ],
+      "panes": [
+        {
+          "x": 353,
+          "y": 68,
+          "w": 393,
+          "h": 503
+        },
+        {
+          "x": 746,
+          "y": 68,
+          "w": 393,
+          "h": 236
+        },
+        {
+          "x": 353,
+          "y": 609,
+          "w": 333,
+          "h": 258
+        },
+        {
+          "x": 687,
+          "y": 609,
+          "w": 332,
+          "h": 258
+        }
+      ],
+      "panel": [
+        "panel-A, split 1 of 2",
+        "panel-B, split 2 of 2"
+      ],
+      "editorTerminals": [
+        "fresh B 🧪",
+        "moved-twice 日本語"
+      ]
+    },
+    "after": {
+      "groups": [
+        {
+          "rect": {
+            "x": 353,
+            "y": 36,
+            "w": 393,
+            "h": 535
+          },
+          "tabs": [
+            [
+              "delta.txt",
+              "delta.txt",
+              false,
+              true
+            ],
+            [
+              "terminal",
+              "fresh B 🧪",
+              true,
+              false
+            ],
+            [
+              "alpha.txt",
+              "alpha.txt",
+              false,
+              false
+            ],
+            [
+              "beta.txt",
+              "beta.txt",
+              false,
+              false
+            ]
+          ]
+        },
+        {
+          "rect": {
+            "x": 746,
+            "y": 36,
+            "w": 393,
+            "h": 268
+          },
+          "tabs": [
+            [
+              "gamma.txt",
+              "gamma.txt",
+              false,
+              false
+            ],
+            [
+              "terminal",
+              "moved-twice 日本語",
+              true,
+              false
+            ]
+          ]
+        },
+        {
+          "rect": {
+            "x": 746,
+            "y": 304,
+            "w": 393,
+            "h": 267
+          },
+          "tabs": []
+        }
+      ],
+      "panelVisible": true,
+      "panelRects": [
+        {
+          "x": 352,
+          "y": 576,
+          "w": 788,
+          "h": 292
+        }
+      ],
+      "panes": [
+        {
+          "x": 353,
+          "y": 68,
+          "w": 393,
+          "h": 503
+        },
+        {
+          "x": 746,
+          "y": 68,
+          "w": 393,
+          "h": 236
+        }
+      ],
+      "panel": [],
+      "editorTerminals": [
+        "fresh B 🧪",
+        "moved-twice 日本語"
+      ]
+    },
+    "events": [
+      {
+        "stage": "orientation-comparison",
+        "assertion": "mixed-named-split",
+        "lifecycle": "reload",
+        "iteration": 1,
+        "passed": true,
+        "time": "2026-12-11T06:43:15.927621+00:00"
+      },
+      {
+        "stage": "orientation-comparison",
+        "assertion": "mixed-named-split",
+        "lifecycle": "reload",
+        "iteration": 2,
+        "passed": true,
+        "time": "2026-12-11T06:43:24.815359+00:00"
+      },
+      {
+        "stage": "orientation-comparison",
+        "assertion": "mixed-named-split",
+        "lifecycle": "close-reopen",
+        "iteration": 1,
+        "passed": true,
+        "time": "2026-12-11T06:43:34.713355+00:00"
+      },
+      {
+        "stage": "orientation-comparison",
+        "assertion": "mixed-named-split",
+        "lifecycle": "close-reopen",
+        "iteration": 2,
+        "passed": true,
+        "time": "2026-12-11T06:43:46.835914+00:00"
+      },
+      {
+        "stage": "orientation-comparison",
+        "assertion": "renamed-moved",
+        "lifecycle": "reload",
+        "iteration": 1,
+        "passed": true,
+        "time": "2026-12-11T06:44:03.865251+00:00"
+      },
+      {
+        "stage": "orientation-comparison",
+        "assertion": "renamed-moved",
+        "lifecycle": "reload",
+        "iteration": 2,
+        "passed": true,
+        "time": "2026-12-11T06:44:13.264020+00:00"
+      },
+      {
+        "stage": "orientation-comparison",
+        "assertion": "renamed-moved",
+        "lifecycle": "close-reopen",
+        "iteration": 1,
+        "passed": true,
+        "time": "2026-12-11T06:44:22.103717+00:00"
+      },
+      {
+        "stage": "orientation-comparison",
+        "assertion": "renamed-moved",
+        "lifecycle": "close-reopen",
+        "iteration": 2,
+        "passed": true,
+        "time": "2026-12-11T06:44:34.953278+00:00"
+      },
+      {
+        "stage": "orientation-comparison",
+        "assertion": "hidden-panel",
+        "lifecycle": "reload",
+        "iteration": 1,
+        "passed": true,
+        "time": "2026-12-11T06:44:48.645308+00:00"
+      },
+      {
+        "stage": "orientation-comparison",
+        "assertion": "hidden-panel",
+        "lifecycle": "reload",
+        "iteration": 2,
+        "passed": true,
+        "time": "2026-12-11T06:44:57.474749+00:00"
+      },
+      {
+        "stage": "orientation-comparison",
+        "assertion": "hidden-panel",
+        "lifecycle": "close-reopen",
+        "iteration": 1,
+        "passed": true,
+        "time": "2026-12-11T06:45:07.121128+00:00"
+      },
+      {
+        "stage": "orientation-comparison",
+        "assertion": "hidden-panel",
+        "lifecycle": "close-reopen",
+        "iteration": 2,
+        "passed": true,
+        "time": "2026-12-11T06:45:18.576604+00:00"
+      },
+      {
+        "stage": "orientation-comparison",
+        "assertion": "revealed-panel",
+        "lifecycle": "reload",
+        "iteration": 1,
+        "passed": true,
+        "time": "2026-12-11T06:45:32.219925+00:00"
+      },
+      {
+        "stage": "orientation-comparison",
+        "assertion": "revealed-panel",
+        "lifecycle": "reload",
+        "iteration": 2,
+        "passed": true,
+        "time": "2026-12-11T06:45:40.736523+00:00"
+      },
+      {
+        "stage": "orientation-comparison",
+        "assertion": "revealed-panel",
+        "lifecycle": "close-reopen",
+        "iteration": 1,
+        "passed": true,
+        "time": "2026-12-11T06:46:18.728580+00:00"
+      },
+      {
+        "stage": "orientation-comparison",
+        "assertion": "revealed-panel",
+        "lifecycle": "close-reopen",
+        "iteration": 2,
+        "passed": true,
+        "time": "2026-12-11T06:46:44.414413+00:00"
+      },
+      {
+        "stage": "orientation-comparison",
+        "assertion": "fresh-pinned-asymmetric",
+        "lifecycle": "reload",
+        "iteration": 1,
+        "passed": true,
+        "time": "2026-12-11T06:47:05.489555+00:00"
+      },
+      {
+        "stage": "orientation-comparison",
+        "assertion": "fresh-pinned-asymmetric",
+        "lifecycle": "reload",
+        "iteration": 2,
+        "passed": true,
+        "time": "2026-12-11T06:47:14.059035+00:00"
+      },
+      {
+        "stage": "orientation-comparison",
+        "assertion": "fresh-pinned-asymmetric",
+        "lifecycle": "close-reopen",
+        "iteration": 1,
+        "passed": true,
+        "time": "2026-12-11T06:47:23.873134+00:00"
+      },
+      {
+        "stage": "orientation-comparison",
+        "assertion": "fresh-pinned-asymmetric",
+        "lifecycle": "close-reopen",
+        "iteration": 2,
+        "passed": true,
+        "time": "2026-12-11T06:47:35.057120+00:00"
+      },
+      {
+        "stage": "orientation-comparison",
+        "assertion": "startup-hidden-panel",
+        "lifecycle": "reload",
+        "iteration": 1,
+        "passed": true,
+        "time": "2026-12-11T06:47:48.734462+00:00"
+      },
+      {
+        "stage": "orientation-comparison",
+        "assertion": "hide-cycle-reveal",
+        "lifecycle": "reload",
+        "iteration": 1,
+        "passed": true,
+        "time": "2026-12-11T06:47:50.945421+00:00"
+      },
+      {
+        "stage": "orientation-comparison",
+        "assertion": "startup-hidden-panel",
+        "lifecycle": "reload",
+        "iteration": 2,
+        "passed": true,
+        "time": "2026-12-11T06:48:01.428938+00:00"
+      },
+      {
+        "stage": "orientation-comparison",
+        "assertion": "hide-cycle-reveal",
+        "lifecycle": "reload",
+        "iteration": 2,
+        "passed": true,
+        "time": "2026-12-11T06:48:03.527646+00:00"
+      },
+      {
+        "stage": "orientation-comparison",
+        "assertion": "startup-hidden-panel",
+        "lifecycle": "close-reopen",
+        "iteration": 1,
+        "passed": true,
+        "time": "2026-12-11T06:48:15.715280+00:00"
+      },
+      {
+        "stage": "orientation-comparison",
+        "assertion": "hide-cycle-reveal",
+        "lifecycle": "close-reopen",
+        "iteration": 1,
+        "passed": true,
+        "time": "2026-12-11T06:48:18.048645+00:00"
+      },
+      {
+        "stage": "orientation-comparison",
+        "assertion": "startup-hidden-panel",
+        "lifecycle": "close-reopen",
+        "iteration": 2,
+        "passed": true,
+        "time": "2026-12-11T06:48:31.370954+00:00"
+      },
+      {
+        "stage": "orientation-comparison",
+        "assertion": "hide-cycle-reveal",
+        "lifecycle": "close-reopen",
+        "iteration": 2,
+        "passed": false,
+        "time": "2026-12-11T06:48:38.149410+00:00"
+      }
+    ]
+  },
+  "readiness_control": {
+    "sourceCommit": "7f75a09f73b5063e72ff9d4c0530b7b9ff60641e",
+    "environment": "Linux Remote SSH",
+    "status": "assertion",
+    "passed": true,
+    "passedCases": 8,
+    "plannedCases": 8,
+    "finishedAt": "2026-12-11T06:48:18.896884+00:00",
+    "events": [
+      {
+        "stage": "orientation-comparison",
+        "assertion": "mixed-named-split",
+        "lifecycle": "reload",
+        "iteration": 1,
+        "passed": true,
+        "time": "2026-12-11T06:41:38.711686+00:00"
+      },
+      {
+        "stage": "orientation-comparison",
+        "assertion": "mixed-named-split",
+        "lifecycle": "reload",
+        "iteration": 2,
+        "passed": true,
+        "time": "2026-12-11T06:41:45.451185+00:00"
+      },
+      {
+        "stage": "orientation-comparison",
+        "assertion": "mixed-named-split",
+        "lifecycle": "close-reopen",
+        "iteration": 1,
+        "passed": true,
+        "time": "2026-12-11T06:41:53.886382+00:00"
+      },
+      {
+        "stage": "orientation-comparison",
+        "assertion": "mixed-named-split",
+        "lifecycle": "close-reopen",
+        "iteration": 2,
+        "passed": true,
+        "time": "2026-12-11T06:42:03.275068+00:00"
+      },
+      {
+        "stage": "orientation-comparison",
+        "assertion": "renamed-moved",
+        "lifecycle": "reload",
+        "iteration": 1,
+        "passed": true,
+        "time": "2026-12-11T06:42:16.807099+00:00"
+      },
+      {
+        "stage": "orientation-comparison",
+        "assertion": "renamed-moved",
+        "lifecycle": "reload",
+        "iteration": 2,
+        "passed": true,
+        "time": "2026-12-11T06:42:23.840407+00:00"
+      },
+      {
+        "stage": "orientation-comparison",
+        "assertion": "renamed-moved",
+        "lifecycle": "close-reopen",
+        "iteration": 1,
+        "passed": true,
+        "time": "2026-12-11T06:42:32.629292+00:00"
+      },
+      {
+        "stage": "orientation-comparison",
+        "assertion": "renamed-moved",
+        "lifecycle": "close-reopen",
+        "iteration": 2,
+        "passed": true,
+        "time": "2026-12-11T06:42:44.449779+00:00"
+      },
+      {
+        "stage": "orientation-comparison",
+        "assertion": "hidden-panel",
+        "lifecycle": "reload",
+        "iteration": 1,
+        "passed": true,
+        "time": "2026-12-11T06:42:56.454808+00:00"
+      },
+      {
+        "stage": "orientation-comparison",
+        "assertion": "hidden-panel",
+        "lifecycle": "reload",
+        "iteration": 2,
+        "passed": true,
+        "time": "2026-12-11T06:43:04.155672+00:00"
+      },
+      {
+        "stage": "orientation-comparison",
+        "assertion": "hidden-panel",
+        "lifecycle": "close-reopen",
+        "iteration": 1,
+        "passed": true,
+        "time": "2026-12-11T06:43:13.732896+00:00"
+      },
+      {
+        "stage": "diagnostic-close-readiness",
+        "ready": false,
+        "time": "2026-12-11T06:43:14.002072+00:00"
+      },
+      {
+        "stage": "diagnostic-close-readiness-satisfied",
+        "time": "2026-12-11T06:43:14.453266+00:00"
+      },
+      {
+        "stage": "orientation-comparison",
+        "assertion": "hidden-panel",
+        "lifecycle": "close-reopen",
+        "iteration": 2,
+        "passed": true,
+        "time": "2026-12-11T06:43:26.444596+00:00"
+      },
+      {
+        "stage": "orientation-comparison",
+        "assertion": "revealed-panel",
+        "lifecycle": "reload",
+        "iteration": 1,
+        "passed": true,
+        "time": "2026-12-11T06:43:40.077572+00:00"
+      },
+      {
+        "stage": "orientation-comparison",
+        "assertion": "revealed-panel",
+        "lifecycle": "reload",
+        "iteration": 2,
+        "passed": true,
+        "time": "2026-12-11T06:43:49.613692+00:00"
+      },
+      {
+        "stage": "orientation-comparison",
+        "assertion": "revealed-panel",
+        "lifecycle": "close-reopen",
+        "iteration": 1,
+        "passed": true,
+        "time": "2026-12-11T06:43:58.503104+00:00"
+      },
+      {
+        "stage": "orientation-comparison",
+        "assertion": "revealed-panel",
+        "lifecycle": "close-reopen",
+        "iteration": 2,
+        "passed": true,
+        "time": "2026-12-11T06:44:11.130714+00:00"
+      },
+      {
+        "stage": "orientation-comparison",
+        "assertion": "fresh-pinned-asymmetric",
+        "lifecycle": "reload",
+        "iteration": 1,
+        "passed": true,
+        "time": "2026-12-11T06:44:31.404263+00:00"
+      },
+      {
+        "stage": "orientation-comparison",
+        "assertion": "fresh-pinned-asymmetric",
+        "lifecycle": "reload",
+        "iteration": 2,
+        "passed": true,
+        "time": "2026-12-11T06:44:39.379165+00:00"
+      },
+      {
+        "stage": "orientation-comparison",
+        "assertion": "fresh-pinned-asymmetric",
+        "lifecycle": "close-reopen",
+        "iteration": 1,
+        "passed": true,
+        "time": "2026-12-11T06:44:51.515160+00:00"
+      },
+      {
+        "stage": "orientation-comparison",
+        "assertion": "fresh-pinned-asymmetric",
+        "lifecycle": "close-reopen",
+        "iteration": 2,
+        "passed": true,
+        "time": "2026-12-11T06:45:03.645708+00:00"
+      },
+      {
+        "stage": "orientation-comparison",
+        "assertion": "startup-hidden-panel",
+        "lifecycle": "reload",
+        "iteration": 1,
+        "passed": true,
+        "time": "2026-12-11T06:45:16.349108+00:00"
+      },
+      {
+        "stage": "orientation-comparison",
+        "assertion": "hide-cycle-reveal",
+        "lifecycle": "reload",
+        "iteration": 1,
+        "passed": true,
+        "time": "2026-12-11T06:45:18.359034+00:00"
+      },
+      {
+        "stage": "orientation-comparison",
+        "assertion": "startup-hidden-panel",
+        "lifecycle": "reload",
+        "iteration": 2,
+        "passed": true,
+        "time": "2026-12-11T06:45:29.764972+00:00"
+      },
+      {
+        "stage": "orientation-comparison",
+        "assertion": "hide-cycle-reveal",
+        "lifecycle": "reload",
+        "iteration": 2,
+        "passed": true,
+        "time": "2026-12-11T06:45:31.746859+00:00"
+      },
+      {
+        "stage": "orientation-comparison",
+        "assertion": "startup-hidden-panel",
+        "lifecycle": "close-reopen",
+        "iteration": 1,
+        "passed": true,
+        "time": "2026-12-11T06:45:43.713662+00:00"
+      },
+      {
+        "stage": "orientation-comparison",
+        "assertion": "hide-cycle-reveal",
+        "lifecycle": "close-reopen",
+        "iteration": 1,
+        "passed": true,
+        "time": "2026-12-11T06:45:46.173777+00:00"
+      },
+      {
+        "stage": "orientation-comparison",
+        "assertion": "startup-hidden-panel",
+        "lifecycle": "close-reopen",
+        "iteration": 2,
+        "passed": true,
+        "time": "2026-12-11T06:46:39.434515+00:00"
+      },
+      {
+        "stage": "orientation-comparison",
+        "assertion": "hide-cycle-reveal",
+        "lifecycle": "close-reopen",
+        "iteration": 2,
+        "passed": true,
+        "time": "2026-12-11T06:46:41.601222+00:00"
+      },
+      {
+        "stage": "orientation-comparison",
+        "assertion": "startup-multiple-editor-terminal-dimensions",
+        "lifecycle": "reload",
+        "iteration": 1,
+        "passed": true,
+        "time": "2026-12-11T06:46:55.530555+00:00"
+      },
+      {
+        "stage": "orientation-comparison",
+        "assertion": "startup-multiple-editor-terminal-dimensions",
+        "lifecycle": "reload",
+        "iteration": 2,
+        "passed": true,
+        "time": "2026-12-11T06:47:05.464171+00:00"
+      },
+      {
+        "stage": "orientation-comparison",
+        "assertion": "startup-multiple-editor-terminal-dimensions",
+        "lifecycle": "close-reopen",
+        "iteration": 1,
+        "passed": true,
+        "time": "2026-12-11T06:47:16.927345+00:00"
+      },
+      {
+        "stage": "orientation-comparison",
+        "assertion": "startup-multiple-editor-terminal-dimensions",
+        "lifecycle": "close-reopen",
+        "iteration": 2,
+        "passed": true,
+        "time": "2026-12-11T06:47:29.057897+00:00"
+      },
+      {
+        "stage": "orientation-comparison",
+        "assertion": "startup-editor-terminals-behind-documents",
+        "lifecycle": "reload",
+        "iteration": 1,
+        "passed": true,
+        "time": "2026-12-11T06:47:46.421632+00:00"
+      },
+      {
+        "stage": "orientation-comparison",
+        "assertion": "startup-editor-terminals-behind-documents",
+        "lifecycle": "reload",
+        "iteration": 2,
+        "passed": true,
+        "time": "2026-12-11T06:47:54.053915+00:00"
+      },
+      {
+        "stage": "orientation-comparison",
+        "assertion": "startup-editor-terminals-behind-documents",
+        "lifecycle": "close-reopen",
+        "iteration": 1,
+        "passed": true,
+        "time": "2026-12-11T06:48:04.824969+00:00"
+      },
+      {
+        "stage": "orientation-comparison",
+        "assertion": "startup-editor-terminals-behind-documents",
+        "lifecycle": "close-reopen",
+        "iteration": 2,
+        "passed": true,
+        "time": "2026-12-11T06:48:17.336120+00:00"
+      }
+    ]
+  }
+}
