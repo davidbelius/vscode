@@ -258,7 +258,8 @@ export class RemoteTerminalBackend extends BaseTerminalBackend implements ITermi
 	async attachToRevivedProcess(id: number, pid: number, savedNonce?: string): Promise<ITerminalChildProcess | ITerminalRestoreError | undefined> {
 		// Classify the raw saved identity, never the process manager's generated fallback nonce.
 		// Old serializers legitimately wrote pid: 0 together with a nonce.
-		if (Number.isInteger(pid) && pid > 0 && typeof savedNonce === 'string' && savedNonce.length > 0) {
+		const hasSavedPid = Number.isInteger(pid) && pid > 0;
+		if (hasSavedPid && typeof savedNonce === 'string' && savedNonce.length > 0) {
 			const channel = this._remoteTerminalChannel;
 			try {
 				await this._ensureStoredProcessesRevived();
@@ -281,7 +282,7 @@ export class RemoteTerminalBackend extends BaseTerminalBackend implements ITermi
 		try {
 			// A current process can reuse an old ID while a revival mapping still exists.
 			// Verify its saved OS pid before considering the mapped process.
-			if (pid > 0) {
+			if (hasSavedPid) {
 				const current = await this.attachToProcess(id, pid);
 				if (current) {
 					return current;
@@ -292,7 +293,7 @@ export class RemoteTerminalBackend extends BaseTerminalBackend implements ITermi
 			if (newId !== undefined) {
 				return await this.attachToProcess(newId);
 			}
-			return pid > 0 ? undefined : await this.attachToProcess(id);
+			return hasSavedPid ? undefined : await this.attachToProcess(id);
 		} catch (e) {
 			this._logService.trace(`Couldn't attach to process ${e.message}`);
 		}
