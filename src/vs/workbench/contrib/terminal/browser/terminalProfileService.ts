@@ -3,6 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { localize } from '../../../../nls.js';
+import { MenuId, MenuRegistry } from '../../../../platform/actions/common/actions.js';
+import { TerminalMenuBarGroup } from './terminalMenus.js';
 import * as arrays from '../../../../base/common/arrays.js';
 import * as objects from '../../../../base/common/objects.js';
 import { AutoOpenBarrier } from '../../../../base/common/async.js';
@@ -41,6 +44,7 @@ export class TerminalProfileService extends Disposable implements ITerminalProfi
 	private readonly _internalContributedProfiles: IExtensionTerminalProfile[] = [];
 	private _defaultProfileName?: string;
 	private _platformConfigJustRefreshed = false;
+	private readonly _newTmuxMenu = this._register(new MutableDisposable());
 	private readonly _refreshTerminalActionsDisposable = this._register(new MutableDisposable());
 	private readonly _profileProviders: Map</*ext id*/string, Map</*provider id*/string, ITerminalProfileProvider>> = new Map();
 	private _defaultProfileOverride: { extensionIdentifier: string; id: string } | undefined;
@@ -184,6 +188,17 @@ export class TerminalProfileService extends Disposable implements ITerminalProfi
 		];
 		const contributedProfilesChanged = !arrays.equals(filteredContributedProfiles, this._contributedProfiles, contributedProfilesEqual);
 		this._contributedProfiles = filteredContributedProfiles;
+		const showTmux = platformKey === 'linux' && filteredContributedProfiles.some(profile =>
+			profile.extensionIdentifier === 'vibecoded.tmux-native-profile' && profile.id === 'tmuxNativeProfile.persistent');
+		if (showTmux && !this._newTmuxMenu.value) {
+			this._newTmuxMenu.value = MenuRegistry.appendMenuItem(MenuId.MenubarTerminalMenu, {
+				group: TerminalMenuBarGroup.Create,
+				order: -1,
+				command: { id: 'tmuxNativeProfile.newTerminal', title: localize('miNewTmuxTerminal', "New tmux terminal") }
+			});
+		} else if (!showTmux) {
+			this._newTmuxMenu.clear();
+		}
 		return contributedProfilesChanged;
 	}
 
