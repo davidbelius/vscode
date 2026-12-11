@@ -22,6 +22,23 @@ suite('Dialog', () => {
 		cpus: []
 	};
 
+	test('shows the patched version in the dialog and copied details', () => {
+		const patchedVersion = 'stable-1.145.2-combined-abcdef12';
+		const productService: IProductService = { _serviceBrand: undefined, ...product, patchedVersion };
+		const { details, detailsToCopy } = createNativeAboutDialogDetails(productService, osProperties);
+		for (const value of [details, detailsToCopy]) {
+			assert.ok(value.split('\n').includes(`Patched version: ${patchedVersion}`));
+		}
+	});
+
+	test('omits the patched version when the product has none', () => {
+		const productService: IProductService = { _serviceBrand: undefined, ...product, patchedVersion: undefined };
+		const { details, detailsToCopy } = createNativeAboutDialogDetails(productService, osProperties);
+		for (const value of [details, detailsToCopy]) {
+			assert.ok(!value.includes('Patched version:'));
+		}
+	});
+
 	function getCopilotVersionLines(runtime: string, sdk: string): { details: string[]; detailsToCopy: string[] } {
 		const productService: IProductService = {
 			_serviceBrand: undefined,

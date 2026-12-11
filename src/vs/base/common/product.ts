@@ -101,6 +101,7 @@ export interface IProductConfiguration {
 	readonly date?: string;
 	readonly quality?: string;
 	readonly commit?: string;
+	readonly patchedVersion?: string;
 
 	readonly nameShort: string;
 	readonly nameLong: string;

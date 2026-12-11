@@ -22,6 +22,11 @@ export function createNativeAboutDialogDetails(productService: IProductService, 
 		version = `${version} (Universal)`;
 	}
 
+	if (productService.patchedVersion) {
+		const patchedVersion = localize('aboutPatchedVersion', "Patched version: {0}", productService.patchedVersion);
+		version = `${version}\n${patchedVersion}`;
+	}
+
 	const copilotRuntimeVersion = formatCopilotVersion(productService.copilotVersions?.runtime);
 	const copilotSdkVersion = formatCopilotVersion(productService.copilotVersions?.sdk);
 
