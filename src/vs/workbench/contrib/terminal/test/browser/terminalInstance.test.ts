@@ -531,6 +531,7 @@ suite('Workbench - TerminalInstance', () => {
 			const backend = await terminalInstanceService.getBackend();
 			const remoteBackend = Object.create(RemoteTerminalBackend.prototype) as RemoteTerminalBackend;
 			Object.assign(remoteBackend, {
+				_storageService: { get: () => undefined },
 				_logService: { trace: () => { } },
 				_remoteTerminalChannel: { attachToRevivedProcess: async (...identity: unknown[]) => {
 					calls.push(identity);
@@ -621,7 +622,6 @@ suite('Workbench - TerminalInstance', () => {
 				const storage = new Map([[TerminalStorageKeys.TerminalBufferState, JSON.stringify({ version: 1, state: [{ id: savedId }] })]]);
 				const backend = Object.create(RemoteTerminalBackend.prototype) as RemoteTerminalBackend;
 				Object.assign(backend, {
-					_storageService: { get: () => undefined },
 					_ptys: new Map(),
 					_logService: { trace() { } },
 					_workspaceContextService: { getWorkspace: () => ({ id: 'workspace' }) },
