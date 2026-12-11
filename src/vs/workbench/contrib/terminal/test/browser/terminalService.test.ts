@@ -361,7 +361,7 @@ suite('Workbench - TerminalService', () => {
 			}));
 		}
 		for (const replyTime of [50, 5800]) {
-			test(`reopens the saved editor terminal when the remote snapshot takes ${replyTime}ms`, () => runWithFakedTimers({}, async () => {
+			test(replyTime === 50 ? 'reopens the saved editor after a completed snapshot' : 'closes on time when the remote snapshot is unresponsive', () => runWithFakedTimers({}, async () => {
 				await configurationService.setUserConfiguration(TERMINAL_CONFIG_SECTION, {
 					enablePersistentSessions: true, persistentSessionReviveProcess: 'onExitAndWindowClose', confirmOnExit: 'never'
 				});
@@ -377,6 +377,7 @@ suite('Workbench - TerminalService', () => {
 				] }];
 				const storage = new Map<string, string>();
 				const backend = Object.assign(Object.create(RemoteTerminalBackend.prototype), {
+					remoteAuthority: 'test-remote',
 					_ptys: new Map([[editorDescriptor.id, { id: editorDescriptor.id }]]),
 					_storageService: { store: (key: string, value: string) => storage.set(key, value) },
 					_remoteTerminalChannel: {
@@ -395,6 +396,9 @@ suite('Workbench - TerminalService', () => {
 
 				// Only state durable when the window actually closes is visible on reopen.
 				const atClose = new Map(storage);
+				if (replyTime === 5800) {
+					strictEqual(atClose.size, 0);
+				}
 				const revived = new Set<number>();
 				const reopened: RemoteTerminalBackend = Object.assign(Object.create(RemoteTerminalBackend.prototype), {
 					_storageService: { get: (key: string) => atClose.get(key), remove: (key: string) => atClose.delete(key) },
@@ -411,10 +415,87 @@ suite('Workbench - TerminalService', () => {
 				});
 				await reopened.getTerminalLayoutInfo();
 				await timeout(replyTime); // Settle any late reply from the closed window.
-				strictEqual(revived.has(editorDescriptor.id), true, 'saved editor-final Ω has no revived PTY on reopen');
+				strictEqual(revived.has(editorDescriptor.id), replyTime === 50);
+				if (replyTime === 5800) {
+					strictEqual(storage.size, 0, 'a late snapshot must not write after shutdown');
+				}
 			}));
 		}
 
+	});
+
+	suite('remote close with a delayed terminal snapshot', () => {
+		const scenarios = [
+			{ name: 'restores all four terminals after a prompt remote reply', remoteAuthority: 'test-remote', replyDelay: 50, closeDelay: 50 },
+			{ name: 'restores all four terminals after a slow remote reply', remoteAuthority: 'test-remote', replyDelay: 2500, closeDelay: 2500 },
+			{ name: 'closes after five seconds with a stalled remote reply', remoteAuthority: 'test-remote', replyDelay: 5800, closeDelay: 5000, timesOut: true },
+			{ name: 'closes after two seconds with a stalled local reply', remoteAuthority: undefined, replyDelay: 2500, closeDelay: 2000, timesOut: true }
+		];
+		for (const { name, remoteAuthority, replyDelay, closeDelay, timesOut } of scenarios) {
+			test(name, () => runWithFakedTimers({}, async () => {
+				await configurationService.setUserConfiguration(TERMINAL_CONFIG_SECTION, {
+					enablePersistentSessions: true, persistentSessionReviveProcess: 'onExitAndWindowClose', confirmOnExit: 'never'
+				});
+				configurationService.onDidChangeConfigurationEmitter.fire({
+					affectsConfiguration: () => true, affectedKeys: ['terminal.integrated.persistentSessionReviveProcess']
+				} as unknown as IConfigurationChangeEvent);
+
+				const panel = [{ id: 5, title: 'panel-A' }, { id: 6, title: 'panel-B' }];
+				const editors = [{ id: 7, title: 'moved-twice 日本語' }, { id: 8, title: 'fresh B 🧪' }];
+				const terminals = [...panel, ...editors];
+				const storage = new Map<string, string>();
+				let hostSnapshot: number[] = [];
+				const backend = Object.assign(Object.create(RemoteTerminalBackend.prototype), {
+					remoteAuthority,
+					_ptys: new Map(terminals.map(pty => [pty.id, pty])),
+					_storageService: { store: (key: string, value: string) => storage.set(key, value) },
+					_remoteTerminalChannel: {
+						setTerminalLayoutInfo: async () => {},
+						serializeTerminalState: async (ids: number[]) => {
+							hostSnapshot = [...ids];
+							const serialized = JSON.stringify({ version: 1, state: terminals.filter(t => ids.includes(t.id)) });
+							// The host has already serialized the PTYs. Delay only the reply.
+							await timeout(replyDelay);
+							return serialized;
+						}
+					}
+				});
+				Reflect.set(terminalService, '_primaryBackend', backend);
+				Reflect.set(terminalService, '_terminalEditorService', { instances: editors });
+				Reflect.set(terminalService, '_terminalGroupService', {
+					instances: panel,
+					groups: [{ getLayoutInfo: () => ({
+						isActive: true, activePersistentProcessId: 6,
+						terminals: [{ terminal: 5, relativeSize: 0.12 }, { terminal: 6, relativeSize: 0.88 }]
+					}) }]
+				});
+
+				const close = Reflect.get(terminalService, '_onBeforeShutdownAsync');
+				const closeStarted = Date.now();
+				strictEqual(await close.call(terminalService, ShutdownReason.CLOSE), false);
+				const elapsed = Date.now() - closeStarted;
+				deepStrictEqual(hostSnapshot.sort((a, b) => a - b), [5, 6, 7, 8], 'host received all four PTY IDs');
+
+				const atClose = new Map(storage);
+				const revived: typeof terminals = [];
+				const reopened: RemoteTerminalBackend = Object.assign(Object.create(RemoteTerminalBackend.prototype), {
+					_storageService: { get: (key: string) => atClose.get(key), remove: (key: string) => atClose.delete(key) },
+					_getWorkspaceId: () => 'test-remote',
+					_remoteTerminalChannel: {
+						reviveTerminalProcesses: async (_workspace: string, state: typeof terminals) => { revived.push(...state); },
+						setTerminalLayoutInfo: async () => {},
+						getTerminalLayoutInfo: async () => undefined
+					}
+				});
+				await reopened.getTerminalLayoutInfo();
+				await timeout(replyDelay);
+				deepStrictEqual(revived, timesOut ? [] : terminals, 'reopen should use only the snapshot available at close');
+				strictEqual(elapsed, closeDelay);
+				if (timesOut) {
+					strictEqual(storage.size, 0, 'a late snapshot must not write after shutdown');
+				}
+			}));
+		}
 	});
 
 	suite('persistent title and icon updates', () => {
