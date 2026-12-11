@@ -35,10 +35,12 @@ import { IViewDescriptorService } from '../../../../common/views.js';
 import { ISerializedTerminalEditorInput, ITerminalConfigurationService, ITerminalEditorService, ITerminalInstance, ITerminalInstanceService, ITerminalService } from '../../browser/terminal.js';
 import { TerminalEditorInput } from '../../browser/terminalEditorInput.js';
 import { TerminalInputSerializer } from '../../browser/terminalEditorSerializer.js';
+import { TerminalStorageKeys } from '../../common/terminalStorageKeys.js';
 import { RemoteTerminalBackend } from '../../browser/remoteTerminalBackend.js';
 import { IRemoteAgentService } from '../../../../services/remote/common/remoteAgentService.js';
 import { IRemoteAgentEnvironment } from '../../../../../platform/remote/common/remoteAgentEnvironment.js';
 import { TerminalConfigurationService } from '../../browser/terminalConfigurationService.js';
+import { TerminalEditorService } from '../../browser/terminalEditorService.js';
 import { parseExitResult, TerminalInstance, TerminalLabelComputer } from '../../browser/terminalInstance.js';
 import { TerminalIconPicker } from '../../browser/terminalIconPicker.js';
 import { IEnvironmentVariableService } from '../../common/environmentVariable.js';
@@ -529,6 +531,7 @@ suite('Workbench - TerminalInstance', () => {
 			const backend = await terminalInstanceService.getBackend();
 			const remoteBackend = Object.create(RemoteTerminalBackend.prototype) as RemoteTerminalBackend;
 			Object.assign(remoteBackend, {
+				_storageService: { get: () => undefined },
 				_logService: { trace: () => { } },
 				_remoteTerminalChannel: { attachToRevivedProcess: async (...identity: unknown[]) => {
 					calls.push(identity);
@@ -591,6 +594,108 @@ suite('Workbench - TerminalInstance', () => {
 				strictEqual(terminalInstanceService.createProcessCount, 1);
 			} finally { sandbox.restore(); }
 		});
+
+		for (const order of ['layout settled', 'layout pending', 'editor first'] as const) {
+			test(`remote editor survives reopen with ${order}`, async () => {
+				const terminalInstanceService = store.add(new TestTerminalInstanceService());
+				const instantiationService = createTerminalInstantiationService(terminalInstanceService);
+				instantiationService.stub(IRemoteAgentService, {
+					getEnvironment: async () => upcastPartial<IRemoteAgentEnvironment>({ os: OperatingSystem.Linux, userHome: URI.file('/home/test') })
+				});
+
+				const savedId = 7;
+				const revivedId = 22;
+				const pid = 3222;
+				const nonce = 'saved-editor';
+				const child = store.add(new TestTerminalChildProcess(true));
+				child.id = revivedId;
+				const ready = store.add(new Emitter<IProcessReadyEvent>());
+				child.onProcessReady = ready.event;
+				child.start = async () => {
+					ready.fire({ pid, cwd: '/workspace', windowsPty: undefined });
+					return undefined;
+				};
+
+				const finishReplay = new DeferredPromise<void>();
+				const editorRequestedAttach = new DeferredPromise<void>();
+				let mapped = false;
+				let replays = 0;
+				const storage = new Map([[TerminalStorageKeys.TerminalBufferState, JSON.stringify({ version: 1, state: [{ id: savedId }] })]]);
+				const backend = Object.create(RemoteTerminalBackend.prototype) as RemoteTerminalBackend;
+				Object.assign(backend, {
+					_ptys: new Map(),
+					_logService: { trace() { } },
+					_workspaceContextService: { getWorkspace: () => ({ id: 'workspace' }) },
+					_storageService: { get: (key: TerminalStorageKeys) => storage.get(key), remove: (key: TerminalStorageKeys) => storage.delete(key) },
+					_instantiationService: { createInstance: (_ctor: unknown, id: number) => { strictEqual(id, revivedId); return child; } },
+					_remoteTerminalChannel: {
+						reviveTerminalProcesses: async () => { replays++; await finishReplay.p; mapped = true; },
+						getTerminalLayoutInfo: async () => undefined,
+						attachToRevivedProcess: async (id: number, savedPid: number, savedNonce: string) => {
+							deepStrictEqual([id, savedPid, savedNonce], [savedId, pid, nonce]);
+							return mapped
+								? { type: 'attached', protocolVersion: 1, id: revivedId, selection: 'revived' }
+								: { type: 'refused', protocolVersion: 1, reason: 'identityNotFound' };
+						}
+					}
+				});
+				const services = await terminalInstanceService.getBackend();
+				terminalInstanceService.getBackend = async () => ({
+					...services,
+					attachToRevivedProcess: (...args: Parameters<RemoteTerminalBackend['attachToRevivedProcess']>) => {
+						void editorRequestedAttach.complete();
+						return backend.attachToRevivedProcess(...args);
+					}
+				});
+
+				let layout = order === 'editor first' ? undefined : backend.getTerminalLayoutInfo();
+				if (order === 'layout settled') {
+					await finishReplay.complete();
+					await layout;
+				}
+				const editorService = Object.create(TerminalEditorService.prototype) as TerminalEditorService;
+				Object.assign(editorService, {
+					_instantiationService: instantiationService,
+					_registerInstance: () => { },
+					_terminalInstanceService: {
+						createInstance: (config: IShellLaunchConfig, target: TerminalLocation) => {
+							config.cwd = URI.from({ scheme: Schemas.vscodeRemote, authority: 'ssh-remote+test', path: '/workspace' });
+							const instance = store.add(instantiationService.createInstance(TerminalInstance, terminalShellTypeContextKey, config));
+							instance.target = target;
+							return instance;
+						}
+					}
+				});
+				const serializer = new TerminalInputSerializer(editorService);
+				const editor = store.add(serializer.deserialize(instantiationService, JSON.stringify({
+					id: savedId,
+					pid,
+					shellIntegrationNonce: nonce,
+					title: 'same editor title',
+					titleSource: TitleEventSource.Api,
+					cwd: ''
+				})) as TerminalEditorInput);
+				const restored = editor.terminalInstance!;
+				const outcome = Promise.race([
+					restored.processReady.then(() => 'attached'),
+					Event.toPromise(restored.onDisposed).then(() => 'disposed')
+				]);
+				await editorRequestedAttach.p;
+				if (order === 'editor first') {
+					strictEqual(replays, 1, 'Editor attachment starts stored replay');
+					layout = backend.getTerminalLayoutInfo();
+				}
+				if (order !== 'layout settled') {
+					await finishReplay.complete();
+				}
+				await layout;
+				strictEqual(replays, 1);
+				strictEqual(await outcome, 'attached', 'The saved terminal editor must survive concurrent PTY replay');
+				strictEqual(editor.isDisposed(), false);
+				strictEqual(Reflect.get(Reflect.get(restored, '_processManager'), '_process'), child);
+				strictEqual(terminalInstanceService.createProcessCount, 0);
+			});
+		}
 
 		test('should preserve title for task terminals', async () => {
 			const instantiationService = createTerminalInstantiationService();

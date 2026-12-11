@@ -12,6 +12,7 @@ suite('RemoteTerminalBackend saved provenance', () => {
 		const created: number[] = [];
 		const backend = Object.create(RemoteTerminalBackend.prototype) as RemoteTerminalBackend;
 		Object.assign(backend, {
+			_storageService: { get: () => undefined },
 			_ptys: new Map(),
 			_logService: { trace: () => { } },
 			_instantiationService: { createInstance: (_type: unknown, id: number) => { created.push(id); return { id }; } },

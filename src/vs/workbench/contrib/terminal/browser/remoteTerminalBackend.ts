@@ -56,6 +56,8 @@ export class RemoteTerminalBackendContribution implements IWorkbenchContribution
 export class RemoteTerminalBackend extends BaseTerminalBackend implements ITerminalBackend {
 	private readonly _ptys: Map<number, RemotePty> = new Map();
 
+	private _reviveStoredProcessesPromise: Promise<void> | undefined;
+
 	private readonly _whenConnected = new DeferredPromise<void>();
 	get whenReady(): Promise<void> { return this._whenConnected.p; }
 	setReady(): void { this._whenConnected.complete(); }
@@ -261,6 +263,7 @@ export class RemoteTerminalBackend extends BaseTerminalBackend implements ITermi
 		if (Number.isInteger(pid) && pid > 0 && typeof savedNonce === 'string' && savedNonce.length > 0) {
 			const channel = this._remoteTerminalChannel;
 			try {
+				await this._ensureStoredProcessesRevived();
 				const result = await channel.attachToRevivedProcess(id, pid, savedNonce);
 				if (this._remoteTerminalChannel === channel && isRemoteTerminalRestoreResult(result) && result.type === 'attached' &&
 					(result.selection === 'revived' || result.id === id)) {
@@ -278,6 +281,7 @@ export class RemoteTerminalBackend extends BaseTerminalBackend implements ITermi
 		}
 
 		try {
+			await this._ensureStoredProcessesRevived();
 			const newId = await this._remoteTerminalChannel.getRevivedPtyNewId(id) ?? id;
 			return await this.attachToProcess(newId);
 		} catch (e) {
@@ -376,10 +380,27 @@ export class RemoteTerminalBackend extends BaseTerminalBackend implements ITermi
 			throw new Error(`Cannot call getActiveInstanceId when there is no remote`);
 		}
 
-		const workspaceId = this._getWorkspaceId();
+		await this._ensureStoredProcessesRevived();
+		return this._remoteTerminalChannel.getTerminalLayoutInfo();
+	}
 
-		// Revive processes if needed
+	/** Start or join persisted PTY revival before looking up an editor's old ID. */
+	private _ensureStoredProcessesRevived(): Promise<void> {
+		if (this._reviveStoredProcessesPromise) {
+			return this._reviveStoredProcessesPromise;
+		}
 		const serializedState = this._storageService.get(TerminalStorageKeys.TerminalBufferState, StorageScope.WORKSPACE);
+		if (serializedState === undefined) {
+			return Promise.resolve();
+		}
+		this._reviveStoredProcessesPromise = this._reviveStoredProcesses(serializedState).finally(() => {
+			this._reviveStoredProcessesPromise = undefined;
+		});
+		return this._reviveStoredProcessesPromise;
+	}
+
+	private async _reviveStoredProcesses(serializedState: string): Promise<void> {
+		const workspaceId = this._getWorkspaceId();
 		const reviveBufferState = this._deserializeTerminalState(serializedState);
 		if (reviveBufferState && reviveBufferState.length > 0) {
 			try {
@@ -399,11 +420,9 @@ export class RemoteTerminalBackend extends BaseTerminalBackend implements ITermi
 					this._storageService.remove(TerminalStorageKeys.TerminalLayoutInfo, StorageScope.WORKSPACE);
 				}
 			} catch (e: unknown) {
-				this._logService.warn('RemoteTerminalBackend#getTerminalLayoutInfo Error', (<{ message?: string }>e).message ?? e);
+				this._logService.warn('RemoteTerminalBackend#_reviveStoredProcesses Error', (<{ message?: string }>e).message ?? e);
 			}
 		}
-
-		return this._remoteTerminalChannel.getTerminalLayoutInfo();
 	}
 
 	async getPerformanceMarks(): Promise<PerformanceMark[]> {
