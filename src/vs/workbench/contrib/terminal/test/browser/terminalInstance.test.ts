@@ -419,6 +419,42 @@ suite('Workbench - TerminalInstance', () => {
 			await new Promise(resolve => setTimeout(resolve, 100));
 			deepStrictEqual(terminalInstance.shellLaunchConfig.env, { TEST: 'TEST' });
 		});
+		test('reconnecting with an empty saved process title preserves the Bash title', async () => {
+			const sandbox = createSandbox();
+			store.add(toDisposable(() => sandbox.restore()));
+			const terminalInstanceService = store.add(new TestTerminalInstanceService());
+			const backend = await terminalInstanceService.getBackend();
+			const child = store.add(new TestTerminalChildProcess(true));
+			const ready = store.add(new Emitter<IProcessReadyEvent>());
+			child.onProcessReady = ready.event;
+			sandbox.stub(child, 'start').callsFake(async () => {
+				ready.fire({ pid: 1234, cwd: '/test', windowsPty: undefined });
+				return undefined;
+			});
+			const attach = sandbox.stub().resolves(child);
+			const create = sandbox.stub().resolves(child);
+			sandbox.stub(terminalInstanceService, 'getBackend').resolves({
+				...backend,
+				attachToRevivedProcess: attach,
+				createProcess: create
+			});
+			const instance = await createTerminalInstance(terminalInstanceService, undefined, {
+				executable: '/usr/bin/bash',
+				attachPersistentProcess: {
+					id: 42, pid: 5678, findRevivedId: true, title: '', titleSource: TitleEventSource.Process,
+					cwd: '/test', shellIntegrationNonce: ''
+				}
+			});
+
+			await instance.processReady;
+			// Let the reconnect continuation apply the saved title.
+			await timeout(0);
+
+			strictEqual(attach.callCount, 1);
+			strictEqual(create.callCount, 0);
+			strictEqual(instance.title, 'bash');
+		});
+
 		test('marked remote resolver terminal bypasses workspace trust request', async () => {
 			const workspaceTrustRequestService = new TestTerminalWorkspaceTrustRequestService();
 			const instance = await createTerminalInstance(undefined, undefined, {
