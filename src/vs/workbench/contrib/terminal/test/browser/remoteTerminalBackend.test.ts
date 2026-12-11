@@ -27,6 +27,7 @@ suite('RemoteTerminalBackend revival', () => {
 		};
 		Object.assign(backend, {
 			_ptys: new Map(),
+			_storageService: { get: () => undefined },
 			_logService: { trace: () => { } },
 			_instantiationService: { createInstance: (_type: unknown, id: number) => ({ id }) },
 			_remoteTerminalChannel: channel
