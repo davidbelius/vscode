@@ -71,6 +71,28 @@ suite('XtermSerializer', () => {
 suite('PtyService', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
+	test('serializes attached and pending terminals without querying their attachment status', async () => {
+		const service = store.add(new PtyService(new NullLogService(), upcastPartial<IProductService>({}), { graceTime: 60000, shortGraceTime: 6000, scrollback: 100 }, 0));
+		const ptys = Reflect.get(service, '_ptys');
+		for (const [id, pid] of [[22, -1], [23, -1], [24, 1234]]) {
+			ptys.set(id, {
+				pid,
+				hasWrittenData: true,
+				shellLaunchConfig: {},
+				processLaunchOptions: { options: { shellIntegration: {} } },
+				getCwd: async () => '/workspace',
+				isOrphaned: async () => { throw new Error('Snapshot requested live attachment status'); },
+				serializeNormalBuffer: async () => ({ events: [{ data: String(id), cols: 80, rows: 24 }] }),
+				shutdown: () => { }
+			});
+		}
+		const snapshot = JSON.parse(await service.serializeTerminalState([24, 22, 23]));
+		strictEqual(snapshot.version, 1);
+		deepStrictEqual(snapshot.state.map(({ id, replayEvent }: { id: number; replayEvent: { events: { data: string }[] } }) => [id, replayEvent.events[0].data]), [
+			[22, '22'], [23, '23'], [24, '24']
+		]);
+	});
+
 	test('preserves the original drive path when wslpath is unavailable', async function () {
 		if (!isLinux || await findExecutable('wslpath')) {
 			this.skip();
