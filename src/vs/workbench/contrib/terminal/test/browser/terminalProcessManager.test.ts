@@ -578,6 +578,7 @@ suite('Workbench - TerminalProcessManager', () => {
 					const child = new TestTerminalChildProcess(true);
 					const remoteBackend = Object.create(RemoteTerminalBackend.prototype) as RemoteTerminalBackend;
 					Object.assign(remoteBackend, {
+						_storageService: { get: () => undefined },
 						_ptys: new Map(), _logService: { trace: () => { } },
 						_instantiationService: { createInstance: (_type: unknown, id: number) => { child.id = id; return child; } },
 						_remoteTerminalChannel: {
