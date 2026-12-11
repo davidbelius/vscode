@@ -1,0 +1,719 @@
+{
+  "row": 16,
+  "attempt": "8ac48c0220da4a498d13a888753af890",
+  "status": "assertion",
+  "workerSHA256": "e4856d484cc6daf1feff29096fdaab11bd1f1ddfefb049a89697695b2adef253",
+  "startedAt": "2026-12-09T20:26:09.835748+00:00",
+  "sourceCommit": "5e797b122043e34392041ed1f568e0f5dd585055",
+  "release": "Insiders",
+  "environment": "Linux direct remote",
+  "assertion": "mixed-named-split",
+  "passed": true,
+  "comparisons": [
+    {
+      "assertion": "mixed-named-split",
+      "lifecycle": "reload",
+      "iteration": 1,
+      "passed": true,
+      "before": {
+        "groups": [
+          {
+            "rect": {
+              "x": 353,
+              "y": 36,
+              "w": 393,
+              "h": 535
+            },
+            "tabs": [
+              [
+                "alpha.txt",
+                "alpha.txt",
+                false,
+                false
+              ],
+              [
+                "beta.txt",
+                "beta.txt",
+                false,
+                false
+              ],
+              [
+                "terminal",
+                "editor-final \u03a9",
+                true,
+                false
+              ]
+            ]
+          },
+          {
+            "rect": {
+              "x": 746,
+              "y": 36,
+              "w": 393,
+              "h": 535
+            },
+            "tabs": [
+              [
+                "gamma.txt",
+                "gamma.txt",
+                true,
+                false
+              ]
+            ]
+          }
+        ],
+        "panelVisible": true,
+        "panelRects": [
+          {
+            "x": 352,
+            "y": 576,
+            "w": 788,
+            "h": 292
+          }
+        ],
+        "panes": [
+          {
+            "x": 353,
+            "y": 68,
+            "w": 393,
+            "h": 503
+          },
+          {
+            "x": 353,
+            "y": 609,
+            "w": 333,
+            "h": 258
+          },
+          {
+            "x": 687,
+            "y": 609,
+            "w": 332,
+            "h": 258
+          }
+        ],
+        "panel": [
+          "panel-A, split 1 of 2",
+          "panel-B, split 2 of 2"
+        ],
+        "editorTerminals": [
+          "editor-final \u03a9"
+        ]
+      },
+      "after": {
+        "groups": [
+          {
+            "rect": {
+              "x": 353,
+              "y": 36,
+              "w": 393,
+              "h": 535
+            },
+            "tabs": [
+              [
+                "alpha.txt",
+                "alpha.txt",
+                false,
+                false
+              ],
+              [
+                "beta.txt",
+                "beta.txt",
+                false,
+                false
+              ],
+              [
+                "terminal",
+                "editor-final \u03a9",
+                true,
+                false
+              ]
+            ]
+          },
+          {
+            "rect": {
+              "x": 746,
+              "y": 36,
+              "w": 393,
+              "h": 535
+            },
+            "tabs": [
+              [
+                "gamma.txt",
+                "gamma.txt",
+                true,
+                false
+              ]
+            ]
+          }
+        ],
+        "panelVisible": true,
+        "panelRects": [
+          {
+            "x": 352,
+            "y": 576,
+            "w": 788,
+            "h": 292
+          }
+        ],
+        "panes": [
+          {
+            "x": 353,
+            "y": 68,
+            "w": 393,
+            "h": 503
+          },
+          {
+            "x": 353,
+            "y": 609,
+            "w": 333,
+            "h": 258
+          },
+          {
+            "x": 687,
+            "y": 609,
+            "w": 332,
+            "h": 258
+          }
+        ],
+        "panel": [
+          "panel-A, split 1 of 2",
+          "panel-B, split 2 of 2"
+        ],
+        "editorTerminals": [
+          "editor-final \u03a9"
+        ]
+      }
+    },
+    {
+      "assertion": "mixed-named-split",
+      "lifecycle": "reload",
+      "iteration": 2,
+      "passed": true,
+      "before": {
+        "groups": [
+          {
+            "rect": {
+              "x": 353,
+              "y": 36,
+              "w": 393,
+              "h": 535
+            },
+            "tabs": [
+              [
+                "alpha.txt",
+                "alpha.txt",
+                false,
+                false
+              ],
+              [
+                "beta.txt",
+                "beta.txt",
+                false,
+                false
+              ],
+              [
+                "terminal",
+                "editor-final \u03a9",
+                true,
+                false
+              ]
+            ]
+          },
+          {
+            "rect": {
+              "x": 746,
+              "y": 36,
+              "w": 393,
+              "h": 535
+            },
+            "tabs": [
+              [
+                "gamma.txt",
+                "gamma.txt",
+                true,
+                false
+              ]
+            ]
+          }
+        ],
+        "panelVisible": true,
+        "panelRects": [
+          {
+            "x": 352,
+            "y": 576,
+            "w": 788,
+            "h": 292
+          }
+        ],
+        "panes": [
+          {
+            "x": 353,
+            "y": 68,
+            "w": 393,
+            "h": 503
+          },
+          {
+            "x": 353,
+            "y": 609,
+            "w": 333,
+            "h": 258
+          },
+          {
+            "x": 687,
+            "y": 609,
+            "w": 332,
+            "h": 258
+          }
+        ],
+        "panel": [
+          "panel-A, split 1 of 2",
+          "panel-B, split 2 of 2"
+        ],
+        "editorTerminals": [
+          "editor-final \u03a9"
+        ]
+      },
+      "after": {
+        "groups": [
+          {
+            "rect": {
+              "x": 353,
+              "y": 36,
+              "w": 393,
+              "h": 535
+            },
+            "tabs": [
+              [
+                "alpha.txt",
+                "alpha.txt",
+                false,
+                false
+              ],
+              [
+                "beta.txt",
+                "beta.txt",
+                false,
+                false
+              ],
+              [
+                "terminal",
+                "editor-final \u03a9",
+                true,
+                false
+              ]
+            ]
+          },
+          {
+            "rect": {
+              "x": 746,
+              "y": 36,
+              "w": 393,
+              "h": 535
+            },
+            "tabs": [
+              [
+                "gamma.txt",
+                "gamma.txt",
+                true,
+                false
+              ]
+            ]
+          }
+        ],
+        "panelVisible": true,
+        "panelRects": [
+          {
+            "x": 352,
+            "y": 576,
+            "w": 788,
+            "h": 292
+          }
+        ],
+        "panes": [
+          {
+            "x": 353,
+            "y": 68,
+            "w": 393,
+            "h": 503
+          },
+          {
+            "x": 353,
+            "y": 609,
+            "w": 333,
+            "h": 258
+          },
+          {
+            "x": 687,
+            "y": 609,
+            "w": 332,
+            "h": 258
+          }
+        ],
+        "panel": [
+          "panel-A, split 1 of 2",
+          "panel-B, split 2 of 2"
+        ],
+        "editorTerminals": [
+          "editor-final \u03a9"
+        ]
+      }
+    },
+    {
+      "assertion": "mixed-named-split",
+      "lifecycle": "close-reopen",
+      "iteration": 1,
+      "passed": true,
+      "before": {
+        "groups": [
+          {
+            "rect": {
+              "x": 353,
+              "y": 36,
+              "w": 393,
+              "h": 535
+            },
+            "tabs": [
+              [
+                "alpha.txt",
+                "alpha.txt",
+                false,
+                false
+              ],
+              [
+                "beta.txt",
+                "beta.txt",
+                false,
+                false
+              ],
+              [
+                "terminal",
+                "editor-final \u03a9",
+                true,
+                false
+              ]
+            ]
+          },
+          {
+            "rect": {
+              "x": 746,
+              "y": 36,
+              "w": 393,
+              "h": 535
+            },
+            "tabs": [
+              [
+                "gamma.txt",
+                "gamma.txt",
+                true,
+                false
+              ]
+            ]
+          }
+        ],
+        "panelVisible": true,
+        "panelRects": [
+          {
+            "x": 352,
+            "y": 576,
+            "w": 788,
+            "h": 292
+          }
+        ],
+        "panes": [
+          {
+            "x": 353,
+            "y": 68,
+            "w": 393,
+            "h": 503
+          },
+          {
+            "x": 353,
+            "y": 609,
+            "w": 333,
+            "h": 258
+          },
+          {
+            "x": 687,
+            "y": 609,
+            "w": 332,
+            "h": 258
+          }
+        ],
+        "panel": [
+          "panel-A, split 1 of 2",
+          "panel-B, split 2 of 2"
+        ],
+        "editorTerminals": [
+          "editor-final \u03a9"
+        ]
+      },
+      "after": {
+        "groups": [
+          {
+            "rect": {
+              "x": 353,
+              "y": 36,
+              "w": 393,
+              "h": 535
+            },
+            "tabs": [
+              [
+                "alpha.txt",
+                "alpha.txt",
+                false,
+                false
+              ],
+              [
+                "beta.txt",
+                "beta.txt",
+                false,
+                false
+              ],
+              [
+                "terminal",
+                "editor-final \u03a9",
+                true,
+                false
+              ]
+            ]
+          },
+          {
+            "rect": {
+              "x": 746,
+              "y": 36,
+              "w": 393,
+              "h": 535
+            },
+            "tabs": [
+              [
+                "gamma.txt",
+                "gamma.txt",
+                true,
+                false
+              ]
+            ]
+          }
+        ],
+        "panelVisible": true,
+        "panelRects": [
+          {
+            "x": 352,
+            "y": 576,
+            "w": 788,
+            "h": 292
+          }
+        ],
+        "panes": [
+          {
+            "x": 353,
+            "y": 68,
+            "w": 393,
+            "h": 503
+          },
+          {
+            "x": 353,
+            "y": 609,
+            "w": 333,
+            "h": 258
+          },
+          {
+            "x": 687,
+            "y": 609,
+            "w": 332,
+            "h": 258
+          }
+        ],
+        "panel": [
+          "panel-A, split 1 of 2",
+          "panel-B, split 2 of 2"
+        ],
+        "editorTerminals": [
+          "editor-final \u03a9"
+        ]
+      }
+    },
+    {
+      "assertion": "mixed-named-split",
+      "lifecycle": "close-reopen",
+      "iteration": 2,
+      "passed": true,
+      "before": {
+        "groups": [
+          {
+            "rect": {
+              "x": 353,
+              "y": 36,
+              "w": 393,
+              "h": 535
+            },
+            "tabs": [
+              [
+                "alpha.txt",
+                "alpha.txt",
+                false,
+                false
+              ],
+              [
+                "beta.txt",
+                "beta.txt",
+                false,
+                false
+              ],
+              [
+                "terminal",
+                "editor-final \u03a9",
+                true,
+                false
+              ]
+            ]
+          },
+          {
+            "rect": {
+              "x": 746,
+              "y": 36,
+              "w": 393,
+              "h": 535
+            },
+            "tabs": [
+              [
+                "gamma.txt",
+                "gamma.txt",
+                true,
+                false
+              ]
+            ]
+          }
+        ],
+        "panelVisible": true,
+        "panelRects": [
+          {
+            "x": 352,
+            "y": 576,
+            "w": 788,
+            "h": 292
+          }
+        ],
+        "panes": [
+          {
+            "x": 353,
+            "y": 68,
+            "w": 393,
+            "h": 503
+          },
+          {
+            "x": 353,
+            "y": 609,
+            "w": 333,
+            "h": 258
+          },
+          {
+            "x": 687,
+            "y": 609,
+            "w": 332,
+            "h": 258
+          }
+        ],
+        "panel": [
+          "panel-A, split 1 of 2",
+          "panel-B, split 2 of 2"
+        ],
+        "editorTerminals": [
+          "editor-final \u03a9"
+        ]
+      },
+      "after": {
+        "groups": [
+          {
+            "rect": {
+              "x": 353,
+              "y": 36,
+              "w": 393,
+              "h": 535
+            },
+            "tabs": [
+              [
+                "alpha.txt",
+                "alpha.txt",
+                false,
+                false
+              ],
+              [
+                "beta.txt",
+                "beta.txt",
+                false,
+                false
+              ],
+              [
+                "terminal",
+                "editor-final \u03a9",
+                true,
+                false
+              ]
+            ]
+          },
+          {
+            "rect": {
+              "x": 746,
+              "y": 36,
+              "w": 393,
+              "h": 535
+            },
+            "tabs": [
+              [
+                "gamma.txt",
+                "gamma.txt",
+                true,
+                false
+              ]
+            ]
+          }
+        ],
+        "panelVisible": true,
+        "panelRects": [
+          {
+            "x": 352,
+            "y": 576,
+            "w": 788,
+            "h": 292
+          }
+        ],
+        "panes": [
+          {
+            "x": 353,
+            "y": 68,
+            "w": 393,
+            "h": 503
+          },
+          {
+            "x": 353,
+            "y": 609,
+            "w": 333,
+            "h": 258
+          },
+          {
+            "x": 687,
+            "y": 609,
+            "w": 332,
+            "h": 258
+          }
+        ],
+        "panel": [
+          "panel-A, split 1 of 2",
+          "panel-B, split 2 of 2"
+        ],
+        "editorTerminals": [
+          "editor-final \u03a9"
+        ]
+      }
+    }
+  ],
+  "passedCases": 1,
+  "plannedCases": 1,
+  "isolatedCase": "mixed-named-split",
+  "cleanup": {
+    "unit": "vrt-desktop-8ac48c0220da4a498d13a888753af890.service",
+    "removed": true,
+    "paneScopesRetired": []
+  },
+  "finishedAt": "2026-12-09T20:27:12.347732+00:00"
+}

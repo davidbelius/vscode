@@ -1,0 +1,193 @@
+{
+  "workspaces": [
+    {
+      "workspaceId": "a0d014350517a70a331dfa9499f52194",
+      "items": {
+        "terminal.integrated.bufferState": {
+          "version": 1,
+          "state": [
+            {
+              "id": 4,
+              "details": {
+                "id": 4,
+                "title": "panel-A",
+                "titleSource": 0,
+                "pid": 1314015,
+                "workspaceId": "a0d014350517a70a331dfa9499f52194",
+                "isOrphan": false
+              },
+              "replayedEvents": 1
+            },
+            {
+              "id": 5,
+              "details": {
+                "id": 5,
+                "title": "panel-B",
+                "titleSource": 0,
+                "pid": 1314017,
+                "workspaceId": "a0d014350517a70a331dfa9499f52194",
+                "isOrphan": false
+              },
+              "replayedEvents": 1
+            },
+            {
+              "id": 6,
+              "details": {
+                "id": 6,
+                "title": "editor-final \u03a9",
+                "titleSource": 0,
+                "pid": 1314019,
+                "workspaceId": "a0d014350517a70a331dfa9499f52194",
+                "isOrphan": false
+              },
+              "replayedEvents": 1
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "logs": [
+    {
+      "source": "20261209T212828/ptyhost.log",
+      "msg": "2026-12-09 21:28:44.145 [info] VRT-DIRECT-TRACE {\"event\":\"layout-set\",\"workspace\":\"a0d014350517a70a331dfa9499f52194\",\"tabs\":[{\"isActive\":true,\"activePersistentProcessId\":1,\"terminals\":[{\"relativeSize\":1,\"terminal\":1}]}]}"
+    },
+    {
+      "source": "20261209T212828/ptyhost.log",
+      "msg": "2026-12-09 21:28:47.404 [info] VRT-DIRECT-TRACE {\"event\":\"layout-set\",\"workspace\":\"a0d014350517a70a331dfa9499f52194\",\"tabs\":[{\"isActive\":true,\"activePersistentProcessId\":2,\"terminals\":[{\"relativeSize\":0.5,\"terminal\":1},{\"relativeSize\":0.5,\"terminal\":2}]}]}"
+    },
+    {
+      "source": "20261209T212828/ptyhost.log",
+      "msg": "2026-12-09 21:28:51.576 [info] VRT-DIRECT-TRACE {\"event\":\"layout-set\",\"workspace\":\"a0d014350517a70a331dfa9499f52194\",\"tabs\":[{\"isActive\":true,\"activePersistentProcessId\":2,\"terminals\":[{\"relativeSize\":0.5,\"terminal\":1},{\"relativeSize\":0.5,\"terminal\":2}]}]}"
+    },
+    {
+      "source": "20261209T212828/ptyhost.log",
+      "msg": "2026-12-09 21:28:52.255 [info] VRT-DIRECT-TRACE {\"event\":\"layout-set\",\"workspace\":\"a0d014350517a70a331dfa9499f52194\",\"tabs\":[{\"isActive\":true,\"activePersistentProcessId\":2,\"terminals\":[{\"relativeSize\":0.5,\"terminal\":1},{\"relativeSize\":0.5,\"terminal\":2}]}]}"
+    },
+    {
+      "source": "20261209T212828/ptyhost.log",
+      "msg": "2026-12-09 21:28:52.799 [info] VRT-DIRECT-TRACE {\"event\":\"layout-set\",\"workspace\":\"a0d014350517a70a331dfa9499f52194\",\"tabs\":[{\"isActive\":true,\"activePersistentProcessId\":2,\"terminals\":[{\"relativeSize\":0.5,\"terminal\":1},{\"relativeSize\":0.5,\"terminal\":2}]}]}"
+    },
+    {
+      "source": "20261209T212828/ptyhost.log",
+      "msg": "2026-12-09 21:28:53.519 [info] VRT-DIRECT-TRACE {\"event\":\"layout-set\",\"workspace\":\"a0d014350517a70a331dfa9499f52194\",\"tabs\":[{\"isActive\":true,\"activePersistentProcessId\":2,\"terminals\":[{\"relativeSize\":0.5,\"terminal\":1},{\"relativeSize\":0.5,\"terminal\":2}]}]}"
+    },
+    {
+      "source": "20261209T212828/ptyhost.log",
+      "msg": "2026-12-09 21:28:54.250 [info] VRT-DIRECT-TRACE {\"event\":\"layout-set\",\"workspace\":\"a0d014350517a70a331dfa9499f52194\",\"tabs\":[{\"isActive\":true,\"activePersistentProcessId\":2,\"terminals\":[{\"relativeSize\":0.5,\"terminal\":1},{\"relativeSize\":0.5,\"terminal\":2}]}]}"
+    },
+    {
+      "source": "20261209T212828/ptyhost.log",
+      "msg": "2026-12-09 21:28:54.773 [info] VRT-DIRECT-TRACE {\"event\":\"layout-set\",\"workspace\":\"a0d014350517a70a331dfa9499f52194\",\"tabs\":[{\"isActive\":true,\"activePersistentProcessId\":2,\"terminals\":[{\"relativeSize\":0.5,\"terminal\":1},{\"relativeSize\":0.5,\"terminal\":2}]}]}"
+    },
+    {
+      "source": "20261209T212828/ptyhost.log",
+      "msg": "2026-12-09 21:28:55.478 [info] VRT-DIRECT-TRACE {\"event\":\"layout-set\",\"workspace\":\"a0d014350517a70a331dfa9499f52194\",\"tabs\":[{\"isActive\":true,\"activePersistentProcessId\":2,\"terminals\":[{\"relativeSize\":0.5,\"terminal\":1},{\"relativeSize\":0.5,\"terminal\":2}]}]}"
+    },
+    {
+      "source": "20261209T212828/ptyhost.log",
+      "msg": "2026-12-09 21:29:01.778 [info] VRT-DIRECT-TRACE {\"event\":\"layout-get\",\"workspace\":\"a0d014350517a70a331dfa9499f52194\",\"tabs\":[{\"isActive\":true,\"activePersistentProcessId\":2,\"terminals\":[{\"relativeSize\":0.5,\"terminal\":1},{\"relativeSize\":0.5,\"terminal\":2}]}],\"present\":[1,2,3]}"
+    },
+    {
+      "source": "20261209T212828/ptyhost.log",
+      "msg": "2026-12-09 21:29:01.779 [info] Expanding terminal instance, old id a0d014350517a70a331dfa9499f52194-1 -> new id undefined"
+    },
+    {
+      "source": "20261209T212828/ptyhost.log",
+      "msg": "2026-12-09 21:29:01.779 [info] Expanding terminal instance, old id a0d014350517a70a331dfa9499f52194-2 -> new id undefined"
+    },
+    {
+      "source": "20261209T212828/ptyhost.log",
+      "msg": "2026-12-09 21:29:01.780 [info] VRT-DIRECT-TRACE {\"event\":\"layout-return\",\"workspace\":\"a0d014350517a70a331dfa9499f52194\",\"tabs\":[[{\"id\":1,\"title\":\"panel-A\",\"pid\":1312362,\"orphan\":true},{\"id\":2,\"title\":\"panel-B\",\"pid\":1312510,\"orphan\":true}]]}"
+    },
+    {
+      "source": "20261209T212828/ptyhost.log",
+      "msg": "2026-12-09 21:29:02.908 [info] VRT-DIRECT-TRACE {\"event\":\"layout-set\",\"workspace\":\"a0d014350517a70a331dfa9499f52194\",\"tabs\":[{\"isActive\":true,\"activePersistentProcessId\":2,\"terminals\":[{\"relativeSize\":0.5,\"terminal\":1},{\"relativeSize\":0.5,\"terminal\":2}]}]}"
+    },
+    {
+      "source": "20261209T212828/ptyhost.log",
+      "msg": "2026-12-09 21:29:11.393 [info] VRT-DIRECT-TRACE {\"event\":\"layout-get\",\"workspace\":\"a0d014350517a70a331dfa9499f52194\",\"tabs\":[{\"isActive\":true,\"activePersistentProcessId\":2,\"terminals\":[{\"relativeSize\":0.5,\"terminal\":1},{\"relativeSize\":0.5,\"terminal\":2}]}],\"present\":[1,2,3]}"
+    },
+    {
+      "source": "20261209T212828/ptyhost.log",
+      "msg": "2026-12-09 21:29:11.393 [info] Expanding terminal instance, old id a0d014350517a70a331dfa9499f52194-1 -> new id undefined"
+    },
+    {
+      "source": "20261209T212828/ptyhost.log",
+      "msg": "2026-12-09 21:29:11.393 [info] Expanding terminal instance, old id a0d014350517a70a331dfa9499f52194-2 -> new id undefined"
+    },
+    {
+      "source": "20261209T212828/ptyhost.log",
+      "msg": "2026-12-09 21:29:11.393 [info] VRT-DIRECT-TRACE {\"event\":\"layout-return\",\"workspace\":\"a0d014350517a70a331dfa9499f52194\",\"tabs\":[[{\"id\":1,\"title\":\"panel-A\",\"pid\":1312362,\"orphan\":true},{\"id\":2,\"title\":\"panel-B\",\"pid\":1312510,\"orphan\":true}]]}"
+    },
+    {
+      "source": "20261209T212828/ptyhost.log",
+      "msg": "2026-12-09 21:29:12.222 [info] VRT-DIRECT-TRACE {\"event\":\"layout-set\",\"workspace\":\"a0d014350517a70a331dfa9499f52194\",\"tabs\":[{\"isActive\":true,\"activePersistentProcessId\":2,\"terminals\":[{\"relativeSize\":0.5,\"terminal\":1},{\"relativeSize\":0.5,\"terminal\":2}]}]}"
+    },
+    {
+      "source": "20261209T212828/ptyhost.log",
+      "msg": "2026-12-09 21:29:14.623 [info] VRT-DIRECT-TRACE {\"event\":\"serialize-request\",\"ids\":[3,1,2],\"ptys\":[{\"id\":1,\"pid\":1312362,\"written\":true},{\"id\":2,\"pid\":1312510,\"written\":true},{\"id\":3,\"pid\":1312658,\"written\":true}]}"
+    },
+    {
+      "source": "20261209T212828/ptyhost.log",
+      "msg": "2026-12-09 21:29:14.628 [info] VRT-DIRECT-TRACE {\"event\":\"serialize-result\",\"state\":[{\"id\":1,\"title\":\"panel-A\",\"pid\":1312362},{\"id\":2,\"title\":\"panel-B\",\"pid\":1312510},{\"id\":3,\"title\":\"editor-final \u03a9\",\"pid\":1312658}]}"
+    },
+    {
+      "source": "20261209T212828/ptyhost.log",
+      "msg": "2026-12-09 21:29:22.353 [info] Revived process, old id a0d014350517a70a331dfa9499f52194-1 -> new id 4"
+    },
+    {
+      "source": "20261209T212828/ptyhost.log",
+      "msg": "2026-12-09 21:29:22.353 [info] VRT-DIRECT-TRACE {\"event\":\"revive\",\"workspace\":\"a0d014350517a70a331dfa9499f52194\",\"old\":1,\"new\":4,\"title\":\"panel-A\"}"
+    },
+    {
+      "source": "20261209T212828/ptyhost.log",
+      "msg": "2026-12-09 21:29:22.353 [info] Revived process, old id a0d014350517a70a331dfa9499f52194-2 -> new id 5"
+    },
+    {
+      "source": "20261209T212828/ptyhost.log",
+      "msg": "2026-12-09 21:29:22.353 [info] VRT-DIRECT-TRACE {\"event\":\"revive\",\"workspace\":\"a0d014350517a70a331dfa9499f52194\",\"old\":2,\"new\":5,\"title\":\"panel-B\"}"
+    },
+    {
+      "source": "20261209T212828/ptyhost.log",
+      "msg": "2026-12-09 21:29:22.353 [info] Revived process, old id a0d014350517a70a331dfa9499f52194-3 -> new id 6"
+    },
+    {
+      "source": "20261209T212828/ptyhost.log",
+      "msg": "2026-12-09 21:29:22.353 [info] VRT-DIRECT-TRACE {\"event\":\"revive\",\"workspace\":\"a0d014350517a70a331dfa9499f52194\",\"old\":3,\"new\":6,\"title\":\"editor-final \u03a9\"}"
+    },
+    {
+      "source": "20261209T212828/ptyhost.log",
+      "msg": "2026-12-09 21:29:22.385 [info] VRT-DIRECT-TRACE {\"event\":\"layout-get\",\"workspace\":\"a0d014350517a70a331dfa9499f52194\",\"tabs\":[{\"isActive\":true,\"activePersistentProcessId\":2,\"terminals\":[{\"relativeSize\":0.5,\"terminal\":1},{\"relativeSize\":0.5,\"terminal\":2}]}],\"present\":[4,5,6]}"
+    },
+    {
+      "source": "20261209T212828/ptyhost.log",
+      "msg": "2026-12-09 21:29:22.385 [info] Expanding terminal instance, old id a0d014350517a70a331dfa9499f52194-1 -> new id 4"
+    },
+    {
+      "source": "20261209T212828/ptyhost.log",
+      "msg": "2026-12-09 21:29:22.385 [info] Expanding terminal instance, old id a0d014350517a70a331dfa9499f52194-2 -> new id 5"
+    },
+    {
+      "source": "20261209T212828/ptyhost.log",
+      "msg": "2026-12-09 21:29:22.385 [info] VRT-DIRECT-TRACE {\"event\":\"layout-return\",\"workspace\":\"a0d014350517a70a331dfa9499f52194\",\"tabs\":[[{\"id\":4,\"title\":\"panel-A\",\"pid\":-1,\"orphan\":true},{\"id\":5,\"title\":\"panel-B\",\"pid\":-1,\"orphan\":true}]]}"
+    },
+    {
+      "source": "20261209T212828/ptyhost.log",
+      "msg": "2026-12-09 21:29:22.992 [info] VRT-DIRECT-TRACE {\"event\":\"layout-set\",\"workspace\":\"a0d014350517a70a331dfa9499f52194\",\"tabs\":[{\"isActive\":true,\"terminals\":[]}]}"
+    },
+    {
+      "source": "20261209T212828/ptyhost.log",
+      "msg": "2026-12-09 21:29:24.001 [info] VRT-DIRECT-TRACE {\"event\":\"layout-set\",\"workspace\":\"a0d014350517a70a331dfa9499f52194\",\"tabs\":[{\"isActive\":true,\"activePersistentProcessId\":5,\"terminals\":[{\"relativeSize\":0.5,\"terminal\":4},{\"relativeSize\":0.5,\"terminal\":5}]}]}"
+    },
+    {
+      "source": "20261209T212828/ptyhost.log",
+      "msg": "2026-12-09 21:29:24.328 [info] VRT-DIRECT-TRACE {\"event\":\"serialize-request\",\"ids\":[4,5,6],\"ptys\":[{\"id\":4,\"pid\":1314015,\"written\":true},{\"id\":5,\"pid\":1314017,\"written\":true},{\"id\":6,\"pid\":1314019,\"written\":true}]}"
+    },
+    {
+      "source": "20261209T212828/ptyhost.log",
+      "msg": "2026-12-09 21:29:24.332 [info] VRT-DIRECT-TRACE {\"event\":\"serialize-result\",\"state\":[{\"id\":4,\"title\":\"panel-A\",\"pid\":1314015},{\"id\":5,\"title\":\"panel-B\",\"pid\":1314017},{\"id\":6,\"title\":\"editor-final \u03a9\",\"pid\":1314019}]}"
+    }
+  ],
+  "capturedAt": "2026-12-09T20:29:25.014961+00:00"
+}
