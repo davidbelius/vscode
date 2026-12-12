@@ -208,7 +208,7 @@ export class RemoteTerminalChannelClient implements IPtyHostController {
 		return this._channel.call(RemoteTerminalChannelRequest.AttachToRevivedProcess, request);
 	}
 	attachToProcess(id: number, pid?: number): Promise<void> {
-		return this._channel.call(RemoteTerminalChannelRequest.AttachToProcess, [id, pid]);
+		return this._channel.call(RemoteTerminalChannelRequest.AttachToProcess, pid === undefined ? [id] : [id, pid]);
 	}
 	detachFromProcess(id: number, forcePersist?: boolean): Promise<void> {
 		return this._channel.call(RemoteTerminalChannelRequest.DetachFromProcess, [id, forcePersist]);
