@@ -13,7 +13,7 @@ import { URI } from '../../../base/common/uri.js';
 import { getSystemShell } from '../../../base/node/shell.js';
 import { ILogService, LogLevel } from '../../log/common/log.js';
 import { RequestStore } from '../common/requestStore.js';
-import { IProcessDataEvent, IProcessReadyEvent, IPtyService, IRawTerminalInstanceLayoutInfo, IReconnectConstants, IShellLaunchConfig, ITerminalInstanceLayoutInfoById, ITerminalLaunchError, ITerminalsLayoutInfo, ITerminalTabLayoutInfoById, TerminalIcon, IProcessProperty, TitleEventSource, ProcessPropertyType, IProcessPropertyMap, IFixedTerminalDimensions, IPersistentTerminalProcessLaunchConfig, ICrossVersionSerializedTerminalState, ISerializedTerminalState, ITerminalProcessOptions, IPtyHostLatencyMeasurement, type IPtyServiceContribution, PosixShellType, ITerminalLaunchResult } from '../common/terminal.js';
+import { ILocalPtyReloadControl, LocalPtyReloadLeaseDuration, ILocalPtyOwner, IProcessDataEvent, IProcessReadyEvent, IPtyService, IRawTerminalInstanceLayoutInfo, IReconnectConstants, IShellLaunchConfig, ITerminalInstanceLayoutInfoById, ITerminalLaunchError, ITerminalsLayoutInfo, ITerminalTabLayoutInfoById, TerminalIcon, IProcessProperty, TitleEventSource, ProcessPropertyType, IProcessPropertyMap, IFixedTerminalDimensions, IPersistentTerminalProcessLaunchConfig, ICrossVersionSerializedTerminalState, ISerializedTerminalState, ITerminalProcessOptions, IPtyHostLatencyMeasurement, type IPtyServiceContribution, PosixShellType, ITerminalLaunchResult } from '../common/terminal.js';
 import { TerminalDataBufferer } from '../common/terminalDataBuffering.js';
 import { escapeNonWindowsPath } from '../common/terminalEnvironment.js';
 import type { ISerializeOptions, SerializeAddon as XtermSerializeAddon } from '@xterm/addon-serialize';
@@ -35,6 +35,36 @@ import pkg from '@xterm/headless';
 import { AutoRepliesPtyServiceContribution } from './terminalContrib/autoReplies/autoRepliesContribController.js';
 import { hasKey, isFunction, isNumber, isString } from '../../../base/common/types.js';
 import { getWindowsBuildNumberAsync } from '../../../base/node/windowsVersion.js';
+
+
+const trustedLocalBindings = new WeakSet<LocalPtyOwnerBinding>();
+
+export class LocalPtyOwnerRegistry {
+	private readonly epochs = new Map<number, number>();
+	update(windowId: number, generation: number): void {
+		if (!Number.isSafeInteger(windowId) || windowId < 1 || !Number.isSafeInteger(generation) || generation < 1) { throw new Error('Invalid local pty epoch'); }
+		if (generation > (this.epochs.get(windowId) ?? 0)) { this.epochs.set(windowId, generation); }
+	}
+	bind(owner: ILocalPtyOwner): LocalPtyOwnerBinding {
+		if (typeof owner.workspaceId !== 'string' || !owner.workspaceId) { throw new Error('Missing main-bound workspace'); }
+		const binding = new LocalPtyOwnerBinding(Object.freeze({ ...owner }), this);
+		this.assert(binding.owner);
+		trustedLocalBindings.add(binding);
+		return binding;
+	}
+	assert(owner: ILocalPtyOwner): void {
+		if (this.epochs.get(owner.windowId) !== owner.generation) { throw new Error('Stale local pty connection'); }
+	}
+}
+
+export class LocalPtyOwnerBinding {
+	constructor(readonly owner: ILocalPtyOwner, private readonly registry: LocalPtyOwnerRegistry) { }
+	dispose(): void { trustedLocalBindings.delete(this); }
+	assertCurrent(): void {
+		if (!trustedLocalBindings.has(this)) { throw new Error('Untrusted local pty binding'); }
+		this.registry.assert(this.owner);
+	}
+}
 
 type XtermTerminal = pkg.Terminal;
 const { Terminal: XtermTerminal } = pkg;
@@ -96,6 +126,11 @@ let SerializeAddon: typeof XtermSerializeAddon;
 let Unicode11Addon: typeof XtermUnicode11Addon;
 
 export class PtyService extends Disposable implements IPtyService {
+	private readonly localOwners = new Map<number, { owner: ILocalPtyOwner; process: PersistentTerminalProcess }>();
+	private localDetachContext: { binding: LocalPtyOwnerBinding; requestId?: number } | undefined;
+	private readonly localDetachTargets = new Map<number, { binding: LocalPtyOwnerBinding; reserved: boolean }>();
+	private readonly localTransfers = new Map<number, { source: LocalPtyOwnerBinding; target: LocalPtyOwnerBinding; process: PersistentTerminalProcess; pid: number; owner: { owner: ILocalPtyOwner; process: PersistentTerminalProcess }; ready: boolean; timer: ReturnType<typeof setTimeout> }>();
+
 	declare readonly _serviceBrand: undefined;
 
 	private readonly _ptys: Map<number, PersistentTerminalProcess> = new Map();
@@ -130,8 +165,8 @@ export class PtyService extends Disposable implements IPtyService {
 	readonly onProcessReplay = this._traceEvent('_onProcessReplay', this._onProcessReplay.event);
 	private readonly _onProcessReady = this._register(new Emitter<{ id: number; event: IProcessReadyEvent }>());
 	readonly onProcessReady = this._traceEvent('_onProcessReady', this._onProcessReady.event);
-	private readonly _onProcessExit = this._register(new Emitter<{ id: number; event: number | undefined }>());
-	readonly onProcessExit = this._traceEvent('_onProcessExit', this._onProcessExit.event);
+	private readonly _onProcessExit = this._register(new Emitter<{ id: number; event: number | undefined; localOwner?: ILocalPtyOwner }>());
+	readonly onProcessExit = this._traceEvent('_onProcessExit', Event.map(this._onProcessExit.event, ({ id, event }) => ({ id, event })));
 	private readonly _onProcessOrphanQuestion = this._register(new Emitter<{ id: number }>());
 	readonly onProcessOrphanQuestion = this._traceEvent('_onProcessOrphanQuestion', this._onProcessOrphanQuestion.event);
 	private readonly _onDidRequestDetach = this._register(new Emitter<{ requestId: number; workspaceId: string; instanceId: number }>());
@@ -172,6 +207,20 @@ export class PtyService extends Disposable implements IPtyService {
 		}));
 
 		this._detachInstanceRequestStore = this._register(new RequestStore(undefined, this._logService));
+		this._register(this._detachInstanceRequestStore.onCreateRequest(event => {
+			if (this.localDetachContext) {
+				this.localDetachContext.requestId = event.requestId;
+				this.localDetachTargets.set(event.requestId, { binding: this.localDetachContext.binding, reserved: false });
+			}
+		}));
+		this._register(toDisposable(() => {
+			for (const transfer of this.localTransfers.values()) {
+				clearTimeout(transfer.timer);
+			}
+			this.localTransfers.clear();
+			this.localDetachTargets.clear();
+			this.localOwners.clear();
+		}));
 		this._register(this._detachInstanceRequestStore.onCreateRequest(this._onDidRequestDetach.fire, this._onDidRequestDetach));
 
 		this._autoRepliesContribution = new AutoRepliesPtyServiceContribution(this._logService);
@@ -186,19 +235,171 @@ export class PtyService extends Disposable implements IPtyService {
 		ignoreProcessNames.push(...names);
 	}
 
-	@traceRpc
-	async requestDetachInstance(workspaceId: string, instanceId: number): Promise<IProcessDetails | undefined> {
-		return this._detachInstanceRequestStore.createRequest({ workspaceId, instanceId });
+	/** Creates closure-based privileged control; its mutation functions are not service RPC methods. */
+	createLocalReloadControl(registry: LocalPtyOwnerRegistry): ILocalPtyReloadControl & { complete(binding: LocalPtyOwnerBinding): void; epoch(windowId: number, generation: number): void; disconnected(owner: ILocalPtyOwner): void } {
+		type Record = { id: number; process: PersistentTerminalProcess; pid: number; owner: { owner: ILocalPtyOwner; process: PersistentTerminalProcess } };
+		type Transaction = { owner: ILocalPtyOwner; unloadId: number; targetGeneration: number; records: Record[] };
+		const transactions = new Map<number, Transaction>();
+		const lastIds = new Map<number, number>();
+		const matching = (owner: ILocalPtyOwner, unloadId: number) => {
+			const transaction = transactions.get(owner.windowId);
+			return transaction?.unloadId === unloadId && this.sameLocalOwner(transaction.owner, owner) ? transaction : undefined;
+		};
+		const current = (record: Record) => this._ptys.get(record.id) === record.process && record.process.pid === record.pid && this.localOwners.get(record.id) === record.owner;
+		const release = (transaction: Transaction) => {
+			if (transactions.get(transaction.owner.windowId) !== transaction) { return; }
+			transactions.delete(transaction.owner.windowId);
+			for (const record of transaction.records) { record.process.releaseLocalReload(transaction); }
+		};
+		this._register(toDisposable(() => { for (const transaction of transactions.values()) { release(transaction); } }));
+		return {
+			prepare: async (owner, unloadId) => {
+				registry.assert(owner);
+				if (!Number.isSafeInteger(unloadId) || unloadId <= (lastIds.get(owner.windowId) ?? 0)) { throw new Error('Stale local reload transaction'); }
+				lastIds.set(owner.windowId, unloadId);
+				const previous = transactions.get(owner.windowId);
+				const records: Record[] = [];
+				for (const [id, record] of this.localOwners) {
+					const continued = previous?.targetGeneration === owner.generation && previous.records.some(old => old.id === id && current(old) && old.process.hasLocalReload(previous));
+					if (record.owner.windowId === owner.windowId && record.owner.workspaceId === owner.workspaceId && (this.sameLocalOwner(record.owner, owner) || continued) && record.process.shouldPersistTerminal) {
+						records.push({ id, process: record.process, pid: record.process.pid, owner: record });
+					}
+				}
+				const transaction: Transaction = { owner: Object.freeze({ ...owner }), unloadId, targetGeneration: owner.generation + 1, records };
+				transactions.set(owner.windowId, transaction);
+				const forgetEnded = () => {
+					transaction.records = transaction.records.filter(record => record.process.hasLocalReload(transaction));
+					if (!transaction.records.length && transactions.get(owner.windowId) === transaction) { transactions.delete(owner.windowId); }
+				};
+				for (const record of records) { record.process.prepareLocalReload(transaction, transaction.owner, transaction.targetGeneration, forgetEnded); }
+				if (previous) { for (const record of previous.records) { record.process.releaseLocalReload(previous); } }
+				if (!records.length) { transactions.delete(owner.windowId); }
+				return records.length > 0;
+			},
+			renew: async (owner, unloadId) => {
+				const transaction = matching(owner, unloadId);
+				if (!transaction) { return false; }
+				try { registry.assert(owner); } catch {
+					try { registry.assert({ ...owner, generation: transaction.targetGeneration }); } catch { release(transaction); return false; }
+				}
+				let renewed = false;
+				for (const record of transaction.records) {
+					if (current(record)) { renewed = record.process.renewLocalReload(transaction) || renewed; }
+					else { record.process.releaseLocalReload(transaction); }
+				}
+				if (!renewed) { release(transaction); }
+				return renewed;
+			},
+			release: async (owner, unloadId) => { const transaction = matching(owner, unloadId); if (transaction) { release(transaction); } },
+			complete: binding => {
+				binding.assertCurrent();
+				const transaction = transactions.get(binding.owner.windowId);
+				if (transaction && transaction.targetGeneration === binding.owner.generation && transaction.owner.workspaceId === binding.owner.workspaceId) { release(transaction); }
+			},
+			disconnected: owner => {
+				const transaction = transactions.get(owner.windowId);
+				if (transaction && this.sameLocalOwner(transaction.owner, owner)) { for (const record of transaction.records) { record.process.disconnectLocalReload(transaction); } }
+			},
+			epoch: (windowId, generation) => {
+				const transaction = transactions.get(windowId);
+				if (transaction && generation === transaction.targetGeneration) { for (const record of transaction.records) { record.process.authorizeLocalReloadSuccessor(transaction); } }
+				if (transaction && generation > transaction.targetGeneration) { release(transaction); }
+			}
+		};
+	}
+
+	/** Filter the captured owner after process-exit cleanup has removed live ownership. */
+	getLocalProcessExitEvent(binding: LocalPtyOwnerBinding): Event<{ id: number; event: number | undefined }> {
+		return Event.map(Event.filter(this._onProcessExit.event, event => {
+			try {
+				binding.assertCurrent();
+				return !!event.localOwner && this.sameLocalOwner(event.localOwner, binding.owner);
+			} catch { return false; }
+		}), ({ id, event }) => ({ id, event }));
+	}
+
+	assertLocalProcessAccess(binding: LocalPtyOwnerBinding, id: number): void {
+		binding.assertCurrent();
+		const record = this.localOwners.get(id);
+		if (!record || record.process !== this._ptys.get(id) || !this.sameLocalOwner(record.owner, binding.owner)) {
+			throw new Error('Terminal is not owned by this local connection');
+		}
+	}
+
+	private sameLocalOwner(a: ILocalPtyOwner, b: ILocalPtyOwner): boolean {
+		return a.windowId === b.windowId && a.generation === b.generation && a.workspaceId === b.workspaceId;
 	}
 
 	@traceRpc
-	async acceptDetachInstanceReply(requestId: number, persistentProcessId: number): Promise<void> {
-		let processDetails: IProcessDetails | undefined = undefined;
-		const pty = this._ptys.get(persistentProcessId);
-		if (pty) {
-			processDetails = await this._buildProcessDetails(persistentProcessId, pty);
+	async requestDetachInstance(workspaceId: string, instanceId: number, localBinding?: LocalPtyOwnerBinding): Promise<IProcessDetails | undefined> {
+		if (!localBinding) {
+			return this._detachInstanceRequestStore.createRequest({ workspaceId, instanceId });
 		}
-		this._detachInstanceRequestStore.acceptReply(requestId, processDetails);
+		localBinding.assertCurrent();
+		const context: { binding: LocalPtyOwnerBinding; requestId?: number } = { binding: localBinding };
+		const previous = this.localDetachContext;
+		this.localDetachContext = context;
+		let request: Promise<IProcessDetails | undefined>;
+		try {
+			request = this._detachInstanceRequestStore.createRequest({ workspaceId, instanceId });
+		} finally {
+			this.localDetachContext = previous;
+		}
+		try {
+			const details = await request;
+			localBinding.assertCurrent();
+			return details;
+		} finally {
+			if (context.requestId !== undefined) {
+				this.localDetachTargets.delete(context.requestId);
+			}
+		}
+	}
+
+	@traceRpc
+	async acceptDetachInstanceReply(requestId: number, persistentProcessId: number, localBinding?: LocalPtyOwnerBinding): Promise<void> {
+		const pty = this._ptys.get(persistentProcessId);
+		if (!localBinding) {
+			const processDetails = pty ? await this._buildProcessDetails(persistentProcessId, pty) : undefined;
+			this._detachInstanceRequestStore.acceptReply(requestId, processDetails);
+			return;
+		}
+		this.assertLocalProcessAccess(localBinding, persistentProcessId);
+		const target = this.localDetachTargets.get(requestId);
+		if (!target || target.reserved || !pty || this.localTransfers.has(persistentProcessId)) {
+			throw new Error('Missing or duplicate local transfer reservation');
+		}
+		target.binding.assertCurrent();
+		// Reserve synchronously before the first asynchronous process-details lookup.
+		target.reserved = true;
+		const owner = this.localOwners.get(persistentProcessId)!;
+		const pid = pty.pid;
+		const transfer = { source: localBinding, target: target.binding, process: pty, pid, owner, ready: false, timer: setTimeout(() => {
+			this.clearLocalTransfer(persistentProcessId, transfer);
+		}, 15000) };
+		// Reserve the process itself, not only this request, before yielding.
+		this.localTransfers.set(persistentProcessId, transfer);
+		try {
+			const processDetails = await this._buildProcessDetails(persistentProcessId, pty);
+			localBinding.assertCurrent();
+			target.binding.assertCurrent();
+			if (this.localTransfers.get(persistentProcessId) !== transfer || this.localDetachTargets.get(requestId) !== target || this.localOwners.get(persistentProcessId) !== owner || this._ptys.get(persistentProcessId) !== pty || pty.pid !== pid) {
+				throw new Error('Local transfer changed while preparing');
+			}
+			transfer.ready = true;
+			this._detachInstanceRequestStore.acceptReply(requestId, processDetails);
+		} catch (error) {
+			this.clearLocalTransfer(persistentProcessId, transfer);
+			this._detachInstanceRequestStore.acceptReply(requestId, undefined);
+			throw error;
+		}
+	}
+
+	private clearLocalTransfer(id: number, expected = this.localTransfers.get(id)): void {
+		if (expected && this.localTransfers.get(id) === expected) {
+			clearTimeout(expected.timer);
+			this.localTransfers.delete(id);
+		}
 	}
 
 	@traceRpc
@@ -329,8 +530,13 @@ export class PtyService extends Disposable implements IPtyService {
 		workspaceId: string,
 		workspaceName: string,
 		isReviving?: boolean,
-		rawReviveBuffer?: string
+		rawReviveBuffer?: string,
+		localBinding?: LocalPtyOwnerBinding
 	): Promise<number> {
+		localBinding?.assertCurrent();
+		if (localBinding) {
+			workspaceId = localBinding.owner.workspaceId;
+		}
 		if (shellLaunchConfig.attachPersistentProcess) {
 			throw new Error('Attempt to create a process when attach object was provided');
 		}
@@ -346,9 +552,12 @@ export class PtyService extends Disposable implements IPtyService {
 			for (const contrib of this._contributions) {
 				contrib.handleProcessDispose(id);
 			}
+			const localOwner = this.localOwners.get(id)?.owner;
 			persistentProcess.dispose();
 			this._ptys.delete(id);
-			this._onProcessExit.fire({ id, event });
+			this.localOwners.delete(id);
+			this.clearLocalTransfer(id);
+			this._onProcessExit.fire({ id, event, localOwner });
 		});
 		persistentProcess.onProcessData(event => this._onProcessData.fire({ id, event }));
 		persistentProcess.onProcessReplay(event => this._onProcessReplay.fire({ id, event }));
@@ -360,20 +569,48 @@ export class PtyService extends Disposable implements IPtyService {
 				contrib.handleProcessReady(id, process);
 			}
 		});
+		localBinding?.assertCurrent();
 		this._ptys.set(id, persistentProcess);
+		if (localBinding) { this.localOwners.set(id, { owner: localBinding.owner, process: persistentProcess }); }
 		return id;
 	}
 
 	@traceRpc
-	async attachToProcess(id: number, pid?: number): Promise<void> {
+	async attachToProcess(id: number, pid?: number, localBinding?: LocalPtyOwnerBinding): Promise<void> {
+		const transfer = this.localTransfers.get(id);
+		// Only the intended target may consume or roll back this reservation.
+		const targetTransfer = localBinding && transfer && this.sameLocalOwner(transfer.target.owner, localBinding.owner) ? transfer : undefined;
 		try {
+			localBinding?.assertCurrent();
 			const persistentProcess = this._throwIfNoPty(id);
 			if (pid !== undefined && persistentProcess.pid !== pid) {
 				throw new ErrorNoTelemetry(`Pty ${id} has pid ${persistentProcess.pid}, expected ${pid}`);
 			}
-			await persistentProcess.attach();
+			const originalOwner = this.localOwners.get(id);
+			if (localBinding) {
+				if (transfer && !targetTransfer) { throw new Error('Another local window has reserved this terminal'); }
+				if (originalOwner ? originalOwner.owner.windowId !== localBinding.owner.windowId || originalOwner.owner.workspaceId !== localBinding.owner.workspaceId : persistentProcess.workspaceId !== localBinding.owner.workspaceId) {
+					if (!targetTransfer) { throw new Error('Another local window owns this terminal'); }
+				}
+				if (targetTransfer) {
+					targetTransfer.source.assertCurrent();
+					targetTransfer.target.assertCurrent();
+					if (!targetTransfer.ready || targetTransfer.owner !== originalOwner || targetTransfer.process !== persistentProcess || targetTransfer.pid !== persistentProcess.pid || this.localTransfers.get(id) !== targetTransfer) {
+						throw new Error('Local transfer reservation expired or changed');
+					}
+				}
+				persistentProcess.assertLocalReloadAttach?.(localBinding.owner);
+				// attach only cancels timers. Keep validation, timer mutation and owner
+				// commit in one synchronous turn; there is no async work to roll back.
+				persistentProcess.attach();
+				this.clearLocalTransfer(id, targetTransfer);
+				this.localOwners.set(id, { owner: localBinding.owner, process: persistentProcess });
+			} else {
+				persistentProcess.attach();
+			}
 			this._logService.info(`Persistent process reconnection "${id}"`);
 		} catch (e) {
+			if (targetTransfer) { this.clearLocalTransfer(id, targetTransfer); }
 			this._logService.warn(`Persistent process reconnection "${id}" failed`, e.message);
 			throw e;
 		}
@@ -736,6 +973,35 @@ class PersistentTerminalProcess extends Disposable {
 	private readonly _onDidChangeProperty = this._register(new Emitter<IProcessProperty>());
 	readonly onDidChangeProperty = this._onDidChangeProperty.event;
 
+	private _localReload: { key: object; owner: ILocalPtyOwner; targetGeneration: number; authorized: boolean; ended: () => void } | undefined;
+	private _detached = false;
+	private readonly _localReloadExpiry = this._register(new ProcessTimeRunOnceScheduler(() => {
+		if (this._localReload) { this.releaseLocalReload(this._localReload.key); }
+	}, LocalPtyReloadLeaseDuration));
+
+	prepareLocalReload(key: object, owner: ILocalPtyOwner, targetGeneration: number, ended: () => void): void {
+		this._localReload = { key, owner, targetGeneration, authorized: false, ended };
+		this._disconnectRunner1.cancel(); this._disconnectRunner2.cancel();
+		this._localReloadExpiry.schedule();
+	}
+	authorizeLocalReloadSuccessor(key: object): void { if (this._localReload?.key === key) { this._localReload.authorized = true; this._detached = true; } }
+	disconnectLocalReload(key: object): void { if (this._localReload?.key === key) { this._detached = true; } }
+	hasLocalReload(key: object): boolean { return this._localReload?.key === key; }
+	renewLocalReload(key: object): boolean {
+		if (!this.hasLocalReload(key) || this._store.isDisposed) { return false; }
+		this._localReloadExpiry.schedule(); return true;
+	}
+	releaseLocalReload(key: object): void {
+		if (!this.hasLocalReload(key)) { return; }
+		const ended = this._localReload!.ended;
+		this._localReload = undefined; this._localReloadExpiry.cancel();
+		if (this._detached && !this._store.isDisposed && !this._disconnectRunner1.isScheduled() && !this._disconnectRunner2.isScheduled()) { this._disconnectRunner1.schedule(); }
+		ended();
+	}
+	assertLocalReloadAttach(owner: ILocalPtyOwner): void {
+		if (this._localReload && (!this._localReload.authorized || owner.windowId !== this._localReload.owner.windowId || owner.workspaceId !== this._localReload.owner.workspaceId || owner.generation !== this._localReload.targetGeneration)) { throw new Error('Local reload successor mismatch'); }
+	}
+
 	private _inReplay = false;
 
 	private _pid = -1;
@@ -802,6 +1068,10 @@ class PersistentTerminalProcess extends Disposable {
 		fixedDimensions?: IFixedTerminalDimensions
 	) {
 		super();
+		this._register(toDisposable(() => {
+			this._detached = false;
+			if (this._localReload) { this.releaseLocalReload(this._localReload.key); }
+		}));
 		this._interactionState = new MutationLogger(`Persistent process "${this._persistentProcessId}" interaction state`, InteractionState.None, this._logService);
 		this._wasRevived = reviveBuffer !== undefined;
 		this._serializer = new XtermSerializer(
@@ -846,7 +1116,9 @@ class PersistentTerminalProcess extends Disposable {
 		this._register(this.onProcessData(e => this._serializer.handleData(e)));
 	}
 
-	async attach(): Promise<void> {
+	attach(): void {
+		this._detached = false;
+		if (this._localReload) { this.releaseLocalReload(this._localReload.key); }
 		if (!this._disconnectRunner1.isScheduled() && !this._disconnectRunner2.isScheduled()) {
 			this._logService.warn(`Persistent process "${this._persistentProcessId}": Process had no disconnect runners but was an orphan`);
 		}
@@ -855,10 +1127,11 @@ class PersistentTerminalProcess extends Disposable {
 	}
 
 	async detach(forcePersist?: boolean): Promise<void> {
+		this._detached = true;
 		// Keep the process around if it was indicated to persist and it has had some iteraction or
 		// was replayed
 		if (this.shouldPersistTerminal && (this._interactionState.value !== InteractionState.None || forcePersist)) {
-			this._disconnectRunner1.schedule();
+			if (!this._localReload) { this._disconnectRunner1.schedule(); }
 		} else {
 			this.shutdown(true);
 		}
@@ -907,6 +1180,8 @@ class PersistentTerminalProcess extends Disposable {
 		return undefined;
 	}
 	shutdown(immediate: boolean): void {
+		this._detached = false;
+		if (this._localReload) { this.releaseLocalReload(this._localReload.key); }
 		return this._terminalProcess.shutdown(immediate);
 	}
 	input(data: string): void {
@@ -1000,6 +1275,7 @@ class PersistentTerminalProcess extends Disposable {
 	}
 
 	reduceGraceTime(): void {
+		if (this._localReload) { return; }
 		if (this._disconnectRunner2.isScheduled()) {
 			// we are disconnected and already running the short reconnection timer
 			return;

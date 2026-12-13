@@ -247,6 +247,8 @@ export enum TerminalIpcChannels {
 	 * Communicates between the renderer process and the pty host process.
 	 */
 	PtyHostWindow = 'ptyHostWindow',
+	/** Privileged local main-process reload control. */
+	LocalPtyReload = 'localPtyReload',
 	/**
 	 * Deals with logging from the pty host process.
 	 */
@@ -1170,6 +1172,8 @@ export interface ITerminalCommandSelector {
 }
 
 export interface ITerminalBackend extends ITerminalBackendPtyServiceContributions {
+	/** Local-only completion after all restore claim attempts settle. */
+	completeLocalTerminalRestore?(): Promise<void>;
 	readonly remoteAuthority: string | undefined;
 
 	readonly isResponsive: boolean;
@@ -1308,4 +1312,21 @@ export interface ITerminalLogService extends ILogService {
 	 * ITerminalLogService.
 	 */
 	readonly _logBrand: undefined;
+}
+
+/** Main-issued immutable identity for a local renderer connection. */
+export interface ILocalPtyOwner { readonly windowId: number; readonly generation: number; readonly workspaceId: string; }
+export interface ILocalPtyOwnerConnection { readonly kind: 'localPtyOwner'; readonly owner: ILocalPtyOwner; }
+export interface ILocalPtyOwnerEpoch { readonly kind: 'localPtyOwnerEpoch'; readonly windowId: number; readonly generation: number; }
+
+/** Finite local owner protection; renewals are main-process lifecycle work. */
+export const LocalPtyReloadLeaseDuration = 30000;
+export const LocalPtyReloadRenewInterval = 10000;
+export interface ILocalPtyReloadControl {
+	prepare(owner: ILocalPtyOwner, unloadId: number): Promise<boolean>;
+	renew(owner: ILocalPtyOwner, unloadId: number): Promise<boolean>;
+	release(owner: ILocalPtyOwner, unloadId: number): Promise<void>;
+}
+export interface ILocalPtyRestoreService {
+	completeLocalTerminalRestore(): Promise<void>;
 }

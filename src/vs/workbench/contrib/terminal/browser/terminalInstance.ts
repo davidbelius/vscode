@@ -11,7 +11,7 @@ import * as dom from '../../../../base/browser/dom.js';
 import { StandardKeyboardEvent } from '../../../../base/browser/keyboardEvent.js';
 import { Orientation } from '../../../../base/browser/ui/sash/sash.js';
 import { DomScrollableElement } from '../../../../base/browser/ui/scrollbar/scrollableElement.js';
-import { AutoOpenBarrier, Promises, disposableTimeout, timeout } from '../../../../base/common/async.js';
+import { DeferredPromise, AutoOpenBarrier, Promises, disposableTimeout, timeout } from '../../../../base/common/async.js';
 import { Codicon } from '../../../../base/common/codicons.js';
 import { debounce } from '../../../../base/common/decorators.js';
 import { BugIndicatingError, onUnexpectedError } from '../../../../base/common/errors.js';
@@ -279,6 +279,10 @@ export class TerminalInstance extends Disposable implements ITerminalInstance {
 	// TODO: How does this work with detached processes?
 	// TODO: Should this be an event as it can fire twice?
 	get processReady(): Promise<void> { return this._processManager.ptyProcessReady; }
+	private readonly _initialProcessCreation = new DeferredPromise<void>();
+	readonly initialProcessCreationComplete = this._initialProcessCreation.p;
+	private readonly _initialProcessReplay = new DeferredPromise<void>();
+	readonly initialProcessReplayComplete = this._initialProcessReplay.p;
 	get hasChildProcesses(): boolean { return this.shellLaunchConfig.attachPersistentProcess?.hasChildProcesses || this._processManager.hasChildProcesses; }
 	get reconnectionProperties(): IReconnectionProperties | undefined { return this.shellLaunchConfig.attachPersistentProcess?.reconnectionProperties || this.shellLaunchConfig.reconnectionProperties; }
 	get areLinksReady(): boolean { return this._areLinksReady; }
@@ -602,10 +606,14 @@ export class TerminalInstance extends Disposable implements ITerminalInstance {
 				await this._addScrollbar();
 			}
 		}).catch((err) => {
+			this._initialProcessReplay.complete();
 			// Ignore exceptions if the terminal is already disposed
 			if (!this.isDisposed) {
 				throw err;
 			}
+		}).finally(() => {
+			this._initialProcessCreation.complete();
+			if (this.isDisposed) { this._initialProcessReplay.complete(); }
 		});
 
 		this._register(this._configurationService.onDidChangeConfiguration(async e => {
@@ -1607,7 +1615,7 @@ export class TerminalInstance extends Disposable implements ITerminalInstance {
 		}));
 
 		this._initialDataEventsListener.value = processManager.onProcessData(ev => this._initialDataEvents?.push(ev.data));
-		this._register(processManager.onProcessReplayComplete(() => this._onProcessReplayComplete.fire()));
+		this._register(processManager.onProcessReplayComplete(() => { this._initialProcessReplay.complete(); this._onProcessReplayComplete.fire(); }));
 		this._register(processManager.onEnvironmentVariableInfoChanged(e => this._onEnvironmentVariableInfoChanged(e)));
 		this._register(processManager.onPtyDisconnect(() => {
 			if (this.xterm) {
@@ -1635,6 +1643,7 @@ export class TerminalInstance extends Disposable implements ITerminalInstance {
 			return;
 		}
 		if (!await this._ensureWorkspaceTrustedForProcess()) {
+			this._initialProcessReplay.complete();
 			return;
 		}
 		if (this._workspaceContextService.getWorkspace().folders.length === 0 && this._cwd && this._userHome && normalizeDriveLetter(this._cwd) !== normalizeDriveLetter(this._userHome)) {
@@ -1653,6 +1662,7 @@ export class TerminalInstance extends Disposable implements ITerminalInstance {
 		await this._processManager.createProcess(this._shellLaunchConfig, this._cols || Constants.DefaultCols, this._rows || Constants.DefaultRows).then(result => {
 			if (result) {
 				if (hasKey(result, { message: true })) {
+					this._initialProcessReplay.complete();
 					this._onProcessExit(result);
 				} else if (hasKey(result, { injectedArgs: true })) {
 					this._injectedArgs = result.injectedArgs;
@@ -1734,6 +1744,7 @@ export class TerminalInstance extends Disposable implements ITerminalInstance {
 	 * through user action.
 	 */
 	private async _onProcessExit(exitCodeOrError?: number | ITerminalLaunchError): Promise<void> {
+		this._initialProcessReplay.complete();
 		// Prevent dispose functions being triggered multiple times
 		if (this._isExiting || this.isDisposed) {
 			return;

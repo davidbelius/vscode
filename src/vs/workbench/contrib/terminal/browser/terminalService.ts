@@ -38,6 +38,7 @@ import { getInstanceFromResource, getTerminalUri, parseTerminalUri } from './ter
 import { IRemoteTerminalAttachTarget, IStartExtensionTerminalRequest, ITerminalProcessExtHostProxy, ITerminalProfileService } from '../common/terminal.js';
 import { TerminalContextKeys } from '../common/terminalContextKey.js';
 import { columnToEditorGroup } from '../../../services/editor/common/editorGroupColumn.js';
+import { completeLocalPtyRestore } from '../../../../platform/terminal/common/localPtyRestore.js';
 import { IEditorGroupsService } from '../../../services/editor/common/editorGroupsService.js';
 import { ACTIVE_GROUP, ACTIVE_GROUP_TYPE, AUX_WINDOW_GROUP, AUX_WINDOW_GROUP_TYPE, IEditorService, SIDE_GROUP, SIDE_GROUP_TYPE } from '../../../services/editor/common/editorService.js';
 import { IWorkbenchEnvironmentService } from '../../../services/environment/common/environmentService.js';
@@ -333,7 +334,7 @@ export class TerminalService extends Disposable implements ITerminalService {
 			mark('code/terminal/didReconnect');
 			mark('code/terminal/willReplay');
 			const instances = await this._reconnectedTerminalGroups?.then(groups => groups.map(e => e.terminalInstances).flat()) ?? [];
-			await Promise.all(instances.map(e => new Promise<void>(r => Event.once(e.onProcessReplayComplete)(r))));
+			await Promise.all(instances.map(e => e.initialProcessReplayComplete));
 			mark('code/terminal/didReplay');
 			mark('code/terminal/willGetPerformanceMarks');
 			await Promise.all(Array.from(this._terminalInstanceService.getRegisteredBackends()).map(async backend => {
@@ -489,15 +490,23 @@ export class TerminalService extends Disposable implements ITerminalService {
 		if (!localBackend) {
 			return;
 		}
-		mark('code/terminal/willGetTerminalLayoutInfo');
-		const layoutInfo = await localBackend.getTerminalLayoutInfo();
-		mark('code/terminal/didGetTerminalLayoutInfo');
-		if (layoutInfo && (layoutInfo.tabs.length > 0 || layoutInfo?.background?.length)) {
-			mark('code/terminal/willRecreateTerminalGroups');
-			this._reconnectedTerminalGroups = this._recreateTerminalGroups(layoutInfo);
-			const revivedInstances = await this._reviveBackgroundTerminalInstances(layoutInfo.background || []);
-			this._backgroundedTerminalInstances = revivedInstances.map(instance => ({ instance }));
-			mark('code/terminal/didRecreateTerminalGroups');
+		try {
+			mark('code/terminal/willGetTerminalLayoutInfo');
+			const layoutInfo = await localBackend.getTerminalLayoutInfo();
+			mark('code/terminal/didGetTerminalLayoutInfo');
+			if (layoutInfo && (layoutInfo.tabs.length > 0 || layoutInfo?.background?.length)) {
+				mark('code/terminal/willRecreateTerminalGroups');
+				this._reconnectedTerminalGroups = this._recreateTerminalGroups(layoutInfo, true);
+				const revivedInstances = await this._reviveBackgroundTerminalInstances(layoutInfo.background || []);
+				this._backgroundedTerminalInstances = revivedInstances.map(instance => ({ instance }));
+				mark('code/terminal/didRecreateTerminalGroups');
+			}
+			await this._reconnectedTerminalGroups;
+		} finally {
+			// Group models synchronously deserialize every editor input before whenReady.
+			await completeLocalPtyRestore([this._reconnectedTerminalGroups], this._editorGroupsService.whenReady,
+				() => this.instances.filter(instance => instance.remoteAuthority === undefined && instance.shellLaunchConfig.attachPersistentProcess).map(instance => instance.initialProcessCreationComplete),
+				async () => { await localBackend.completeLocalTerminalRestore?.(); });
 		}
 		// now that terminals have been restored,
 		// attach listeners to update local state when terminals are changed
@@ -506,7 +515,7 @@ export class TerminalService extends Disposable implements ITerminalService {
 		this._logService.trace('Reconnected to local terminals');
 	}
 
-	private _recreateTerminalGroups(layoutInfo?: ITerminalsLayoutInfo): Promise<ITerminalGroup[]> {
+	private _recreateTerminalGroups(layoutInfo?: ITerminalsLayoutInfo, settleFailures = false): Promise<ITerminalGroup[]> {
 		const groupPromises: Promise<ITerminalGroup | undefined>[] = [];
 		let activeGroup: Promise<ITerminalGroup | undefined> | undefined;
 		if (layoutInfo) {
@@ -528,6 +537,16 @@ export class TerminalService extends Disposable implements ITerminalService {
 			if (layoutInfo.tabs.length) {
 				activeGroup?.then(group => this._terminalGroupService.activeGroup = group);
 			}
+		}
+		if (settleFailures) {
+			return Promise.allSettled(groupPromises).then(results => {
+				const groups: ITerminalGroup[] = [];
+				for (const result of results) {
+					if (result.status === 'fulfilled' && result.value) { groups.push(result.value); }
+					else if (result.status === 'rejected') { this._logService.warn('Local terminal group restore failed', result.reason); }
+				}
+				return groups;
+			});
 		}
 		return Promise.all(groupPromises).then(result => result.filter(e => !!e) as ITerminalGroup[]);
 	}

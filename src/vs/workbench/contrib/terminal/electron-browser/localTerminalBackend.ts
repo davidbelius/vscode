@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Emitter } from '../../../../base/common/event.js';
+import { Emitter, Event } from '../../../../base/common/event.js';
 import { IProcessEnvironment, isMacintosh, isWindows, OperatingSystem, OS } from '../../../../base/common/platform.js';
 import { URI } from '../../../../base/common/uri.js';
 import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
@@ -11,7 +11,7 @@ import { IInstantiationService } from '../../../../platform/instantiation/common
 import { ILabelService } from '../../../../platform/label/common/label.js';
 import { Registry } from '../../../../platform/registry/common/platform.js';
 import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
-import { ILocalPtyService, IProcessPropertyMap, IPtyHostLatencyMeasurement, IPtyService, IShellLaunchConfig, ITerminalBackend, ITerminalBackendRegistry, ITerminalChildProcess, ITerminalEnvironment, ITerminalLogService, ITerminalProcessOptions, ITerminalsLayoutInfo, ITerminalsLayoutInfoById, ProcessPropertyType, TerminalExtensions, TerminalIpcChannels, TerminalSettingId, TitleEventSource } from '../../../../platform/terminal/common/terminal.js';
+import { ILocalPtyService, IProcessPropertyMap, IPtyHostLatencyMeasurement, IPtyService, ILocalPtyRestoreService, IShellLaunchConfig, ITerminalBackend, ITerminalBackendRegistry, ITerminalChildProcess, ITerminalEnvironment, ITerminalLogService, ITerminalProcessOptions, ITerminalsLayoutInfo, ITerminalsLayoutInfoById, ProcessPropertyType, TerminalExtensions, TerminalIpcChannels, TerminalSettingId, TitleEventSource } from '../../../../platform/terminal/common/terminal.js';
 import { IGetTerminalLayoutInfoArgs, IProcessDetails, ISetTerminalLayoutInfoArgs } from '../../../../platform/terminal/common/terminalProcess.js';
 import { IWorkspaceContextService } from '../../../../platform/workspace/common/workspace.js';
 import { IWorkbenchContribution } from '../../../common/contributions.js';
@@ -39,7 +39,7 @@ import { StopWatch } from '../../../../base/common/stopwatch.js';
 import { IRemoteAgentService } from '../../../services/remote/common/remoteAgentService.js';
 import { INativeWorkbenchEnvironmentService } from '../../../services/environment/electron-browser/environmentService.js';
 import { shouldUseEnvironmentVariableCollection } from '../../../../platform/terminal/common/terminalEnvironment.js';
-import { DisposableStore, MutableDisposable } from '../../../../base/common/lifecycle.js';
+import { DisposableStore, MutableDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
 import { serializeEnvironmentVariableCollections } from '../../../../platform/terminal/common/environmentVariableShared.js';
 
 export class LocalTerminalBackendContribution implements IWorkbenchContribution {
@@ -62,7 +62,7 @@ export class LocalTerminalBackend extends BaseTerminalBackend implements ITermin
 	private readonly _ptys: Map<number, LocalPty> = new Map();
 
 	private _directProxyClientEventually: DeferredPromise<MessagePortClient> | undefined;
-	private _directProxy: IPtyService | undefined;
+	private _directProxy: (IPtyService & ILocalPtyRestoreService) | undefined;
 	private readonly _directProxyDisposables = this._register(new MutableDisposable());
 
 	/**
@@ -104,7 +104,7 @@ export class LocalTerminalBackend extends BaseTerminalBackend implements ITermin
 		this._register(this.onPtyHostRestart(() => {
 			this._directProxy = undefined;
 			this._directProxyClientEventually = undefined;
-			this._connectToDirectProxy();
+			this._connectToDirectProxy().catch(error => this._logService.warn('Local pty reconnect failed', error));
 		}));
 	}
 
@@ -121,9 +121,16 @@ export class LocalTerminalBackend extends BaseTerminalBackend implements ITermin
 		this._logService.debug('Starting pty host');
 		const directProxyClientEventually = new DeferredPromise<MessagePortClient>();
 		this._directProxyClientEventually = directProxyClientEventually;
-		const directProxy = ProxyChannel.toService<IPtyService>(getDelayedChannel(this._directProxyClientEventually.p.then(client => client.getChannel(TerminalIpcChannels.PtyHostWindow))));
+		const directProxy = ProxyChannel.toService<IPtyService & ILocalPtyRestoreService>(getDelayedChannel(directProxyClientEventually.p.then(
+			client => client.getChannel(TerminalIpcChannels.PtyHostWindow),
+			error => ({ call: () => Promise.reject(error), listen: () => Event.None })
+		)));
 		this._directProxy = directProxy;
-		this._directProxyDisposables.clear();
+		const store = new DisposableStore();
+		this._directProxyDisposables.value = store;
+		store.add(toDisposable(() => {
+			if (!directProxyClientEventually.isSettled) { directProxyClientEventually.error(new Error('Local pty connection was superseded')); }
+		}));
 
 		// The pty host should not get launched until at least the window restored phase
 		// if remote auth exists, don't await
@@ -134,11 +141,10 @@ export class LocalTerminalBackend extends BaseTerminalBackend implements ITermin
 		mark('code/terminal/willConnectPtyHost');
 		this._logService.trace('Renderer->PtyHost#connect: before acquirePort');
 		acquirePort('vscode:createPtyHostMessageChannel', 'vscode:createPtyHostMessageChannelResult').then(port => {
+			if (store.isDisposed || this._directProxyClientEventually !== directProxyClientEventually) { port.close(); return; }
 			mark('code/terminal/didConnectPtyHost');
 			this._logService.trace('Renderer->PtyHost#connect: connection established');
 
-			const store = new DisposableStore();
-			this._directProxyDisposables.value = store;
 
 			// There are two connections to the pty host; one to the regular shared process
 			// _localPtyService, and one directly via message port _ptyHostDirectProxy. The former is
@@ -166,10 +172,20 @@ export class LocalTerminalBackend extends BaseTerminalBackend implements ITermin
 
 			// Eagerly fetch the backend's environment for memoization
 			this.getEnvironment();
+		}).catch(error => {
+			this._logService.warn('Local pty connection failed', error);
+			if (!directProxyClientEventually.isSettled) { directProxyClientEventually.error(error); }
 		});
+		await directProxyClientEventually.p;
+	}
+
+	async completeLocalTerminalRestore(): Promise<void> {
+		await this._connectToDirectProxy();
+		await this._directProxy!.completeLocalTerminalRestore();
 	}
 
 	async requestDetachInstance(workspaceId: string, instanceId: number): Promise<IProcessDetails | undefined> {
+		await this._connectToDirectProxy();
 		return this._proxy.requestDetachInstance(workspaceId, instanceId);
 	}
 
@@ -178,6 +194,7 @@ export class LocalTerminalBackend extends BaseTerminalBackend implements ITermin
 			this._logService.warn('Cannot attach to feature terminals, custom pty terminals, or those without a persistentProcessId');
 			return;
 		}
+		await this._connectToDirectProxy();
 		return this._proxy.acceptDetachInstanceReply(requestId, persistentProcessId);
 	}
 
@@ -283,7 +300,7 @@ export class LocalTerminalBackend extends BaseTerminalBackend implements ITermin
 	}
 
 	async reduceConnectionGraceTime(): Promise<void> {
-		this._proxy.reduceConnectionGraceTime();
+		this._localPtyService.reduceConnectionGraceTime();
 	}
 
 	async getDefaultSystemShell(osOverride?: OperatingSystem): Promise<string> {
@@ -394,10 +411,10 @@ export class LocalTerminalBackend extends BaseTerminalBackend implements ITermin
 	// #region Pty service contribution RPC calls
 
 	installAutoReply(match: string, reply: string, ownerId: string): Promise<void> {
-		return this._proxy.installAutoReply(match, reply, ownerId);
+		return this._localPtyService.installAutoReply(match, reply, ownerId);
 	}
 	uninstallAllAutoReplies(ownerId: string): Promise<void> {
-		return this._proxy.uninstallAllAutoReplies(ownerId);
+		return this._localPtyService.uninstallAllAutoReplies(ownerId);
 	}
 
 	// #endregion
