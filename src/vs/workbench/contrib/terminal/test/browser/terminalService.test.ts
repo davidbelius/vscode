@@ -360,8 +360,11 @@ suite('Workbench - TerminalService', () => {
 				await Promise.all(attachments);
 			}));
 		}
-		for (const replyTime of [50, 5800]) {
-			test(`reopens the saved editor terminal when the remote snapshot takes ${replyTime}ms`, () => runWithFakedTimers({}, async () => {
+		for (const { name, replyTime, shouldRestore } of [
+			{ name: 'reopens the saved editor and panel after a prompt remote snapshot', replyTime: 50, shouldRestore: true },
+			{ name: 'closes without persisting a late remote snapshot', replyTime: 5800, shouldRestore: false },
+		]) {
+			test(name, () => runWithFakedTimers({}, async () => {
 				await configurationService.setUserConfiguration(TERMINAL_CONFIG_SECTION, {
 					enablePersistentSessions: true, persistentSessionReviveProcess: 'onExitAndWindowClose', confirmOnExit: 'never'
 				});
@@ -376,13 +379,16 @@ suite('Workbench - TerminalService', () => {
 					{ terminal: 22, relativeSize: 0.5 }, { terminal: 23, relativeSize: 0.5 }
 				] }];
 				const storage = new Map<string, string>();
+				let replyCompleted = false;
 				const backend = Object.assign(Object.create(RemoteTerminalBackend.prototype), {
+					remoteAuthority: 'test-remote',
 					_ptys: new Map([[editorDescriptor.id, { id: editorDescriptor.id }]]),
 					_storageService: { store: (key: string, value: string) => storage.set(key, value) },
 					_remoteTerminalChannel: {
 						setTerminalLayoutInfo: async () => {},
 						serializeTerminalState: async (ids: number[]) => {
 							await timeout(replyTime);
+							replyCompleted = true;
 							return JSON.stringify({ version: 1, state: ids.map(id => ({ id })) });
 						}
 					}
@@ -395,6 +401,11 @@ suite('Workbench - TerminalService', () => {
 
 				// Only state durable when the window actually closes is visible on reopen.
 				const atClose = new Map(storage);
+				strictEqual(replyCompleted, shouldRestore);
+				strictEqual(atClose.has(TerminalStorageKeys.TerminalBufferState), shouldRestore);
+				strictEqual(atClose.has(TerminalStorageKeys.TerminalLayoutInfo), shouldRestore);
+				const snapshotAtClose = new Map(atClose);
+				let restoredLayout: ITerminalsLayoutInfoById | undefined;
 				const revived = new Set<number>();
 				const reopened: RemoteTerminalBackend = Object.assign(Object.create(RemoteTerminalBackend.prototype), {
 					_storageService: { get: (key: string) => atClose.get(key), remove: (key: string) => atClose.delete(key) },
@@ -405,13 +416,16 @@ suite('Workbench - TerminalService', () => {
 								revived.add(process.id);
 							}
 						},
-						setTerminalLayoutInfo: async () => {},
-						getTerminalLayoutInfo: async () => undefined
+						setTerminalLayoutInfo: async (layout: ITerminalsLayoutInfoById) => { restoredLayout = layout; },
+						getTerminalLayoutInfo: async () => restoredLayout
 					}
 				});
 				await reopened.getTerminalLayoutInfo();
 				await timeout(replyTime); // Settle any late reply from the closed window.
-				strictEqual(revived.has(editorDescriptor.id), true, 'saved editor-final Ω has no revived PTY on reopen');
+				strictEqual(replyCompleted, true);
+				deepStrictEqual(storage, snapshotAtClose, 'a late snapshot must not write after shutdown');
+				deepStrictEqual([...revived].sort((a, b) => a - b), shouldRestore ? [22, 23, editorDescriptor.id] : []);
+				deepStrictEqual(restoredLayout?.tabs, shouldRestore ? tabs : undefined);
 			}));
 		}
 
