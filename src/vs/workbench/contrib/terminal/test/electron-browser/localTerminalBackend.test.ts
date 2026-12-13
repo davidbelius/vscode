@@ -327,7 +327,10 @@ suite('LocalTerminalBackend', () => {
 		Object.defineProperty(workbench, 'instances', { value: [live] });
 		const config = { enablePersistentSessions: true, confirmOnExit: 'never', persistentSessionReviveProcess: 'onExitAndWindowClose' };
 		const groupService = { groups: [group], activeGroup: group };
-		Object.assign(workbench, { _primaryBackend: backend, _terminalGroupService: groupService, _backgroundedTerminalInstances: [], _terminalConfigurationService: { config }, _logService: new NullLogService() });
+		Object.assign(workbench, {
+			_environmentService: { remoteAuthority: undefined },
+			_primaryBackend: backend, _terminalGroupService: groupService, _backgroundedTerminalInstances: [], _terminalConfigurationService: { config }, _logService: new NullLogService()
+		});
 		// Visible mutation and close share the exact synchronous snapshot owner.
 		await workbench._saveStateNow();
 		deepStrictEqual(calls.splice(0), [{ tabs: [{ isActive: true, activePersistentProcessId: 104, terminals: [{ terminal: 104, relativeSize: 1 }] }], background: [] }]);
