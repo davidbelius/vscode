@@ -42,7 +42,7 @@ suite('TerminalTabbedView - restored panel orientation', () => {
 			onDidChangePanelOrientation: orientation.event
 		});
 		const listElement = document.createElement('div');
-		instantiationService.stubInstance(TerminalTabList, { getHTMLElement: () => listElement, layout() { }, refresh() { }, dispose() { } });
+		instantiationService.stubInstance(TerminalTabList, { getHTMLElement: () => listElement, onContextMenu: Event.None, layout() { }, refresh() { }, dispose() { } });
 		instantiationService.stubInstance(TerminalTabsChatEntry, { element: document.createElement('div'), update() { }, dispose() { } });
 		const parent = document.createElement('div');
 		document.body.appendChild(parent);
