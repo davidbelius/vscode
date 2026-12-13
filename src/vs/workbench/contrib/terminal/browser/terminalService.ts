@@ -79,8 +79,8 @@ export class TerminalService extends Disposable implements ITerminalService {
 	private _processSupportContextKey: IContextKey<boolean>;
 
 	private _primaryBackend?: ITerminalBackend;
-	private readonly _pendingIconUpdates = new Map<ITerminalInstance, boolean>();
-	private readonly _iconUpdateScheduler = this._register(new RunOnceScheduler(() => this._flushIconUpdates(), 500));
+	private readonly _pendingMetadataUpdates = new Map<ITerminalInstance, { title?: boolean; iconUserInitiated?: boolean }>();
+	private readonly _metadataUpdateScheduler = this._register(new RunOnceScheduler(() => this._flushMetadataUpdates(), 500));
 	private _terminalHasBeenCreated: IContextKey<boolean>;
 	private _terminalCountContextKey: IContextKey<number>;
 	private _nativeDelegate?: ITerminalServiceNativeDelegate;
@@ -746,32 +746,44 @@ export class TerminalService extends Disposable implements ITerminalService {
 		this._primaryBackend?.setTerminalLayoutInfo(state);
 	}
 
-	@debounce(500)
 	private _updateTitle(instance: ITerminalInstance | undefined): void {
-		if (!this._terminalConfigurationService.config.enablePersistentSessions || !instance || instance.shellLaunchConfig.customPtyImplementation || !instance.persistentProcessId || !instance.title || instance.isDisposed) {
-			return;
-		}
-		if (instance.staticTitle) {
-			this._primaryBackend?.updateTitle(instance.persistentProcessId, instance.staticTitle, TitleEventSource.Api);
-		} else {
-			this._primaryBackend?.updateTitle(instance.persistentProcessId, instance.title, instance.titleSource);
+		if (instance) {
+			this._getPendingMetadataUpdate(instance).title = true;
 		}
 	}
 
 	private _updateIcon(instance: ITerminalInstance, userInitiated: boolean): void {
-		// A user-initiated change in the window marks the session as interacted, even if a later change was not user-initiated
-		this._pendingIconUpdates.set(instance, userInitiated || this._pendingIconUpdates.get(instance) === true);
-		this._iconUpdateScheduler.schedule();
+		const update = this._getPendingMetadataUpdate(instance);
+		// A user-initiated icon change marks the session as interacted even if a later change was not user-initiated.
+		update.iconUserInitiated = userInitiated || update.iconUserInitiated === true;
 	}
 
-	private _flushIconUpdates(): void {
-		const updates = [...this._pendingIconUpdates];
-		this._pendingIconUpdates.clear();
-		for (const [instance, userInitiated] of updates) {
-			if (!this._terminalConfigurationService.config.enablePersistentSessions || !instance || instance.shellLaunchConfig.customPtyImplementation || !instance.persistentProcessId || !instance.icon || instance.isDisposed) {
+	private _getPendingMetadataUpdate(instance: ITerminalInstance): { title?: boolean; iconUserInitiated?: boolean } {
+		let update = this._pendingMetadataUpdates.get(instance);
+		if (!update) {
+			update = {};
+			this._pendingMetadataUpdates.set(instance, update);
+		}
+		// Keep the first deadline so a busy terminal cannot delay another terminal's updates.
+		if (!this._metadataUpdateScheduler.isScheduled()) {
+			this._metadataUpdateScheduler.schedule();
+		}
+		return update;
+	}
+
+	private _flushMetadataUpdates(): void {
+		const updates = [...this._pendingMetadataUpdates];
+		this._pendingMetadataUpdates.clear();
+		for (const [instance, update] of updates) {
+			if (!this._terminalConfigurationService.config.enablePersistentSessions || instance.shellLaunchConfig.customPtyImplementation || !instance.persistentProcessId || instance.isDisposed) {
 				continue;
 			}
-			this._primaryBackend?.updateIcon(instance.persistentProcessId, userInitiated, instance.icon, instance.color);
+			if (update.title && instance.title) {
+				this._primaryBackend?.updateTitle(instance.persistentProcessId, instance.staticTitle || instance.title, instance.staticTitle ? TitleEventSource.Api : instance.titleSource);
+			}
+			if (update.iconUserInitiated !== undefined && instance.icon) {
+				this._primaryBackend?.updateIcon(instance.persistentProcessId, update.iconUserInitiated, instance.icon, instance.color);
+			}
 		}
 	}
 
