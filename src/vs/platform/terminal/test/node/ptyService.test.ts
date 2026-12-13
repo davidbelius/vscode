@@ -416,11 +416,25 @@ suite('PtyService', () => {
 
 		test('late owned reload reconnect at 79 seconds preserves the running terminal', async () => {
 			const { service, id, clock, shutdownAt } = await createRunningTerminal();
-			clock.tick(79000);
-			// Desired reload behavior: baseline does not yet distinguish a reload owner
-			// from abandonment. This fails on the real 60-second scheduler callback.
+			const registry = new LocalPtyOwnerRegistry();
+			registry.update(1, 1);
+			const owner = store.add(registry.bind({ windowId: 1, generation: 1, workspaceId: 'reload-workspace' }));
+			await service.attachToProcess(id, 1234, owner);
+
+			const control = service.createLocalReloadControl(registry);
+			await control.prepare(owner.owner, 1);
+			await service.detachFromProcess(id, false);
+			for (let elapsed = 10000; elapsed <= 70000; elapsed += 10000) {
+				clock.tick(10000);
+				strictEqual(await control.renew(owner.owner, 1), true);
+			}
+			clock.tick(9000);
 			deepStrictEqual(shutdownAt, [], 'persistent terminal must survive until delayed renderer reattaches');
-			await service.attachToProcess(id, 1234);
+
+			registry.update(1, 2);
+			control.epoch(1, 2);
+			const successor = store.add(registry.bind({ windowId: 1, generation: 2, workspaceId: 'reload-workspace' }));
+			await service.attachToProcess(id, 1234, successor);
 			deepStrictEqual(shutdownAt, []);
 		});
 
