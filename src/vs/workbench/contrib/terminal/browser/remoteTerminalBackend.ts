@@ -51,8 +51,9 @@ export class RemoteTerminalBackendContribution implements IWorkbenchContribution
 	}
 }
 
-class RemoteTerminalBackend extends BaseTerminalBackend implements ITerminalBackend {
+export class RemoteTerminalBackend extends BaseTerminalBackend implements ITerminalBackend {
 	private readonly _ptys: Map<number, RemotePty> = new Map();
+	private _reviveStoredProcessesPromise: Promise<void> | undefined;
 
 	private readonly _whenConnected = new DeferredPromise<void>();
 	get whenReady(): Promise<void> { return this._whenConnected.p; }
@@ -214,13 +215,13 @@ class RemoteTerminalBackend extends BaseTerminalBackend implements ITerminalBack
 		return pty;
 	}
 
-	async attachToProcess(id: number): Promise<ITerminalChildProcess | undefined> {
+	async attachToProcess(id: number, pid?: number): Promise<ITerminalChildProcess | undefined> {
 		if (!this._remoteTerminalChannel) {
 			throw new Error(`Cannot create remote terminal when there is no remote!`);
 		}
 
 		try {
-			await this._remoteTerminalChannel.attachToProcess(id);
+			await this._remoteTerminalChannel.attachToProcess(id, pid);
 			const pty = this._instantiationService.createInstance(RemotePty, id, true, this._remoteTerminalChannel);
 			this._ptys.set(id, pty);
 			return pty;
@@ -230,14 +231,26 @@ class RemoteTerminalBackend extends BaseTerminalBackend implements ITerminalBack
 		return undefined;
 	}
 
-	async attachToRevivedProcess(id: number): Promise<ITerminalChildProcess | undefined> {
+	async attachToRevivedProcess(id: number, pid: number): Promise<ITerminalChildProcess | undefined> {
 		if (!this._remoteTerminalChannel) {
 			throw new Error(`Cannot create remote terminal when there is no remote!`);
 		}
 
 		try {
-			const newId = await this._remoteTerminalChannel.getRevivedPtyNewId(id) ?? id;
-			return await this.attachToProcess(newId);
+			// A current process can reuse an old ID while a revival mapping still exists.
+			// Verify its saved OS pid before considering the mapped process.
+			if (pid > 0) {
+				const current = await this.attachToProcess(id, pid);
+				if (current) {
+					return current;
+				}
+			}
+			await this._ensureStoredProcessesRevived();
+			const newId = await this._remoteTerminalChannel.getRevivedPtyNewId(id);
+			if (newId !== undefined) {
+				return await this.attachToProcess(newId);
+			}
+			return pid > 0 ? undefined : await this.attachToProcess(id);
 		} catch (e) {
 			this._logService.trace(`Couldn't attach to process ${e.message}`);
 		}
@@ -334,10 +347,27 @@ class RemoteTerminalBackend extends BaseTerminalBackend implements ITerminalBack
 			throw new Error(`Cannot call getActiveInstanceId when there is no remote`);
 		}
 
-		const workspaceId = this._getWorkspaceId();
+		await this._ensureStoredProcessesRevived();
+		return this._remoteTerminalChannel.getTerminalLayoutInfo();
+	}
 
-		// Revive processes if needed
+	/** Start or join persisted PTY revival before looking up an editor's old ID. */
+	private _ensureStoredProcessesRevived(): Promise<void> {
+		if (this._reviveStoredProcessesPromise) {
+			return this._reviveStoredProcessesPromise;
+		}
 		const serializedState = this._storageService.get(TerminalStorageKeys.TerminalBufferState, StorageScope.WORKSPACE);
+		if (serializedState === undefined) {
+			return Promise.resolve();
+		}
+		this._reviveStoredProcessesPromise = this._reviveStoredProcesses(serializedState).finally(() => {
+			this._reviveStoredProcessesPromise = undefined;
+		});
+		return this._reviveStoredProcessesPromise;
+	}
+
+	private async _reviveStoredProcesses(serializedState: string): Promise<void> {
+		const workspaceId = this._getWorkspaceId();
 		const reviveBufferState = this._deserializeTerminalState(serializedState);
 		if (reviveBufferState && reviveBufferState.length > 0) {
 			try {
@@ -357,11 +387,9 @@ class RemoteTerminalBackend extends BaseTerminalBackend implements ITerminalBack
 					this._storageService.remove(TerminalStorageKeys.TerminalLayoutInfo, StorageScope.WORKSPACE);
 				}
 			} catch (e: unknown) {
-				this._logService.warn('RemoteTerminalBackend#getTerminalLayoutInfo Error', (<{ message?: string }>e).message ?? e);
+				this._logService.warn('RemoteTerminalBackend#_reviveStoredProcesses Error', (<{ message?: string }>e).message ?? e);
 			}
 		}
-
-		return this._remoteTerminalChannel.getTerminalLayoutInfo();
 	}
 
 	async getPerformanceMarks(): Promise<PerformanceMark[]> {
