@@ -81,8 +81,8 @@ class TestTerminalChildProcess implements ITerminalChildProcess {
 
 class TestTerminalInstanceService implements Partial<ITerminalInstanceService> {
 	readonly ptyHostRestartEmitter = new Emitter<void>();
-	readonly directAttachArgs: number[] = [];
 	readonly revivedAttachArgs: [id: number, pid: number][] = [];
+	readonly directAttachArgs: number[] = [];
 	readonly createdProcesses: TestTerminalChildProcess[] = [];
 	readonly createProcessRequests: { env: IProcessEnvironment; options: ITerminalProcessOptions }[] = [];
 	refuseRevivedAttach = false;
@@ -567,7 +567,7 @@ suite('Workbench - TerminalProcessManager', () => {
 						_instantiationService: { createInstance: () => ({}) },
 						_registerInstance: () => { }
 					});
-					const serializer = new TerminalInputSerializer(upcastPartial<ITerminalEditorService>({ reviveInput: editorService.reviveInput.bind(editorService) }));
+					const serializer = new TerminalInputSerializer(upcastPartial<ITerminalEditorService>({ reviveInput: editorService.reviveInput.bind(editorService) }), new TestConfigurationService());
 					const saved = serializer.serialize(upcastPartial<TerminalEditorInput>({ terminalInstance: upcastPartial<ITerminalInstance>({
 						persistentProcessId: 21, processId: savedPid, shouldPersist: true, title: 'old saved editor', titleSource: TitleEventSource.Api,
 						shellIntegrationNonce: savedNonce, shellLaunchConfig: {}
