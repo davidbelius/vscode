@@ -592,9 +592,11 @@ export class TerminalInstance extends Disposable implements ITerminalInstance {
 			await this._createProcess();
 
 			// Re-establish the title after reconnect
-			if (this.shellLaunchConfig.attachPersistentProcess) {
-				this._cwd = this.shellLaunchConfig.attachPersistentProcess.cwd;
-				this._setTitle(this.shellLaunchConfig.attachPersistentProcess.title, this.shellLaunchConfig.attachPersistentProcess.titleSource);
+			const attachedProcess = this.shellLaunchConfig.attachPersistentProcess;
+			if (attachedProcess) {
+				this._cwd = attachedProcess.cwd;
+				// A revived process may not have reported its title yet.
+				this._setTitle(attachedProcess.title, attachedProcess.titleSource);
 				this.setShellType(this.shellType);
 			}
 
@@ -2185,8 +2187,11 @@ export class TerminalInstance extends Disposable implements ITerminalInstance {
 		}
 	}
 
-	private _updateTitleProperties(title: string | undefined, eventSource: TitleEventSource): string {
+	private _updateTitleProperties(title: string | undefined, eventSource: TitleEventSource): string | undefined {
 		if (title === undefined) {
+			if (eventSource === TitleEventSource.Process) {
+				return undefined;
+			}
 			if (eventSource === TitleEventSource.Api) {
 				this._staticTitle = undefined;
 				this._titleSource = TitleEventSource.Process;
@@ -2206,6 +2211,9 @@ export class TerminalInstance extends Disposable implements ITerminalInstance {
 					} else if (firstSpaceIndex > -1) {
 						title = title.substring(0, firstSpaceIndex);
 					}
+				}
+				if (!title.trim()) {
+					return undefined;
 				}
 				this._processName = title;
 				break;
@@ -2479,6 +2487,9 @@ export class TerminalInstance extends Disposable implements ITerminalInstance {
 
 		const reset = !title;
 		title = this._updateTitleProperties(title, eventSource);
+		if (title === undefined) {
+			return;
+		}
 		const titleChanged = title !== this._title;
 		this._title = title;
 		this._labelComputer?.refreshLabel(this, reset);
