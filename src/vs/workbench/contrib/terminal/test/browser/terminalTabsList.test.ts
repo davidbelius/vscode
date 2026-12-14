@@ -24,6 +24,8 @@ import { TestInstantiationService } from '../../../../../platform/instantiation/
 import { IShellLaunchConfig } from '../../../../../platform/terminal/common/terminal.js';
 import { TestColorTheme } from '../../../../../platform/theme/test/common/testThemeService.js';
 import { ResourceLabels } from '../../../../browser/labels.js';
+import { IViewDescriptorService, ViewContainerLocation } from '../../../../common/views.js';
+import { IWorkbenchLayoutService, Position } from '../../../../services/layout/browser/layoutService.js';
 import { TestTerminalGroupService, workbenchInstantiationService } from '../../../../test/browser/workbenchTestServices.js';
 import { ITerminalChatService, ITerminalConfigurationService, ITerminalEditingService, ITerminalGroup, ITerminalGroupService, ITerminalInstance, ITerminalService } from '../../browser/terminal.js';
 import { ITerminalAppearanceCustomization } from '../../browser/terminalActions.js';
@@ -95,6 +97,8 @@ suite('TerminalTabbedView', () => {
 
 	function createTabbedView(stubServices?: (instantiationService: TestInstantiationService) => void) {
 		const instantiationService = workbenchInstantiationService(undefined, store);
+		instantiationService.stub(IViewDescriptorService, { getViewLocationById: () => ViewContainerLocation.Panel });
+		instantiationService.stub(IWorkbenchLayoutService, 'getPanelPosition', () => Position.BOTTOM);
 		const registeredTerminal = store.add(new Emitter<ITerminalInstance>());
 		const hiddenTerminals: ITerminalInstance[] = [];
 		instantiationService.stub(ITerminalService, new class extends mock<ITerminalService>() {
