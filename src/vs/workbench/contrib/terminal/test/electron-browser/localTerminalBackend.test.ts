@@ -49,6 +49,7 @@ suite('LocalTerminalBackend', () => {
 		const instantiationService = store.add(new TestInstantiationService());
 		instantiationService.stub(IWorkspaceContextService, new TestContextService());
 		instantiationService.stub(ITerminalLogService, new NullLogService());
+		instantiationService.stub(IStorageService, store.add(new TestStorageService()));
 		instantiationService.stub(ILocalPtyService, upcastPartial<ILocalPtyService>({
 			onPtyHostExit: Event.None,
 			onPtyHostStart: Event.None,
