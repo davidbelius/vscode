@@ -41,6 +41,22 @@ interface WindowLoadEvent {
 	readonly reason: LoadReason;
 }
 
+/** Main-owned, post-veto preparation before renderer will-unload dispatch. */
+export interface WillUnloadWindowEvent {
+	readonly window: ICodeWindow;
+	readonly reason: UnloadReason;
+	readonly unloadId: number;
+	/** Join synchronously while the event is being delivered. */
+	join(promise: Promise<void>): void;
+}
+
+export interface FailedUnloadWindowEvent {
+	readonly window: ICodeWindow;
+	readonly reason: UnloadReason;
+	readonly unloadId: number;
+	readonly error: unknown;
+}
+
 export const enum ShutdownReason {
 
 	/**
@@ -126,6 +142,9 @@ export interface ILifecycleMainService {
 	 * first time or a window reloading or changing to another URL.
 	 */
 	readonly onWillLoadWindow: Event<WindowLoadEvent>;
+
+	readonly onWillUnloadWindow: Event<WillUnloadWindowEvent>;
+	readonly onDidFailUnloadWindow: Event<FailedUnloadWindowEvent>;
 
 	/**
 	 * An event that fires before a window closes. This event is fired after any veto has been dealt
@@ -220,6 +239,17 @@ export class LifecycleMainService extends Disposable implements ILifecycleMainSe
 	declare readonly _serviceBrand: undefined;
 
 	private static readonly QUIT_AND_RESTART_KEY = 'lifecycle.quitAndRestart';
+	// Finite main-process preparation acknowledgment budget, not terminal grace.
+	private static readonly UNLOAD_PREPARATION_TIMEOUT = 5000;
+	private lastUnloadId = 0;
+	private unloadPreparationErrors: unknown[] | undefined;
+	private readonly _onWillUnloadWindow = this._register(new Emitter<WillUnloadWindowEvent>({
+		onListenerError: error => this.unloadPreparationErrors?.push(error)
+	}));
+	readonly onWillUnloadWindow = this._onWillUnloadWindow.event;
+	private readonly _onDidFailUnloadWindow = this._register(new Emitter<FailedUnloadWindowEvent>());
+	readonly onDidFailUnloadWindow = this._onDidFailUnloadWindow.event;
+
 
 	private readonly _onBeforeShutdown = this._register(new Emitter<void>());
 	readonly onBeforeShutdown = this._onBeforeShutdown.event;
@@ -555,6 +585,50 @@ export class LifecycleMainService extends Disposable implements ILifecycleMainSe
 			this.trace(`Lifecycle#unload() - veto in renderer (window ID ${window.id})`);
 
 			return this.handleWindowUnloadVeto(veto);
+		}
+
+		const unloadId = ++this.lastUnloadId;
+		const joiners: Promise<void>[] = [];
+		let accepting = true;
+		const listenerErrors: unknown[] = [];
+		const previousErrors = this.unloadPreparationErrors;
+		this.unloadPreparationErrors = listenerErrors;
+		try {
+			this._onWillUnloadWindow.fire({
+				window, reason: windowUnloadReason, unloadId,
+				join(promise) {
+					if (!accepting) {
+						throw new Error('Unload preparation must join during event delivery');
+					}
+					joiners.push(promise);
+				}
+			});
+		} finally {
+			accepting = false;
+			this.unloadPreparationErrors = previousErrors;
+		}
+		if (joiners.length || listenerErrors.length) {
+			let timer: ReturnType<typeof setTimeout> | undefined;
+			const joined = Promise.all(joiners);
+			try {
+				if (listenerErrors.length) {
+					// Observe joined rejections even when a synchronous listener failed first.
+					void joined.catch(() => { });
+					throw listenerErrors[0];
+				}
+				await Promise.race([
+					joined,
+					new Promise<never>((_, reject) => timer = setTimeout(() => reject(new Error('Window unload preparation timed out')), LifecycleMainService.UNLOAD_PREPARATION_TIMEOUT))
+				]);
+			} catch (error) {
+				this.logService.error(error);
+				this._onDidFailUnloadWindow.fire({ window, reason: windowUnloadReason, unloadId, error });
+				return this.handleWindowUnloadVeto(true);
+			} finally {
+				if (timer !== undefined) {
+					clearTimeout(timer);
+				}
+			}
 		}
 
 		// finally if there are no vetos, unload the renderer
