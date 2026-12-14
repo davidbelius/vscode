@@ -17,7 +17,6 @@ import { ExtensionIdentifier, type IExtensionDescription } from '../../../../../
 import { IProductService } from '../../../../../platform/product/common/productService.js';
 import { EnvironmentVariableMutatorType, type ISerializableEnvironmentVariableCollections } from '../../../../../platform/terminal/common/environmentVariable.js';
 import { ILocalPtyService, ITerminalChildProcess, ITerminalLogService, type IPtyHostAttachTarget, type ISerializedTerminalState } from '../../../../../platform/terminal/common/terminal.js';
-import type { ISetTerminalLayoutInfoArgs } from '../../../../../platform/terminal/common/terminalProcess.js';
 import { IWorkspaceContextService } from '../../../../../platform/workspace/common/workspace.js';
 import { IExtensionService } from '../../../../services/extensions/common/extensions.js';
 import { IConfigurationResolverService } from '../../../../services/configurationResolver/common/configurationResolver.js';
