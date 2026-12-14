@@ -339,9 +339,13 @@ export class TerminalGroup extends Disposable implements ITerminalGroup {
 	}
 
 	getLayoutInfo(isActive: boolean, getPersistentId = (instance: ITerminalInstance) => instance.shouldPersist ? instance.persistentProcessId : undefined): ITerminalTabLayoutInfoById {
-		const terminals = this.terminalInstances.flatMap(instance => {
+		// A hidden restored group may have pending proportions but no measured pane sizes yet.
+		// Keep the original indexes when excluding nonpersistent terminals. If the group
+		// membership changed, use measured sizes for every pane instead of mixing units.
+		const pendingSizes = this._initialRelativeSizes?.length === this.terminalInstances.length ? this._initialRelativeSizes : undefined;
+		const terminals = this.terminalInstances.flatMap((instance, index) => {
 			const terminal = getPersistentId(instance);
-			return terminal === undefined ? [] : [{ terminal, size: this._splitPaneContainer?.getPaneSize(instance) ?? 0 }];
+			return terminal === undefined ? [] : [{ terminal, size: pendingSizes?.[index] ?? this._splitPaneContainer?.getPaneSize(instance) ?? 0 }];
 		});
 		const totalSize = terminals.reduce((total, terminal) => total + terminal.size, 0);
 		return {
@@ -383,7 +387,16 @@ export class TerminalGroup extends Disposable implements ITerminalGroup {
 		}
 
 		const wasActiveInstance = instance === this.activeInstance;
+		const hadPendingSizes = this._initialRelativeSizes?.length === this._terminalInstances.length;
 		this._terminalInstances.splice(index, 1);
+		// Visible SplitPaneContainer.remove distributes the remaining views equally.
+		// Do the same before the first visible layout so a hidden save cannot use
+		// stale ratios or zero measured pane sizes after a process exits.
+		if (hadPendingSizes) {
+			this._initialRelativeSizes = this._terminalInstances.length > 0
+				? Array(this._terminalInstances.length).fill(1 / this._terminalInstances.length)
+				: undefined;
+		}
 
 		// Adjust focus if the instance was active
 		if (wasActiveInstance && this._terminalInstances.length > 0) {
