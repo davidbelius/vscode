@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { CancellationToken } from '../../../../base/common/cancellation.js';
 import { Emitter } from '../../../../base/common/event.js';
 import { IProcessEnvironment, isMacintosh, isWindows, OperatingSystem, OS } from '../../../../base/common/platform.js';
 import { URI } from '../../../../base/common/uri.js';
@@ -60,6 +61,7 @@ export class LocalTerminalBackend extends BaseTerminalBackend implements ITermin
 	readonly remoteAuthority = undefined;
 
 	private readonly _ptys: Map<number, LocalPty> = new Map();
+	private _reviveStoredProcessesPromise: Promise<void> | undefined;
 
 	private _directProxyClientEventually: DeferredPromise<MessagePortClient> | undefined;
 	private _directProxy: IPtyService | undefined;
@@ -181,9 +183,29 @@ export class LocalTerminalBackend extends BaseTerminalBackend implements ITermin
 		return this._proxy.acceptDetachInstanceReply(requestId, persistentProcessId);
 	}
 
-	async persistTerminalState(): Promise<void> {
+	private _layoutWriteGeneration = 0;
+
+	async persistTerminalState(layout?: ITerminalsLayoutInfoById, token = CancellationToken.None): Promise<void> {
+		if (token.isCancellationRequested) {
+			return;
+		}
+		const layoutArgs = layout && this._getLayoutArgs(layout);
+		const generation = layoutArgs ? ++this._layoutWriteGeneration : this._layoutWriteGeneration;
+		if (layoutArgs) {
+			await this._proxy.setTerminalLayoutInfo(layoutArgs);
+			if (token.isCancellationRequested) {
+				return;
+			}
+		}
 		const ids = Array.from(this._ptys.keys());
 		const serialized = await this._proxy.serializeTerminalState(ids);
+		if (token.isCancellationRequested || generation !== this._layoutWriteGeneration) {
+			return;
+		}
+		// Publish the matching recovery records without yielding between them.
+		if (layoutArgs) {
+			this._storageService.store(TerminalStorageKeys.TerminalLayoutInfo, JSON.stringify(layoutArgs), StorageScope.WORKSPACE, StorageTarget.MACHINE);
+		}
 		this._storageService.store(TerminalStorageKeys.TerminalBufferState, serialized, StorageScope.WORKSPACE, StorageTarget.MACHINE);
 	}
 
@@ -237,6 +259,7 @@ export class LocalTerminalBackend extends BaseTerminalBackend implements ITermin
 	async attachToRevivedProcess(id: number, pid: number): Promise<ITerminalChildProcess | undefined> {
 		await this._connectToDirectProxy();
 		try {
+			await this._ensureStoredProcessesRevived();
 			const newId = await this._proxy.getRevivedPtyNewId(this._getWorkspaceId(), id);
 			if (newId !== undefined) {
 				return await this.attachToProcess(newId, undefined, true);
@@ -316,23 +339,47 @@ export class LocalTerminalBackend extends BaseTerminalBackend implements ITermin
 	}
 
 	async setTerminalLayoutInfo(layoutInfo?: ITerminalsLayoutInfoById): Promise<void> {
-		const args: ISetTerminalLayoutInfoArgs = {
-			workspaceId: this._getWorkspaceId(),
-			tabs: layoutInfo ? layoutInfo.tabs : [],
-			background: layoutInfo ? layoutInfo.background : null
-		};
+		const args = this._getLayoutArgs(layoutInfo);
+		const generation = ++this._layoutWriteGeneration;
 		await this._proxy.setTerminalLayoutInfo(args);
+		if (generation !== this._layoutWriteGeneration) {
+			return;
+		}
 		// Store in the storage service as well to be used when reviving processes as normally this
 		// is stored in memory on the pty host
 		this._storageService.store(TerminalStorageKeys.TerminalLayoutInfo, JSON.stringify(args), StorageScope.WORKSPACE, StorageTarget.MACHINE);
 	}
 
+	private _getLayoutArgs(layout?: ITerminalsLayoutInfoById): ISetTerminalLayoutInfoArgs {
+		return { workspaceId: this._getWorkspaceId(), tabs: layout?.tabs ?? [], background: layout?.background ?? null };
+	}
+
 	async getTerminalLayoutInfo(): Promise<ITerminalsLayoutInfo | undefined> {
 		const workspaceId = this._getWorkspaceId();
 		const layoutArgs: IGetTerminalLayoutInfoArgs = { workspaceId };
+		await this._ensureStoredProcessesRevived();
+		return this._proxy.getTerminalLayoutInfo(layoutArgs);
+	}
 
-		// Revive processes if needed
+	/** Start or join persisted pty revival before looking up an editor's old ID. */
+	private _ensureStoredProcessesRevived(): Promise<void> {
+		if (this._reviveStoredProcessesPromise) {
+			return this._reviveStoredProcessesPromise;
+		}
 		const serializedState = this._storageService.get(TerminalStorageKeys.TerminalBufferState, StorageScope.WORKSPACE);
+		if (!serializedState) {
+			return Promise.resolve();
+		}
+		const revival = this._reviveStoredProcesses(serializedState);
+		this._reviveStoredProcessesPromise = revival.finally(() => {
+			this._reviveStoredProcessesPromise = undefined;
+		});
+		return this._reviveStoredProcessesPromise;
+	}
+
+	private async _reviveStoredProcesses(serializedState: string): Promise<void> {
+		const workspaceId = this._getWorkspaceId();
+		// Revive processes if needed
 		const reviveBufferState = this._deserializeTerminalState(serializedState);
 		if (reviveBufferState && reviveBufferState.length > 0) {
 			try {
@@ -368,8 +415,6 @@ export class LocalTerminalBackend extends BaseTerminalBackend implements ITermin
 				this._logService.warn('LocalTerminalBackend#getTerminalLayoutInfo Error', (<{ message?: string }>e).message ?? e);
 			}
 		}
-
-		return this._proxy.getTerminalLayoutInfo(layoutArgs);
 	}
 
 	private async _resolveEnvironmentForRevive(variableResolver: terminalEnvironment.VariableResolver | undefined, shellLaunchConfig: IShellLaunchConfig): Promise<{ env: IProcessEnvironment; environmentVariableCollections: ReturnType<typeof serializeEnvironmentVariableCollections> | undefined }> {

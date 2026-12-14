@@ -7,10 +7,10 @@ import { deepStrictEqual, ok, strictEqual } from 'assert';
 import { createSandbox, spy } from 'sinon';
 import { Dimension } from '../../../../../base/browser/dom.js';
 import { DomScrollableElement } from '../../../../../base/browser/ui/scrollbar/scrollableElement.js';
-import { AutoOpenBarrier, timeout } from '../../../../../base/common/async.js';
+import { AutoOpenBarrier, DeferredPromise, timeout } from '../../../../../base/common/async.js';
 import { Codicon } from '../../../../../base/common/codicons.js';
 import { Emitter, Event } from '../../../../../base/common/event.js';
-import { Disposable, toDisposable } from '../../../../../base/common/lifecycle.js';
+import { Disposable, isDisposable, toDisposable } from '../../../../../base/common/lifecycle.js';
 import { Schemas } from '../../../../../base/common/network.js';
 import { isLinux, isWindows, OperatingSystem, type IProcessEnvironment } from '../../../../../base/common/platform.js';
 import { URI } from '../../../../../base/common/uri.js';
@@ -22,16 +22,22 @@ import { TestConfigurationService } from '../../../../../platform/configuration/
 import { CodeDataTransfers } from '../../../../../platform/dnd/browser/dnd.js';
 import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
 import { ResultKind } from '../../../../../platform/keybinding/common/keybindingResolver.js';
+import { INotificationService } from '../../../../../platform/notification/common/notification.js';
 import { IQuickInputHideEvent, IQuickInputService, IQuickPick, IQuickPickDidAcceptEvent, IQuickPickItem, QuickInputHideReason } from '../../../../../platform/quickinput/common/quickInput.js';
 import { TerminalCapability, type ICwdDetectionCapability } from '../../../../../platform/terminal/common/capabilities/capabilities.js';
 import { PromptInputState } from '../../../../../platform/terminal/common/capabilities/commandDetection/promptInputModel.js';
 import { TerminalCapabilityStore } from '../../../../../platform/terminal/common/capabilities/terminalCapabilityStore.js';
-import { GeneralShellType, ITerminalChildProcess, ITerminalProfile, PosixShellType, remoteResolverTerminal, TitleEventSource, type IShellLaunchConfig, type ITerminalBackend, type ITerminalProcessOptions } from '../../../../../platform/terminal/common/terminal.js';
+import { GeneralShellType, ProcessPropertyType, type IProcessProperty, ITerminalChildProcess, ITerminalProfile, PosixShellType, remoteResolverTerminal, TerminalLocation, TitleEventSource, type IProcessReadyEvent, type IShellLaunchConfig, type ITerminalBackend, type ITerminalProcessOptions } from '../../../../../platform/terminal/common/terminal.js';
 import { IWorkspaceContextService, IWorkspaceFolder } from '../../../../../platform/workspace/common/workspace.js';
 import { IWorkspaceTrustRequestService } from '../../../../../platform/workspace/common/workspaceTrust.js';
 import { Workspace } from '../../../../../platform/workspace/test/common/testWorkspace.js';
 import { IViewDescriptorService } from '../../../../common/views.js';
-import { ITerminalConfigurationService, ITerminalInstance, ITerminalInstanceService, ITerminalService } from '../../browser/terminal.js';
+import { ISerializedTerminalEditorInput, ITerminalConfigurationService, ITerminalEditorService, ITerminalInstance, ITerminalInstanceService, ITerminalService } from '../../browser/terminal.js';
+import { RemoteTerminalBackend } from '../../browser/remoteTerminalBackend.js';
+import { IRemoteAgentService } from '../../../../services/remote/common/remoteAgentService.js';
+import { IRemoteAgentEnvironment } from '../../../../../platform/remote/common/remoteAgentEnvironment.js';
+import { TerminalEditorInput } from '../../browser/terminalEditorInput.js';
+import { TerminalInputSerializer } from '../../browser/terminalEditorSerializer.js';
 import { TerminalConfigurationService } from '../../browser/terminalConfigurationService.js';
 import { parseExitResult, TerminalInstance, TerminalLabelComputer } from '../../browser/terminalInstance.js';
 import { TerminalIconPicker } from '../../browser/terminalIconPicker.js';
@@ -185,6 +191,12 @@ suite('Workbench - TerminalInstance', () => {
 							mouseWheelScrollSensitivity: 1,
 							unicodeVersion: '6',
 							commandsToSkipShell: [],
+							tabs: {
+								title: '${process}',
+								description: '${cwd}',
+								separator: ' - ',
+								allowAgentCliTitle: false
+							},
 							shellIntegration: {
 								enabled: true
 							}
@@ -405,6 +417,42 @@ suite('Workbench - TerminalInstance', () => {
 			await new Promise(resolve => setTimeout(resolve, 100));
 			deepStrictEqual(terminalInstance.shellLaunchConfig.env, { TEST: 'TEST' });
 		});
+		test('reconnecting with an empty saved process title preserves the Bash title', async () => {
+			const sandbox = createSandbox();
+			store.add(toDisposable(() => sandbox.restore()));
+			const terminalInstanceService = store.add(new TestTerminalInstanceService());
+			const backend = await terminalInstanceService.getBackend();
+			const child = store.add(new TestTerminalChildProcess(true));
+			const ready = store.add(new Emitter<IProcessReadyEvent>());
+			child.onProcessReady = ready.event;
+			sandbox.stub(child, 'start').callsFake(async () => {
+				ready.fire({ pid: 1234, cwd: '/test', windowsPty: undefined });
+				return undefined;
+			});
+			const attach = sandbox.stub().resolves(child);
+			const create = sandbox.stub().resolves(child);
+			sandbox.stub(terminalInstanceService, 'getBackend').resolves({
+				...backend,
+				attachToRevivedProcess: attach,
+				createProcess: create
+			});
+			const instance = await createTerminalInstance(terminalInstanceService, undefined, {
+				executable: '/usr/bin/bash',
+				attachPersistentProcess: {
+					id: 42, pid: 5678, findRevivedId: true, title: '', titleSource: TitleEventSource.Process,
+					cwd: '/test', shellIntegrationNonce: ''
+				}
+			});
+
+			await instance.processReady;
+			// Let the reconnect continuation apply the saved title.
+			await timeout(0);
+
+			strictEqual(attach.callCount, 1);
+			strictEqual(create.callCount, 0);
+			strictEqual(instance.title, 'bash');
+		});
+
 		test('marked remote resolver terminal bypasses workspace trust request', async () => {
 			const workspaceTrustRequestService = new TestTerminalWorkspaceTrustRequestService();
 			const instance = await createTerminalInstance(undefined, undefined, {
@@ -505,6 +553,81 @@ suite('Workbench - TerminalInstance', () => {
 			strictEqual(terminalInstanceService.createProcessCount, 1);
 		});
 
+		test('actual restored editor refusal crosses backend and manager into terminal exit without create or relaunch', async () => {
+			const terminalInstanceService = store.add(new TestTerminalInstanceService());
+			const instantiationService = createTerminalInstantiationService(terminalInstanceService);
+			instantiationService.stub(IRemoteAgentService, {
+				getEnvironment: async () => upcastPartial<IRemoteAgentEnvironment>({ os: OperatingSystem.Linux, userHome: URI.file('/home/test') })
+			});
+			const releaseReply = new DeferredPromise<void>();
+			const attachStarted = new DeferredPromise<void>();
+			const calls: unknown[] = [];
+			const backend = await terminalInstanceService.getBackend();
+			const remoteBackend = Object.create(RemoteTerminalBackend.prototype) as RemoteTerminalBackend;
+			Object.assign(remoteBackend, {
+				_logService: { trace: () => { } },
+				_remoteTerminalChannel: { attachToRevivedProcess: async (...identity: unknown[]) => {
+					calls.push(identity);
+					await attachStarted.complete();
+					await releaseReply.p;
+					return { type: 'refused', protocolVersion: 1, reason: 'ambiguousIdentity' };
+				} }
+			});
+			Object.assign(backend, { attachToRevivedProcess: remoteBackend.attachToRevivedProcess.bind(remoteBackend) });
+			terminalInstanceService.getBackend = async () => backend;
+			const instance = store.add(instantiationService.createInstance(TerminalInstance, terminalShellTypeContextKey, {
+				cwd: URI.from({ scheme: Schemas.vscodeRemote, authority: 'ssh-remote+test', path: '/workspace' }),
+				attachPersistentProcess: { id: 21, pid: 72265, findRevivedId: true, title: 'saved editor', titleSource: TitleEventSource.Api, cwd: '', shellIntegrationNonce: 'raw-saved-history' }
+			}));
+			await attachStarted.p;
+			Reflect.set(instance, '_usedShellIntegrationInjection', true);
+			Reflect.get(instance, '_processManager').processState = ProcessState.KilledDuringLaunch;
+			const sandbox = createSandbox();
+			const notifications: INotificationService = Reflect.get(instance, '_notificationService');
+			const notify = notifications.notify.bind(notifications);
+			sandbox.stub(notifications, 'notify').callsFake(notification => {
+				for (const action of notification.actions?.primary ?? []) { if (isDisposable(action)) { store.add(action); } }
+				return notify(notification);
+			});
+			try {
+				const relaunch = sandbox.stub(instance, 'relaunch');
+				const exited = Event.toPromise(instance.onExit);
+				await releaseReply.complete();
+				const error = await exited;
+				strictEqual(typeof error === 'object' && error !== undefined && 'type' in error && error.type, 'remoteRestoreRefused');
+				deepStrictEqual(calls, [[21, 72265, 'raw-saved-history']]);
+				strictEqual(terminalInstanceService.createProcessCount, 0);
+				strictEqual(relaunch.callCount, 0);
+				strictEqual(instance.shellLaunchConfig.ignoreShellIntegration, undefined);
+			} finally { sandbox.restore(); }
+		});
+
+		test('a modern restore refusal cannot trigger shell-integration replacement or a fresh shell', async () => {
+			const terminalInstanceService = store.add(new TestTerminalInstanceService());
+			const instance = await createTerminalInstance(terminalInstanceService);
+			await terminalInstanceService.processCreatedPromise;
+			await timeout(0);
+			const manager = Reflect.get(instance, '_processManager');
+			Reflect.set(instance, '_usedShellIntegrationInjection', true);
+			Reflect.set(manager, 'processState', ProcessState.KilledDuringLaunch);
+			const sandbox = createSandbox();
+			const notifications: INotificationService = Reflect.get(instance, '_notificationService');
+			const notify = notifications.notify.bind(notifications);
+			sandbox.stub(notifications, 'notify').callsFake(notification => {
+				for (const action of notification.actions?.primary ?? []) { if (isDisposable(action)) { store.add(action); } }
+				return notify(notification);
+			});
+			try {
+				const replacement = sandbox.stub(instance, 'relaunch');
+				const error = { type: 'remoteRestoreRefused', message: 'Saved identity refused' };
+				const exit = Event.toPromise(instance.onExit);
+				await Reflect.get(instance, '_onProcessExit').call(instance, error);
+				strictEqual(await exit, error);
+				strictEqual(replacement.callCount, 0);
+				strictEqual(terminalInstanceService.createProcessCount, 1);
+			} finally { sandbox.restore(); }
+		});
+
 		test('should preserve title for task terminals', async () => {
 			const instantiationService = createTerminalInstantiationService();
 			const taskTerminal = store.add(instantiationService.createInstance(TerminalInstance, terminalShellTypeContextKey, {
@@ -523,6 +646,187 @@ suite('Workbench - TerminalInstance', () => {
 			// Verify that the task name is preserved
 			strictEqual(taskTerminal.title, 'Test Task Name', 'Task terminal should preserve API-set title');
 		});
+
+		for (const titleSource of [TitleEventSource.Api, TitleEventSource.Process, TitleEventSource.Sequence]) {
+			test(`configuration refresh preserves title provenance ${titleSource}`, async () => {
+				const terminalInstanceService = store.add(new TestTerminalInstanceService());
+				const instance = await createTerminalInstance(terminalInstanceService);
+				await terminalInstanceService.processCreatedPromise;
+				await timeout(0);
+				await instance.rename('build-server', titleSource);
+				await instance.rename(instance.title, TitleEventSource.Config);
+				deepStrictEqual({ title: instance.title, titleSource: instance.titleSource }, {
+					title: 'build-server',
+					titleSource
+				});
+				await instance.rename('bash', TitleEventSource.Process);
+				strictEqual(instance.title, titleSource === TitleEventSource.Api ? 'build-server' : 'bash');
+			});
+		}
+
+		for (const { titleSource, title, reattach, expectedTitle, action, pending } of [
+			{ titleSource: TitleEventSource.Api, title: 'build-server', reattach: true, expectedTitle: 'build-server', action: undefined, pending: false },
+			{ titleSource: TitleEventSource.Api, title: 'build-server', reattach: false, expectedTitle: 'build-server', action: undefined, pending: false },
+			{ titleSource: TitleEventSource.Process, title: 'node', reattach: false, expectedTitle: 'bash', action: undefined, pending: false },
+			...([true, false].flatMap(reattach => [
+				{ titleSource: TitleEventSource.Api, title: 'build-server', reattach, expectedTitle: 'renamed-server', action: 'rename', pending: false },
+				{ titleSource: TitleEventSource.Api, title: 'build-server', reattach, expectedTitle: 'bash', action: 'clear', pending: false }
+			])),
+			...([true, false].flatMap(reattach => [
+				{ titleSource: TitleEventSource.Api, title: 'build-server', reattach, expectedTitle: 'renamed-server', action: 'rename', pending: true },
+				{ titleSource: TitleEventSource.Api, title: 'build-server', reattach, expectedTitle: 'bash', action: 'clear', pending: true }
+			]))
+		]) {
+			test(`restored terminal editor ${titleSource === TitleEventSource.Api ? 'preserves custom' : 'updates process'} title when attachment ${reattach ? 'succeeds' : 'fails'}${action ? pending ? ` after ${action} while attachment is pending` : ` then ${action} and relaunch` : ''}`, async () => {
+				const sandbox = createSandbox();
+				store.add(toDisposable(() => sandbox.restore()));
+				const terminalInstanceService = store.add(new TestTerminalInstanceService());
+				const backend = await terminalInstanceService.getBackend();
+				const child = store.add(new TestTerminalChildProcess(true));
+				const ready = store.add(new Emitter<IProcessReadyEvent>());
+				child.onProcessReady = ready.event;
+				const propertyChanged = store.add(new Emitter<IProcessProperty>());
+				child.onDidChangeProperty = propertyChanged.event;
+				sandbox.stub(child, 'start').callsFake(async () => {
+					propertyChanged.fire({ type: ProcessPropertyType.InitialCwd, value: '/test' });
+					ready.fire({ pid: 1234, cwd: '/test', windowsPty: undefined });
+					return undefined;
+				});
+				const attachStarted = new DeferredPromise<void>();
+				const attachReleased = new DeferredPromise<void>();
+				const attach = sandbox.stub().callsFake(async () => {
+					await attachStarted.complete();
+					if (pending) {
+						await attachReleased.p;
+					}
+					return reattach ? child : undefined;
+				});
+				const create = sandbox.stub().resolves(child);
+				sandbox.stub(terminalInstanceService, 'getBackend').resolves({
+					...backend,
+					attachToRevivedProcess: attach,
+					createProcess: create
+				});
+				const instance = await createTerminalInstance(terminalInstanceService, undefined, {
+					attachPersistentProcess: {
+						id: 42, pid: 5678, findRevivedId: true, title, titleSource,
+						cwd: '', shellIntegrationNonce: ''
+					}
+				});
+				instance.target = TerminalLocation.Editor;
+				if (pending) {
+					await attachStarted.p;
+					await instance.rename(action === 'rename' ? 'renamed-server' : '');
+					await attachReleased.complete();
+				}
+				await instance.processReady;
+				// Flush the constructor's continuation that restores the attached title.
+				await timeout(0);
+				if (action && !pending) {
+					await instance.rename(action === 'rename' ? 'renamed-server' : '');
+					const relaunched = Event.toPromise(instance.onProcessIdReady);
+					instance.relaunch();
+					await relaunched;
+					// Allow the process-ready handler to finish restoring the title.
+					await timeout(0);
+				}
+				// A newly launched shell reports its process title after restoration.
+				await instance.rename('bash', TitleEventSource.Process);
+
+				deepStrictEqual({
+					attachedTo: attach.firstCall.args,
+					createdProcesses: create.callCount,
+					title: instance.title
+				}, {
+					attachedTo: [42, 5678],
+					createdProcesses: (reattach ? 0 : 1) + (action && !pending ? 1 : 0),
+					title: expectedTitle
+				});
+			});
+		}
+
+		for (const reattach of [true, false]) {
+			for (const titleKind of ['custom', 'cleared', 'process'] as const) {
+				test(`repeated terminal editor restoration preserves ${titleKind} title after shell OSC when attachment ${reattach ? 'succeeds' : 'fails'}`, async () => {
+					const sandbox = createSandbox();
+					store.add(toDisposable(() => sandbox.restore()));
+					const terminalInstanceService = store.add(new TestTerminalInstanceService());
+					const backend = await terminalInstanceService.getBackend();
+					const createChild = () => {
+						const child = store.add(new TestTerminalChildProcess(true));
+						const ready = store.add(new Emitter<IProcessReadyEvent>());
+						child.onProcessReady = ready.event;
+						const propertyChanged = store.add(new Emitter<IProcessProperty>());
+						child.onDidChangeProperty = propertyChanged.event;
+						sandbox.stub(child, 'start').callsFake(async () => {
+							propertyChanged.fire({ type: ProcessPropertyType.InitialCwd, value: '/test' });
+							ready.fire({ pid: 1234, cwd: '/test', windowsPty: undefined });
+							return undefined;
+						});
+						return child;
+					};
+					sandbox.stub(terminalInstanceService, 'getBackend').resolves({
+						...backend,
+						attachToRevivedProcess: async () => reattach ? createChild() : undefined,
+						createProcess: async () => createChild()
+					});
+					const instance = await createTerminalInstance(terminalInstanceService, undefined, {
+						attachPersistentProcess: {
+							id: 42, pid: 5678, findRevivedId: true,
+							title: titleKind === 'process' ? 'node' : 'build-server',
+							titleSource: titleKind === 'process' ? TitleEventSource.Process : TitleEventSource.Api,
+							cwd: '', shellIntegrationNonce: ''
+						}
+					});
+					instance.target = TerminalLocation.Editor;
+					await instance.processReady;
+					// Let the process-ready continuation install its xterm title listener.
+					await timeout(0);
+					if (titleKind === 'cleared') {
+						await instance.rename('');
+					}
+					await instance.rename('bash', TitleEventSource.Process);
+					await writeP(instance.xterm!.raw, '\x1b]0;shell-title\x07');
+					const afterOsc = { title: instance.title, titleSource: instance.titleSource, staticTitle: instance.staticTitle };
+
+					const instantiationService = createTerminalInstantiationService(terminalInstanceService);
+					const editor = store.add(instantiationService.createInstance(TerminalEditorInput, instance.resource, instance));
+					const serializer = new TerminalInputSerializer(upcastPartial<ITerminalEditorService>({}));
+					const serialized = serializer.serialize(editor);
+					ok(serialized, 'The restored editor must be eligible for persistence');
+					const saved = JSON.parse(serialized) as ISerializedTerminalEditorInput;
+					// Match TerminalEditorService.reviveInput's shell launch configuration.
+					const restored = await createTerminalInstance(terminalInstanceService, undefined, {
+						attachPersistentProcess: { ...saved, findRevivedId: true }
+					});
+					restored.target = TerminalLocation.Editor;
+					await restored.processReady;
+					await timeout(0);
+					await restored.rename('next-process', TitleEventSource.Process);
+
+					deepStrictEqual({
+						afterOsc,
+						saved: { title: saved.title, titleSource: saved.titleSource },
+						afterSecondRestore: { title: restored.title, titleSource: restored.titleSource, staticTitle: restored.staticTitle }
+					}, {
+						afterOsc: {
+							title: titleKind === 'custom' ? 'build-server' : 'bash',
+							titleSource: titleKind === 'custom' ? TitleEventSource.Api : TitleEventSource.Sequence,
+							staticTitle: titleKind === 'custom' ? 'build-server' : undefined
+						},
+						saved: {
+							title: titleKind === 'custom' ? 'build-server' : 'bash',
+							titleSource: titleKind === 'custom' ? TitleEventSource.Api : TitleEventSource.Sequence
+						},
+						afterSecondRestore: {
+							title: titleKind === 'custom' ? 'build-server' : 'next-process',
+							titleSource: titleKind === 'custom' ? TitleEventSource.Api : TitleEventSource.Process,
+							staticTitle: titleKind === 'custom' ? 'build-server' : undefined
+						}
+					});
+				});
+			}
+		}
 
 		test('should only load the line data event addon once when listeners are re-added', async () => {
 			const instance = await createTerminalInstance();

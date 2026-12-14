@@ -3,6 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { localize } from '../../../../nls.js';
+import { CancellationToken } from '../../../../base/common/cancellation.js';
 import { DeferredPromise } from '../../../../base/common/async.js';
 import { Emitter } from '../../../../base/common/event.js';
 import { revive } from '../../../../base/common/marshalling.js';
@@ -17,7 +19,7 @@ import { IRemoteAuthorityResolverService } from '../../../../platform/remote/com
 import { getRemoteName } from '../../../../platform/remote/common/remoteHosts.js';
 import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
 import { ISerializedTerminalCommand } from '../../../../platform/terminal/common/capabilities/capabilities.js';
-import { IPtyHostLatencyMeasurement, IShellLaunchConfig, IShellLaunchConfigDto, ITerminalBackend, ITerminalBackendRegistry, ITerminalChildProcess, ITerminalEnvironment, ITerminalLogService, ITerminalProcessOptions, ITerminalProfile, ITerminalsLayoutInfo, ITerminalsLayoutInfoById, ProcessPropertyType, TerminalExtensions, TerminalIcon, TerminalSettingId, TitleEventSource, type IProcessPropertyMap } from '../../../../platform/terminal/common/terminal.js';
+import { isRemoteTerminalRestoreResult, ITerminalRestoreError, IPtyHostLatencyMeasurement, IShellLaunchConfig, IShellLaunchConfigDto, ITerminalBackend, ITerminalBackendRegistry, ITerminalChildProcess, ITerminalEnvironment, ITerminalLogService, ITerminalProcessOptions, ITerminalProfile, ITerminalsLayoutInfo, ITerminalsLayoutInfoById, ProcessPropertyType, TerminalExtensions, TerminalIcon, TerminalSettingId, TitleEventSource, type IProcessPropertyMap } from '../../../../platform/terminal/common/terminal.js';
 import { IProcessDetails } from '../../../../platform/terminal/common/terminalProcess.js';
 import { IWorkspaceContextService } from '../../../../platform/workspace/common/workspace.js';
 import { IWorkbenchContribution } from '../../../common/contributions.js';
@@ -51,8 +53,9 @@ export class RemoteTerminalBackendContribution implements IWorkbenchContribution
 	}
 }
 
-class RemoteTerminalBackend extends BaseTerminalBackend implements ITerminalBackend {
+export class RemoteTerminalBackend extends BaseTerminalBackend implements ITerminalBackend {
 	private readonly _ptys: Map<number, RemotePty> = new Map();
+	private _reviveStoredProcessesPromise: Promise<void> | undefined;
 
 	private readonly _whenConnected = new DeferredPromise<void>();
 	get whenReady(): Promise<void> { return this._whenConnected.p; }
@@ -143,12 +146,35 @@ class RemoteTerminalBackend extends BaseTerminalBackend implements ITerminalBack
 		return this._remoteTerminalChannel.acceptDetachInstanceReply(requestId, persistentProcessId);
 	}
 
-	async persistTerminalState(): Promise<void> {
+	async persistTerminalState(layout?: ITerminalsLayoutInfoById, token = CancellationToken.None): Promise<void> {
 		if (!this._remoteTerminalChannel) {
 			throw new Error(`Cannot persist terminal state when there is no remote!`);
 		}
-		const ids = Array.from(this._ptys.keys());
-		const serialized = await this._remoteTerminalChannel.serializeTerminalState(ids);
+		if (token.isCancellationRequested) {
+			return;
+		}
+		if (layout) {
+			await this._remoteTerminalChannel.setTerminalLayoutInfo(layout);
+			if (token.isCancellationRequested) {
+				return;
+			}
+		}
+		// A restored panel PTY may already be in the layout while its attach reply
+		// is still pending. Serialize it directly on the host alongside attached PTYs.
+		const ids = new Set(this._ptys.keys());
+		for (const tab of layout?.tabs ?? []) {
+			for (const { terminal } of tab.terminals) {
+				ids.add(terminal);
+			}
+		}
+		const serialized = await this._remoteTerminalChannel.serializeTerminalState([...ids]);
+		if (token.isCancellationRequested) {
+			return;
+		}
+		// Publish the matching recovery records without yielding between them.
+		if (layout) {
+			this._storageService.store(TerminalStorageKeys.TerminalLayoutInfo, JSON.stringify(layout), StorageScope.WORKSPACE, StorageTarget.MACHINE);
+		}
 		this._storageService.store(TerminalStorageKeys.TerminalBufferState, serialized, StorageScope.WORKSPACE, StorageTarget.MACHINE);
 	}
 
@@ -214,13 +240,13 @@ class RemoteTerminalBackend extends BaseTerminalBackend implements ITerminalBack
 		return pty;
 	}
 
-	async attachToProcess(id: number): Promise<ITerminalChildProcess | undefined> {
+	async attachToProcess(id: number, pid?: number): Promise<ITerminalChildProcess | undefined> {
 		if (!this._remoteTerminalChannel) {
 			throw new Error(`Cannot create remote terminal when there is no remote!`);
 		}
 
 		try {
-			await this._remoteTerminalChannel.attachToProcess(id);
+			await this._remoteTerminalChannel.attachToProcess(id, pid);
 			const pty = this._instantiationService.createInstance(RemotePty, id, true, this._remoteTerminalChannel);
 			this._ptys.set(id, pty);
 			return pty;
@@ -230,14 +256,45 @@ class RemoteTerminalBackend extends BaseTerminalBackend implements ITerminalBack
 		return undefined;
 	}
 
-	async attachToRevivedProcess(id: number): Promise<ITerminalChildProcess | undefined> {
+	async attachToRevivedProcess(id: number, pid: number, savedNonce?: string): Promise<ITerminalChildProcess | ITerminalRestoreError | undefined> {
+		// Classify the raw saved identity, never the process manager's generated fallback nonce.
+		// Old serializers legitimately wrote pid: 0 together with a nonce.
+		const hasSavedPid = Number.isInteger(pid) && pid > 0;
+		if (hasSavedPid && typeof savedNonce === 'string' && savedNonce.length > 0) {
+			const channel = this._remoteTerminalChannel;
+			try {
+				await this._ensureStoredProcessesRevived();
+				const result = await channel.attachToRevivedProcess(id, pid, savedNonce);
+				if (this._remoteTerminalChannel === channel && isRemoteTerminalRestoreResult(result) && result.type === 'attached' &&
+					(result.selection === 'revived' || result.id === id)) {
+					const pty = this._instantiationService.createInstance(RemotePty, result.id, true, this._remoteTerminalChannel);
+					this._ptys.set(result.id, pty);
+					return pty;
+				}
+			} catch (e) {
+				this._logService.trace(`Remote terminal restore refused: ${e.message}`);
+			}
+			return { type: 'remoteRestoreRefused', message: localize('remoteTerminalRestoreRefused', "The saved terminal could not be safely restored. No replacement shell was started.") };
+		}
 		if (!this._remoteTerminalChannel) {
 			throw new Error(`Cannot create remote terminal when there is no remote!`);
 		}
 
 		try {
-			const newId = await this._remoteTerminalChannel.getRevivedPtyNewId(id) ?? id;
-			return await this.attachToProcess(newId);
+			// A current process can reuse an old ID while a revival mapping still exists.
+			// Verify its saved OS pid before considering the mapped process.
+			if (hasSavedPid) {
+				const current = await this.attachToProcess(id, pid);
+				if (current) {
+					return current;
+				}
+			}
+			await this._ensureStoredProcessesRevived();
+			const newId = await this._remoteTerminalChannel.getRevivedPtyNewId(id);
+			if (newId !== undefined) {
+				return await this.attachToProcess(newId);
+			}
+			return hasSavedPid ? undefined : await this.attachToProcess(id);
 		} catch (e) {
 			this._logService.trace(`Couldn't attach to process ${e.message}`);
 		}
@@ -334,10 +391,27 @@ class RemoteTerminalBackend extends BaseTerminalBackend implements ITerminalBack
 			throw new Error(`Cannot call getActiveInstanceId when there is no remote`);
 		}
 
-		const workspaceId = this._getWorkspaceId();
+		await this._ensureStoredProcessesRevived();
+		return this._remoteTerminalChannel.getTerminalLayoutInfo();
+	}
 
-		// Revive processes if needed
+	/** Start or join persisted PTY revival before looking up an editor's old ID. */
+	private _ensureStoredProcessesRevived(): Promise<void> {
+		if (this._reviveStoredProcessesPromise) {
+			return this._reviveStoredProcessesPromise;
+		}
 		const serializedState = this._storageService.get(TerminalStorageKeys.TerminalBufferState, StorageScope.WORKSPACE);
+		if (serializedState === undefined) {
+			return Promise.resolve();
+		}
+		this._reviveStoredProcessesPromise = this._reviveStoredProcesses(serializedState).finally(() => {
+			this._reviveStoredProcessesPromise = undefined;
+		});
+		return this._reviveStoredProcessesPromise;
+	}
+
+	private async _reviveStoredProcesses(serializedState: string): Promise<void> {
+		const workspaceId = this._getWorkspaceId();
 		const reviveBufferState = this._deserializeTerminalState(serializedState);
 		if (reviveBufferState && reviveBufferState.length > 0) {
 			try {
@@ -357,11 +431,9 @@ class RemoteTerminalBackend extends BaseTerminalBackend implements ITerminalBack
 					this._storageService.remove(TerminalStorageKeys.TerminalLayoutInfo, StorageScope.WORKSPACE);
 				}
 			} catch (e: unknown) {
-				this._logService.warn('RemoteTerminalBackend#getTerminalLayoutInfo Error', (<{ message?: string }>e).message ?? e);
+				this._logService.warn('RemoteTerminalBackend#_reviveStoredProcesses Error', (<{ message?: string }>e).message ?? e);
 			}
 		}
-
-		return this._remoteTerminalChannel.getTerminalLayoutInfo();
 	}
 
 	async getPerformanceMarks(): Promise<PerformanceMark[]> {
