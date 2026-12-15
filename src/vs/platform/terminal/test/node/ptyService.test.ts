@@ -7,6 +7,7 @@ import { deepStrictEqual, rejects, strictEqual } from 'assert';
 import { SerializeAddon } from '@xterm/addon-serialize';
 import pkg from '@xterm/headless';
 import { createSandbox } from 'sinon';
+import { Event } from '../../../../base/common/event.js';
 import { toDisposable } from '../../../../base/common/lifecycle.js';
 import { isLinux } from '../../../../base/common/platform.js';
 import { findExecutable } from '../../../../base/node/processes.js';
@@ -78,6 +79,54 @@ suite('PtyService', () => {
 		const service = store.add(new PtyService(new NullLogService(), upcastPartial<IProductService>({}), { graceTime: 60000, shortGraceTime: 6000, scrollback: 100 }, 0));
 		const original = 'c:/two words.txt';
 		strictEqual(await service.getWslPath(original, 'win-to-unix'), original);
+	});
+
+	test('serializes two requested persistent terminals before their first input', async function () {
+		if (!isLinux) {
+			this.skip();
+		}
+
+		const service = store.add(new PtyService(new NullLogService(), upcastPartial<IProductService>({}), { graceTime: 60000, shortGraceTime: 6000, scrollback: 100 }, 0));
+		const running: number[] = [];
+
+		async function startTerminal(): Promise<number> {
+			const cwd = process.cwd();
+			const id = await service.createProcess(
+				{ executable: '/bin/sh', args: ['-c', 'echo ready; IFS= read -r line'] },
+				cwd, 80, 24, '11', process.env, process.env,
+				{
+					shellIntegration: { enabled: false, suggestEnabled: false, nonce: '' },
+					windowsUseConptyDll: false,
+					environmentVariableCollections: undefined,
+					workspaceFolder: undefined,
+					isScreenReaderOptimized: false,
+				},
+				true, 'workspace', 'workspace',
+			);
+			running.push(id);
+			const output = Event.toPromise(Event.filter(service.onProcessData, event => event.id === id));
+			strictEqual(await service.start(id), undefined);
+			await output;
+			return id;
+		}
+
+		try {
+			const first = await startTerminal();
+			const second = await startTerminal();
+			const typed = await startTerminal();
+			const unrelated = await startTerminal();
+			await service.input(typed, 'x');
+			await service.input(unrelated, 'x');
+
+			const savedIds = async (ids: number[]): Promise<number[]> => {
+				const serialized = JSON.parse(await service.serializeTerminalState(ids)) as { state: { id: number }[] };
+				return serialized.state.map(record => record.id).sort((a, b) => a - b);
+			};
+			deepStrictEqual(await savedIds([typed]), [typed]);
+			deepStrictEqual(await savedIds([first, second, typed]), [first, second, typed]);
+		} finally {
+			await Promise.all(running.map(id => service.shutdown(id, true)));
+		}
 	});
 
 	test('attachToProcess only attaches when the expected pid matches', async () => {
