@@ -1,0 +1,4 @@
+2026-12-15 17:11:23.666 [info] Expanding terminal instance, old id e27b23e36eb284c61b11afe910617e48-5 -> new id undefined
+2026-12-15 17:11:23.667 [warning] Couldn't get layout info, a terminal was probably disconnected Could not find pty 5 on pty host
+2026-12-15 17:11:23.667 [info] Expanding terminal instance, old id e27b23e36eb284c61b11afe910617e48-6 -> new id undefined
+2026-12-15 17:11:23.667 [warning] Couldn't get layout info, a terminal was probably disconnected Could not find pty 6 on pty host

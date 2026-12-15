@@ -1,0 +1,132 @@
+{
+  "retry-stock-untouched": {
+    "display": {
+      "display": ":201",
+      "commit": "fe7fbeb4f45333484fdc51dac4c1a2b532cb33a2",
+      "event": "display",
+      "at": "2026-12-15T16:10:42.295Z"
+    },
+    "reopenDelay": 2.011,
+    "inputEvents": [
+      false,
+      false
+    ],
+    "storage": {
+      "terminal.integrated.bufferState": []
+    },
+    "before": [
+      "Terminal 5 bash",
+      "Terminal 6 bash"
+    ],
+    "after": [
+      {
+        "text": "bash",
+        "label": "Focus Terminal (Ctrl+DownArrow)\n[Alt] Split Terminal (Ctrl+Shift+5)",
+        "title": ""
+      }
+    ],
+    "released": true
+  },
+  "retry-stock-typed": {
+    "display": {
+      "display": ":201",
+      "commit": "fe7fbeb4f45333484fdc51dac4c1a2b532cb33a2",
+      "event": "display",
+      "at": "2026-12-15T16:12:09.633Z"
+    },
+    "reopenDelay": 2.01,
+    "inputEvents": [
+      true,
+      true
+    ],
+    "storage": {
+      "terminal.integrated.bufferState": [
+        5,
+        6
+      ]
+    },
+    "before": [
+      "Terminal 5 bash",
+      "Terminal 6 bash"
+    ],
+    "after": [
+      "Terminal 5 ",
+      "Terminal 6 "
+    ],
+    "released": true
+  },
+  "combined-untouched": {
+    "display": {
+      "display": ":200",
+      "runtimeCommit": "fe7fbeb4f45333484fdc51dac4c1a2b532cb33a2",
+      "sourceCommit": "604d1ecf17dd9f65c3983c228e88d809b0042f4d",
+      "event": "display",
+      "at": "2026-12-15T16:10:19.171Z"
+    },
+    "reopenDelay": 2.01,
+    "inputEvents": [
+      false,
+      false
+    ],
+    "storage": {
+      "terminal.integrated.bufferState": [],
+      "terminal.integrated.layoutInfo": [
+        [
+          5
+        ],
+        [
+          6
+        ]
+      ]
+    },
+    "before": [
+      "Terminal 5 bash",
+      "Terminal 6 bash"
+    ],
+    "after": [
+      {
+        "text": "bash",
+        "label": "Focus Terminal (Ctrl+DownArrow)\n[Alt] Split Terminal (Ctrl+Shift+5)",
+        "title": ""
+      }
+    ],
+    "released": true
+  },
+  "combined-typed": {
+    "display": {
+      "display": ":200",
+      "runtimeCommit": "fe7fbeb4f45333484fdc51dac4c1a2b532cb33a2",
+      "sourceCommit": "604d1ecf17dd9f65c3983c228e88d809b0042f4d",
+      "event": "display",
+      "at": "2026-12-15T16:11:51.298Z"
+    },
+    "reopenDelay": 2.01,
+    "inputEvents": [
+      true,
+      true
+    ],
+    "storage": {
+      "terminal.integrated.bufferState": [
+        5,
+        6
+      ],
+      "terminal.integrated.layoutInfo": [
+        [
+          5
+        ],
+        [
+          6
+        ]
+      ]
+    },
+    "before": [
+      "Terminal 5 bash",
+      "Terminal 6 bash"
+    ],
+    "after": [
+      "Terminal 5 bash",
+      "Terminal 6 bash"
+    ],
+    "released": true
+  }
+}

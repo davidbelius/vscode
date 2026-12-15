@@ -1,0 +1,2 @@
+2026-12-15 17:12:49.479 [info] Expanding terminal instance, old id a066d26bb0ef363d39d052c40caf3239-5 -> new id 7
+2026-12-15 17:12:49.479 [info] Expanding terminal instance, old id a066d26bb0ef363d39d052c40caf3239-6 -> new id 8
